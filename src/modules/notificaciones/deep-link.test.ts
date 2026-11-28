@@ -1,4 +1,4 @@
-import { destinoDeNotificacion, tabDelPanelParaPush } from "./deep-link";
+import { destinoDeNotificacion, destinoDePush, tabDelPanelParaPush } from "./deep-link";
 
 describe("tabDelPanelParaPush (HU-APP-05, deep link en el panel)", () => {
   it("una escalación lleva a Conversaciones", () => {
@@ -94,5 +94,22 @@ describe("aviso de un reporte decidido (SPEC-54, HU-FB-07)", () => {
   it("abre el detalle del reporte; sin id, «Mis reportes»", () => {
     expect(destinoDeNotificacion({ entity: "feedback_reporte", id: "r-1" } as never)).toEqual({ tab: "feedback", reporte: "r-1" });
     expect(destinoDeNotificacion({ entity: "feedback_reporte", id: null } as never)).toEqual({ tab: "feedback" });
+  });
+});
+
+describe("avisos del programa de referidos (SPEC-55, HU-REF-15)", () => {
+  it("referido_calificado y referido_otorgado abren la pantalla de Referidos", () => {
+    expect(destinoDeNotificacion({ entity: "referido", id: "ref-1", section: null })).toEqual({ tab: "referidos" });
+    expect(destinoDePush({ type: "core.referido_otorgado", target: { entity: "referido", id: "ref-1", section: null } } as never)).toEqual({ tab: "referidos" });
+  });
+
+  it("el regalo de bienvenida y el aviso de anulación no traen destino: no navegan ni rompen", () => {
+    expect(destinoDeNotificacion(null)).toBeNull();
+    expect(destinoDePush({ type: "core.regalo_de_bienvenida" } as never)).toBeNull();
+    expect(destinoDePush({ type: "core.referido_anulado" } as never)).toBeNull();
+  });
+
+  it("una entidad que la app no conoce solo se marca leída", () => {
+    expect(destinoDeNotificacion({ entity: "algo_nuevo", id: "x", section: null })).toBeNull();
   });
 });

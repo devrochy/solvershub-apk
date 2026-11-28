@@ -33,7 +33,8 @@ import { BusquedaScreen } from "../modules/busqueda";
 import { OnboardingProvider, RecorridoScreen, useOnboarding } from "../modules/onboarding";
 import { PerfilAdminScreen } from "../modules/perfil";
 import { MisReportesScreen, ReportarProblemaScreen, ReporteDetalleScreen } from "../modules/feedback";
-import { TAB_FEEDBACK } from "../modules/notificaciones";
+import { ReferidosScreen } from "../modules/referidos";
+import { TAB_FEEDBACK, TAB_REFERIDOS } from "../modules/notificaciones";
 import { CajonPanel } from "./CajonPanel";
 import { HeaderPanel } from "./HeaderPanel";
 import {
@@ -75,10 +76,14 @@ export interface PanelStackParamList extends Record<string, object | undefined> 
   ReportarProblema: undefined;
   MisReportes: undefined;
   ReporteDetalle: { id: string };
+  Referidos: undefined;
 }
 
+/** Marca en `reportePendiente` de un aviso de referidos tocado antes de montar la navegación. */
+const REFERIDOS_PENDIENTE = "@referidos";
+
 /** Rutas del stack sobre el panel: al estar en una, ninguna entrada del cajón queda resaltada. */
-const RUTAS_SOBRE_EL_PANEL = new Set(["Perfil", "ColaboradorDetalle", "ReportarProblema", "MisReportes", "ReporteDetalle"]);
+const RUTAS_SOBRE_EL_PANEL = new Set(["Perfil", "ColaboradorDetalle", "ReportarProblema", "MisReportes", "ReporteDetalle", "Referidos"]);
 
 type ParamsModulo =
   | {
@@ -319,12 +324,22 @@ function PanelShellInterno() {
     navRef.current.navigate("Perfil");
   }, []);
 
+  const abrirReferidos = useCallback(() => {
+    if (navRef.current?.isReady()) navRef.current.navigate("Referidos");
+  }, []);
+
   const abrirReportar = useCallback(() => {
     if (navRef.current?.isReady()) navRef.current.navigate("ReportarProblema");
   }, []);
 
   useEffect(() => {
     return suscribirNavegacion((destino) => {
+      // Aviso del programa de referidos (SPEC-55): tampoco es un módulo, se abre sobre el panel.
+      if (destino.tab === TAB_REFERIDOS) {
+        if (navRef.current?.isReady()) navRef.current.navigate("Referidos");
+        else reportePendiente.current = REFERIDOS_PENDIENTE;
+        return;
+      }
       // Aviso de un reporte decidido (HU-FB-07): no es un módulo, se abre sobre el panel.
       if (destino.tab === TAB_FEEDBACK) {
         if (!navRef.current?.isReady()) {
@@ -375,7 +390,8 @@ function PanelShellInterno() {
           if (reportePendiente.current !== null) {
             const id = reportePendiente.current;
             reportePendiente.current = null;
-            if (id) navRef.current?.navigate("ReporteDetalle", { id });
+            if (id === REFERIDOS_PENDIENTE) navRef.current?.navigate("Referidos");
+            else if (id) navRef.current?.navigate("ReporteDetalle", { id });
             else navRef.current?.navigate("MisReportes");
           }
           if (destinoPendiente.current) {
@@ -442,12 +458,15 @@ function PanelShellInterno() {
               />
             )}
           </PanelStack.Screen>
+          <PanelStack.Screen name="Referidos" options={OPCIONES_PERFIL}>
+            {() => <ReferidosScreen onBack={() => navRef.current?.goBack()} />}
+          </PanelStack.Screen>
           <PanelStack.Screen name="ReporteDetalle" options={OPCIONES_PERFIL}>
             {({ route }) => <ReporteDetalleScreen id={route.params.id} onBack={() => navRef.current?.goBack()} />}
           </PanelStack.Screen>
         </PanelStack.Navigator>
       </NavigationContainer>
-      <CajonPanel onAbrirPerfil={abrirPerfil} onAbrirReportar={abrirReportar} />
+      <CajonPanel onAbrirPerfil={abrirPerfil} onAbrirReportar={abrirReportar} onAbrirReferidos={abrirReferidos} />
       {abierto && <RecorridoScreen estacionDelAgente={EstacionDelAgente} />}
     </MenuPanelProvider>
   );

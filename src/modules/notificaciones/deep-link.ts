@@ -24,6 +24,9 @@ export function tabDelPanelParaPush(datos: PushDatos | undefined): string | null
 /** Destino de los reportes de clientes: no es un módulo del cajón, el shell lo abre sobre el panel. */
 export const TAB_FEEDBACK = "feedback";
 
+/** Destino de los avisos del programa de referidos (SPEC-55): pantalla sobre el panel, no un módulo del cajón. */
+export const TAB_REFERIDOS = "referidos";
+
 /** Solo `clave:valor` simple: el filtro llega en un aviso y se manda tal cual a la lista. */
 const FILTRO_DE_DESTINO = /^[a-z_]+:[a-z0-9_]+$/;
 
@@ -62,6 +65,9 @@ export function destinoDeNotificacion(destino: NotificacionDestino | null | unde
     case "feedback_reporte":
       // Aprobado o rechazado (SPEC-54): el detalle del reporte; sin id, «Mis reportes».
       return { tab: TAB_FEEDBACK, ...(destino.id ? { reporte: destino.id } : {}) };
+    case "referido":
+      // referido_calificado y referido_otorgado (SPEC-55): la pantalla de Referidos.
+      return { tab: TAB_REFERIDOS };
     default:
       return null;
   }
