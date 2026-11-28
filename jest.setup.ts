@@ -1,6 +1,9 @@
 // Los matchers de @testing-library/react-native v14 son built-in; no se
 // necesita extend-expect. Este archivo queda como punto de extensión.
 
+// Las pruebas fijan la marca neutra: la edición navideña depende de la fecha (`@core/navidad`).
+process.env.EXPO_PUBLIC_XMAS_DOODLE = "off";
+
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
