@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { esNavidad } from "@core/navidad";
 import { useTheme } from "@core/theme/theme-context";
 import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button, Icono, PasswordField, TextField, useKit } from "@shared/ui";
@@ -17,7 +18,7 @@ import type { LoginResult } from "@shared/types/auth";
 import { useAdminSession } from "@core/session/admin-session-context";
 import { ApiAuthError, apiGestorToken } from "@core/api/auth-admin";
 import { biometriaDisponible, biometriaHabilitada, deshabilitarBiometria, habilitarBiometria } from "../biometria";
-import { fuenteLogo } from "../marca";
+import { fuenteLogo, PROPORCION_LOGO } from "../marca";
 import { decidirModo } from "@core/session/modo-panel";
 
 export interface LoginUnificadoProps {
@@ -139,7 +140,7 @@ export function LoginUnificadoScreen({
                 accessibilityLabel="SolversHub"
                 source={fuenteLogo(tema)}
                 resizeMode="contain"
-                style={styles.logo}
+                style={[styles.logo, esNavidad() && { height: Math.round(190 * PROPORCION_LOGO.navidad) }]}
               />
             </View>
 
