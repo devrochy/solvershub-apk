@@ -3476,7 +3476,14 @@ export interface paths {
         /** List Leads */
         get: operations["list_leads_api_v1_admin_leads_get"];
         put?: never;
-        post?: never;
+        /**
+         * Create Lead
+         * @description Alta manual de un cliente con su lead (panel › Clientes › Nuevo lead).
+         *
+         *     Si el teléfono o el correo ya son de un cliente del negocio, se reutiliza; si ese cliente ya tiene un lead con
+         *     datos, responde 409 con su id para abrirlo en la ficha en vez de duplicarlo.
+         */
+        post: operations["create_lead_api_v1_admin_leads_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3903,6 +3910,26 @@ export interface paths {
         get: operations["export_leads_csv_api_v1_admin_leads_export_csv_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/leads/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Leads
+         * @description Importa leads desde un CSV (panel › Clientes › Importar). Cada fila va en su propio savepoint.
+         */
+        post: operations["import_leads_api_v1_admin_leads_import_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5696,6 +5723,70 @@ export interface paths {
          *     con la corrida `queued` (o la que ya estaba en curso).
          */
         post: operations["run_platform_meta_app_api_v1_admin_platform_meta_app_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/platform/referidos/programa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Programa
+         * @description La configuración vigente. Sin nada guardado: apagado y con los valores por defecto de D-83.
+         */
+        get: operations["ver_programa_api_v1_admin_platform_referidos_programa_get"];
+        /**
+         * Cambiar Programa
+         * @description Cambia parámetros; sube `version` y audita. Un monto sobre el techo duro es 400 `recompensa_sobre_techo`.
+         */
+        put: operations["cambiar_programa_api_v1_admin_platform_referidos_programa_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/platform/referidos/programa/apagar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apagar Programa
+         * @description Apaga el programa: congela todo sin perder estado (nadie nace ni califica y el cron no libera).
+         */
+        post: operations["apagar_programa_api_v1_admin_platform_referidos_programa_apagar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/platform/referidos/programa/encender": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Encender Programa
+         * @description Enciende el programa. 409 si `credit_grants` no admite `bonificacion`.
+         */
+        post: operations["encender_programa_api_v1_admin_platform_referidos_programa_encender_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10327,6 +10418,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/referidos/mi-codigo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Mi Codigo
+         * @description Mi código de referido y el enlace para compartirlo. Lo crea la primera vez.
+         */
+        get: operations["get_mi_codigo_api_v1_referidos_mi_codigo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/referidos/mi-codigo/regenerar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Regenerar
+         * @description Retira mi código y crea otro. Idempotente por `Idempotency-Key`: la misma clave devuelve el mismo código nuevo.
+         */
+        post: operations["post_regenerar_api_v1_referidos_mi_codigo_regenerar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/referidos/mis-referidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Mis Referidos
+         * @description Mis referidos, del más nuevo al más viejo, con el resumen de créditos.
+         */
+        get: operations["get_mis_referidos_api_v1_referidos_mis_referidos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/search": {
         parameters: {
             query?: never;
@@ -12213,6 +12364,14 @@ export interface components {
              * @description Serie diaria cero-rellena de todo el negocio (todos los agentes, el Coordinador y lo no atribuido); vacía sin la sección `agents`.
              */
             serie?: components["schemas"]["PuntoActividadOut"][];
+        };
+        /** Body_import_leads_api_v1_admin_leads_import_post */
+        Body_import_leads_api_v1_admin_leads_import_post: {
+            /**
+             * Archivo
+             * @description CSV con columnas nombre, teléfono/correo e interés.
+             */
+            archivo: string;
         };
         /** Body_import_products_csv_api_v1_pack_commerce_products_import_post */
         Body_import_products_csv_api_v1_pack_commerce_products_import_post: {
@@ -15549,6 +15708,13 @@ export interface components {
             /** Mensaje */
             mensaje: string;
         };
+        /** ErrorDeImportacion */
+        ErrorDeImportacion: {
+            /** Fila */
+            fila: number;
+            /** Mensaje */
+            mensaje: string;
+        };
         /** EscalationItem */
         EscalationItem: {
             /**
@@ -17158,6 +17324,19 @@ export interface components {
             /** Plantilla */
             plantilla: string;
         };
+        /** ImportacionLeadsOut */
+        ImportacionLeadsOut: {
+            /** Actualizados */
+            actualizados: number;
+            /** Creados */
+            creados: number;
+            /** Errores */
+            errores: components["schemas"]["ErrorDeImportacion"][];
+            /** Omitidos */
+            omitidos: number;
+            /** Total */
+            total: number;
+        };
         /** ImportResult */
         ImportResult: {
             /** Created */
@@ -17836,6 +18015,16 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** LeadCreado */
+        LeadCreado: {
+            /** Creado */
+            creado: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
         /** LeadDetail */
         LeadDetail: {
             /** Agentes */
@@ -17994,6 +18183,32 @@ export interface components {
             /** Proveedor */
             proveedor: string;
         };
+        /**
+         * LeadManualIn
+         * @description Alta manual de un lead desde Clientes: el cliente y su lead en un solo paso.
+         */
+        LeadManualIn: {
+            /** Email */
+            email?: string | null;
+            /** Estado */
+            estado?: ("nuevo" | "calificado" | "contactado" | "convertido" | "perdido") | null;
+            /** Interes */
+            interes?: string | null;
+            /** Motivo Perdida */
+            motivo_perdida?: string | null;
+            /** Nombre */
+            nombre: string;
+            /** Nota Perdida */
+            nota_perdida?: string | null;
+            /** Seguimiento En */
+            seguimiento_en?: string | null;
+            /** Seguimiento Nota */
+            seguimiento_nota?: string | null;
+            /** Telefono */
+            telefono?: string | null;
+            /** Valor */
+            valor?: number | string | null;
+        };
         /** LeadNote */
         LeadNote: {
             /** Author */
@@ -18120,6 +18335,8 @@ export interface components {
             canal: string;
             /** Cliente */
             cliente: string;
+            /** Conexiones */
+            conexiones?: components["schemas"]["LeadConnection"][];
             /** Extras */
             extras: {
                 [key: string]: unknown;
@@ -23623,6 +23840,238 @@ export interface components {
              */
             motivo?: string | null;
         };
+        /** ReferidosInterruptorIn */
+        ReferidosInterruptorIn: {
+            /** Motivo */
+            motivo: string;
+        };
+        /** ReferidosMiCodigo */
+        ReferidosMiCodigo: {
+            /**
+             * Codigo
+             * @description 8 caracteres sin `0 O 1 I L`.
+             */
+            codigo: string;
+            /**
+             * Enlace
+             * @description Enlace para compartir: la landing con `?ref=CODIGO`.
+             */
+            enlace: string;
+            programa: components["schemas"]["ReferidosPrograma"];
+        };
+        /** ReferidosPagina */
+        ReferidosPagina: {
+            /** Items */
+            items: components["schemas"]["ReferidosReferido"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** @description Del negocio completo: no cambia con el filtro ni la página. */
+            resumen: components["schemas"]["ReferidosResumen"];
+        };
+        /** ReferidosPrograma */
+        ReferidosPrograma: {
+            /**
+             * Activo
+             * @description Si el programa está encendido. Apagado, el código existe pero nadie califica.
+             */
+            activo: boolean;
+            /**
+             * Espera Dias
+             * @description Días entre el primer pago del referido y el abono.
+             */
+            espera_dias: number | null;
+            /**
+             * Recompensas
+             * @description Lo que paga hoy cada plan: informativo, al calificar se congela lo vigente de ese día.
+             */
+            recompensas: components["schemas"]["ReferidosRecompensa"][];
+        };
+        /**
+         * ReferidosProgramaIn
+         * @description Parches parciales: lo que no viene no cambia. `activo` no está: el interruptor es `encender` y `apagar`.
+         */
+        ReferidosProgramaIn: {
+            /** Espera Dias */
+            espera_dias?: number | null;
+            /** Espera Sin Ciclo Max Dias */
+            espera_sin_ciclo_max_dias?: number | null;
+            /** Motivo */
+            motivo?: string | null;
+            /** Proveedores Que Califican */
+            proveedores_que_califican?: string[] | null;
+            /** Recompensas */
+            recompensas?: {
+                [key: string]: components["schemas"]["ReferidosRecompensaIn"];
+            } | null;
+            /** Referidor Plan Minimo */
+            referidor_plan_minimo?: string | null;
+            /** Tope Creditos Mes Programa */
+            tope_creditos_mes_programa?: number | null;
+            /** Tope Creditos Mes Referidor */
+            tope_creditos_mes_referidor?: number | null;
+            /** Tope Otorgados Mes Referidor */
+            tope_otorgados_mes_referidor?: number | null;
+            /** Vigencia Atribucion Dias */
+            vigencia_atribucion_dias?: number | null;
+            /** Vigencia Pago Dias */
+            vigencia_pago_dias?: number | null;
+        };
+        /** ReferidosProgramaOut */
+        ReferidosProgramaOut: {
+            /** Activo */
+            activo: boolean;
+            /** Actualizado En */
+            actualizado_en?: string | null;
+            /** Actualizado Por */
+            actualizado_por?: string | null;
+            /** Espera Dias */
+            espera_dias: number;
+            /** Espera Sin Ciclo Max Dias */
+            espera_sin_ciclo_max_dias: number;
+            /** Motivo */
+            motivo?: string | null;
+            /** Proveedores Que Califican */
+            proveedores_que_califican: string[];
+            /** Recompensas */
+            recompensas: {
+                [key: string]: components["schemas"]["ReferidosRecompensaOut"];
+            };
+            /** Referidor Plan Minimo */
+            referidor_plan_minimo: string;
+            /**
+             * Techo Recompensa
+             * @description Techo duro por abono (`REFERIDOS_MAX_RECOMPENSA`).
+             */
+            techo_recompensa: number;
+            /** Tope Creditos Mes Programa */
+            tope_creditos_mes_programa: number;
+            /** Tope Creditos Mes Referidor */
+            tope_creditos_mes_referidor: number;
+            /** Tope Otorgados Mes Referidor */
+            tope_otorgados_mes_referidor: number;
+            /**
+             * Vendedor Id
+             * Format: uuid
+             */
+            vendedor_id: string;
+            /** Version */
+            version: number;
+            /** Vigencia Atribucion Dias */
+            vigencia_atribucion_dias: number;
+            /** Vigencia Pago Dias */
+            vigencia_pago_dias: number;
+        };
+        /** ReferidosRecompensa */
+        ReferidosRecompensa: {
+            /**
+             * Plan
+             * @description Id del plan que paga el referido (`basic`, `premium`, `empresarial`).
+             */
+            plan: string;
+            /** Plan Nombre */
+            plan_nombre: string;
+            /**
+             * Referido
+             * @description Créditos de bienvenida del negocio referido.
+             */
+            referido: number;
+            /**
+             * Referidor
+             * @description Créditos que recibe quien refiere.
+             */
+            referidor: number;
+        };
+        /** ReferidosRecompensaIn */
+        ReferidosRecompensaIn: {
+            /** Referido */
+            referido?: number | null;
+            /** Referidor */
+            referidor?: number | null;
+        };
+        /** ReferidosRecompensaOut */
+        ReferidosRecompensaOut: {
+            /** Referido */
+            referido: number;
+            /** Referidor */
+            referidor: number;
+        };
+        /** ReferidosReferido */
+        ReferidosReferido: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "atribuido" | "en_espera" | "otorgado" | "anulado" | "rechazado";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Libera En
+             * @description Fecha estimada del abono; solo mientras está `en_espera`.
+             */
+            libera_en: string | null;
+            /**
+             * Motivo Publico
+             * @description Motivo genérico de un `anulado` o `rechazado`.
+             */
+            motivo_publico: string | null;
+            /**
+             * Nombre
+             * @description Nombre del negocio referido al momento del alta.
+             */
+            nombre: string;
+            /** Otorgado En */
+            otorgado_en: string | null;
+            /**
+             * Plan
+             * @description Plan con el que calificó (`null` hasta que paga).
+             */
+            plan: string | null;
+            /** Plan Nombre */
+            plan_nombre: string | null;
+            /**
+             * Recompensa
+             * @description Créditos que le tocan a quien refiere (`null` hasta calificar).
+             */
+            recompensa: number | null;
+        };
+        /** ReferidosResumen */
+        ReferidosResumen: {
+            /**
+             * Creditos En Espera
+             * @description Suma de la recompensa de los `en_espera`.
+             */
+            creditos_en_espera: number;
+            /**
+             * Creditos Ganados
+             * @description Suma de la recompensa de los `otorgado`.
+             */
+            creditos_ganados: number;
+            /**
+             * Por Estado
+             * @description Conteo por cada estado (siempre vienen los cinco).
+             */
+            por_estado: {
+                [key: string]: number;
+            };
+            /**
+             * Referidos Activos
+             * @description Referidos `atribuido`, `en_espera` u `otorgado`.
+             */
+            referidos_activos: number;
+            /**
+             * Referidos Total
+             * @description Todos los referidos del negocio, sea cual sea su estado.
+             */
+            referidos_total: number;
+        };
         /** RegisterNumberRequest */
         RegisterNumberRequest: {
             /** Pin */
@@ -25176,6 +25625,8 @@ export interface components {
              * @default
              */
             business: string;
+            /** Codigo Referido */
+            codigo_referido?: string | null;
             /**
              * Escalation Triggers
              * @default []
@@ -35058,6 +35509,42 @@ export interface operations {
             };
         };
     };
+    create_lead_api_v1_admin_leads_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadManualIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadCreado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_lead_api_v1_admin_leads__lead_id__get: {
         parameters: {
             query?: never;
@@ -35887,6 +36374,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_leads_api_v1_admin_leads_import_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_leads_api_v1_admin_leads_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportacionLeadsOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -39352,6 +39875,146 @@ export interface operations {
             };
         };
     };
+    ver_programa_api_v1_admin_platform_referidos_programa_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosProgramaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_programa_api_v1_admin_platform_referidos_programa_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferidosProgramaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosProgramaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_programa_api_v1_admin_platform_referidos_programa_apagar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferidosInterruptorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosProgramaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    encender_programa_api_v1_admin_platform_referidos_programa_encender_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferidosInterruptorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosProgramaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_platform_tenants_api_v1_admin_platform_tenants_get: {
         parameters: {
             query?: {
@@ -40340,7 +41003,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -40429,7 +41092,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -44076,7 +44739,7 @@ export interface operations {
                     "application/json": components["schemas"]["MensajesGuardadosOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -44130,7 +44793,7 @@ export interface operations {
                     "application/json": components["schemas"]["GuardadoErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -44270,7 +44933,7 @@ export interface operations {
                     "application/json": components["schemas"]["GuardadoErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -44356,7 +45019,7 @@ export interface operations {
                     "application/json": components["schemas"]["GuardadoErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -49169,7 +49832,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -49282,7 +49945,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -49329,7 +49992,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -49376,7 +50039,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -49458,7 +50121,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -49605,7 +50268,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -49992,6 +50655,148 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    get_mi_codigo_api_v1_referidos_mi_codigo_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosMiCodigo"];
+                };
+            };
+            /** @description Solo el propietario. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_regenerar_api_v1_referidos_mi_codigo_regenerar_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Una por acción del usuario; se repite solo en los reintentos de esa misma acción. */
+                "Idempotency-Key": string;
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosMiCodigo"];
+                };
+            };
+            /** @description `idempotency_key_requerida` o `idempotency_key_invalida`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el propietario del negocio. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `idempotencia_no_disponible` o `codigo_no_disponible`: no se cambió nada; reintentar. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_mis_referidos_api_v1_referidos_mis_referidos_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                estado?: ("atribuido" | "en_espera" | "otorgado" | "anulado" | "rechazado") | null;
+                limit?: number;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosPagina"];
+                };
+            };
+            /** @description `cursor_invalido`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el propietario. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `estado_invalido` o `validation_error`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

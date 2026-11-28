@@ -15,6 +15,8 @@ export interface CuentaPanelProps {
   documentacionUrl?: string | null;
   /** Reportes de clientes (SPEC-54); sin él (bandera apagada) «Reportar un problema» no se muestra. */
   onReportar?: () => void;
+  /** Programa de referidos (SPEC-55): solo el owner; sin él «Referidos» no se muestra. */
+  onReferidos?: () => void;
   onAlternarTema(): void;
   onPerfil(): void;
   onCerrarSesion(): void;
@@ -22,7 +24,7 @@ export interface CuentaPanelProps {
 
 /**
  * Tarjeta de la cuenta fija al pie del cajón: avatar, nombre y correo. Al
- * tocarla despliega hacia arriba Perfil, Documentación, Reportar un problema, Tema oscuro y Cerrar sesión, como la
+ * tocarla despliega hacia arriba Perfil, Documentación, Referidos, Reportar un problema, Tema oscuro y Cerrar sesión, como la
  * `UserCard` del sidebar del panel web.
  */
 export function CuentaPanel({
@@ -33,6 +35,7 @@ export function CuentaPanel({
   tema,
   documentacionUrl,
   onReportar,
+  onReferidos,
   onAlternarTema,
   onPerfil,
   onCerrarSesion,
@@ -99,6 +102,19 @@ export function CuentaPanel({
               <Icono name="menu-book" size={20} color={c.text} />
               <Text style={[styles.itemTexto, { color: c.text }]}>Documentación</Text>
               <Icono name="open-in-new" size={16} color={c.textSoft} />
+            </Pressable>
+          ) : null}
+
+          {onReferidos ? (
+            <Pressable
+              testID="cajon-referidos"
+              accessibilityRole="button"
+              android_ripple={{ color: ripple.superficie }}
+              style={styles.submenuItem}
+              onPress={() => ejecutar(onReferidos)}
+            >
+              <Icono name="card-giftcard" size={20} color={c.text} />
+              <Text style={[styles.itemTexto, { color: c.text }]}>Referidos</Text>
             </Pressable>
           ) : null}
 

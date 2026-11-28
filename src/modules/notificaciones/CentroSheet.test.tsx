@@ -75,6 +75,27 @@ describe("CentroSheet (ADR-0167)", () => {
     expect(onAbrir).toHaveBeenCalledWith(expect.objectContaining({ id: "n2" }));
   });
 
+  it("pinta los avisos de referidos (SPEC-55) con su texto, sin romper si el tipo es nuevo", async () => {
+    const avisos = [
+      item({ id: "n3", event_key: "core.referido_calificado", title: "Tu referido ya calificó", body: "Un negocio que referiste hizo su primer pago. Tu regalo se libera en unos 15 días.", category: "cobros", severity: "success", target: { entity: "referido", id: "ref-1", section: null } }),
+      item({ id: "n4", event_key: "core.referido_otorgado", title: "Recibiste tu regalo por referir", body: "Acreditamos 7.000 créditos de regalo a tu negocio.", category: "cobros", severity: "success", target: { entity: "referido", id: "ref-1", section: null } }),
+      item({ id: "n5", event_key: "core.regalo_de_bienvenida", title: "Recibiste un regalo de bienvenida", body: "Tu negocio llegó recomendado y recibió 3.000 créditos de regalo.", category: "cobros", severity: "success", target: null }),
+      item({ id: "n6", event_key: "core.referido_anulado", title: "Un referido se anuló", body: "El regalo de ese referido no se entregará.", category: "categoria_nueva" as never, severity: "severidad_nueva" as never, target: { entity: "entidad_nueva", id: null, section: null } }),
+    ];
+    const onAbrir = jest.fn();
+    await render(
+      <CentroSheet visible onClose={jest.fn()} n={estado({ items: avisos, conocidas: new Set(avisos.map((a) => a.id)) })} onAbrirNotificacion={onAbrir} />,
+    );
+    for (const a of avisos) {
+      expect(screen.getByText(a.title)).toBeTruthy();
+      expect(screen.getByText(a.body as string)).toBeTruthy();
+    }
+    await fireEvent.press(screen.getByRole("button", { name: /^No leída\. Tu referido ya calificó\. Cobros\./ }));
+    expect(onAbrir).toHaveBeenCalledWith(expect.objectContaining({ id: "n3" }));
+    // Categoría y severidad desconocidas caen a «Sistema» / información, sin excepción.
+    expect(screen.getByRole("button", { name: /^No leída\. Un referido se anuló\. Sistema\./ })).toBeTruthy();
+  });
+
   it("sin notificaciones muestra un estado vacío con acción", async () => {
     await render(
       <CentroSheet visible onClose={jest.fn()} n={estado({ items: [], noLeidas: 0 })} onAbrirNotificacion={jest.fn()} />,

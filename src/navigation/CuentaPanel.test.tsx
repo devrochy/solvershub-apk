@@ -85,6 +85,23 @@ describe("CuentaPanel", () => {
     await waitFor(() => expect(queryByTestId("cajon-cuenta-submenu")).toBeNull());
   });
 
+  describe("Referidos (SPEC-55)", () => {
+    it("sin `onReferidos` (no es owner) no se muestra", async () => {
+      const { getByTestId, queryByTestId } = await renderCuenta();
+      await fireEvent.press(getByTestId("cajon-cuenta"));
+      expect(queryByTestId("cajon-referidos")).toBeNull();
+    });
+
+    it("con `onReferidos` abre la pantalla y pliega el submenú", async () => {
+      const onReferidos = jest.fn();
+      const { getByTestId, queryByTestId } = await renderCuenta({ onReferidos });
+      await fireEvent.press(getByTestId("cajon-cuenta"));
+      await fireEvent.press(getByTestId("cajon-referidos"));
+      expect(onReferidos).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(queryByTestId("cajon-cuenta-submenu")).toBeNull());
+    });
+  });
+
   describe("Reportar un problema (SPEC-54)", () => {
     it("sin `onReportar` (bandera apagada) no se muestra", async () => {
       const { getByTestId, queryByTestId } = await renderCuenta();

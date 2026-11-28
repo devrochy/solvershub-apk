@@ -7,6 +7,7 @@ import { URL_DOCUMENTACION } from "@shared/panel-urls";
 import { Drawer, Icono, ListItem, NavGroup, useKit } from "@shared/ui";
 import { SessionContext } from "../modules/cobranza/session/session-context";
 import { useCatalogoFeedback } from "../modules/feedback";
+import { puedeVerReferidos } from "../modules/referidos";
 import { CuentaPanel } from "./CuentaPanel";
 import { ALTO_WORDMARK, ANCHO_WORDMARK, LOGO_PANEL } from "./marca-panel";
 import { entradaContiene, gruposDeMenu, type EntradaVisible } from "./menu-panel";
@@ -28,9 +29,11 @@ function esActiva(entrada: EntradaVisible, activo: DestinoPanel | null): boolean
 export function CajonPanel({
   onAbrirPerfil,
   onAbrirReportar,
+  onAbrirReferidos,
 }: {
   onAbrirPerfil?: () => void;
   onAbrirReportar?: () => void;
+  onAbrirReferidos?: () => void;
 }) {
   const { c } = useKit();
   const { tema, alternarTema } = useTheme();
@@ -85,6 +88,11 @@ export function CajonPanel({
   const abrirReportar = () => {
     cerrar();
     onAbrirReportar?.();
+  };
+
+  const abrirReferidos = () => {
+    cerrar();
+    onAbrirReferidos?.();
   };
 
   const cerrarSesion = () => {
@@ -189,6 +197,7 @@ export function CajonPanel({
             onAlternarTema={alternarTema}
             onPerfil={abrirPerfil}
             onReportar={feedback.estado === "listo" && onAbrirReportar ? abrirReportar : undefined}
+            onReferidos={puedeVerReferidos(sesion) && onAbrirReferidos ? abrirReferidos : undefined}
             onCerrarSesion={cerrarSesion}
           />
         </View>
