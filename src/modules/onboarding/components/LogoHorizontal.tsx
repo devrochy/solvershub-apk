@@ -13,7 +13,7 @@ const LOGOS = {
   },
 } as const;
 
-/** Edición navideña (1 dic – 6 ene): suma el gorro, por eso el PNG es más alto (640 × 208). */
+/** Edición navideña (1 dic – 6 ene): suma el gorro y la guirnalda, por eso el PNG es más alto (640 × 255). */
 const LOGOS_NAVIDAD = {
   claro: {
     completo: require("../../../../assets/marca/navidad/horizontal-tema-claro.png"),
@@ -25,9 +25,9 @@ const LOGOS_NAVIDAD = {
   },
 } as const;
 
-/** Relación ancho/alto de los PNG: 640 × 163 el neutro, 640 × 208 el navideño. */
+/** Relación ancho/alto de los PNG: 640 × 163 el neutro, 640 × 255 el navideño. */
 const PROPORCION = 640 / 163;
-const PROPORCION_NAVIDAD = 640 / 208;
+const PROPORCION_NAVIDAD = 640 / 255;
 
 /**
  * Logo horizontal con ícono, en la variante del tema activo. Bajo 240 dp de ancho se usa la variante

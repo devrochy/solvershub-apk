@@ -19,7 +19,7 @@ export const LOGO_NAVIDAD_POR_TEMA: Record<Tema, ImageSourcePropType> = {
 };
 
 /** Relación alto/ancho del logo vertical de cada edición (el navideño suma el gorro arriba). */
-export const PROPORCION_LOGO = { neutro: 610 / 760, navidad: 705 / 760 } as const;
+export const PROPORCION_LOGO = { neutro: 610 / 760, navidad: 784 / 760 } as const;
 
 /**
  * Fuente del logo lista para pintar. En Android el asset local (`require`)
