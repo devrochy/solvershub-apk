@@ -28,6 +28,9 @@ import { MAX_EVIDENCIAS, evidenciasParaOffline, useEvidencias } from "../feature
 import {
   abrirNavegacion,
   coordenadaDeCliente,
+  etiquetaDePosicion,
+  ordenarPorRuta,
+  posicionEnRuta,
 } from "../features/navegacion/navegacion";
 import { useTrayectoria } from "../features/trayectoria/use-trayectoria";
 import { usePosicion } from "../features/trayectoria/use-posicion";
@@ -519,7 +522,7 @@ export function TrayectoDiarioScreen() {
       />
       <Breadcrumb seccion="Diario" />
       <FlatList
-        data={clientes}
+        data={ordenarPorRuta(clientes, trayectos)}
         keyExtractor={(cliente) => String(cliente.clienteId)}
         contentContainerStyle={styles.lista}
         refreshControl={
@@ -653,6 +656,7 @@ export function TrayectoDiarioScreen() {
         }
         renderItem={({ item }) => {
           const coords = coordenadaDeCliente(trayectos, item.clienteId);
+          const posicion = posicionEnRuta(trayectos, item.clienteId);
           return (
             <Pressable
               testID={`cliente-${item.clienteId}`}
@@ -702,7 +706,11 @@ export function TrayectoDiarioScreen() {
                     label={`Compromiso de pago hoy: $${item.compromisoValor}`}
                   />
                 ) : null}
-                {item.enTrayecto ? <Badge tone="info" icon="route" label="En trayecto" /> : null}
+                {posicion ? (
+                  <Badge testID={`parada-${item.clienteId}`} tone="info" icon="route" label={etiquetaDePosicion(posicion)} />
+                ) : item.enTrayecto ? (
+                  <Badge tone="info" icon="route" label="En trayecto" />
+                ) : null}
                 {coords ? (
                   <Button
                     testID={`llegar-${item.clienteId}`}

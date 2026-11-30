@@ -2,6 +2,9 @@ import { Linking } from "react-native";
 import {
   abrirNavegacion,
   coordenadaDeCliente,
+  etiquetaDePosicion,
+  ordenarPorRuta,
+  posicionEnRuta,
   enlaceGoogleMaps,
   enlaceGoogleMapsCartera,
   enlaceWaze,
@@ -80,5 +83,31 @@ describe("navegacion", () => {
   it("enlaceGoogleMapsCartera devuelve null si hay menos de 1 parada con coords", () => {
     expect(enlaceGoogleMapsCartera([])).toBeNull();
     expect(enlaceGoogleMapsCartera([{ latitud: undefined as never, longitud: 0 }])).toBeNull();
+  });
+});
+describe("posición en la ruta (HU-COB-04)", () => {
+  const dosTrayectos = {
+    ...(trayectos as object),
+    ordenClientes: [
+      [{ clienteId: "a", latitud: 1, longitud: 1 }, { clienteId: "b", latitud: 1, longitud: 2 }],
+      [{ clienteId: "c", latitud: 2, longitud: 2 }],
+    ],
+  } as never;
+
+  it("numera las paradas de corrido entre trayectos", () => {
+    expect(posicionEnRuta(dosTrayectos, "c")).toEqual({ parada: 3, trayecto: 2, totalTrayectos: 2 });
+    expect(posicionEnRuta(dosTrayectos, "zzz")).toBeNull();
+    expect(posicionEnRuta(null, "a")).toBeNull();
+  });
+
+  it("la etiqueta omite «de n» con un solo trayecto", () => {
+    expect(etiquetaDePosicion({ parada: 3, trayecto: 2, totalTrayectos: 2 })).toBe("Parada 3 · Trayecto 2 de 2");
+    expect(etiquetaDePosicion({ parada: 1, trayecto: 1, totalTrayectos: 1 })).toBe("Parada 1");
+  });
+
+  it("ordena la lista por el plan y deja al final lo que no está en él", () => {
+    const lista = [{ clienteId: "x" }, { clienteId: "c" }, { clienteId: "a" }, { clienteId: "b" }];
+    expect(ordenarPorRuta(lista, dosTrayectos).map((c) => c.clienteId)).toEqual(["a", "b", "c", "x"]);
+    expect(ordenarPorRuta(lista, null).map((c) => c.clienteId)).toEqual(["x", "c", "a", "b"]);
   });
 });
