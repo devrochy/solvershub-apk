@@ -9,6 +9,7 @@ import { OfflineContext, OfflineValue } from "../offline/offline-context";
 import { PantallaActivaProvider } from "../navigation/pantalla-activa-context";
 import { OverlaysActivos } from "../navigation/OverlaysActivos";
 import { TrayectosOverlayProvider } from "../navigation/trayectos-overlay-context";
+import type { GestorPermisoEstado } from "@shared/types/gestor";
 import type { FiltroClientes } from "@shared/domain/filtro-clientes";
 
 jest.mock("../screens/ClienteScreen", () => {
@@ -62,6 +63,7 @@ async function renderConCarteraActiva(
     tipoInteres: number;
     numCuotas: number;
     config: never;
+    permisos?: GestorPermisoEstado[];
   } | null = {
     carteraId: "6",
     carteraNombre: "Cartera Centro",
@@ -699,5 +701,46 @@ describe("ClientesScreen", () => {
     await waitFor(() =>
       expect(getByText("El teléfono de WhatsApp no es válido")).toBeTruthy(),
     );
+  });
+
+  describe("permiso actualizar_cliente (agent-core#705)", () => {
+    const cartera = (permisos?: GestorPermisoEstado[]) => ({
+      carteraId: "6",
+      carteraNombre: "Cartera Centro",
+      tipoInteres: 20,
+      numCuotas: 8,
+      config: {} as never,
+      permisos,
+    });
+
+    it("sin actualizar_cliente no ofrece crear clientes", async () => {
+      const { queryByTestId, getByText } = await renderConCarteraActiva(
+        { listarClientesDeCartera: jest.fn().mockResolvedValue([cliente]) },
+        cartera([{ permiso: "registrar_pago", habilitado: true }]),
+      );
+
+      await waitFor(() => expect(getByText("Juan Perez")).toBeTruthy());
+      expect(queryByTestId("btn-nuevo-cliente")).toBeNull();
+    });
+
+    it("con actualizar_cliente habilitado muestra el botón", async () => {
+      const { getByTestId } = await renderConCarteraActiva(
+        { listarClientesDeCartera: jest.fn().mockResolvedValue([cliente]) },
+        cartera([{ permiso: "actualizar_cliente", habilitado: true }]),
+      );
+
+      await waitFor(() => expect(getByTestId("btn-nuevo-cliente")).toBeTruthy());
+    });
+
+    it("con actualizar_cliente deshabilitado no ofrece crear ni en la lista vacía", async () => {
+      const { queryByTestId, queryByText, getByText } = await renderConCarteraActiva(
+        { listarClientesDeCartera: jest.fn().mockResolvedValue([]) },
+        cartera([{ permiso: "actualizar_cliente", habilitado: false }]),
+      );
+
+      await waitFor(() => expect(getByText("Esta cartera no tiene clientes.")).toBeTruthy());
+      expect(queryByTestId("btn-nuevo-cliente")).toBeNull();
+      expect(queryByText("Registrar cliente")).toBeNull();
+    });
   });
 });
