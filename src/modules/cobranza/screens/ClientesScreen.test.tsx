@@ -315,6 +315,7 @@ describe("ClientesScreen", () => {
           latitud: -17.79,
           longitud: -63.19,
           topeMaximoDeuda: 1500,
+          ubicacionFijada: true,
           tipoDocumento: "ci",
           numeroDocumento: "1234567",
         },
@@ -590,6 +591,44 @@ describe("ClientesScreen", () => {
     );
     expect(getByTestId("cliente-latitud").props.value).toBe("-17.4");
     expect(getByTestId("cliente-longitud").props.value).toBe("-66.1");
+  });
+
+  it("envía la dirección escrita; fijada solo si el gestor buscó o movió el pin (HU-COB-01)", async () => {
+    const Location = require("expo-location");
+    (Location.geocodeAsync as jest.Mock).mockResolvedValue([{ latitude: -17.4, longitude: -66.1 }]);
+    const crearCliente = jest.fn().mockResolvedValue({ id: "50" });
+    const { getByTestId } = await renderConCarteraActiva({
+      listarClientesDeCartera: jest.fn().mockResolvedValue([cliente]),
+      crearCliente,
+    });
+    const llenar = async () => {
+      await fireEvent.changeText(getByTestId("cliente-nombre"), "Ana");
+      await fireEvent.changeText(getByTestId("cliente-apellido"), "Ríos");
+      await fireEvent.changeText(getByTestId("cliente-telefono-numero"), "7000111");
+      await fireEvent.changeText(getByTestId("cliente-doc-numero"), "1234567");
+      await fireEvent.changeText(getByTestId("cliente-direccion"), "Av. Pando, Cochabamba");
+    };
+
+    // Dirección escrita sin buscar: el servidor la geocodifica (no se marca fijada).
+    await waitFor(() => expect(getByTestId("btn-nuevo-cliente")).toBeTruthy());
+    await fireEvent.press(getByTestId("btn-nuevo-cliente"));
+    await llenar();
+    await fireEvent.press(getByTestId("cliente-guardar"));
+    await waitFor(() => expect(crearCliente).toHaveBeenCalledTimes(1));
+    const sinBuscar = crearCliente.mock.calls[0][1];
+    expect(sinBuscar.direccionNegocio).toBe("Av. Pando, Cochabamba");
+    expect(sinBuscar.ubicacionFijada).toBeUndefined();
+
+    // Con búsqueda: el pin lo fijó el gestor y el servidor lo respeta.
+    await fireEvent.press(getByTestId("btn-nuevo-cliente"));
+    await llenar();
+    await fireEvent.press(getByTestId("cliente-buscar"));
+    await waitFor(() => expect(getByTestId("cliente-latitud").props.value).toBe("-17.4"));
+    await fireEvent.press(getByTestId("cliente-guardar"));
+    await waitFor(() => expect(crearCliente).toHaveBeenCalledTimes(2));
+    const buscada = crearCliente.mock.calls[1][1];
+    expect(buscada.direccionNegocio).toBe("Av. Pando, Cochabamba");
+    expect(buscada.ubicacionFijada).toBe(true);
   });
 
   it("ofrece cámara y librería para la foto del avatar en el nuevo cliente", async () => {

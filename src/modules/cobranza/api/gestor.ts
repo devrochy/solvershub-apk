@@ -48,6 +48,8 @@ export interface GestorApi {
       longitud?: number;
       latitudDomicilio?: number | null;
       longitudDomicilio?: number | null;
+      direccionNegocio?: string;
+      direccionDomicilio?: string;
     },
   ): Promise<ClienteGestorPublic>;
   registrarVisitaPago(
@@ -199,6 +201,8 @@ export function gestorApi(client: ApiClient): GestorApi {
         longitud?: number;
         latitudDomicilio?: number | null;
         longitudDomicilio?: number | null;
+        direccionNegocio?: string;
+        direccionDomicilio?: string;
       },
     ) =>
       client.request<ClienteGestorPublic>(
@@ -307,6 +311,12 @@ export function gestorApi(client: ApiClient): GestorApi {
       }
       if (input.topeMaximoDeuda !== undefined) {
         campos.topeMaximoDeuda = String(input.topeMaximoDeuda);
+      }
+      if (input.direccionNegocio) {
+        campos.direccionNegocio = input.direccionNegocio;
+      }
+      if (input.ubicacionFijada) {
+        campos.ubicacionManual = "1";
       }
       if (
         input.latitudDomicilio !== undefined &&
