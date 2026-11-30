@@ -18,6 +18,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { captureRef } from "react-native-view-shot";
 import { shareAsync } from "expo-sharing";
 import * as Location from "expo-location";
+import { avisoDeZona, capturarUbicacion } from "../features/visita/checkin";
 import { apiErrorStatus, esErrorDeRed } from "@core/api/client";
 import { Avatar } from "../components/Avatar";
 import { HeaderApp } from "../components/HeaderApp";
@@ -394,12 +395,18 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         cuotaId: tipoPago === "cuota" ? detalleCuota?.cuotaId : undefined,
         valor: monto,
         metodoPago,
+        ubicacion: await capturarUbicacion(),
       };
       try {
-        await api.registrarVisitaPago(carteraId, input);
+        const visita = await api.registrarVisitaPago(carteraId, input);
         setAccionCuota("ninguno");
         setValor("");
-        mensajeExito("Pago registrado.");
+        const avisoZona = avisoDeZona(visita);
+        if (avisoZona) {
+          mensajeAviso(avisoZona);
+        } else {
+          mensajeExito("Pago registrado.");
+        }
         // Confirmación del kit (HU-DS-10): sin animación con "reducir movimiento".
         // El háptico queda para la próxima release nativa (fingerprint de la OTA).
         setToastPago((previo) => ({ id: (previo?.id ?? 0) + 1, mensaje: "Pago registrado." }));
@@ -466,13 +473,19 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         motivoNoPago,
         fechaPrometida: fechaPrometida.trim() || undefined,
         valorPrometido: montoPrometido ?? undefined,
+        ubicacion: await capturarUbicacion(),
       };
       try {
-        await api.registrarVisitaNoPago(carteraId, input);
+        const visita = await api.registrarVisitaNoPago(carteraId, input);
         setAccionCuota("ninguno");
         setFechaPrometida("");
         setValorPrometido("");
-        mensajeExito("Visita registrada.");
+        const avisoZona = avisoDeZona(visita);
+        if (avisoZona) {
+          mensajeAviso(avisoZona);
+        } else {
+          mensajeExito("Visita registrada.");
+        }
         await recargarDetalleCuota();
         await recargarEstadoPrestamo();
       } catch (err) {

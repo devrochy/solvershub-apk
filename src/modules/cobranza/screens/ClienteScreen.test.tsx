@@ -284,6 +284,50 @@ describe("ClienteScreen — modales de pago/no pago (dentro de la modal de cuota
     );
   });
 
+  it("manda la posición del gestor con el pago y avisa si quedó fuera de zona (HU-COB-03)", async () => {
+    const Location = jest.requireMock("expo-location");
+    Location.requestForegroundPermissionsAsync.mockResolvedValue({ granted: true });
+    Location.getCurrentPositionAsync.mockResolvedValue({
+      coords: { latitude: 4.721, longitude: -74.072, accuracy: 12 },
+      timestamp: Date.UTC(2026, 10, 29, 15, 0, 0),
+    });
+    const registrarVisitaPago = jest
+      .fn()
+      .mockResolvedValue({ id: "1", zonaEstado: "fuera_de_zona", distanciaM: 1112 });
+    const { getByTestId, findByText } = await renderConApi(
+      {
+        registrarVisitaPago,
+        detalleCuota: jest.fn().mockResolvedValue(detalleCuotaFixture()),
+      },
+      offlineValor,
+      { prestamoAutoSeleccionado: true },
+    );
+
+    await waitFor(() => expect(getByTestId("cuota-1")).toBeTruthy());
+    await fireEvent.press(getByTestId("cuota-1"));
+    await waitFor(() => expect(getByTestId("accion-pago")).toBeTruthy());
+    await fireEvent.press(getByTestId("accion-pago"));
+    await fireEvent.press(getByTestId("tipo-abono"));
+    await fireEvent.changeText(getByTestId("pago-valor"), "100");
+    await fireEvent.press(getByTestId("guardar-pago-cuota"));
+
+    await waitFor(() =>
+      expect(registrarVisitaPago).toHaveBeenCalledWith(
+        "6",
+        expect.objectContaining({
+          ubicacion: {
+            lat: 4.721,
+            lng: -74.072,
+            precisionM: 12,
+            capturadoEn: "2026-11-29T15:00:00.000Z",
+          },
+        }),
+      ),
+    );
+    expect(await findByText(/estás lejos del cliente \(a 1112 m/)).toBeTruthy();
+    Location.requestForegroundPermissionsAsync.mockResolvedValue({ granted: false });
+  });
+
   it("no registra un abono mayor al saldo pendiente del préstamo", async () => {
     const registrarVisitaPago = jest.fn();
     const { getByTestId } = await renderConApi(

@@ -131,6 +131,8 @@ export interface VisitaPublic {
   motivoNoPago: string | null;
   valorPagado: number | null;
   metodoPago: string | null;
+  zonaEstado?: "en_zona" | "fuera_de_zona" | "sin_posicion" | "sin_referencia" | null;
+  distanciaM?: number | null;
 }
 
 export interface GastoEvidenciaPublic {
@@ -395,6 +397,14 @@ export interface EstadoCuentaPrestamoPublic {
   proximoVencimiento: string | null;
 }
 
+/** Posición del gestor al registrar una visita o un pago (HU-COB-03). */
+export interface UbicacionCheckin {
+  lat: number;
+  lng: number;
+  precisionM?: number;
+  capturadoEn?: string;
+}
+
 export interface RegistrarVisitaInput {
   prestamoId: string;
   clienteId: string;
@@ -406,6 +416,7 @@ export interface RegistrarVisitaInput {
   motivoNoPago?: string;
   fechaPrometida?: string;
   valorPrometido?: number;
+  ubicacion?: UbicacionCheckin;
 }
 
 export interface RegistrarGastoInput {
