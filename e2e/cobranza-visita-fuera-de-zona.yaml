@@ -1,0 +1,22 @@
+# Pago con la posición del gestor FUERA de la zona del cliente (HU-COB-07, D-84): se registra igual,
+# la app avisa al gestor y el propietario recibe la notificación «Visita fuera de zona».
+# Variables: las mismas que el flujo en zona; el gestor se simula a ~3 km del cliente.
+appId: com.solvershub.apk
+env:
+  GESTOR_LAT: "4.7380"
+  GESTOR_LNG: "-74.0721"
+---
+- setLocation:
+    latitude: ${GESTOR_LAT}
+    longitude: ${GESTOR_LNG}
+- runFlow: _cobranza-abrir-cliente.yaml
+- tapOn:
+    id: "accion-pago"
+- tapOn:
+    id: "pago-valor"
+- inputText: "100"
+- tapOn:
+    id: "guardar-pago-cuota"
+- extendedWaitUntil:
+    visible: ".*estás lejos del cliente.*"
+    timeout: 20000

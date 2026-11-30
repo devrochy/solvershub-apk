@@ -1,0 +1,25 @@
+# Pago con la posición del gestor DENTRO de la zona del cliente (HU-COB-07, D-84).
+# Variables: CLIENTE_LAT y CLIENTE_LNG = coordenadas del cliente más cercano del diario del gestor demo
+# (con los datos de prueba de HU-COB-02, el centro de la zona sembrada).
+# Requiere un emulador o un dispositivo que acepte `setLocation` de Maestro y permiso de ubicación concedido.
+appId: com.solvershub.apk
+env:
+  CLIENTE_LAT: "4.7110"
+  CLIENTE_LNG: "-74.0721"
+---
+- setLocation:
+    latitude: ${CLIENTE_LAT}
+    longitude: ${CLIENTE_LNG}
+- runFlow: _cobranza-abrir-cliente.yaml
+- tapOn:
+    id: "accion-pago"
+- tapOn:
+    id: "pago-valor"
+- inputText: "100"
+- tapOn:
+    id: "guardar-pago-cuota"
+# En zona no hay aviso: el toast es el de siempre.
+- extendedWaitUntil:
+    visible: "Pago registrado."
+    timeout: 20000
+- assertNotVisible: ".*estás lejos del cliente.*"
