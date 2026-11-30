@@ -92,3 +92,20 @@ El smoke asume el tenant demo sembrado (`seed_demo_login.py`):
 - Permisos del gestor (`PUT /collectors/{id}/permissions`) incluyendo
   `generar_reporte`, y config de cartera `generar_reportes_apk: true`
   (`PUT /portfolios/{id}/config`).
+
+## Visita con ubicación simulada (HU-COB-07)
+
+`cobranza-visita-en-zona.yaml` y `cobranza-visita-fuera-de-zona.yaml` registran un pago con la posición del
+gestor simulada con `setLocation` y comprueban el aviso que da la app (D-84: fuera de zona no bloquea el cobro).
+El sub-flujo `_cobranza-abrir-cliente.yaml` entra como `gestor@demo.test` y abre el cliente más cercano del diario.
+
+```bash
+maestro test e2e/cobranza-visita-en-zona.yaml -e CLIENTE_LAT=<lat> -e CLIENTE_LNG=<lng>
+maestro test e2e/cobranza-visita-fuera-de-zona.yaml -e GESTOR_LAT=<lat a ~3 km> -e GESTOR_LNG=<lng>
+```
+
+- `CLIENTE_LAT`/`CLIENTE_LNG` son las coordenadas del cliente más cercano del diario (con los datos de prueba, el
+  centro de la zona sembrada); el radio por defecto es de 150 m.
+- Necesitan un emulador, o un dispositivo que acepte `setLocation`, con el permiso de ubicación ya concedido.
+- **Sin correr todavía** contra el APK preview: se validaron los `testID` y los textos contra el código y los tests
+  de Jest, pero no hay pasada real en dispositivo.

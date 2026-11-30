@@ -1,0 +1,43 @@
+# Sub-flujo compartido (HU-COB-07): entra como gestor, elige el negocio y abre el cliente más cercano
+# del diario. Los flujos `cobranza-visita-*.yaml` lo llaman con `runFlow`.
+appId: com.solvershub.apk
+---
+- launchApp
+- tapOn:
+    id: "login-usuario"
+- inputText: "gestor@demo.test"
+- tapOn:
+    id: "login-password"
+- inputText: "demo12345"
+- tapOn:
+    id: "login-entrar"
+- extendedWaitUntil:
+    visible: "Elige tu negocio"
+    timeout: 30000
+- tapOn: "Cobranza Demo"
+- extendedWaitUntil:
+    visible: "Información de la cartera"
+    timeout: 30000
+- repeat:
+    times: 3
+    while:
+      notVisible: "Diario"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          id: "btn-menu"
+- tapOn: "Diario"
+- extendedWaitUntil:
+    visible:
+      id: "btn-liquidacion"
+    timeout: 15000
+- tapOn:
+    id: "generar-trayecto"
+    optional: true
+- tapOn:
+    id: "btn-cliente-cercano"
+- extendedWaitUntil:
+    visible:
+      id: "accion-pago"
+    timeout: 20000
