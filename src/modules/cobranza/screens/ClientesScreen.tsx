@@ -90,6 +90,10 @@ export function ClientesScreen({
   onFiltroChange,
 }: ClientesScreenProps = {}) {
   const { carteraActiva } = useCarteraActiva();
+  // Sin matriz (sesión previa a los permisos) se deja pasar; el servidor igual exige `actualizar_cliente`.
+  const puedeCrearCliente =
+    !carteraActiva?.permisos ||
+    carteraActiva.permisos.some((p) => p.permiso === "actualizar_cliente" && p.habilitado);
   const { api, logout } = useSession();
   const { abrir } = usePantallaActiva();
   const insets = useSafeAreaInsets();
@@ -548,11 +552,20 @@ export function ClientesScreen({
               action={{ label: "Limpiar búsqueda", onPress: () => setBusqueda("") }}
             />
           ) : (
-            <EmptyState
-              icon="people-outline"
-              title="Esta cartera no tiene clientes."
-              action={{ label: "Registrar cliente", onPress: () => void abrirNuevoCliente() }}
-            />
+            puedeCrearCliente ? (
+              <EmptyState
+                icon="people-outline"
+                title="Esta cartera no tiene clientes."
+                action={{ label: "Registrar cliente", onPress: () => void abrirNuevoCliente() }}
+              />
+            ) : (
+              <EmptyState
+                icon="people-outline"
+                title="Esta cartera no tiene clientes."
+                description="No tienes permiso para registrar clientes."
+                secondaryAction={{ label: "Actualizar", onPress: () => void refrescar() }}
+              />
+            )
           )
         }
         ListHeaderComponent={
@@ -618,18 +631,20 @@ export function ClientesScreen({
         )}
       />
 
-      <Pressable
-        testID="btn-nuevo-cliente"
-        accessibilityRole="button"
-        accessibilityLabel="Nuevo cliente"
-        style={[
-          styles.fab,
-          { backgroundColor: kit.relleno.primario, bottom: insets.bottom + shSpace[4], boxShadow: c.elev2 },
-        ]}
-        onPress={abrirNuevoCliente}
-      >
-        <MaterialIcons name="add" size={30} color={kit.relleno.sobrePrimario} />
-      </Pressable>
+      {puedeCrearCliente ? (
+        <Pressable
+          testID="btn-nuevo-cliente"
+          accessibilityRole="button"
+          accessibilityLabel="Nuevo cliente"
+          style={[
+            styles.fab,
+            { backgroundColor: kit.relleno.primario, bottom: insets.bottom + shSpace[4], boxShadow: c.elev2 },
+          ]}
+          onPress={abrirNuevoCliente}
+        >
+          <MaterialIcons name="add" size={30} color={kit.relleno.sobrePrimario} />
+        </Pressable>
+      ) : null}
 
       <ModalConFooter
         visible={nuevoAbierto}
