@@ -789,10 +789,19 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
     setUbicacionEnviando(true);
     setUbicacionMensaje(null);
     try {
+      const direccion = ubicacionDireccion.trim();
       const input =
         ubicacionCampo === "domicilio"
-          ? { latitudDomicilio: lat, longitudDomicilio: lng }
-          : { latitud: lat, longitud: lng };
+          ? {
+              latitudDomicilio: lat,
+              longitudDomicilio: lng,
+              ...(direccion ? { direccionDomicilio: direccion } : {}),
+            }
+          : {
+              latitud: lat,
+              longitud: lng,
+              ...(direccion ? { direccionNegocio: direccion } : {}),
+            };
       await api.actualizarCliente(carteraId, clienteId, input);
       setModal("ninguno");
       mensajeExito("Ubicación actualizada.");

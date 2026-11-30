@@ -217,6 +217,10 @@ export interface CrearClienteInput {
   topeMaximoDeuda?: number;
   latitudDomicilio?: number;
   longitudDomicilio?: number;
+  /** Dirección escrita: el servidor la geocodifica si el gestor no fijó el pin. */
+  direccionNegocio?: string;
+  /** El gestor buscó la dirección o movió el pin: el servidor respeta las coordenadas. */
+  ubicacionFijada?: boolean;
   tipoDocumento: TipoDocumento;
   numeroDocumento: string;
 }
@@ -232,6 +236,10 @@ export interface ClienteGestorPublic {
   longitud: number;
   latitudDomicilio: number | null;
   longitudDomicilio: number | null;
+  direccionNegocio?: string | null;
+  direccionDomicilio?: string | null;
+  /** sin_direccion | pendiente | ubicado | sin_ubicar | manual */
+  geoEstado?: string;
   topeMaximoDeuda: number | null;
   estatus: string;
   colorRiesgo: ColorRiesgo;

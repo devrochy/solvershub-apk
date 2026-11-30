@@ -298,6 +298,30 @@ describe("gestorApi", () => {
     });
   });
 
+  it("crearCliente manda la dirección y marca la ubicación como fijada (HU-COB-01)", async () => {
+    request.mockResolvedValue({ id: "50" });
+    await api.crearCliente(
+      "6",
+      {
+        nombre: "Ana",
+        apellido: "Ríos",
+        telefonoWhatsapp: "+5917000111",
+        latitud: -17.78,
+        longitud: -63.18,
+        direccionNegocio: "Av. Pando, Cochabamba",
+        ubicacionFijada: true,
+        tipoDocumento: "ci",
+        numeroDocumento: "1234567",
+      },
+      [],
+    );
+    const [, opts] = request.mock.calls[0] as [string, { body: Uint8Array }];
+    const texto = new TextDecoder().decode(opts.body);
+    expect(texto).toContain(`name="direccionNegocio"`);
+    expect(texto).toContain("Av. Pando, Cochabamba");
+    expect(texto).toContain(`name="ubicacionManual"`);
+  });
+
   it("crearCliente hace POST multipart con los datos y evidencias", async () => {
     request.mockResolvedValue({ id: "50" });
 

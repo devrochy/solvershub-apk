@@ -112,6 +112,8 @@ export function ClientesScreen({
   );
   const [tope, setTope] = useState("");
   const [direccion, setDireccion] = useState("");
+  /** El gestor fijó el pin del negocio (búsqueda o ajuste a mano): no se re-geocodifica en el servidor. */
+  const [ubicacionFijada, setUbicacionFijada] = useState(false);
   const [tipoDocumento, setTipoDocumento] = useState<TipoDocumento>("ci");
   const [numeroDocumento, setNumeroDocumento] = useState("");
   const [buscandoDireccion, setBuscandoDireccion] = useState(false);
@@ -136,8 +138,14 @@ export function ClientesScreen({
   const esDomicilio = ubicacionCampo === "domicilio";
   const latActual = esDomicilio ? latitudDomicilio : latitud;
   const lngActual = esDomicilio ? longitudDomicilio : longitud;
-  const setLatActual = esDomicilio ? setLatitudDomicilio : setLatitud;
-  const setLngActual = esDomicilio ? setLongitudDomicilio : setLongitud;
+  const setLatActual = (valor: string) => {
+    if (!esDomicilio) setUbicacionFijada(true);
+    (esDomicilio ? setLatitudDomicilio : setLatitud)(valor);
+  };
+  const setLngActual = (valor: string) => {
+    if (!esDomicilio) setUbicacionFijada(true);
+    (esDomicilio ? setLongitudDomicilio : setLongitud)(valor);
+  };
 
   const cargar = useCallback(async () => {
     if (!carteraActiva) {
@@ -213,6 +221,7 @@ export function ClientesScreen({
     evidenciasCliente.quitar("documento_reverso");
     setLatitud(String(COORD_DEFAULT.lat));
     setLongitud(String(COORD_DEFAULT.lng));
+    setUbicacionFijada(false);
     setNuevoAbierto(true);
     void ubicarGpsActual();
   }
@@ -346,6 +355,8 @@ export function ClientesScreen({
       ...(tieneDomicilio
         ? { latitudDomicilio: latD, longitudDomicilio: lngD }
         : {}),
+      ...(direccion.trim() ? { direccionNegocio: direccion.trim() } : {}),
+      ...(ubicacionFijada ? { ubicacionFijada: true } : {}),
       tipoDocumento,
       numeroDocumento: numeroDocumento.trim(),
     };
@@ -377,6 +388,7 @@ export function ClientesScreen({
       setLongitudDomicilio("");
       setUbicacionCampo("negocio");
       setDireccion("");
+      setUbicacionFijada(false);
       evidenciasCliente.quitar("foto_facial");
       evidenciasCliente.quitar("documento_frente");
       evidenciasCliente.quitar("documento_reverso");
