@@ -79,6 +79,7 @@ jest.mock("expo-location", () => ({
     coords: { latitude: -17.78, longitude: -63.18 },
   }),
   geocodeAsync: jest.fn().mockResolvedValue([]),
+  Accuracy: { Balanced: 3 },
 }));
 
 jest.mock("react-native-webview", () => {
