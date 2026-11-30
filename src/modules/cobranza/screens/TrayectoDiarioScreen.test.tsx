@@ -11,6 +11,7 @@ import { PantallaActivaProvider } from "../navigation/pantalla-activa-context";
 import * as useEvidenciasModule from "../features/gastos/use-evidencias";
 
 jest.mock("../features/navegacion/navegacion", () => ({
+  ...jest.requireActual("../features/navegacion/navegacion"),
   abrirNavegacion: jest.fn().mockResolvedValue(undefined),
   coordenadaDeCliente: jest.fn(),
 }));
@@ -331,6 +332,27 @@ describe("TrayectoDiarioScreen — cache del día", () => {
         prestamos: [],
       }),
     );
+  });
+});
+
+describe("TrayectoDiarioScreen — ruta por trayectos (HU-COB-04)", () => {
+  it("lista los clientes en el orden del plan y dice a qué parada y trayecto pertenece cada uno", async () => {
+    const cliente = (id: string, nombre: string) => ({ clienteId: id, nombre, enTrayecto: true, color: "blanco", visitaRegistrada: false, diasMora: 0, compromisoValor: null });
+    const parada = (id: string) => ({ clienteId: id, latitud: 4.6, longitud: -74.08 });
+    const trayectoDiario = {
+      // La API los entrega por nombre; el plan manda el orden.
+      clientes: [cliente("1", "Ana"), cliente("2", "Beto"), cliente("3", "Cami")],
+      trayectos: { id: "9", carteraId: "6", fecha: "2026-11-30", ordenClientes: [[parada("3")], [parada("1"), parada("2")]], waypoints: [], distanciaEstimadaKm: 4, tiempoEstimadoMin: 40, tipo: "planificada" },
+    };
+    const { getByTestId, getAllByText } = await renderConApi({
+      trayectoDiario: jest.fn().mockResolvedValue(trayectoDiario),
+    });
+
+    await waitFor(() => expect(getByTestId("parada-3")).toBeTruthy());
+    expect(getAllByText("Parada 1 · Trayecto 1 de 2")).toHaveLength(1);
+    expect(getByTestId("parada-3")).toHaveTextContent(/Parada 1 · Trayecto 1 de 2/);
+    expect(getByTestId("parada-1")).toHaveTextContent(/Parada 2 · Trayecto 2 de 2/);
+    expect(getByTestId("parada-2")).toHaveTextContent(/Parada 3 · Trayecto 2 de 2/);
   });
 });
 

@@ -32,6 +32,50 @@ export function coordenadaDeCliente(
   return null;
 }
 
+export interface PosicionEnRuta {
+  /** Número de parada en el recorrido completo (1, 2, 3…). */
+  parada: number;
+  /** Trayecto al que pertenece (1 = primero). */
+  trayecto: number;
+  totalTrayectos: number;
+}
+
+/** Dónde cae el cliente en la ruta del día (HU-COB-04); null si no está en el plan. */
+export function posicionEnRuta(
+  trayectos: TrayectoPublic | null,
+  clienteId: string,
+): PosicionEnRuta | null {
+  if (!trayectos) {
+    return null;
+  }
+  let parada = 0;
+  for (let t = 0; t < trayectos.ordenClientes.length; t++) {
+    for (const p of trayectos.ordenClientes[t] ?? []) {
+      parada += 1;
+      if (p.clienteId === clienteId) {
+        return { parada, trayecto: t + 1, totalTrayectos: trayectos.ordenClientes.length };
+      }
+    }
+  }
+  return null;
+}
+
+/** Clientes en el orden del plan; los que no están en él quedan al final, en su orden original. */
+export function ordenarPorRuta<T extends { clienteId: string }>(
+  clientes: T[],
+  trayectos: TrayectoPublic | null,
+): T[] {
+  const posicion = (c: T) => posicionEnRuta(trayectos, c.clienteId)?.parada ?? Number.POSITIVE_INFINITY;
+  return [...clientes].sort((a, b) => posicion(a) - posicion(b));
+}
+
+/** «Parada 3 · Trayecto 1 de 2» (sin «de n» si hay un solo trayecto). */
+export function etiquetaDePosicion(pos: PosicionEnRuta): string {
+  return pos.totalTrayectos > 1
+    ? `Parada ${pos.parada} · Trayecto ${pos.trayecto} de ${pos.totalTrayectos}`
+    : `Parada ${pos.parada}`;
+}
+
 /** Enlace universal de Google Maps a una dirección (sin origen: desde la ubicación actual). */
 export function enlaceGoogleMaps(latitud: number, longitud: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${latitud},${longitud}`;
