@@ -14,6 +14,8 @@ export const GESTOR_PERMISOS = [
   "ver_cartera",
   "generar_reporte",
   "actualizar_cartera",
+  "editar_cuota",
+  "eliminar_cuota",
 ] as const;
 
 export type GestorPermisoNombre = (typeof GESTOR_PERMISOS)[number];
