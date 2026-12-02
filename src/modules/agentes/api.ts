@@ -1,4 +1,4 @@
-import { AdminApiError, type ClienteAdmin } from "@core/api/admin";
+import type { ClienteAdmin } from "@core/api/admin";
 import type { components } from "@core/api/schema";
 
 export type VistaDeAgentes = components["schemas"]["AgentsOverview"];
@@ -45,6 +45,35 @@ export async function cargarCuentasDePago(api: ClienteAdmin): Promise<CuentaDePa
   return api.get<CuentaDePago[]>("/pack/payments/accounts");
 }
 
+// Tipos de pago del negocio (ADR-0220): lo que los agentes pueden ofrecer.
+export type TipoDePago = components["schemas"]["TipoDePagoOut"];
+export type TiposDePago = components["schemas"]["TiposDePagoOut"];
+export type SeleccionDePagos = components["schemas"]["SeleccionOut"];
+
+export async function cargarTiposDePago(api: ClienteAdmin): Promise<TiposDePago> {
+  return api.get<TiposDePago>("/pack/payments/types");
+}
+
+export async function crearTipoDePago(
+  api: ClienteAdmin,
+  cuerpo: { kind: TipoDePago["kind"]; nombre: string; config: Record<string, unknown> },
+): Promise<TipoDePago> {
+  return api.post<TipoDePago>("/pack/payments/types", cuerpo);
+}
+
+export async function editarTipoDePago(api: ClienteAdmin, id: string, config: Record<string, unknown>): Promise<TipoDePago> {
+  return api.patch<TipoDePago>(`/pack/payments/types/${id}`, { config });
+}
+
+/** Lo que ofrece el agente: su selección propia o, si no la tiene, el valor por defecto del negocio. */
+export async function cargarSeleccionDePagos(api: ClienteAdmin, agentId: string): Promise<SeleccionDePagos> {
+  return api.get<SeleccionDePagos>(`/pack/commerce/agents/${agentId}/payment-types`);
+}
+
+export async function guardarSeleccionDePagos(api: ClienteAdmin, agentId: string, typeIds: string[]): Promise<SeleccionDePagos> {
+  return api.put<SeleccionDePagos>(`/pack/commerce/agents/${agentId}/payment-types`, { type_ids: typeIds });
+}
+
 export async function cargarAgentes(api: ClienteAdmin): Promise<VistaDeAgentes> {
   return api.get<VistaDeAgentes>("/admin/agents/overview");
 }
@@ -83,9 +112,6 @@ export async function publicarAgente(
 export type Superpoder = components["schemas"]["Superpower"];
 export type BorradorDelAgente = components["schemas"]["AgentDraft"];
 export type DetalleDeAgente = components["schemas"]["AgentDetail"];
-export type FormasDePago = components["schemas"]["FormasDePagoOut"];
-export type FormasDePagoIn = components["schemas"]["FormasDePagoIn"];
-export type CuentaDeTransferencia = components["schemas"]["CuentaDeTransferencia"];
 
 /** El agente con su borrador (para retomar Nuevo agente: si sigue sin publicar, su tipo y su nombre). */
 export async function cargarAgente(api: ClienteAdmin, agentId: string): Promise<DetalleDeAgente> {
@@ -121,30 +147,6 @@ export async function guardarBorrador(
   lockVersion: number,
 ): Promise<BorradorDelAgente> {
   return api.put<BorradorDelAgente>(`/admin/agents/${agentId}/draft`, { content, lock_version: lockVersion });
-}
-
-/** Formas de pago del agente de Ventas («Al cobrar»); `null` si el agente no tiene Comercio (404). */
-export async function cargarFormasDePago(api: ClienteAdmin, agentId: string): Promise<FormasDePago | null> {
-  try {
-    return await api.get<FormasDePago>(`/pack/commerce/agents/${agentId}/payment-forms`);
-  } catch (e) {
-    if (e instanceof AdminApiError && e.status === 404) return null;
-    throw e;
-  }
-}
-
-export async function guardarFormasDePago(api: ClienteAdmin, agentId: string, formas: FormasDePagoIn): Promise<FormasDePago> {
-  return api.put<FormasDePago>(`/pack/commerce/agents/${agentId}/payment-forms`, formas);
-}
-
-/** Agrega o configura una habilidad del agente (Pagos en línea con su cuenta Wompi: `config.cuenta_id`). */
-export async function guardarHabilidad(
-  api: ClienteAdmin,
-  agentId: string,
-  packId: string,
-  cuerpo: { installed: boolean; config?: Record<string, unknown> | null },
-): Promise<HabilidadDeAgente> {
-  return api.put<HabilidadDeAgente>(`/admin/agents/${agentId}/skills/${packId}`, cuerpo);
 }
 
 /** Cambia el nombre (o la descripción) del agente. */
