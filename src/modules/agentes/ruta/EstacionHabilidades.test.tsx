@@ -19,15 +19,16 @@ const poder = (id: string, title: string) => ({
   skill: "pack_commerce",
   version: "1.4.0",
 });
-const FORMAS = {
-  agent_id: "a-1",
-  configurada: false,
-  pago_en_linea_disponible: false,
-  transfer_proof_required: true,
-  transfer_ocr_enabled: false,
-  transfer_accounts: [],
-  forms: [{ method: "transferencia", enabled: false, instructions: "", estado: "apagada", falta: "", label: "", superpoder: null }],
+const TIPOS = {
+  items: [
+    { id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {} },
+    { id: "l1", kind: "pago_en_linea", nombre: "Wompi A", enabled: true, is_default: true, position: 1, instructions: "", config: { cuenta_id: "c1" } },
+    { id: "l2", kind: "pago_en_linea", nombre: "Wompi B", enabled: true, is_default: false, position: 2, instructions: "", config: { cuenta_id: "c2" } },
+  ],
+  kinds: [],
+  uso: { usados: 2, limite: 4 },
 };
+const SELECCION = { personalizada: false, items: [TIPOS.items[0], TIPOS.items[1]] };
 
 function preparar() {
   mockGet.mockImplementation((path: string) => {
@@ -36,13 +37,15 @@ function preparar() {
     if (path === "/admin/agents/a-1/draft")
       return Promise.resolve({ content: { procedures: [{ id: "pc.pedido", version: "^1.0" }] }, lock_version: 7 });
     if (path === "/admin/agent-models") return Promise.resolve({ min_phrases: 3 });
-    if (path === "/pack/commerce/agents/a-1/payment-forms") return Promise.resolve(FORMAS);
-    if (path === "/admin/agents/a-1/skills") return Promise.resolve({ items: [], has_more: false });
-    if (path === "/pack/payments/accounts") return Promise.resolve([]);
+    if (path === "/pack/payments/types") return Promise.resolve(TIPOS);
+    if (path === "/pack/commerce/agents/a-1/payment-types") return Promise.resolve(SELECCION);
     return Promise.reject(new Error(path));
   });
   mockPut.mockImplementation((path: string, body: { content?: unknown }) =>
-    Promise.resolve(path.endsWith("/draft") ? { content: body.content, lock_version: 8 } : FORMAS),
+    Promise.resolve(path.endsWith("/draft") ? { content: body.content, lock_version: 8 } : SELECCION),
+  );
+  cliente.post.mockImplementation((_path: string, body: { nombre: string; kind: string; config: unknown }) =>
+    Promise.resolve({ id: "nuevo", enabled: true, is_default: false, position: 9, instructions: "", ...body }),
   );
 }
 
@@ -90,11 +93,12 @@ describe("EstacionHabilidades (HU-APP-23)", () => {
     expect(api.queryByText("Usar lo recomendado")).toBeNull();
   });
 
-  it("guarda el borrador con `procedures` y la cuenta de «Al cobrar»", async () => {
+  it("guarda el borrador, crea la transferencia como tipo de pago y cambia el pago en línea del agente", async () => {
     const { api, guardar } = await montar();
     await fireEvent.press(api.getByTestId("habilidad-pc.cotizar"));
     await fireEvent.changeText(api.getByTestId("habilidades-entidad"), "Nequi");
     await fireEvent.changeText(api.getByTestId("habilidades-numero"), "3001234567");
+    await fireEvent.press(api.getByText("Wompi B"));
     await act(async () => {
       await expect(guardar()).resolves.toBe(true);
     });
@@ -102,13 +106,12 @@ describe("EstacionHabilidades (HU-APP-23)", () => {
       content: { procedures: [{ id: "pc.pedido", version: "^1.0" }, { id: "pc.cotizar", version: "^1.0" }] },
       lock_version: 7,
     });
-    expect(mockPut).toHaveBeenCalledWith(
-      "/pack/commerce/agents/a-1/payment-forms",
-      expect.objectContaining({
-        transfer_accounts: [expect.objectContaining({ entity: "Nequi", accountNumber: "3001234567" })],
-        forms: [{ method: "transferencia", enabled: true, instructions: "" }],
-      }),
-    );
+    expect(cliente.post).toHaveBeenCalledWith("/pack/payments/types", {
+      kind: "transferencia",
+      nombre: "Nequi",
+      config: { entity: "Nequi", accountNumber: "3001234567", proof_required: true, ocr_enabled: true },
+    });
+    expect(mockPut).toHaveBeenCalledWith("/pack/commerce/agents/a-1/payment-types", { type_ids: ["ce", "l2"] });
   });
 
   it("sin superpoderes encendidos no deja seguir ni escribe", async () => {

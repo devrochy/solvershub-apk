@@ -1,4 +1,4 @@
-import type { CuentaDeTransferencia, FormasDePago, FormasDePagoIn, Superpoder } from "../api";
+import type { Superpoder, TipoDePago } from "../api";
 
 /**
  * Estación 2 de la ruta, «Habilidades» (HU-APP-23, tableros `rb2`/`rn2`): qué superpoderes tiene encendidos el
@@ -140,9 +140,10 @@ export function resumenDeHabilidades(estado: EstadoDeHabilidades, catalogo: read
 /** La cuenta de transferencia que se edita en la ruta: entidad y número (lo demás, en el panel web). */
 export type CuentaDeLaRuta = { entidad: string; numero: string };
 
-export function cuentaDeLaRuta(formas: FormasDePago | null): CuentaDeLaRuta {
-  const primera = formas?.transfer_accounts[0];
-  return { entidad: primera?.entity ?? "", numero: primera?.accountNumber ?? "" };
+export function cuentaDeLaRuta(tipos: TipoDePago[] | null): CuentaDeLaRuta {
+  const primera = (tipos ?? []).find((t) => t.kind === "transferencia");
+  const c = (primera?.config ?? {}) as Record<string, unknown>;
+  return { entidad: typeof c.entity === "string" ? c.entity : "", numero: typeof c.accountNumber === "string" ? c.accountNumber : "" };
 }
 
 /** Qué impide guardar «Al cobrar», o `null`. Una cuenta a medias se marca; sin cuenta se guarda igual. */
@@ -153,38 +154,39 @@ export function errorDeLaCuenta(cuenta: CuentaDeLaRuta): string | null {
   return null;
 }
 
+/** Si la cuenta en pantalla es la misma que ya está guardada. */
+export function mismaCuenta(tipos: TipoDePago[] | null, cuenta: CuentaDeLaRuta): boolean {
+  const guardada = cuentaDeLaRuta(tipos);
+  return guardada.entidad.trim() === cuenta.entidad.trim() && guardada.numero.trim() === cuenta.numero.trim();
+}
+
 /**
- * El cuerpo de `PUT …/payment-forms` con la cuenta de la ruta: reemplaza la primera cuenta (o la agrega), conserva
- * las demás, y enciende transferencia si hay cuenta. Las otras formas quedan como estaban.
+ * Lo que hay que escribir para que la cuenta de la ruta quede como tipo de pago de transferencia: editar el primero
+ * (conserva titular, comprobante y OCR) o crear uno nuevo. Sin entidad no se hace nada: la ruta no borra tipos.
  */
-export function formasConCuenta(formas: FormasDePago, cuenta: CuentaDeLaRuta): FormasDePagoIn {
-  const entidad = cuenta.entidad.trim();
-  const numero = cuenta.numero.trim();
-  const [primera, ...resto] = formas.transfer_accounts;
-  const nueva: CuentaDeTransferencia | null = entidad
-    ? {
-        entity: entidad,
-        accountNumber: numero,
-        accountType: primera?.accountType ?? "",
-        holderName: primera?.holderName ?? "",
-        holderDocument: primera?.holderDocument ?? "",
-      }
-    : null;
-  const cuentas = nueva ? [nueva, ...resto] : resto;
+export type CambioDeCuenta =
+  | { accion: "crear"; cuerpo: { kind: "transferencia"; nombre: string; config: Record<string, unknown> } }
+  | { accion: "editar"; id: string; config: Record<string, unknown> };
+
+export function cambioDeCuenta(tipos: TipoDePago[] | null, cuenta: CuentaDeLaRuta): CambioDeCuenta | null {
+  const entity = cuenta.entidad.trim();
+  const accountNumber = cuenta.numero.trim();
+  if (!entity || !accountNumber || mismaCuenta(tipos, cuenta)) return null;
+  const primera = (tipos ?? []).find((t) => t.kind === "transferencia");
+  if (primera) return { accion: "editar", id: primera.id, config: { ...primera.config, entity, accountNumber } };
   return {
-    forms: formas.forms.map((f) => ({
-      method: f.method,
-      instructions: f.instructions,
-      enabled: f.method === "transferencia" && nueva ? true : f.enabled,
-    })),
-    transfer_accounts: cuentas,
-    transfer_proof_required: formas.transfer_proof_required,
-    transfer_ocr_enabled: formas.transfer_ocr_enabled,
+    accion: "crear",
+    cuerpo: { kind: "transferencia", nombre: entity, config: { entity, accountNumber, proof_required: true, ocr_enabled: true } },
   };
 }
 
-/** Si la cuenta en pantalla es la misma que ya está guardada. */
-export function mismaCuenta(formas: FormasDePago | null, cuenta: CuentaDeLaRuta): boolean {
-  const guardada = cuentaDeLaRuta(formas);
-  return guardada.entidad.trim() === cuenta.entidad.trim() && guardada.numero.trim() === cuenta.numero.trim();
+/** Los pagos en línea que el agente puede elegir: los encendidos del negocio. */
+export function pagosEnLinea(tipos: TipoDePago[] | null): TipoDePago[] {
+  return (tipos ?? []).filter((t) => t.kind === "pago_en_linea" && t.enabled);
+}
+
+/** La selección del agente con otro pago en línea: un agente cobra con una sola cuenta. */
+export function seleccionConLinea(ids: string[], tipos: TipoDePago[], elegido: string): string[] {
+  const sinLinea = ids.filter((id) => tipos.find((t) => t.id === id)?.kind !== "pago_en_linea");
+  return [...sinLinea, elegido];
 }

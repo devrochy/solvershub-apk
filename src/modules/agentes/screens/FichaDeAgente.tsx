@@ -5,19 +5,17 @@ import { shSpace, shType } from "@core/theme/tokens";
 import { Badge, Button, Card, ListItem, PageHeader, useKit } from "@shared/ui";
 import {
   cargarAcciones,
-  cargarCuentasDePago,
+  cargarSeleccionDePagos,
   cargarHabilidades,
   type AccionDeAgente,
-  type CuentaDePago,
+  type SeleccionDePagos,
   type HabilidadDeAgente,
 } from "../api";
 import {
-  PAGOS,
+  cobra,
   estadoDeAccion,
   agruparAcciones,
-  cuentaDelAgente,
   estadoDeHabilidad,
-  etiquetaDeCuenta,
   nombreDeAccion,
   textoDeHabilidad,
   type EstadoDeHabilidad,
@@ -26,7 +24,8 @@ import {
 type Datos = {
   habilidades: HabilidadDeAgente[];
   acciones: AccionDeAgente[];
-  cuentas: CuentaDePago[] | null;
+  /** Con qué formas de pago cobra; `null` si no se pudieron leer (otro permiso). */
+  pagos: SeleccionDePagos | null;
 };
 
 const ESTADO: Record<EstadoDeHabilidad, { texto: string; tono: "success" | "warning" | null }> = {
@@ -60,13 +59,13 @@ export function FichaDeAgente({
 
   useEffect(() => {
     let vivo = true;
-    // Las cuentas piden otro permiso: si no llegan, la ficha se muestra igual, sin el nombre de la cuenta.
+    // Las formas de pago piden otro permiso: si no llegan, la ficha se muestra igual, sin esa sección.
     Promise.all([
       cargarHabilidades(api, agentId),
       cargarAcciones(api, agentId),
-      cargarCuentasDePago(api).catch(() => null),
+      cargarSeleccionDePagos(api, agentId).catch(() => null),
     ])
-      .then(([habilidades, acciones, cuentas]) => vivo && setDatos({ habilidades, acciones, cuentas }))
+      .then(([habilidades, acciones, pagos]) => vivo && setDatos({ habilidades, acciones, pagos }))
       .catch(() => vivo && setError("No pudimos cargar este agente. Revisa tu conexión e inténtalo de nuevo."));
     return () => {
       vivo = false;
@@ -126,13 +125,21 @@ export function FichaDeAgente({
                 )}
               </View>
               {descripcion ? <Text style={[shType.dense, { color: c.textMuted }]}>{descripcion}</Text> : null}
-              {h.pack_id === PAGOS && h.installed ? (
-                <Text style={[shType.dense, { color: c.text }]}>{textoDeCuenta(h, datos.cuentas)}</Text>
-              ) : null}
             </Card>
           );
         })
       )}
+
+      {datos.pagos && cobra(datos.acciones) ? (
+        <View style={styles.grupo} testID="formas-de-pago">
+          <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
+            Formas de pago
+          </Text>
+          {datos.pagos.items.map((t) => (
+            <ListItem key={t.id} title={t.nombre} subtitle={SUBTITULO_DE_PAGO[t.kind]} />
+          ))}
+        </View>
+      ) : null}
 
       <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
         Acciones
@@ -166,18 +173,17 @@ export function FichaDeAgente({
       )}
 
       <Text style={[shType.caption, { color: c.textMuted }]}>
-        Para cambiar las habilidades o las acciones de este agente, entra al panel web.
+        Para cambiar las habilidades, las formas de pago o las acciones de este agente, entra al panel web.
       </Text>
     </ScrollView>
   );
 }
 
-function textoDeCuenta(h: HabilidadDeAgente, cuentas: CuentaDePago[] | null): string {
-  if (!h.config?.["cuenta_id"]) return "Todavía no tiene una cuenta Wompi elegida.";
-  if (!cuentas) return "Cobra con una cuenta Wompi del negocio.";
-  const cuenta = cuentaDelAgente(h, cuentas);
-  return cuenta ? `Cobra con: ${etiquetaDeCuenta(cuenta)}` : "La cuenta Wompi elegida ya no existe.";
-}
+const SUBTITULO_DE_PAGO = {
+  contra_entrega: "Contra entrega",
+  transferencia: "Pago con transferencia",
+  pago_en_linea: "Pago en línea",
+} as const;
 
 const styles = StyleSheet.create({
   contenido: { padding: shSpace["4"], gap: shSpace["3"] },

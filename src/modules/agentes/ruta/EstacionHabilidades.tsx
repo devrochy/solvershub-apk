@@ -9,31 +9,30 @@ import type { PropsDeEstacionDelAgente } from "@shared/ruta/estacion-del-agente"
 import { BarraRecomendado, Button, Elegible, Field, Icono, RadioGroup, TextField, useKit } from "@shared/ui";
 import {
   cargarBorrador,
-  cargarCuentasDePago,
-  cargarFormasDePago,
-  cargarHabilidades,
+  cargarSeleccionDePagos,
+  cargarTiposDePago,
+  crearTipoDePago,
+  editarTipoDePago,
+  guardarSeleccionDePagos,
   cargarMinimoDeFrases,
   cargarSuperpoderes,
   guardarBorrador,
-  guardarFormasDePago,
-  guardarHabilidad,
-  type CuentaDePago,
-  type FormasDePago,
+  type TipoDePago,
   type Superpoder,
 } from "../api";
-import { PAGOS } from "../habilidades";
 import {
   agruparPorDominio,
   conFrase,
   contenidoConHabilidades,
+  cambioDeCuenta,
   cuentaDeLaRuta,
+  pagosEnLinea,
+  seleccionConLinea,
   errorDeHabilidades,
   errorDeLaCuenta,
   estadoDesdeBorrador,
-  formasConCuenta,
   frasesDistintas,
   habilidadesRecomendadas,
-  mismaCuenta,
   resumenDeHabilidades,
   textoDeRecomendadoDelGrupo,
   type CuentaDeLaRuta,
@@ -52,9 +51,14 @@ type Cargado = {
   contenido: Record<string, unknown>;
   lock: number;
   minFrases: number;
-  formas: FormasDePago | null;
-  cuentasWompi: CuentaDePago[];
-  cuentaWompi: string | null;
+  /** Tipos de pago del negocio; `null` = no es Ventas o no se pudieron leer (no se muestra «Al cobrar»). */
+  tipos: TipoDePago[] | null;
+  /** Lo que ofrece el agente hoy (ids). */
+  seleccion: string[];
+  /** El agente tiene selección propia (si no, usa el valor por defecto del negocio). */
+  personalizada: boolean;
+  /** El pago en línea que ofrece el agente hoy. */
+  lineaElegida: string | null;
 };
 
 /**
@@ -81,20 +85,21 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
     let vivo = true;
     (async () => {
       try {
-        const [catalogo, borrador, minFrases, formas, habilidades, cuentasWompi] = await Promise.all([
+        const [catalogo, borrador, minFrases, tipos, seleccionDelAgente] = await Promise.all([
           cargarSuperpoderes(api, agenteId),
           cargarBorrador(api, agenteId),
           cargarMinimoDeFrases(api).catch(() => 3),
-          tipo === "ventas" ? cargarFormasDePago(api, agenteId).catch(() => null) : Promise.resolve(null),
-          tipo === "ventas" ? cargarHabilidades(api, agenteId).catch(() => []) : Promise.resolve([]),
-          tipo === "ventas" ? cargarCuentasDePago(api).catch(() => []) : Promise.resolve([]),
+          tipo === "ventas" ? cargarTiposDePago(api).catch(() => null) : Promise.resolve(null),
+          tipo === "ventas" ? cargarSeleccionDePagos(api, agenteId).catch(() => null) : Promise.resolve(null),
         ]);
         if (!vivo) return;
-        const pagos = habilidades.find((h) => h.pack_id === PAGOS);
-        const elegida = typeof pagos?.config?.["cuenta_id"] === "string" ? (pagos.config["cuenta_id"] as string) : null;
-        setDatos({ catalogo, contenido: borrador.content, lock: borrador.lock_version, minFrases, formas, cuentasWompi, cuentaWompi: elegida });
+        const items = tipos?.items ?? null;
+        const seleccion = (seleccionDelAgente?.items ?? []).map((t) => t.id);
+        const elegida = seleccionDelAgente?.items.find((t) => t.kind === "pago_en_linea")?.id ?? null;
+        // Sin lectura de la selección no hay con qué guardar: «Al cobrar» no se ofrece.
+        setDatos({ catalogo, contenido: borrador.content, lock: borrador.lock_version, minFrases, tipos: seleccionDelAgente ? items : null, seleccion, personalizada: seleccionDelAgente?.personalizada ?? false, lineaElegida: elegida });
         setEstado(estadoDesdeBorrador(borrador.content));
-        setCuenta(cuentaDeLaRuta(formas));
+        setCuenta(cuentaDeLaRuta(items));
         setCuentaWompi(elegida);
       } catch {
         if (vivo) setErrorDeCarga("No pudimos cargar sus habilidades. Revisa tu conexión e inténtalo de nuevo.");
@@ -123,7 +128,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
       setError("Espera a que carguen sus habilidades.");
       return false;
     }
-    const problema = errorDeHabilidades(e, d.catalogo, d.minFrases) ?? (d.formas ? errorDeLaCuenta(cu) : null);
+    const problema = errorDeHabilidades(e, d.catalogo, d.minFrases) ?? (d.tipos ? errorDeLaCuenta(cu) : null);
     if (problema) {
       setError(problema);
       return false;
@@ -138,14 +143,25 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
         lock = guardado.lock_version;
         contenido = guardado.content;
       }
-      let formas = d.formas;
-      if (d.formas && !mismaCuenta(d.formas, cu)) {
-        formas = await guardarFormasDePago(api, agenteId, formasConCuenta(d.formas, cu));
+      let tipos = d.tipos;
+      let seleccion = d.seleccion;
+      const cambio = d.tipos ? cambioDeCuenta(d.tipos, cu) : null;
+      if (d.tipos && cambio) {
+        const escrito = cambio.accion === "crear" ? await crearTipoDePago(api, cambio.cuerpo) : await editarTipoDePago(api, cambio.id, cambio.config);
+        tipos = cambio.accion === "crear" ? [...d.tipos, escrito] : d.tipos.map((t) => (t.id === escrito.id ? escrito : t));
+        // Sin selección propia el servidor ya incluye lo encendido que no es en línea; con ella, el tipo nuevo hay que sumarlo.
+        if (cambio.accion === "crear" && d.personalizada) {
+          seleccion = [...seleccion, escrito.id];
+          await guardarSeleccionDePagos(api, agenteId, seleccion);
+        }
       }
-      if (wompi && wompi !== d.cuentaWompi) {
-        await guardarHabilidad(api, agenteId, PAGOS, { installed: true, config: { cuenta_id: wompi } });
+      let lineaElegida = d.lineaElegida;
+      if (d.tipos && wompi && wompi !== d.lineaElegida) {
+        seleccion = seleccionConLinea(d.seleccion, d.tipos, wompi);
+        await guardarSeleccionDePagos(api, agenteId, seleccion);
+        lineaElegida = wompi;
       }
-      setDatos({ ...d, contenido, lock, formas, cuentaWompi: wompi });
+      setDatos({ ...d, contenido, lock, tipos, seleccion, lineaElegida });
       return true;
     } catch (err) {
       setError(
@@ -232,13 +248,13 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
         </View>
       ))}
 
-      {datos.formas ? (
+      {datos.tipos ? (
         <View style={styles.grupo} testID="habilidades-al-cobrar">
           <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
             Al cobrar
           </Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            La cuenta a la que {nombre} pide las transferencias. Las demás formas de pago se ajustan en el panel web.
+            La cuenta a la que {nombre} pide las transferencias. Los demás tipos de pago se ajustan en Configuración › Pagos del panel web.
           </Text>
           <Field label="Entidad">
             <TextField
@@ -258,13 +274,13 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
               onChangeText={(numero) => setCuenta((x) => ({ ...x, numero }))}
             />
           </Field>
-          {datos.cuentasWompi.length > 0 ? (
+          {pagosEnLinea(datos.tipos).length > 0 ? (
             <RadioGroup
-              label="Cuenta de Pagos en línea"
+              label="Pago en línea"
               testID="habilidades-wompi"
               value={cuentaWompi ?? undefined}
               onValueChange={setCuentaWompi}
-              options={datos.cuentasWompi.map((w) => ({ value: w.id, label: w.name, description: w.sandbox ? "De pruebas" : undefined }))}
+              options={pagosEnLinea(datos.tipos).map((t) => ({ value: t.id, label: t.nombre, description: t.is_default ? "Predeterminado" : undefined }))}
             />
           ) : null}
         </View>
