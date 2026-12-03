@@ -1,13 +1,17 @@
 name: build-and-test
 
+# PRs en borrador: no gastan runner. El CI corre al pasar la PR a «Ready for review», o en
+# un borrador al que se le ponga la etiqueta `ejecutar-ci` (CI a pedido).
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, ready_for_review]
   push:
     branches: [develop]
 
 # Una corrida por ref: evita encolar dos jobs en el runner self-hosted (único).
 concurrency:
-  group: ci-${{ github.ref }}
+  # Una etiqueta ajena (≠ ejecutar-ci) va a otro grupo: su run se salta y no cancela el CI en curso.
+  group: ci-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'ejecutar-ci' && '-etiqueta-ajena' || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -15,7 +19,7 @@ jobs:
     # Runner self-hosted (Linux Mint): los minutos hospedados estan bloqueados por
     # facturacion en la cuenta; ademas se evita ejecutar PRs de forks en el runner.
     runs-on: [self-hosted, linux, x64]
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'ejecutar-ci')) && (github.event.action != 'labeled' || github.event.label.name == 'ejecutar-ci')) }}
     permissions:
       contents: read
       pull-requests: read
