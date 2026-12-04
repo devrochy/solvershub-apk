@@ -1,5 +1,9 @@
-import type { ClienteAdmin } from "@core/api/admin";
+import { AdminApiError, errorDeRespuesta, type ClienteAdmin } from "@core/api/admin";
+import { fetchApi } from "@core/api/http";
+import { construirMultipart } from "@core/api/multipart";
 import type { components } from "@core/api/schema";
+import { apiV1 } from "@core/config";
+import type { AdminSesion } from "@core/session/types";
 
 export type VistaDeAgentes = components["schemas"]["AgentsOverview"];
 export type AgenteDeLista = components["schemas"]["AgentOverviewItem"];
@@ -46,9 +50,55 @@ export async function cargarCuentasDePago(api: ClienteAdmin): Promise<CuentaDePa
 }
 
 // Tipos de pago del negocio (ADR-0220): lo que los agentes pueden ofrecer.
-export type TipoDePago = components["schemas"]["TipoDePagoOut"];
+// `tiene_qr` y `config.documentType` los trae el backend (pago por transferencia con QR); el schema generado de la
+// app aún no los incluye y no se regenera en bloque, así que se suman a mano aquí.
+export type TipoDePago = components["schemas"]["TipoDePagoOut"] & { tiene_qr?: boolean };
 export type TiposDePago = components["schemas"]["TiposDePagoOut"];
 export type SeleccionDePagos = components["schemas"]["SeleccionOut"];
+
+/** Sugerencias para la cuenta de transferencia (`GET /pack/payments/types/catalogo`). */
+export type CatalogoDeEntidades = {
+  bancos: string[];
+  billeteras: string[];
+  tipos_de_cuenta: string[];
+  tipos_de_documento: string[];
+};
+
+export async function cargarCatalogoDeEntidades(api: ClienteAdmin): Promise<CatalogoDeEntidades> {
+  return api.get<CatalogoDeEntidades>("/pack/payments/types/catalogo");
+}
+
+/** El QR de una transferencia: URL firmada para mostrarlo ya (caduca; no se guarda). */
+export type QrDeTransferencia = { url: string; expires_in: number };
+
+/** La URL firmada del QR, o `null` si el tipo no tiene (404). */
+export async function cargarQr(api: ClienteAdmin, tipoId: string): Promise<QrDeTransferencia | null> {
+  try {
+    return await api.get<QrDeTransferencia>(`/pack/payments/types/${tipoId}/qr`);
+  } catch (e) {
+    if (e instanceof AdminApiError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+export type ArchivoQr = { uri: string; name: string; type: string };
+
+/** Sube o reemplaza el QR (`PUT .../qr`). Multipart a mano: el fetch de Expo no acepta las partes de React Native. */
+export async function subirQr(sesion: AdminSesion, tipoId: string, archivo: ArchivoQr): Promise<TipoDePago> {
+  const { body, boundary } = await construirMultipart({}, [{ campo: "file", ...archivo }]);
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${sesion.token}`,
+    "Content-Type": `multipart/form-data; boundary=${boundary}`,
+  };
+  if (sesion.tenantId) headers["X-Tenant-Id"] = sesion.tenantId;
+  const res = await fetchApi(apiV1(`/pack/payments/types/${tipoId}/qr`), { method: "PUT", headers, body: body as unknown as BodyInit });
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return (await res.json()) as TipoDePago;
+}
+
+export async function quitarQr(api: ClienteAdmin, tipoId: string): Promise<void> {
+  await api.del<void>(`/pack/payments/types/${tipoId}/qr`);
+}
 
 export async function cargarTiposDePago(api: ClienteAdmin): Promise<TiposDePago> {
   return api.get<TiposDePago>("/pack/payments/types");
