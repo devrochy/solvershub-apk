@@ -5,6 +5,13 @@ import {
   contenidoConHabilidades,
   cambioDeCuenta,
   cuentaDeLaRuta,
+  ENTIDADES_DE_RESPALDO,
+  entidadesSugeridas,
+  errorDelArchivoQr,
+  filtrarEntidades,
+  mensajeDeErrorDeQr,
+  puedeGestionarQr,
+  QR_MAX_BYTES,
   seleccionConLinea,
   errorDeHabilidades,
   errorDeLaCuenta,
@@ -106,5 +113,44 @@ describe("estación 2, Habilidades (HU-APP-23)", () => {
       const tipos = [tipo({ id: "ce", kind: "contra_entrega" }), nequi, tipo({ id: "l1", kind: "pago_en_linea" }), tipo({ id: "l2", kind: "pago_en_linea" })];
       expect(seleccionConLinea(["ce", "tr", "l1"], tipos, "l2")).toEqual(["ce", "tr", "l2"]);
     });
+  });
+});
+
+describe("«Al cobrar»: sugerencias de entidad y QR", () => {
+  it("usa el catálogo (billeteras y bancos, sin repetidos) o el respaldo si no hay", () => {
+    expect(entidadesSugeridas({ bancos: ["Bancolombia", "Nequi"], billeteras: ["Nequi", "Daviplata"] })).toEqual(["Nequi", "Daviplata", "Bancolombia"]);
+    expect(entidadesSugeridas(null)).toEqual(ENTIDADES_DE_RESPALDO);
+    expect(entidadesSugeridas({ bancos: [], billeteras: [] })).toEqual(ENTIDADES_DE_RESPALDO);
+  });
+
+  it("filtra sin tildes ni mayúsculas, y una coincidencia exacta ya no sugiere", () => {
+    const o = ["Banco de Bogotá", "Bancolombia", "Nequi"];
+    expect(filtrarEntidades(o, "")).toEqual(o);
+    expect(filtrarEntidades(o, "BOGOTA")).toEqual(["Banco de Bogotá"]);
+    expect(filtrarEntidades(o, "banco")).toEqual(["Banco de Bogotá", "Bancolombia"]);
+    expect(filtrarEntidades(o, "nequi")).toEqual([]);
+    expect(filtrarEntidades(o, "otra cosa")).toEqual([]);
+  });
+
+  it("valida el QR: PNG/JPEG/WEBP, no vacío y hasta 2 MB", () => {
+    expect(errorDelArchivoQr({ type: "image/png", bytes: 1000 })).toBeNull();
+    expect(errorDelArchivoQr({ type: "image/webp", bytes: QR_MAX_BYTES })).toBeNull();
+    expect(errorDelArchivoQr({ type: "image/gif", bytes: 1000 })).toMatch(/PNG, JPG o WEBP/);
+    expect(errorDelArchivoQr({ type: "image/png", bytes: 0 })).toMatch(/vacía/);
+    expect(errorDelArchivoQr({ type: "image/png", bytes: QR_MAX_BYTES + 1 })).toMatch(/2 MB/);
+  });
+
+  it("traduce los códigos del servidor y deja pasar el resto", () => {
+    expect(mensajeDeErrorDeQr("formato", "x")).toMatch(/PNG/);
+    expect(mensajeDeErrorDeQr("muy_grande", "x")).toMatch(/2 MB/);
+    expect(mensajeDeErrorDeQr("vacio", "x")).toMatch(/vacía/);
+    expect(mensajeDeErrorDeQr("otro", "tal cual")).toBe("tal cual");
+  });
+
+  it("solo master y dueño gestionan el QR", () => {
+    expect(puedeGestionarQr({ role: "master" })).toBe(true);
+    expect(puedeGestionarQr({ role: "admin", tenantRole: "owner" })).toBe(true);
+    expect(puedeGestionarQr({ role: "admin", tenantRole: "colaborador" })).toBe(false);
+    expect(puedeGestionarQr(null)).toBe(false);
   });
 });
