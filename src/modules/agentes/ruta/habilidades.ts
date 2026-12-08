@@ -180,6 +180,58 @@ export function cambioDeCuenta(tipos: TipoDePago[] | null, cuenta: CuentaDeLaRut
   };
 }
 
+// ------------------------------------------------------------------ sugerencias de entidad y QR de la transferencia
+
+/** Respaldo si el catálogo del servidor no carga: las entidades más usadas. El texto libre siempre vale. */
+export const ENTIDADES_DE_RESPALDO: string[] = [
+  "Bancolombia", "Nequi", "Daviplata", "Davivienda", "Banco de Bogotá", "BBVA", "Banco de Occidente", "Banco Popular", "AV Villas", "Scotiabank Colpatria", "Nu", "Lulo Bank",
+];
+
+/** Bancos y billeteras del catálogo (sin repetidos); sin catálogo, el respaldo. */
+export function entidadesSugeridas(catalogo: { bancos?: string[]; billeteras?: string[] } | null): string[] {
+  const lista = [...(catalogo?.billeteras ?? []), ...(catalogo?.bancos ?? [])];
+  return lista.length > 0 ? [...new Set(lista)] : ENTIDADES_DE_RESPALDO;
+}
+
+const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Las sugerencias que contienen lo escrito (sin tildes ni mayúsculas); vacío = las primeras. Una coincidencia exacta ya no sugiere. */
+export function filtrarEntidades(opciones: string[], texto: string, max = 8): string[] {
+  const t = sinTildes(texto.trim());
+  if (!t) return opciones.slice(0, max);
+  if (opciones.some((o) => sinTildes(o) === t)) return [];
+  return opciones.filter((o) => sinTildes(o).includes(t)).slice(0, max);
+}
+
+export const QR_TIPOS_PERMITIDOS = ["image/png", "image/jpeg", "image/webp"];
+export const QR_MAX_BYTES = 2 * 1024 * 1024;
+
+/** Qué impide subir esta imagen como QR, o `null` (mismo criterio que el servidor: PNG/JPEG/WEBP de hasta 2 MB). */
+export function errorDelArchivoQr(archivo: { type: string; bytes: number }): string | null {
+  if (!QR_TIPOS_PERMITIDOS.includes(archivo.type.toLowerCase())) return "El QR debe ser una imagen PNG, JPG o WEBP.";
+  if (archivo.bytes <= 0) return "La imagen está vacía.";
+  if (archivo.bytes > QR_MAX_BYTES) return "El QR pesa más de 2 MB. Elige una imagen más liviana.";
+  return null;
+}
+
+/** El mensaje del servidor al rechazar el QR (`code`: formato, muy_grande, vacio), en palabras de la app. */
+export function mensajeDeErrorDeQr(code: string | undefined, porDefecto: string): string {
+  if (code === "formato") return "El QR debe ser una imagen PNG, JPG o WEBP.";
+  if (code === "muy_grande") return "El QR pesa más de 2 MB. Elige una imagen más liviana.";
+  if (code === "vacio") return "La imagen está vacía.";
+  return porDefecto;
+}
+
+/** Solo el dueño del negocio y master suben o quitan el QR. */
+export function puedeGestionarQr(sesion: { role?: string | null; tenantRole?: string | null } | null | undefined): boolean {
+  return sesion?.role === "master" || sesion?.tenantRole === "owner";
+}
+
+/** La primera transferencia del negocio (la que edita «Al cobrar»). */
+export function transferenciaDeLaRuta(tipos: TipoDePago[] | null): TipoDePago | null {
+  return (tipos ?? []).find((t) => t.kind === "transferencia") ?? null;
+}
+
 /** Los pagos en línea que el agente puede elegir: los encendidos del negocio. */
 export function pagosEnLinea(tipos: TipoDePago[] | null): TipoDePago[] {
   return (tipos ?? []).filter((t) => t.kind === "pago_en_linea" && t.enabled);
