@@ -2,6 +2,7 @@ jest.mock("@core/secure-kv", () => ({ secureGet: jest.fn(), secureSet: jest.fn()
 jest.mock("@core/session/use-admin-api", () => ({ useAdminApi: jest.fn() }));
 jest.mock("@core/session/admin-session-context", () => ({
   useAdminSession: () => ({ sesion: { token: "t", tenantId: "n-1", tenantName: "Panadería La Espiga" } }),
+  useAdminSessionOpcional: () => ({ sesion: { token: "t", tenantId: "n-1", tenantName: "Panadería La Espiga" } }),
 }));
 jest.mock("@shared/ui/motion", () => ({ ...jest.requireActual("@shared/ui/motion"), useReduceMotion: () => true }));
 
