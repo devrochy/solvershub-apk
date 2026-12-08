@@ -1,13 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { AdminApiError } from "@core/api/admin";
+import { useAdminSessionOpcional } from "@core/session/admin-session-context";
 import { useAdminApi } from "@core/session/use-admin-api";
 import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { cambiosFrenteARecomendado } from "@shared/ruta-de-lanzamiento";
 import { useAvisoVisible } from "@shared/ruta/aviso-visible";
 import type { PropsDeEstacionDelAgente } from "@shared/ruta/estacion-del-agente";
 import { BarraRecomendado, Button, Elegible, Field, Icono, RadioGroup, TextField, useKit } from "@shared/ui";
+import { CampoQr } from "./CampoQr";
+import { elegirQr } from "./elegir-qr";
+import { SelectorDeEntidad } from "./SelectorDeEntidad";
 import {
+  cargarCatalogoDeEntidades,
+  cargarQr,
+  quitarQr,
+  subirQr,
+  type ArchivoQr,
   cargarBorrador,
   cargarSeleccionDePagos,
   cargarTiposDePago,
@@ -26,6 +35,10 @@ import {
   contenidoConHabilidades,
   cambioDeCuenta,
   cuentaDeLaRuta,
+  entidadesSugeridas,
+  mensajeDeErrorDeQr,
+  puedeGestionarQr,
+  transferenciaDeLaRuta,
   pagosEnLinea,
   seleccionConLinea,
   errorDeHabilidades,
@@ -69,6 +82,8 @@ type Cargado = {
  */
 export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, onResumen, mostrarAviso }: PropsDeEstacionDelAgente) {
   const api = useAdminApi();
+  const sesion = useAdminSessionOpcional()?.sesion ?? null;
+  const puedeQr = puedeGestionarQr(sesion);
   const { c, tonos } = useKit();
   const [datos, setDatos] = useState<Cargado | null>(null);
   const [errorDeCarga, setErrorDeCarga] = useState<string | null>(null);
@@ -76,6 +91,10 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
   const [cuenta, setCuenta] = useState<CuentaDeLaRuta>({ entidad: "", numero: "" });
   const [cuentaWompi, setCuentaWompi] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Sugerencias de entidad: el catálogo del servidor; si no carga, el respaldo (y el texto libre siempre vale).
+  const [sugerencias, setSugerencias] = useState<string[]>(() => entidadesSugeridas(null));
+  // QR de la transferencia: vista previa (URL firmada o imagen local), el archivo elegido antes de que exista el tipo, y su estado.
+  const [qr, setQr] = useState<{ uri: string | null; pendiente: ArchivoQr | null; ocupado: boolean; error: string | null }>({ uri: null, pendiente: null, ocupado: false, error: null });
   const [avanzadas, setAvanzadas] = useState(false);
   const [escritas, setEscritas] = useState<Record<string, string>>({});
   // El error queda al final del contenido, lejos del pie que lo provocó: se trae a la vista y se anuncia.
@@ -112,18 +131,42 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
 
   const catalogo = datos?.catalogo ?? [];
 
+  const hayTipos = datos?.tipos != null;
+  useEffect(() => {
+    if (!hayTipos) return;
+    let vivo = true;
+    cargarCatalogoDeEntidades(api)
+      .then((c) => vivo && setSugerencias(entidadesSugeridas(c)))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [api, hayTipos]);
+
+  const idConQr = transferenciaDeLaRuta(datos?.tipos ?? null)?.tiene_qr ? transferenciaDeLaRuta(datos?.tipos ?? null)?.id : undefined;
+  useEffect(() => {
+    if (!idConQr) return;
+    let vivo = true;
+    cargarQr(api, idConQr)
+      .then((r) => vivo && r && setQr((q) => (q.pendiente || q.uri ? q : { ...q, uri: r.url })))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [api, idConQr]);
+
   useEffect(() => {
     if (datos) onResumen("habilidades", resumenDeHabilidades(estado, datos.catalogo));
   }, [datos, estado, onResumen]);
 
   // «Guardar y seguir» lee siempre lo último que hay en pantalla.
-  const actual = useRef({ datos, estado, cuenta, cuentaWompi });
+  const actual = useRef({ datos, estado, cuenta, cuentaWompi, qr, sesion });
   useEffect(() => {
-    actual.current = { datos, estado, cuenta, cuentaWompi };
+    actual.current = { datos, estado, cuenta, cuentaWompi, qr, sesion };
   });
 
   const guardar = useCallback(async (): Promise<boolean> => {
-    const { datos: d, estado: e, cuenta: cu, cuentaWompi: wompi } = actual.current;
+    const { datos: d, estado: e, cuenta: cu, cuentaWompi: wompi, qr: qrActual, sesion: ses } = actual.current;
     if (!d) {
       setError("Espera a que carguen sus habilidades.");
       return false;
@@ -162,6 +205,25 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
         lineaElegida = wompi;
       }
       setDatos({ ...d, contenido, lock, tipos, seleccion, lineaElegida });
+      // El QR elegido antes de que existiera el tipo se sube ya con su id. Lo demás quedó guardado: si esto falla, se
+      // avisa, el archivo sigue pendiente y «Guardar y seguir» lo reintenta sin crear nada dos veces.
+      const destino = transferenciaDeLaRuta(tipos);
+      if (qrActual.pendiente && !destino) {
+        setError("Para subir el QR completa la entidad y el número de cuenta, o quita el QR para seguir sin él.");
+        return false;
+      }
+      if (qrActual.pendiente && destino && ses) {
+        try {
+          const subido = await subirQr(ses, destino.id, qrActual.pendiente);
+          setDatos((x) => (x ? { ...x, tipos: (x.tipos ?? []).map((t) => (t.id === subido.id ? subido : t)) } : x));
+          setQr((q) => ({ ...q, pendiente: null, error: null }));
+        } catch (errQr) {
+          const msg = mensajeDeErrorDeQr(errQr instanceof AdminApiError ? errQr.code : undefined, "No pudimos subir el QR. Revisa tu conexión e inténtalo de nuevo.");
+          setQr((q) => ({ ...q, error: msg }));
+          setError(`La cuenta quedó guardada, pero el QR no se subió. ${msg} También puedes quitarlo para seguir sin él.`);
+          return false;
+        }
+      }
       return true;
     } catch (err) {
       setError(
@@ -195,6 +257,48 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
     Object.fromEntries(catalogo.map((p) => [p.id, estado.activos.includes(p.id)])),
     Object.fromEntries(catalogo.map((p) => [p.id, recomendadas.includes(p.id)])),
   ).length;
+
+  const transferencia = transferenciaDeLaRuta(datos.tipos);
+
+  async function adjuntarQr() {
+    setQr((q) => ({ ...q, error: null }));
+    try {
+      const elegido = await elegirQr();
+      if (!elegido) return;
+      if ("error" in elegido) {
+        setQr((q) => ({ ...q, error: elegido.error }));
+        return;
+      }
+      const { archivo } = elegido;
+      if (!transferencia || !sesion) {
+        // Aún no hay tipo de pago (se crea al guardar): el archivo queda pendiente y se sube después.
+        setQr((q) => ({ ...q, uri: archivo.uri, pendiente: archivo }));
+        return;
+      }
+      setQr((q) => ({ ...q, ocupado: true }));
+      const subido = await subirQr(sesion, transferencia.id, archivo);
+      setDatos((x) => (x ? { ...x, tipos: (x.tipos ?? []).map((t) => (t.id === subido.id ? subido : t)) } : x));
+      setQr({ uri: archivo.uri, pendiente: null, ocupado: false, error: null });
+    } catch (err) {
+      setQr((q) => ({ ...q, ocupado: false, error: mensajeDeErrorDeQr(err instanceof AdminApiError ? err.code : undefined, err instanceof AdminApiError ? err.message : "No pudimos subir el QR. Revisa tu conexión e inténtalo de nuevo.") }));
+    }
+  }
+
+  async function sacarQr() {
+    if (qr.pendiente || !transferencia) {
+      setQr({ uri: null, pendiente: null, ocupado: false, error: null });
+      setError(null);
+      return;
+    }
+    setQr((q) => ({ ...q, ocupado: true, error: null }));
+    try {
+      await quitarQr(api, transferencia.id);
+      setDatos((x) => (x ? { ...x, tipos: (x.tipos ?? []).map((t) => (t.id === transferencia.id ? { ...t, tiene_qr: false } : t)) } : x));
+      setQr({ uri: null, pendiente: null, ocupado: false, error: null });
+    } catch (err) {
+      setQr((q) => ({ ...q, ocupado: false, error: err instanceof AdminApiError ? err.message : "No pudimos quitar el QR. Inténtalo de nuevo." }));
+    }
+  }
 
   function alternar(id: string) {
     setError(null);
@@ -256,15 +360,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
           <Text style={[shType.dense, { color: c.textMuted }]}>
             La cuenta a la que {nombre} pide las transferencias. Los demás tipos de pago se ajustan en Configuración › Pagos del panel web.
           </Text>
-          <Field label="Entidad">
-            <TextField
-              testID="habilidades-entidad"
-              value={cuenta.entidad}
-              placeholder="Bancolombia, Nequi…"
-              maxLength={80}
-              onChangeText={(entidad) => setCuenta((x) => ({ ...x, entidad }))}
-            />
-          </Field>
+          <SelectorDeEntidad value={cuenta.entidad} onChange={(entidad) => setCuenta((x) => ({ ...x, entidad }))} opciones={sugerencias} />
           <Field label="Número de cuenta">
             <TextField
               testID="habilidades-numero"
@@ -274,6 +370,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
               onChangeText={(numero) => setCuenta((x) => ({ ...x, numero }))}
             />
           </Field>
+          <CampoQr uri={qr.uri} pendiente={Boolean(qr.pendiente)} ocupado={qr.ocupado} error={qr.error} puedeEditar={puedeQr} onElegir={adjuntarQr} onQuitar={sacarQr} />
           {pagosEnLinea(datos.tipos).length > 0 ? (
             <RadioGroup
               label="Pago en línea"
