@@ -200,4 +200,36 @@ describe("ComercioScreen (HU-APP-10)", () => {
     const { getByTestId } = await render(<ComercioScreen pestanaInicial={{ pestana: "pedidos", n: 1 }} />);
     await waitFor(() => expect(getByTestId("comercio-pedidos")).toHaveStyle({ borderBottomWidth: 2 }));
   });
+
+  it("crea un pedido de mostrador con clave de idempotencia y sin precios (HU-MOS-01)", async () => {
+    mockPost.mockResolvedValue({ id: "o-9", public_order_number: "OC-0009" });
+    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    const pantalla = await render(<ComercioScreen pestanaInicial={{ pestana: "pedidos", n: 1 }} />);
+    await fireEvent.press(await pantalla.findByTestId("comercio-nuevo-pedido"));
+    await fireEvent.press(await pantalla.findByTestId("agregar-v-2"));
+    await fireEvent.press(pantalla.getByTestId("nuevo-pedido-crear"));
+    await waitFor(() => expect(mockPost).toHaveBeenCalledWith(
+      "/pack/commerce/orders",
+      { items: [{ variant_id: "v-2", quantity: 1 }], payment_method: "efectivo", discount: "0" },
+      { "Idempotency-Key": expect.stringMatching(/^[0-9a-f-]{36}$/) },
+    ));
+    await waitFor(() => expect(alerta).toHaveBeenCalledWith("Pedido OC-0009 creado", "Falta registrar el pago."));
+  });
+
+  it("tras un sin_stock ofrece «Vender igual» con una clave nueva (HU-MOS-01)", async () => {
+    const { AdminApiError } = jest.requireActual("@core/api/admin");
+    mockPost
+      .mockRejectedValueOnce(new AdminApiError(409, "sin_stock", "No hay stock suficiente."))
+      .mockResolvedValueOnce({ id: "o-10", public_order_number: "OC-0010" });
+    jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    const pantalla = await render(<ComercioScreen pestanaInicial={{ pestana: "pedidos", n: 1 }} />);
+    await fireEvent.press(await pantalla.findByTestId("comercio-nuevo-pedido"));
+    await fireEvent.press(await pantalla.findByTestId("agregar-v-2"));
+    await fireEvent.press(pantalla.getByTestId("nuevo-pedido-crear"));
+    await fireEvent.press(await pantalla.findByTestId("nuevo-pedido-vender-igual"));
+    await waitFor(() => expect(mockPost).toHaveBeenCalledTimes(2));
+    const [a, b] = mockPost.mock.calls;
+    expect(a[2]["Idempotency-Key"]).not.toBe(b[2]["Idempotency-Key"]);
+    expect(b[1].sell_without_stock).toBe(true);
+  });
 });
