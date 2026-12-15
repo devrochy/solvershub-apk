@@ -50,45 +50,70 @@ function textoDeError(e: unknown): string {
  * pista de un número mal escrito. Mismas acciones que la pestaña Acceso del panel.
  */
 export function AccesoSheet({ visible, onClose, conexion, puedeAdministrar }: Props) {
+  return (
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={`Acceso · ${conexion?.label ?? ""}`}
+      description="Quién puede escribirle a esta conexión."
+      testID="acceso-sheet"
+    >
+      {/* Se monta al abrir: cada apertura empieza de cero y vuelve a pedir el acceso a la API. */}
+      {visible && conexion ? <CuerpoDeAcceso conexion={conexion} puedeAdministrar={puedeAdministrar} /> : null}
+    </Sheet>
+  );
+}
+
+function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAcceso; puedeAdministrar: boolean }) {
   const api = useAdminApi();
   const { c } = useKit();
   const [acceso, setAcceso] = useState<AccesoConexion | null>(null);
   const [rechazos, setRechazos] = useState<Rechazo[]>([]);
-  const [cargando, setCargando] = useState(false);
+  // Empieza cargando: el cuerpo se monta al abrir. Las recargas tras una acción ya muestran `ocupado`.
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [numero, setNumero] = useState("");
   const [etiqueta, setEtiqueta] = useState("");
   const [codigo, setCodigo] = useState<{ valor: string; expira: number } | null>(null);
 
-  const typeId = conexion?.type_id ?? "";
+  const typeId = conexion.type_id;
   const modo = modoDeAlta(typeId);
-  const id = conexion?.id ?? "";
+  const id = conexion.id;
 
-  const cargar = useCallback(async () => {
-    if (!id || modoDeAlta(typeId) === "ninguno") return;
-    setCargando(true);
-    try {
-      const datos = await cargarAcceso(api, id);
-      setAcceso(datos);
-      setRechazos(datos.acceso === "restringido" ? await cargarRechazos(api, id, RECHAZOS_A_MOSTRAR) : []);
-      setError(null);
-    } catch {
-      setError("No se pudo cargar el acceso de la conexión.");
-    } finally {
-      setCargando(false);
-    }
-  }, [api, id, typeId]);
+  /** El acceso y, si está restringida, los rechazos recientes. */
+  const traer = useCallback(async () => {
+    const datos = await cargarAcceso(api, id);
+    const lista = datos.acceso === "restringido" ? await cargarRechazos(api, id, RECHAZOS_A_MOSTRAR) : [];
+    return { datos, lista };
+  }, [api, id]);
 
   useEffect(() => {
-    if (!visible) return;
-    setAcceso(null);
-    setCodigo(null);
-    setNumero("");
-    setEtiqueta("");
-    setError(null);
-    void cargar();
-  }, [visible, cargar]);
+    if (!id || modoDeAlta(typeId) === "ninguno") return;
+    let vivo = true;
+    traer()
+      .then(({ datos, lista }) => {
+        if (!vivo) return;
+        setAcceso(datos);
+        setRechazos(lista);
+      })
+      .catch(() => vivo && setError("No se pudo cargar el acceso de la conexión."))
+      .finally(() => vivo && setCargando(false));
+    return () => {
+      vivo = false;
+    };
+  }, [traer, id, typeId]);
+
+  /** Vuelve a leer tras una acción, sin cerrar la hoja. */
+  async function recargar() {
+    try {
+      const { datos, lista } = await traer();
+      setAcceso(datos);
+      setRechazos(lista);
+    } catch {
+      setError("No se pudo cargar el acceso de la conexión.");
+    }
+  }
 
   /** Corre una acción y recarga la lista sin cerrar la hoja. */
   async function correr(accion: () => Promise<unknown>): Promise<boolean> {
@@ -96,7 +121,7 @@ export function AccesoSheet({ visible, onClose, conexion, puedeAdministrar }: Pr
     setError(null);
     try {
       await accion();
-      await cargar();
+      await recargar();
       return true;
     } catch (e) {
       setError(textoDeError(e));
@@ -155,13 +180,6 @@ export function AccesoSheet({ visible, onClose, conexion, puedeAdministrar }: Pr
   const caja = { borderColor: c.border, backgroundColor: c.surface2 };
 
   return (
-    <Sheet
-      visible={visible}
-      onClose={onClose}
-      title={`Acceso · ${conexion?.label ?? ""}`}
-      description="Quién puede escribirle a esta conexión."
-      testID="acceso-sheet"
-    >
       <View style={styles.contenido}>
         {modo === "ninguno" ? (
           <Text testID="acceso-sin-restringir" style={[shType.body, { color: c.textMuted }]}>
@@ -343,7 +361,6 @@ export function AccesoSheet({ visible, onClose, conexion, puedeAdministrar }: Pr
           </>
         )}
       </View>
-    </Sheet>
   );
 }
 
