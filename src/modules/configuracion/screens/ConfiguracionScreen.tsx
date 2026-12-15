@@ -21,6 +21,7 @@ import { useTheme } from "@core/theme/theme-context";
 import { useAdminApi } from "@core/session/use-admin-api";
 import { useAdminSession } from "@core/session/admin-session-context";
 import { CLAVE_PUSH_HABILITADO, guardarAjuste, leerAjuste } from "@data/ajustes";
+import { AccesoSheet } from "../components/AccesoSheet";
 import { AjustesTab } from "../components/AjustesTab";
 import { GoogleCalendarCard } from "../components/GoogleCalendarCard";
 import { MetaChecklist } from "../components/MetaChecklist";
@@ -36,6 +37,7 @@ import {
   type ConnectionItem,
   type PluginSummary,
 } from "../api";
+import { puedeAdministrarAcceso, tieneAcceso, tipoDeAcceso } from "../acceso";
 import { EquipoTab } from "../equipo/EquipoTab";
 import { emitirNavegacion } from "@shared/navegacion-evento";
 
@@ -71,6 +73,7 @@ export function ConfiguracionScreen({
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [conexionPlantillas, setConexionPlantillas] = useState<ConnectionItem | null>(null);
+  const [conexionAcceso, setConexionAcceso] = useState<ConnectionItem | null>(null);
   const [plantillas, setPlantillas] = useState<PlantillaMeta[]>([]);
   const [plantillasCargando, setPlantillasCargando] = useState(false);
   const [pushOn, setPushOn] = useState(true);
@@ -320,6 +323,16 @@ export function ConfiguracionScreen({
                           ) : null}
                         </>
                       ) : null}
+                      {tieneAcceso(tipoDeAcceso(item)) ? (
+                        <Text
+                          testID={`conexion-${item.id}-acceso`}
+                          accessibilityRole="button"
+                          onPress={() => setConexionAcceso(item)}
+                          style={{ color: colores.acento, fontWeight: "600", fontSize: 12 }}
+                        >
+                          Acceso
+                        </Text>
+                      ) : null}
                     </View>
                     <Text style={{ color: item.active ? colores.acento : colores.peligro, fontSize: 12 }}>
                       {item.active ? "activa" : "inactiva"}
@@ -350,6 +363,17 @@ export function ConfiguracionScreen({
           </View>
         </View>
       )}
+
+      <AccesoSheet
+        visible={conexionAcceso !== null}
+        onClose={() => setConexionAcceso(null)}
+        conexion={
+          conexionAcceso
+            ? { id: conexionAcceso.id, label: conexionAcceso.label, type_id: tipoDeAcceso(conexionAcceso) }
+            : null
+        }
+        puedeAdministrar={puedeAdministrarAcceso(sesion)}
+      />
 
       <Modal visible={conexionPlantillas !== null} transparent animationType="fade">
         <View style={styles.modalFondo}>
