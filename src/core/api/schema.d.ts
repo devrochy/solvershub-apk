@@ -1757,6 +1757,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/connections/{connection_id}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Leer Acceso */
+        get: operations["leer_acceso_api_v1_admin_connections__connection_id__access_get"];
+        /**
+         * Cambiar Acceso
+         * @description Pasa la conexión a `publico` o `restringido`. Lo anterior no se borra: las conversaciones siguen.
+         */
+        put: operations["cambiar_acceso_api_v1_admin_connections__connection_id__access_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/{connection_id}/access/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agregar Contacto
+         * @description Autoriza un número de WhatsApp (Meta o Twilio). En QR y Telegram el alta es por código de vínculo.
+         */
+        post: operations["agregar_contacto_api_v1_admin_connections__connection_id__access_contacts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/{connection_id}/access/contacts/{contact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Quitar Contacto
+         * @description Baja lógica: deja de poder escribir en su próximo mensaje.
+         */
+        delete: operations["quitar_contacto_api_v1_admin_connections__connection_id__access_contacts__contact_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/{connection_id}/access/link-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generar Codigo De Vinculo
+         * @description Código de un solo uso (Telegram y QR). Se muestra una vez; generar otro invalida el anterior.
+         */
+        post: operations["generar_codigo_de_vinculo_api_v1_admin_connections__connection_id__access_link_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/{connection_id}/access/rejections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rechazos Recientes
+         * @description Quién intentó escribir sin estar autorizado (canal, remitente y hora; nunca el contenido). Como el remitente no
+         *     recibe respuesta, esta lista es la única pista de un número mal escrito (ADR-0228 §3).
+         */
+        get: operations["rechazos_recientes_api_v1_admin_connections__connection_id__access_rejections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/connections/{connection_id}/action": {
         parameters: {
             query?: never;
@@ -6173,6 +6275,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/platform/tenants/{tenant_id}/ubicacion-entrante": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ubicacion Entrante
+         * @description Bandera de la ubicación entrante del negocio (apagada por defecto). Solo el master.
+         */
+        get: operations["get_ubicacion_entrante_api_v1_admin_platform_tenants__tenant_id__ubicacion_entrante_get"];
+        /**
+         * Put Ubicacion Entrante
+         * @description Enciende o apaga la ubicación entrante del negocio (auditado como `ubicacion_entrante_bandera`). Idempotente.
+         *     Solo el master; es por negocio y no toca ningún otro.
+         */
+        put: operations["put_ubicacion_entrante_api_v1_admin_platform_tenants__tenant_id__ubicacion_entrante_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/playground": {
         parameters: {
             query?: never;
@@ -7122,9 +7249,9 @@ export interface paths {
         get?: never;
         /**
          * Save Brain
-         * @description Modelo y políticas de los valores por defecto de los agentes (`agent_defaults`, ADR-0206 §6): sin versión
-         *     del spec. Solo cambia lo que vino; un modelo principal vacío no cambia. Los modelos solo los cambia el master
-         *     (ADR-0210 §5): del gestor se ignoran y la respuesta no los trae.
+         * @description Valores por defecto de los agentes nuevos (`agent_defaults`, ADR-0206 §6 y ADR-0223): nivel de IA, temperatura y
+         *     políticas. No cambian los agentes que ya existen. Los modelos no se guardan desde aquí para nadie: se ignoran y la
+         *     respuesta los trae vacíos. 409 `plan_nivel_ia_not_included` si el plan no incluye el nivel (ADR-0210 §4).
          */
         put: operations["save_brain_api_v1_admin_settings_brain_put"];
         post?: never;
@@ -7167,6 +7294,34 @@ export interface paths {
         get: operations["get_declarative_tools_api_v1_admin_settings_declarative_tools_get"];
         /** Save Declarative Tools */
         put: operations["save_declarative_tools_api_v1_admin_settings_declarative_tools_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings/guardrails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Validaciones
+         * @description Las validaciones de los módulos del negocio, con su nombre, su explicación y si están apagadas.
+         */
+        get: operations["get_validaciones_api_v1_admin_settings_guardrails_get"];
+        /**
+         * Save Validaciones
+         * @description Apaga o enciende las validaciones de un módulo.
+         *
+         *     Fija las apagadas de `plugin_id` (repetirlo no cambia nada) y solo escribe `disabled_guardrails`: a diferencia
+         *     de `PUT .../identity`, no reenvía la identidad completa ni toca las de otros módulos. Los interruptores del
+         *     verificador del core no se pueden apagar.
+         */
+        put: operations["save_validaciones_api_v1_admin_settings_guardrails_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -9203,7 +9358,7 @@ export interface paths {
         };
         /**
          * Get Route
-         * @description Clientes del día (mora desc) y el último plan de trayecto guardado.
+         * @description Clientes del día (mora desc), el último plan con sus trayectos y el recorrido real de hoy.
          */
         get: operations["get_route_api_v1_pack_cobranza_portfolios__cartera_id__route_get"];
         put?: never;
@@ -9225,7 +9380,7 @@ export interface paths {
         put?: never;
         /**
          * Optimize Route
-         * @description Optimiza el trayecto (vecino más cercano), guarda el plan y lo audita.
+         * @description Optimiza la ruta (trayectos por cercanía, módulo `rutas`), guarda el plan y lo audita.
          */
         post: operations["optimize_route_api_v1_pack_cobranza_portfolios__cartera_id__route_optimize_post"];
         delete?: never;
@@ -9313,33 +9468,6 @@ export interface paths {
         /** Cobranza Summary */
         get: operations["cobranza_summary_api_v1_pack_cobranza_summary_get"];
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/commerce/agents/{agent_id}/payment-forms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Formas De Pago Del Agente
-         * @description Formas de pago del agente con su estado, sus cuentas de transferencia y el proveedor en línea.
-         */
-        get: operations["formas_de_pago_del_agente_api_v1_pack_commerce_agents__agent_id__payment_forms_get"];
-        /**
-         * Guardar Formas De Pago
-         * @deprecated
-         * @description DEPRECADO (ADR-0220, HU-PAG-08): traduce SOLO los interruptores a la selección de tipos del agente.
-         *     Editar cuentas, comprobante, OCR o instrucciones ya no se hace aquí: 409 `payment_accounts_moved` si lo intenta
-         *     (una app vieja que reenvía lo que leyó no cambia nada y pasa).
-         */
-        put: operations["guardar_formas_de_pago_api_v1_pack_commerce_agents__agent_id__payment_forms_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -9515,7 +9643,13 @@ export interface paths {
          */
         get: operations["list_orders_api_v1_pack_commerce_orders_get"];
         put?: never;
-        post?: never;
+        /**
+         * Create Counter Order
+         * @description Pedido de mostrador (HU-MOS-01): precios y totales salen del catálogo en el servidor, el stock se
+         *     descuenta por la puerta única (`stock.descontar`) y el pedido nace `abierto` con pago `pendiente`.
+         *     Con la misma `Idempotency-Key` y el mismo contenido devuelve el pedido ya creado (200).
+         */
+        post: operations["create_counter_order_api_v1_pack_commerce_orders_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9715,6 +9849,886 @@ export interface paths {
         put?: never;
         /** Toggle Promotion */
         post: operations["toggle_promotion_api_v1_pack_commerce_promotions__promotion_id__toggle_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/asesores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Asesores */
+        get: operations["listar_asesores_api_v1_pack_inmobiliario_asesores_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/captaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Captaciones */
+        get: operations["listar_captaciones_api_v1_pack_inmobiliario_captaciones_get"];
+        put?: never;
+        /** Crear Captacion */
+        post: operations["crear_captacion_api_v1_pack_inmobiliario_captaciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/captaciones/{captacion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Captacion */
+        get: operations["ver_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/captaciones/{captacion_id}/aprobar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aprobar Captacion
+         * @description Crea el inmueble en `borrador` con sus fotos y emite `captacion_aprobada`. Acción humana: el asistente no la ve.
+         */
+        post: operations["aprobar_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__aprobar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/captaciones/{captacion_id}/cma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cma De Captacion */
+        post: operations["cma_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__cma_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/captaciones/{captacion_id}/fotos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Foto De Captacion */
+        post: operations["foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/captaciones/{captacion_id}/rechazar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rechazar Captacion */
+        post: operations["rechazar_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__rechazar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar */
+        get: operations["listar_api_v1_pack_inmobiliario_contratos_get"];
+        put?: never;
+        /** Crear */
+        post: operations["crear_api_v1_pack_inmobiliario_contratos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/{contrato_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver */
+        get: operations["ver_api_v1_pack_inmobiliario_contratos__contrato_id__get"];
+        /**
+         * Editar
+         * @description Solo un borrador se edita.
+         */
+        put: operations["editar_api_v1_pack_inmobiliario_contratos__contrato_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/{contrato_id}/terminar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terminar */
+        post: operations["terminar_api_v1_pack_inmobiliario_contratos__contrato_id__terminar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/{contrato_id}/vigente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marcar Vigente
+         * @description Marca el contrato vigente y crea su cobro. Volver a llamarlo sobre uno que quedó sin cobro lo reintenta.
+         */
+        post: operations["marcar_vigente_api_v1_pack_inmobiliario_contratos__contrato_id__vigente_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/ajustes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Ajustes
+         * @description Los incrementos del canon propuestos, aprobados, notificados y aplicados (el tablero de «por aprobar»).
+         */
+        get: operations["listar_ajustes_api_v1_pack_inmobiliario_contratos_ajustes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/ajustes/{ajuste_id}/aprobar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aprobar Ajuste
+         * @description El asesor aprueba el incremento propuesto. El aviso escrito al arrendatario sale en el cron diario.
+         */
+        post: operations["aprobar_ajuste_api_v1_pack_inmobiliario_contratos_ajustes__ajuste_id__aprobar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/ajustes/{ajuste_id}/descartar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Descartar Ajuste */
+        post: operations["descartar_ajuste_api_v1_pack_inmobiliario_contratos_ajustes__ajuste_id__descartar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/importacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Importar
+         * @description Importa las filas válidas (idempotente por `codigo`) e informa las inválidas una por una.
+         */
+        post: operations["importar_api_v1_pack_inmobiliario_importacion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/importacion/plantilla.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plantilla */
+        get: operations["plantilla_api_v1_pack_inmobiliario_importacion_plantilla_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/importacion/vista-previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Vista Previa
+         * @description Valida el CSV fila por fila y dice qué se crearía, qué se actualizaría y qué filas están mal. No escribe.
+         */
+        post: operations["vista_previa_api_v1_pack_inmobiliario_importacion_vista_previa_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/inmuebles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Inmuebles */
+        get: operations["listar_inmuebles_api_v1_pack_inmobiliario_inmuebles_get"];
+        put?: never;
+        /** Crear Inmueble */
+        post: operations["crear_inmueble_api_v1_pack_inmobiliario_inmuebles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/inmuebles/{inmueble_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Inmueble */
+        get: operations["ver_inmueble_api_v1_pack_inmobiliario_inmuebles__inmueble_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Editar Inmueble */
+        patch: operations["editar_inmueble_api_v1_pack_inmobiliario_inmuebles__inmueble_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/inmuebles/{inmueble_id}/cma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cma De Inmueble */
+        post: operations["cma_de_inmueble_api_v1_pack_inmobiliario_inmuebles__inmueble_id__cma_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/inmuebles/{inmueble_id}/estado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cambiar Estado */
+        put: operations["cambiar_estado_api_v1_pack_inmobiliario_inmuebles__inmueble_id__estado_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/inmuebles/{inmueble_id}/fotos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Subir Foto
+         * @description Foto del inmueble: se valida (tipo y magic bytes) y se guarda bajo `<slug>/inmuebles/<id>/`.
+         */
+        post: operations["subir_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/inmuebles/{inmueble_id}/fotos/{medio_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Quitar Foto
+         * @description Quita la foto del inmueble (borrado lógico: el archivo se conserva).
+         */
+        delete: operations["quitar_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos__medio_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/inmuebles/{inmueble_id}/fotos/{medio_id}/portada": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Foto De Portada */
+        put: operations["foto_de_portada_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos__medio_id__portada_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/inmuebles/{inmueble_id}/ubicacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Poner Pin
+         * @description El asesor pone el pin: queda `ubicacion_fuente = 'panel'` y confirmada.
+         */
+        put: operations["poner_pin_api_v1_pack_inmobiliario_inmuebles__inmueble_id__ubicacion_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/inmuebles/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resumen Inventario */
+        get: operations["resumen_inventario_api_v1_pack_inmobiliario_inmuebles_resumen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tablero
+         * @description Los indicadores del mes (por defecto el actual en la zona horaria del negocio).
+         */
+        get: operations["tablero_api_v1_pack_inmobiliario_kpis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/mercado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Mercado */
+        get: operations["ver_mercado_api_v1_pack_inmobiliario_mercado_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/mercado/estancados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Estancados */
+        get: operations["ver_estancados_api_v1_pack_inmobiliario_mercado_estancados_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/opciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opciones */
+        get: operations["opciones_api_v1_pack_inmobiliario_opciones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/oportunidades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar */
+        get: operations["listar_api_v1_pack_inmobiliario_oportunidades_get"];
+        put?: never;
+        /** Crear */
+        post: operations["crear_api_v1_pack_inmobiliario_oportunidades_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/oportunidades/{oportunidad_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver */
+        get: operations["ver_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/oportunidades/{oportunidad_id}/asesor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Reasignar
+         * @description Reasignar exige escritura en la sección; un colaborador solo alcanza las que son suyas (404 si no).
+         */
+        put: operations["reasignar_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__asesor_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/oportunidades/{oportunidad_id}/etapa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cambiar Etapa */
+        put: operations["cambiar_etapa_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__etapa_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/oportunidades/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resumen
+         * @description Cuántas oportunidades hay en cada etapa (las columnas del tablero) y cuántas abiertas siguen sin asesor.
+         */
+        get: operations["resumen_api_v1_pack_inmobiliario_oportunidades_resumen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar */
+        get: operations["listar_api_v1_pack_invoicing_invoices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalle */
+        get: operations["detalle_api_v1_pack_invoicing_invoices__invoice_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprobar */
+        post: operations["aprobar_api_v1_pack_invoicing_invoices__invoice_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Completar Datos
+         * @description Completa o corrige los datos del cliente de una factura `esperando_datos` y la reevalúa.
+         */
+        post: operations["completar_datos_api_v1_pack_invoicing_invoices__invoice_id__data_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Descartar */
+        post: operations["descartar_api_v1_pack_invoicing_invoices__invoice_id__discard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Descargar
+         * @description Un enlace firmado de 24 horas al PDF o al XML. Solo de un documento ya emitido; queda auditado.
+         */
+        get: operations["descargar_api_v1_pack_invoicing_invoices__invoice_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/final-consumer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Consumidor Final */
+        post: operations["consumidor_final_api_v1_pack_invoicing_invoices__invoice_id__final_consumer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reenviar
+         * @description Vuelve a la cola de entrega una factura cuyo envío al cliente falló; el cron la manda en minutos.
+         */
+        post: operations["reenviar_api_v1_pack_invoicing_invoices__invoice_id__resend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reintentar */
+        post: operations["reintentar_api_v1_pack_invoicing_invoices__invoice_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verificar
+         * @description «Consultar»: el dueño declara que verificó en el portal del proveedor que NO tiene el documento.
+         */
+        post: operations["verificar_api_v1_pack_invoicing_invoices__invoice_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exportar
+         * @description CSV del historial (sin los datos personales del cliente salvo el nombre). Queda auditado quién lo bajó y cuántas filas.
+         */
+        get: operations["exportar_api_v1_pack_invoicing_invoices_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings__api_v1_pack_invoicing_settings_get"];
+        /** Put Settings */
+        put: operations["put_settings_api_v1_pack_invoicing_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/settings/test-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Probar Conexion
+         * @description «Probar conexión»: valida credenciales sin guardar nada, sin consumir número ni crear documentos.
+         */
+        post: operations["post_probar_conexion_api_v1_pack_invoicing_settings_test_connection_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10236,6 +11250,42 @@ export interface paths {
         put?: never;
         /** Marcar un pago en línea como el predeterminado */
         post: operations["predeterminar_tipo_api_v1_pack_payments_types__tipo_id__default_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/payments/types/{tipo_id}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** URL firmada de corta vida para mostrar el QR de la cuenta */
+        get: operations["ver_qr_api_v1_pack_payments_types__tipo_id__qr_get"];
+        /** Subir o reemplazar el código QR de una cuenta de transferencia (PNG, JPEG o WEBP, hasta 2 MB) */
+        put: operations["subir_qr_api_v1_pack_payments_types__tipo_id__qr_put"];
+        post?: never;
+        /** Quitar el código QR de una cuenta de transferencia (borra el archivo) */
+        delete: operations["quitar_qr_api_v1_pack_payments_types__tipo_id__qr_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/payments/types/catalogo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sugerencias para registrar una cuenta: bancos, billeteras, tipos de cuenta y de documento */
+        get: operations["catalogo_de_entidades_api_v1_pack_payments_types_catalogo_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10808,6 +11858,18 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** AccesoConexion */
+        AccesoConexion: {
+            /**
+             * Acceso
+             * @enum {string}
+             */
+            acceso: "publico" | "restringido";
+            /** Contactos */
+            contactos: components["schemas"]["ContactoAutorizado"][];
+            /** Restringible */
+            restringible: boolean;
+        };
         /** AccessAccountRef */
         AccessAccountRef: {
             /** Email */
@@ -11226,6 +12288,21 @@ export interface components {
             };
             /** Versions */
             versions: components["schemas"]["SpecVersion"][];
+        };
+        /** AdvertenciaFilaOut */
+        AdvertenciaFilaOut: {
+            /** Codigo */
+            codigo: string;
+            /** Fila */
+            fila: number;
+            /** Mediana M2 */
+            mediana_m2: number;
+            /** Mensaje */
+            mensaje: string;
+            /** Operacion */
+            operacion: string;
+            /** Precio M2 */
+            precio_m2: number;
         };
         /** AgentAction */
         AgentAction: {
@@ -12066,6 +13143,50 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** AjusteOut */
+        AjusteOut: {
+            /** Aplicado At */
+            aplicado_at: string | null;
+            /** Aprobado At */
+            aprobado_at: string | null;
+            /** Aprobado Por */
+            aprobado_por: string | null;
+            /** Canon Anterior */
+            canon_anterior: string;
+            /** Canon Nuevo */
+            canon_nuevo: string;
+            /**
+             * Contrato Id
+             * Format: uuid
+             */
+            contrato_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "propuesto" | "aprobado" | "notificado" | "aplicado" | "descartado";
+            /**
+             * Fecha Efectiva
+             * Format: date
+             */
+            fecha_efectiva: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ipc Aplicado */
+            ipc_aplicado: string | null;
+            /** Notificado At */
+            notificado_at: string | null;
+            /** Tope Calculado */
+            tope_calculado: string | null;
+        };
         /** Alerts */
         Alerts: {
             /** Denegados */
@@ -12292,6 +13413,45 @@ export interface components {
              * @description Placeholders del cuerpo, en orden.
              */
             variables: string[];
+        };
+        /** AprobacionOut */
+        AprobacionOut: {
+            /**
+             * Inmueble Id
+             * Format: uuid
+             */
+            inmueble_id: string;
+        };
+        /** AsesorIn */
+        AsesorIn: {
+            /**
+             * Asesor Admin Id
+             * Format: uuid
+             */
+            asesor_admin_id: string;
+        };
+        /** AsesorOut */
+        AsesorOut: {
+            /** Activo */
+            activo: boolean;
+            /**
+             * Admin Id
+             * Format: uuid
+             */
+            admin_id: string;
+            /** Email */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inmuebles */
+            inmuebles: number;
+            /** Nombre */
+            nombre: string;
+            /** Operaciones */
+            operaciones: string[];
         };
         /** AsignacionOut */
         AsignacionOut: {
@@ -12592,6 +13752,11 @@ export interface components {
              */
             serie?: components["schemas"]["PuntoActividadOut"][];
         };
+        /** Body_foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post */
+        Body_foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post: {
+            /** File */
+            file: string;
+        };
         /** Body_import_leads_api_v1_admin_leads_import_post */
         Body_import_leads_api_v1_admin_leads_import_post: {
             /**
@@ -12604,6 +13769,11 @@ export interface components {
         Body_import_products_csv_api_v1_pack_commerce_products_import_post: {
             /** Ally Id */
             ally_id?: string | null;
+            /** File */
+            file: string;
+        };
+        /** Body_importar_api_v1_pack_inmobiliario_importacion_post */
+        Body_importar_api_v1_pack_inmobiliario_importacion_post: {
             /** File */
             file: string;
         };
@@ -12657,6 +13827,16 @@ export interface components {
             /** Titulo */
             titulo?: string | null;
         };
+        /** Body_subir_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos_post */
+        Body_subir_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_subir_qr_api_v1_pack_payments_types__tipo_id__qr_put */
+        Body_subir_qr_api_v1_pack_payments_types__tipo_id__qr_put: {
+            /** File */
+            file: string;
+        };
         /** Body_upload_attachment_api_v1_admin_qa_runs_me_attachments_post */
         Body_upload_attachment_api_v1_admin_qa_runs_me_attachments_post: {
             /** Archivo */
@@ -12685,6 +13865,11 @@ export interface components {
         Body_validar_importacion_api_v1_admin_agents__agent_id__importar_datos_validar_post: {
             /** Archivo */
             archivo: string;
+        };
+        /** Body_vista_previa_api_v1_pack_inmobiliario_importacion_vista_previa_post */
+        Body_vista_previa_api_v1_pack_inmobiliario_importacion_vista_previa_post: {
+            /** File */
+            file: string;
         };
         /** BotPausedState */
         BotPausedState: {
@@ -12715,6 +13900,12 @@ export interface components {
              */
             model_temperature: number;
             /**
+             * Nivel Ia
+             * @default estandar
+             * @enum {string}
+             */
+            nivel_ia: "estandar" | "avanzado";
+            /**
              * Policy Budget
              * @default 0.5
              */
@@ -12742,6 +13933,12 @@ export interface components {
              * @default 0.3
              */
             model_temperature: number;
+            /**
+             * Nivel Ia
+             * @default estandar
+             * @enum {string}
+             */
+            nivel_ia: "estandar" | "avanzado";
             /**
              * Policy Budget
              * @default 0.5
@@ -13045,6 +14242,14 @@ export interface components {
             /** Tokens */
             tokens: number;
         };
+        /** CambiarAcceso */
+        CambiarAcceso: {
+            /**
+             * Acceso
+             * @enum {string}
+             */
+            acceso: "publico" | "restringido";
+        };
         /** Cambio */
         Cambio: {
             /** Actual */
@@ -13266,6 +14471,79 @@ export interface components {
              */
             suscripcion_id: string;
         };
+        /** CaptacionDetalle */
+        CaptacionDetalle: {
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Canal */
+            canal: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Datos */
+            datos: {
+                [key: string]: unknown;
+            };
+            /** Estado */
+            estado: string;
+            /** Fotos */
+            fotos: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inmueble Id */
+            inmueble_id: string | null;
+            /** Motivo Rechazo */
+            motivo_rechazo: string | null;
+            /** Revisada At */
+            revisada_at: string | null;
+            validaciones: components["schemas"]["ValidacionesOut"];
+        };
+        /** CaptacionIn */
+        CaptacionIn: {
+            datos: components["schemas"]["InmuebleIn"];
+            /** Lat */
+            lat?: number | null;
+            /** Lng */
+            lng?: number | null;
+            /** Propietario Customer Id */
+            propietario_customer_id?: string | null;
+        };
+        /** CaptacionOut */
+        CaptacionOut: {
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Canal */
+            canal: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Datos */
+            datos: {
+                [key: string]: unknown;
+            };
+            /** Estado */
+            estado: string;
+            /** Fotos */
+            fotos: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inmueble Id */
+            inmueble_id: string | null;
+            /** Motivo Rechazo */
+            motivo_rechazo: string | null;
+            /** Revisada At */
+            revisada_at: string | null;
+        };
         /** CaptarLeadsConfigResponse */
         CaptarLeadsConfigResponse: {
             /**
@@ -13332,6 +14610,34 @@ export interface components {
             /** Tipo */
             tipo: string;
         };
+        /** CargoOut */
+        CargoOut: {
+            /**
+             * Charge Id
+             * Format: uuid
+             */
+            charge_id: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "pendiente" | "pagado" | "vencido";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Moneda */
+            moneda: string;
+            /** Monto */
+            monto: string;
+            /** Pagado At */
+            pagado_at: string | null;
+            /** Periodo */
+            periodo: string;
+            /** Vencimiento */
+            vencimiento: string | null;
+        };
         /** CashAdjustment */
         CashAdjustment: {
             /** Motivo */
@@ -13365,6 +14671,17 @@ export interface components {
              * @description Tipos que pasaron el tope por tipo: la lista está recortada.
              */
             truncado: ("meta" | "evento" | "opciones" | "texto_pack" | "guardado")[];
+        };
+        /** CatalogoEntidadesOut */
+        CatalogoEntidadesOut: {
+            /** Bancos */
+            bancos: string[];
+            /** Billeteras */
+            billeteras: string[];
+            /** Tipos De Cuenta */
+            tipos_de_cuenta: string[];
+            /** Tipos De Documento */
+            tipos_de_documento: string[];
         };
         /** CatalogResponse */
         CatalogResponse: {
@@ -13688,6 +15005,84 @@ export interface components {
             /** Tope Maximo Deuda */
             tope_maximo_deuda: number;
         };
+        /** CmaComparableOut */
+        CmaComparableOut: {
+            /** Ajuste Total Pct */
+            ajuste_total_pct: number;
+            /** Ajustes Pct */
+            ajustes_pct: {
+                [key: string]: number;
+            };
+            /** Area M2 */
+            area_m2: string;
+            /** Barrio */
+            barrio: string | null;
+            /** Codigo */
+            codigo: string;
+            /** Desglose */
+            desglose: {
+                [key: string]: number;
+            };
+            /** Distancia M */
+            distancia_m: number | null;
+            /** Es Cierre */
+            es_cierre: boolean;
+            /** Precio M2 */
+            precio_m2: number;
+            /** Precio M2 Ajustado */
+            precio_m2_ajustado: number;
+            /** Puntaje */
+            puntaje: number;
+            /** Tipo */
+            tipo: string;
+        };
+        /** CmaIn */
+        CmaIn: {
+            /**
+             * Operacion
+             * @enum {string}
+             */
+            operacion: "venta" | "arriendo";
+            /**
+             * Radio M
+             * @description Amplía (o reduce) el radio de búsqueda de comparables
+             */
+            radio_m?: number | null;
+        };
+        /** CmaOut */
+        CmaOut: {
+            /** Aviso */
+            aviso: string;
+            /** Cma Id */
+            cma_id: string | null;
+            /** Comparables */
+            comparables: components["schemas"]["CmaComparableOut"][];
+            /** Confianza */
+            confianza: ("alta" | "media" | "baja") | null;
+            /** Dispersion */
+            dispersion: number | null;
+            /** Mensaje */
+            mensaje: string | null;
+            /** N Comparables */
+            n_comparables: number;
+            /**
+             * Operacion
+             * @enum {string}
+             */
+            operacion: "venta" | "arriendo";
+            rango: components["schemas"]["CmaRangoOut"] | null;
+            /** Suficiente */
+            suficiente: boolean;
+        };
+        /** CmaRangoOut */
+        CmaRangoOut: {
+            /** Alto */
+            alto: string;
+            /** Bajo */
+            bajo: string;
+            /** Medio */
+            medio: string;
+        };
         /**
          * Cobro
          * @description El período que toca pagar del plan actual (HU-SH-04, ADR-0123).
@@ -13715,6 +15110,13 @@ export interface components {
             plan_id: string;
             /** Referencia */
             referencia: string;
+        };
+        /** CodigoDeVinculo */
+        CodigoDeVinculo: {
+            /** Codigo */
+            codigo: string;
+            /** Expira En S */
+            expira_en_s: number;
         };
         /** CohorteFila */
         CohorteFila: {
@@ -14296,6 +15698,11 @@ export interface components {
         };
         /** ConnectionItem */
         ConnectionItem: {
+            /**
+             * Acceso
+             * @description Quién puede escribirle (ADR-0228); null en las conexiones de Meta, que no lo tienen.
+             */
+            acceso?: ("publico" | "restringido") | null;
             /** Active */
             active: boolean;
             /** Channel */
@@ -14705,6 +16112,232 @@ export interface components {
             output_tokens: number;
             /** Turns */
             turns: number;
+        };
+        /** ContactoAutorizado */
+        ContactoAutorizado: {
+            /** Canal */
+            canal: string;
+            /** Etiqueta */
+            etiqueta?: string | null;
+            /** External Id */
+            external_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** ContactoNuevo */
+        ContactoNuevo: {
+            /** Etiqueta */
+            etiqueta?: string | null;
+            /** Numero */
+            numero: string;
+        };
+        /** ContratoDetalle */
+        ContratoDetalle: {
+            /**
+             * Arrendatario Customer Id
+             * Format: uuid
+             */
+            arrendatario_customer_id: string;
+            /** Canon */
+            canon: string;
+            /** Cargos */
+            cargos: components["schemas"]["CargoOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dia Pago */
+            dia_pago: number;
+            /** En Mora Desde */
+            en_mora_desde: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "borrador" | "vigente" | "terminado";
+            /**
+             * Estado Cobro
+             * @enum {string}
+             */
+            estado_cobro: "sin_suscripcion" | "al_dia" | "pendiente" | "en_mora";
+            /** Fecha Fin */
+            fecha_fin: string | null;
+            /**
+             * Fecha Inicio
+             * Format: date
+             */
+            fecha_inicio: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Inmueble Id
+             * Format: uuid
+             */
+            inmueble_id: string;
+            /** Moneda */
+            moneda: string;
+            /** Puntos Adicionales */
+            puntos_adicionales: string;
+            /** Referencia */
+            referencia: string | null;
+            /**
+             * Regla Incremento
+             * @enum {string}
+             */
+            regla_incremento: "ipc" | "ipc_mas_puntos" | "fijo_pct" | "ninguno";
+            /** Suscripcion Id */
+            suscripcion_id: string | null;
+            /** Terminado At */
+            terminado_at: string | null;
+            /**
+             * Uso
+             * @enum {string}
+             */
+            uso: "vivienda" | "comercial";
+            /** Vigente At */
+            vigente_at: string | null;
+        };
+        /** ContratoEdicion */
+        ContratoEdicion: {
+            /** Arrendatario Customer Id */
+            arrendatario_customer_id?: string | null;
+            /** Canon */
+            canon?: number | string | null;
+            /** Dia Pago */
+            dia_pago?: number | null;
+            /** Fecha Fin */
+            fecha_fin?: string | null;
+            /** Fecha Inicio */
+            fecha_inicio?: string | null;
+            /** Moneda */
+            moneda?: string | null;
+            /** Puntos Adicionales */
+            puntos_adicionales?: number | string | null;
+            /** Regla Incremento */
+            regla_incremento?: ("ipc" | "ipc_mas_puntos" | "fijo_pct" | "ninguno") | null;
+            /** Uso */
+            uso?: ("vivienda" | "comercial") | null;
+        };
+        /** ContratoIn */
+        ContratoIn: {
+            /**
+             * Arrendatario Customer Id
+             * Format: uuid
+             */
+            arrendatario_customer_id: string;
+            /** Canon */
+            canon: number | string;
+            /** Dia Pago */
+            dia_pago: number;
+            /** Fecha Fin */
+            fecha_fin?: string | null;
+            /**
+             * Fecha Inicio
+             * Format: date
+             */
+            fecha_inicio: string;
+            /**
+             * Inmueble Id
+             * Format: uuid
+             */
+            inmueble_id: string;
+            /**
+             * Moneda
+             * @default COP
+             */
+            moneda: string;
+            /**
+             * Puntos Adicionales
+             * @default 0
+             */
+            puntos_adicionales: number | string;
+            /**
+             * Regla Incremento
+             * @default ipc
+             * @enum {string}
+             */
+            regla_incremento: "ipc" | "ipc_mas_puntos" | "fijo_pct" | "ninguno";
+            /**
+             * Uso
+             * @default vivienda
+             * @enum {string}
+             */
+            uso: "vivienda" | "comercial";
+        };
+        /** ContratoOut */
+        ContratoOut: {
+            /**
+             * Arrendatario Customer Id
+             * Format: uuid
+             */
+            arrendatario_customer_id: string;
+            /** Canon */
+            canon: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dia Pago */
+            dia_pago: number;
+            /** En Mora Desde */
+            en_mora_desde: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "borrador" | "vigente" | "terminado";
+            /**
+             * Estado Cobro
+             * @enum {string}
+             */
+            estado_cobro: "sin_suscripcion" | "al_dia" | "pendiente" | "en_mora";
+            /** Fecha Fin */
+            fecha_fin: string | null;
+            /**
+             * Fecha Inicio
+             * Format: date
+             */
+            fecha_inicio: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Inmueble Id
+             * Format: uuid
+             */
+            inmueble_id: string;
+            /** Moneda */
+            moneda: string;
+            /** Puntos Adicionales */
+            puntos_adicionales: string;
+            /** Referencia */
+            referencia: string | null;
+            /**
+             * Regla Incremento
+             * @enum {string}
+             */
+            regla_incremento: "ipc" | "ipc_mas_puntos" | "fijo_pct" | "ninguno";
+            /** Suscripcion Id */
+            suscripcion_id: string | null;
+            /** Terminado At */
+            terminado_at: string | null;
+            /**
+             * Uso
+             * @enum {string}
+             */
+            uso: "vivienda" | "comercial";
+            /** Vigente At */
+            vigente_at: string | null;
         };
         /**
          * ConversationConnection
@@ -15234,6 +16867,11 @@ export interface components {
             admite_hora_local: boolean;
             /** Admite Ventana */
             admite_ventana: boolean;
+            /**
+             * Ajuste
+             * @description Ajuste donde se muestra: el pack del que cuelga, `captar_leads` o `plataforma` (lo general).
+             */
+            ajuste?: string | null;
             /** Configurable */
             configurable: boolean;
             /** Description */
@@ -15491,30 +17129,20 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** CuentaDeTransferencia */
-        CuentaDeTransferencia: {
-            /** Accountnumber */
-            accountNumber: string;
-            /**
-             * Accounttype
-             * @default
-             */
-            accountType: string;
-            /**
-             * Entity
-             * @description Entidad (Bancolombia, Nequi…).
-             */
-            entity: string;
-            /**
-             * Holderdocument
-             * @default
-             */
-            holderDocument: string;
-            /**
-             * Holdername
-             * @default
-             */
-            holderName: string;
+        /** CustomerDataIn */
+        CustomerDataIn: {
+            /** Address */
+            address?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Tax Id */
+            tax_id?: string | null;
+            /** Tax Id Type */
+            tax_id_type?: string | null;
         };
         /**
          * CustomerDataOperation
@@ -15795,6 +17423,11 @@ export interface components {
             /** Estado */
             estado: string;
         };
+        /** DiscardIn */
+        DiscardIn: {
+            /** Reason */
+            reason: string;
+        };
         /** DiscoverIn */
         DiscoverIn: {
             /**
@@ -15920,6 +17553,13 @@ export interface components {
             /** Entries */
             entries: components["schemas"]["DomainEventEntry"][];
         };
+        /** DownloadOut */
+        DownloadOut: {
+            /** Expires In */
+            expires_in: number;
+            /** Url */
+            url: string;
+        };
         /** EditorPublishIn */
         EditorPublishIn: {
             /** Connection Ids */
@@ -15967,6 +17607,19 @@ export interface components {
             /** Ready */
             ready: boolean;
         };
+        /** EntregaOut */
+        EntregaOut: {
+            /** Delivered At */
+            delivered_at: string | null;
+            /** Error */
+            error: string | null;
+            /** Error Label */
+            error_label: string | null;
+            /** Label */
+            label: string;
+            /** State */
+            state: string;
+        };
         /** EnvioOut */
         EnvioOut: {
             /** Confirmed At */
@@ -16012,6 +17665,17 @@ export interface components {
         };
         /** ErrorDeImportacion */
         ErrorDeImportacion: {
+            /** Fila */
+            fila: number;
+            /** Mensaje */
+            mensaje: string;
+        };
+        /** ErrorFilaOut */
+        ErrorFilaOut: {
+            /** Codigo */
+            codigo: string | null;
+            /** Columna */
+            columna: string | null;
             /** Fila */
             fila: number;
             /** Mensaje */
@@ -16316,6 +17980,23 @@ export interface components {
             motivo?: string | null;
             plantilla: components["schemas"]["PlantillaImportacionOut"] | null;
         };
+        /** EstadoIn */
+        EstadoIn: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "borrador" | "en_validacion" | "publicado" | "reservado" | "arrendado" | "vendido" | "retirado";
+        };
+        /** EtapaIn */
+        EtapaIn: {
+            /** Etapa */
+            etapa: string;
+            /** Motivo Perdida */
+            motivo_perdida?: string | null;
+            /** Nota */
+            nota?: string | null;
+        };
         /** EvalRunItem */
         EvalRunItem: {
             /** Created At */
@@ -16389,6 +18070,35 @@ export interface components {
             variables: {
                 [key: string]: string;
             };
+        };
+        /** EventoOut */
+        EventoOut: {
+            /** Actor */
+            actor: string;
+            /** Asesor Antes */
+            asesor_antes: string | null;
+            /** Asesor Despues */
+            asesor_despues: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detalle */
+            detalle: {
+                [key: string]: unknown;
+            };
+            /** Etapa Antes */
+            etapa_antes: string | null;
+            /** Etapa Despues */
+            etapa_despues: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Tipo */
+            tipo: string;
         };
         /**
          * EventTemplateEntry
@@ -16936,93 +18646,21 @@ export interface components {
             /** Titulo */
             titulo: string;
         };
-        /** FormaDePagoIn */
-        FormaDePagoIn: {
-            /** Enabled */
-            enabled: boolean;
+        /** FotoOut */
+        FotoOut: {
+            /** Es Portada */
+            es_portada: boolean;
             /**
-             * Instructions
-             * @default
-             */
-            instructions: string;
-            /**
-             * Method
-             * @enum {string}
-             */
-            method: "efectivo_contraentrega" | "transferencia" | "pago_en_linea";
-        };
-        /** FormaDePagoOut */
-        FormaDePagoOut: {
-            /** Enabled */
-            enabled: boolean;
-            /**
-             * Estado
-             * @description `falta_configurar`: encendida pero sin lo que necesita (cuenta o proveedor); el agente no la ofrece.
-             * @enum {string}
-             */
-            estado: "activa" | "falta_configurar" | "apagada";
-            /**
-             * Falta
-             * @description Qué falta, en palabras del dueño; vacío si nada.
-             */
-            falta: string;
-            /** Instructions */
-            instructions: string;
-            /** Label */
-            label: string;
-            /**
-             * Method
-             * @enum {string}
-             */
-            method: "efectivo_contraentrega" | "transferencia" | "pago_en_linea";
-            /**
-             * Superpoder
-             * @description Superpoder del dominio «Formas de pago» que la acompaña; contra entrega no tiene.
-             */
-            superpoder: string | null;
-        };
-        /** FormasDePagoIn */
-        FormasDePagoIn: {
-            /** Forms */
-            forms: components["schemas"]["FormaDePagoIn"][];
-            /** Transfer Accounts */
-            transfer_accounts?: components["schemas"]["CuentaDeTransferencia"][];
-            /**
-             * Transfer Ocr Enabled
-             * @default true
-             */
-            transfer_ocr_enabled: boolean;
-            /**
-             * Transfer Proof Required
-             * @default true
-             */
-            transfer_proof_required: boolean;
-        };
-        /** FormasDePagoOut */
-        FormasDePagoOut: {
-            /**
-             * Agent Id
+             * Id
              * Format: uuid
              */
-            agent_id: string;
-            /**
-             * Configurada
-             * @description `false`: el agente aún no guardó sus formas y se deducen como antes.
-             */
-            configurada: boolean;
-            /** Forms */
-            forms: components["schemas"]["FormaDePagoOut"][];
-            /**
-             * Pago En Linea Disponible
-             * @description El negocio tiene una cuenta de pagos en línea conectada.
-             */
-            pago_en_linea_disponible: boolean;
-            /** Transfer Accounts */
-            transfer_accounts: components["schemas"]["CuentaDeTransferencia"][];
-            /** Transfer Ocr Enabled */
-            transfer_ocr_enabled: boolean;
-            /** Transfer Proof Required */
-            transfer_proof_required: boolean;
+            id: string;
+            /** Orden */
+            orden: number;
+            /** Tipo */
+            tipo: string;
+            /** Url */
+            url: string;
         };
         /**
          * FromScriptIn
@@ -17550,11 +19188,8 @@ export interface components {
              * @default 2
              */
             difficulty_turnos_sin_resolver_threshold: number;
-            /**
-             * Disabled Guardrails
-             * @default []
-             */
-            disabled_guardrails: string[];
+            /** Disabled Guardrails */
+            disabled_guardrails?: string[] | null;
             /**
              * Escalation Keywords
              * @default []
@@ -17678,6 +19313,360 @@ export interface components {
             comentario: string;
             /** Valor */
             valor: number;
+        };
+        /** InmoEmbudoOut */
+        InmoEmbudoOut: {
+            /** Definicion */
+            definicion: string;
+            /** Pasos */
+            pasos: components["schemas"]["InmoPasoEmbudoOut"][];
+        };
+        /** InmoEstancadoOut */
+        InmoEstancadoOut: {
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            cma: components["schemas"]["InmoRangoCmaOut"] | null;
+            /** Codigo */
+            codigo: string;
+            /** Dias Publicado */
+            dias_publicado: number;
+            /**
+             * Inmueble Id
+             * Format: uuid
+             */
+            inmueble_id: string;
+            /**
+             * Operacion
+             * @enum {string}
+             */
+            operacion: "venta" | "arriendo";
+            /** Posicion Cma */
+            posicion_cma: ("por_debajo" | "dentro" | "por_encima") | null;
+            /** Precio */
+            precio: string;
+            /** Precio M2 */
+            precio_m2: number | null;
+            /** Tipo */
+            tipo: string;
+            /** Titulo */
+            titulo: string | null;
+            /** Zona */
+            zona: string;
+        };
+        /** InmoEstancadosOut */
+        InmoEstancadosOut: {
+            /** Definicion */
+            definicion: string;
+            /** Dias Estancado */
+            dias_estancado: number;
+            /** Inmuebles */
+            inmuebles: components["schemas"]["InmoEstancadoOut"][];
+            /** Solo Mis Inmuebles */
+            solo_mis_inmuebles: boolean;
+        };
+        /** InmoGrupoMercadoOut */
+        InmoGrupoMercadoOut: {
+            /** Dias Hasta Cierre Mediana */
+            dias_hasta_cierre_mediana: number | null;
+            /** Dias Mercado Mediana */
+            dias_mercado_mediana: number | null;
+            /** Mediana Cierre M2 */
+            mediana_cierre_m2: number | null;
+            /** Mediana M2 */
+            mediana_m2: number | null;
+            /** N Cierres */
+            n_cierres: number;
+            /** N Inmuebles */
+            n_inmuebles: number;
+            /**
+             * Operacion
+             * @enum {string}
+             */
+            operacion: "venta" | "arriendo";
+            /** Tendencia */
+            tendencia: components["schemas"]["InmoPuntoMesOut"][];
+            /** Tipo */
+            tipo: string;
+            /** Variacion Mensual Pct */
+            variacion_mensual_pct: number | null;
+            /** Zona */
+            zona: string;
+        };
+        /** InmoKpiOut */
+        InmoKpiOut: {
+            /** Definicion */
+            definicion: string;
+            /** Detalle */
+            detalle: {
+                [key: string]: number | null;
+            };
+            /** Id */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /**
+             * Unidad
+             * @enum {string}
+             */
+            unidad: "pct" | "count" | "money";
+            /** Valor */
+            valor: number | null;
+        };
+        /** InmoKpisTableroOut */
+        InmoKpisTableroOut: {
+            /**
+             * Desde
+             * Format: date-time
+             */
+            desde: string;
+            embudo: components["schemas"]["InmoEmbudoOut"];
+            /**
+             * Hasta
+             * Format: date-time
+             */
+            hasta: string;
+            /** Kpis */
+            kpis: components["schemas"]["InmoKpiOut"][];
+            /** Mes */
+            mes: string;
+            /** Zona */
+            zona: string;
+        };
+        /** InmoMercadoOut */
+        InmoMercadoOut: {
+            /** Definicion */
+            definicion: string;
+            /** Grupos */
+            grupos: components["schemas"]["InmoGrupoMercadoOut"][];
+            /** Meses */
+            meses: string[];
+            /** Solo Mis Inmuebles */
+            solo_mis_inmuebles: boolean;
+        };
+        /** InmoPasoEmbudoOut */
+        InmoPasoEmbudoOut: {
+            /** Conversion Pct */
+            conversion_pct: number | null;
+            /** Entraron */
+            entraron: number;
+            /** Etapa */
+            etapa: string;
+            /** Mediana Dias */
+            mediana_dias: number | null;
+        };
+        /** InmoPuntoMesOut */
+        InmoPuntoMesOut: {
+            /** Mediana Cierre M2 */
+            mediana_cierre_m2: number | null;
+            /** Mediana Publicado M2 */
+            mediana_publicado_m2: number | null;
+            /** Mes */
+            mes: string;
+            /** N Cierres */
+            n_cierres: number;
+            /** N Publicados */
+            n_publicados: number;
+        };
+        /** InmoRangoCmaOut */
+        InmoRangoCmaOut: {
+            /** Alto */
+            alto: string | null;
+            /** Bajo */
+            bajo: string | null;
+            /**
+             * Calculado At
+             * Format: date-time
+             */
+            calculado_at: string;
+            /** Medio */
+            medio: string | null;
+        };
+        /**
+         * InmuebleIn
+         * @description Alta y edición: solo los campos editables; el estado y el pin tienen sus propias rutas.
+         */
+        InmuebleIn: {
+            /** Antiguedad Anios */
+            antiguedad_anios?: number | null;
+            /** Area Construida M2 */
+            area_construida_m2?: number | string | null;
+            /** Area Lote M2 */
+            area_lote_m2?: number | string | null;
+            /** Area Privada M2 */
+            area_privada_m2?: number | string | null;
+            /** Asesor Admin Id */
+            asesor_admin_id?: string | null;
+            /** Banos */
+            banos?: number | string | null;
+            /** Barrio Texto */
+            barrio_texto?: string | null;
+            /** Canon Mensual */
+            canon_mensual?: number | string | null;
+            /** Caracteristicas */
+            caracteristicas?: string[] | null;
+            /** Cerrado At */
+            cerrado_at?: string | null;
+            /** Ciudad */
+            ciudad?: string | null;
+            /** Codigo */
+            codigo?: string | null;
+            /** Descripcion */
+            descripcion?: string | null;
+            /** Direccion */
+            direccion?: string | null;
+            /** Estado Fisico */
+            estado_fisico?: string | null;
+            /** Estrato */
+            estrato?: number | null;
+            /** Habitaciones */
+            habitaciones?: number | null;
+            /** Operacion */
+            operacion?: ("venta" | "arriendo" | "venta_arriendo") | null;
+            /** Parqueaderos */
+            parqueaderos?: number | null;
+            /** Piso */
+            piso?: number | null;
+            /** Precio Cierre */
+            precio_cierre?: number | string | null;
+            /** Precio Venta */
+            precio_venta?: number | string | null;
+            /** Propietario Customer Id */
+            propietario_customer_id?: string | null;
+            /** Tipo */
+            tipo?: string | null;
+            /** Titulo */
+            titulo?: string | null;
+            /** Valor Administracion */
+            valor_administracion?: number | string | null;
+        };
+        /** InmuebleOut */
+        InmuebleOut: {
+            /** Antiguedad Anios */
+            antiguedad_anios: number | null;
+            /** Area Construida M2 */
+            area_construida_m2: string | null;
+            /** Area Lote M2 */
+            area_lote_m2: string | null;
+            /** Area Privada M2 */
+            area_privada_m2: string | null;
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Banos */
+            banos: string | null;
+            /** Barrio Texto */
+            barrio_texto: string | null;
+            /** Canon Mensual */
+            canon_mensual: string | null;
+            /** Captacion Id */
+            captacion_id: string | null;
+            /** Caracteristicas */
+            caracteristicas: string[];
+            /** Cerrado At */
+            cerrado_at: string | null;
+            /** Ciudad */
+            ciudad: string | null;
+            /** Codigo */
+            codigo: string;
+            /** Descripcion */
+            descripcion: string | null;
+            /** Direccion */
+            direccion: string | null;
+            /** Estado Comercial */
+            estado_comercial: string;
+            /** Estado Fisico */
+            estado_fisico: string | null;
+            /** Estrato */
+            estrato: number | null;
+            /** Fotos */
+            fotos: components["schemas"]["FotoOut"][];
+            /** Habitaciones */
+            habitaciones: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lat */
+            lat: number | null;
+            /** Lng */
+            lng: number | null;
+            /** Moneda */
+            moneda: string;
+            /** Operacion */
+            operacion: string;
+            /** Parqueaderos */
+            parqueaderos: number | null;
+            /** Piso */
+            piso: number | null;
+            /** Portada Url */
+            portada_url?: string | null;
+            /** Precio Cierre */
+            precio_cierre: string | null;
+            /** Precio Venta */
+            precio_venta: string | null;
+            /** Propietario Customer Id */
+            propietario_customer_id: string | null;
+            /** Publicado At */
+            publicado_at: string | null;
+            /** Tiene Ubicacion */
+            tiene_ubicacion: boolean;
+            /** Tipo */
+            tipo: string;
+            /** Titulo */
+            titulo: string | null;
+            /** Ubicacion Confirmada */
+            ubicacion_confirmada: boolean;
+            /** Ubicacion Confirmada At */
+            ubicacion_confirmada_at: string | null;
+            /** Ubicacion Fuente */
+            ubicacion_fuente: string | null;
+            /** Ubicacion Precision */
+            ubicacion_precision: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Valor Administracion */
+            valor_administracion: string | null;
+        };
+        /** InmuebleResumen */
+        InmuebleResumen: {
+            /** Area Construida M2 */
+            area_construida_m2: string | null;
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Barrio Texto */
+            barrio_texto: string | null;
+            /** Canon Mensual */
+            canon_mensual: string | null;
+            /** Ciudad */
+            ciudad: string | null;
+            /** Codigo */
+            codigo: string;
+            /** Estado Comercial */
+            estado_comercial: string;
+            /** Habitaciones */
+            habitaciones: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Operacion */
+            operacion: string;
+            /** Portada Url */
+            portada_url?: string | null;
+            /** Precio Venta */
+            precio_venta: string | null;
+            /** Tiene Ubicacion */
+            tiene_ubicacion: boolean;
+            /** Tipo */
+            tipo: string;
+            /** Titulo */
+            titulo: string | null;
+            /** Ubicacion Confirmada */
+            ubicacion_confirmada: boolean;
         };
         /** InProgress */
         InProgress: {
@@ -18136,6 +20125,239 @@ export interface components {
             slug: string;
             /** Tenantid */
             tenantId: string;
+        };
+        /** InvoiceDetail */
+        InvoiceDetail: {
+            /** Actions */
+            actions: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Customer Data */
+            customer_data: {
+                [key: string]: string;
+            };
+            /** Customer Name */
+            customer_name: string | null;
+            /** Data Deadline */
+            data_deadline: string | null;
+            /** Data Overdue */
+            data_overdue: boolean;
+            delivery: components["schemas"]["EntregaOut"] | null;
+            /** Discount */
+            discount: string;
+            /** Document Label */
+            document_label: string;
+            /** Document Type */
+            document_type: string | null;
+            /** Has Pdf */
+            has_pdf: boolean;
+            /** Has Xml */
+            has_xml: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issued At */
+            issued_at: string | null;
+            /** Lines */
+            lines: components["schemas"]["InvoiceLine"][];
+            /** Missing */
+            missing: string[];
+            /** Number */
+            number: string | null;
+            /** Order Number */
+            order_number: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Reason Label */
+            reason_label: string | null;
+            /** Rejection */
+            rejection: string | null;
+            /** Status */
+            status: string;
+            /** Status Label */
+            status_label: string;
+            /** Subtotal */
+            subtotal: string;
+            /** Tax */
+            tax: string;
+            /** Total */
+            total: string;
+            /** Verified */
+            verified: boolean;
+        };
+        /** InvoiceItem */
+        InvoiceItem: {
+            /** Actions */
+            actions: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Customer Name */
+            customer_name: string | null;
+            /** Data Deadline */
+            data_deadline: string | null;
+            /** Data Overdue */
+            data_overdue: boolean;
+            delivery: components["schemas"]["EntregaOut"] | null;
+            /** Document Label */
+            document_label: string;
+            /** Document Type */
+            document_type: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issued At */
+            issued_at: string | null;
+            /** Number */
+            number: string | null;
+            /** Order Number */
+            order_number: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Reason Label */
+            reason_label: string | null;
+            /** Status */
+            status: string;
+            /** Status Label */
+            status_label: string;
+            /** Total */
+            total: string;
+        };
+        /** InvoiceLine */
+        InvoiceLine: {
+            /** Description */
+            description: string;
+            /** Line Total */
+            line_total: string;
+            /** Quantity */
+            quantity: string;
+            /** Unit Price */
+            unit_price: string;
+        };
+        /** InvoiceList */
+        InvoiceList: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Items */
+            items: components["schemas"]["InvoiceItem"][];
+            /** Total */
+            total: number;
+        };
+        /** InvoicingConnectionTestIn */
+        InvoicingConnectionTestIn: {
+            /** Credentials */
+            credentials?: {
+                [key: string]: string;
+            } | null;
+            /** Provider */
+            provider: string;
+        };
+        /** InvoicingConnectionTestOut */
+        InvoicingConnectionTestOut: {
+            /** Code */
+            code?: string | null;
+            /** Ok */
+            ok: boolean;
+        };
+        /** InvoicingSettings */
+        InvoicingSettings: {
+            /** Address */
+            address: string | null;
+            /** Allow Final Consumer */
+            allow_final_consumer: boolean;
+            /** Billing Email */
+            billing_email: string | null;
+            /** Credential Hints */
+            credential_hints: {
+                [key: string]: string;
+            };
+            /** Data Deadline Hours */
+            data_deadline_hours: number;
+            /** Delivery Message */
+            delivery_message: string | null;
+            /** Document Kind */
+            document_kind: string;
+            /** Enabled */
+            enabled: boolean;
+            /** Id */
+            id: string | null;
+            /** Legal Name */
+            legal_name: string | null;
+            /** Missing */
+            missing: string[];
+            /** Mode */
+            mode: string;
+            /** Prefix */
+            prefix: string;
+            /** Provider */
+            provider: string | null;
+            /** Tax Id */
+            tax_id: string | null;
+            /** Tax Id Type */
+            tax_id_type: string | null;
+            /** Tax Regime */
+            tax_regime: string | null;
+            /** Vat Rate */
+            vat_rate: string;
+            /** Vat Responsible */
+            vat_responsible: boolean;
+        };
+        /** InvoicingSettingsIn */
+        InvoicingSettingsIn: {
+            /** Address */
+            address?: string | null;
+            /** Allow Final Consumer */
+            allow_final_consumer?: boolean | null;
+            /** Billing Email */
+            billing_email?: string | null;
+            /** Credentials */
+            credentials?: {
+                [key: string]: string;
+            } | null;
+            /** Data Deadline Hours */
+            data_deadline_hours?: number | null;
+            /** Delivery Message */
+            delivery_message?: string | null;
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Legal Name */
+            legal_name?: string | null;
+            /** Mode */
+            mode?: string | null;
+            /** Prefix */
+            prefix?: string | null;
+            /** Provider */
+            provider?: string | null;
+            /**
+             * Remove Provider
+             * @default false
+             */
+            remove_provider: boolean;
+            /** Tax Id */
+            tax_id?: string | null;
+            /** Tax Id Type */
+            tax_id_type?: string | null;
+            /** Tax Regime */
+            tax_regime?: string | null;
+            /** Vat Rate */
+            vat_rate?: number | string | null;
+            /** Vat Responsible */
+            vat_responsible?: boolean | null;
         };
         /** ItemBusqueda */
         ItemBusqueda: {
@@ -20003,6 +22225,30 @@ export interface components {
             /** Tramos */
             tramos: components["schemas"]["TramoDeMora"][];
         };
+        /**
+         * MostradorClienteIn
+         * @description Cliente del pedido: uno existente, uno nuevo (nombre y teléfono o correo) o ninguno (genérico).
+         */
+        MostradorClienteIn: {
+            /** Customer Id */
+            customer_id?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** MostradorItemIn */
+        MostradorItemIn: {
+            /** Quantity */
+            quantity: number;
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+        };
         /** MotivoBody */
         MotivoBody: {
             /**
@@ -20347,6 +22593,19 @@ export interface components {
              */
             severity: "error" | "warning";
         };
+        /** OpcionesInventario */
+        OpcionesInventario: {
+            /** Asesores */
+            asesores: components["schemas"]["AsesorOut"][];
+            /** Caracteristicas */
+            caracteristicas: string[];
+            /** Estados */
+            estados: string[];
+            /** Operaciones */
+            operaciones: string[];
+            /** Tipos */
+            tipos: string[];
+        };
         /**
          * OpcionesMetaEstadoOut
          * @description Lo que Meta dice de la plantilla de una versión. Se lee de `message_templates` (lo escriben los webhooks de
@@ -20635,6 +22894,153 @@ export interface components {
             /** Without Outcome */
             without_outcome: number;
         };
+        /** OportunidadDetalle */
+        OportunidadDetalle: {
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Cerrada At */
+            cerrada_at: string | null;
+            /**
+             * Creada
+             * @default false
+             */
+            creada: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Etapa */
+            etapa: string;
+            /** Eventos */
+            eventos: components["schemas"]["EventoOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inmueble Id */
+            inmueble_id: string | null;
+            /** Motivo Asignacion */
+            motivo_asignacion?: string | null;
+            /** Motivo Perdida */
+            motivo_perdida: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "compra" | "arriendo" | "captacion";
+            /**
+             * Ultima Actividad At
+             * Format: date-time
+             */
+            ultima_actividad_at: string;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+            /** Zona Id */
+            zona_id: string | null;
+        };
+        /** OportunidadIn */
+        OportunidadIn: {
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Inmueble Id */
+            inmueble_id?: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "compra" | "arriendo" | "captacion";
+            /** Valor Estimado */
+            valor_estimado?: number | string | null;
+            /** Zona Id */
+            zona_id?: string | null;
+        };
+        /** OportunidadOut */
+        OportunidadOut: {
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Cerrada At */
+            cerrada_at: string | null;
+            /**
+             * Creada
+             * @default false
+             */
+            creada: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Etapa */
+            etapa: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inmueble Id */
+            inmueble_id: string | null;
+            /** Motivo Asignacion */
+            motivo_asignacion?: string | null;
+            /** Motivo Perdida */
+            motivo_perdida: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "compra" | "arriendo" | "captacion";
+            /**
+             * Ultima Actividad At
+             * Format: date-time
+             */
+            ultima_actividad_at: string;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+            /** Zona Id */
+            zona_id: string | null;
+        };
+        /** OrderCreateIn */
+        OrderCreateIn: {
+            customer?: components["schemas"]["MostradorClienteIn"];
+            /**
+             * Delivery Method
+             * @default recoger_en_tienda
+             * @enum {string}
+             */
+            delivery_method: "recoger_en_tienda" | "domicilio";
+            /**
+             * Discount
+             * @default 0
+             */
+            discount: number | string;
+            /** Items */
+            items: components["schemas"]["MostradorItemIn"][];
+            /**
+             * Payment Method
+             * @default efectivo
+             * @enum {string}
+             */
+            payment_method: "efectivo" | "datafono" | "transferencia";
+            /**
+             * Sell Without Stock
+             * @default false
+             */
+            sell_without_stock: boolean;
+        };
         /** OrderLine */
         OrderLine: {
             /** Name */
@@ -20648,6 +23054,8 @@ export interface components {
         OrderOut: {
             /** Created At */
             created_at: string | null;
+            /** Created By */
+            created_by?: string | null;
             /**
              * Customer Id
              * Format: uuid
@@ -20668,6 +23076,11 @@ export interface components {
             id: string;
             /** Line Items */
             line_items: components["schemas"]["OrderLine"][];
+            /**
+             * Origin
+             * @default agente
+             */
+            origin: string;
             /** Payment Method */
             payment_method: string;
             /** Payment Status */
@@ -20852,12 +23265,38 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[AjusteOut] */
+        Page_AjusteOut_: {
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["AjusteOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
         /** Page[CanjeOut] */
         Page_CanjeOut_: {
             /** Has More */
             has_more: boolean;
             /** Items */
             items: components["schemas"]["CanjeOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[CaptacionOut] */
+        Page_CaptacionOut_: {
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["CaptacionOut"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -20884,6 +23323,19 @@ export interface components {
             has_more: boolean;
             /** Items */
             items: components["schemas"]["ClienteConSuscripcion"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[ContratoOut] */
+        Page_ContratoOut_: {
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["ContratoOut"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -20936,6 +23388,32 @@ export interface components {
             has_more: boolean;
             /** Items */
             items: components["schemas"]["EscalationItem"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[InmuebleResumen] */
+        Page_InmuebleResumen_: {
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["InmuebleResumen"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[OportunidadOut] */
+        Page_OportunidadOut_: {
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["OportunidadOut"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -23254,6 +25732,13 @@ export interface components {
         };
         /** PublishTarget */
         PublishTarget: {
+            /**
+             * Acceso
+             * @description Quién puede escribir a la conexión (ADR-0228); el asistente personal solo va en `restringido`.
+             * @default publico
+             * @enum {string}
+             */
+            acceso: "publico" | "restringido";
             /** Active Release Id */
             active_release_id: string | null;
             /** Channel */
@@ -24088,6 +26573,19 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** QrOut */
+        QrOut: {
+            /**
+             * Expires In
+             * @description Segundos de vida de la URL.
+             */
+            expires_in: number;
+            /**
+             * Url
+             * @description URL firmada del QR, para mostrarlo ya (no guardarla).
+             */
+            url: string;
+        };
         /**
          * Question
          * @description Pregunta del guion del asistente de creación (HU-AOS-48). `type` «option» elige entre
@@ -24170,6 +26668,28 @@ export interface components {
             status: string;
             /** Total */
             total: number;
+        };
+        /** Rechazo */
+        Rechazo: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Canal */
+            canal: string;
+            /** Remitente */
+            remitente: string;
+        };
+        /** RechazoIn */
+        RechazoIn: {
+            /** Motivo */
+            motivo: string;
+        };
+        /** RechazosRecientes */
+        RechazosRecientes: {
+            /** Items */
+            items: components["schemas"]["Rechazo"][];
         };
         /** RecorridoOut */
         RecorridoOut: {
@@ -24820,6 +27340,32 @@ export interface components {
             /** Visitados */
             visitados: number;
         };
+        /** ReporteImportacionOut */
+        ReporteImportacionOut: {
+            /** Actualizados */
+            actualizados: number;
+            /**
+             * Advertencias
+             * @default []
+             */
+            advertencias: components["schemas"]["AdvertenciaFilaOut"][];
+            /** Aplicado */
+            aplicado: boolean;
+            /** Columnas Ignoradas */
+            columnas_ignoradas: string[];
+            /** Errores */
+            errores: components["schemas"]["ErrorFilaOut"][];
+            /** Errores Omitidos */
+            errores_omitidos: number;
+            /** Invalidas */
+            invalidas: number;
+            /** Nuevos */
+            nuevos: number;
+            /** Sin Cambios */
+            sin_cambios: number;
+            /** Total */
+            total: number;
+        };
         /** ReportRow */
         ReportRow: {
             /** Caja */
@@ -24931,6 +27477,13 @@ export interface components {
             /** Seccion */
             seccion: string;
         };
+        /** ResultOut */
+        ResultOut: {
+            /** Status */
+            status: string;
+            /** Status Label */
+            status_label: string;
+        };
         /** ResumenDeCorridaDePrueba */
         ResumenDeCorridaDePrueba: {
             /** Estado */
@@ -24946,6 +27499,31 @@ export interface components {
             k: number;
             /** Terminada En */
             terminada_en: string | null;
+        };
+        /** ResumenEtapa */
+        ResumenEtapa: {
+            /** Etapa */
+            etapa: string;
+            /** Total */
+            total: number;
+        };
+        /** ResumenInventario */
+        ResumenInventario: {
+            /** Por Estado */
+            por_estado: {
+                [key: string]: number;
+            };
+            /** Sin Ubicacion */
+            sin_ubicacion: number;
+            /** Total */
+            total: number;
+        };
+        /** ResumenOut */
+        ResumenOut: {
+            /** Etapas */
+            etapas: components["schemas"]["ResumenEtapa"][];
+            /** Sin Asesor */
+            sin_asesor: number;
         };
         /** ResumenPorAgente */
         ResumenPorAgente: {
@@ -26401,7 +28979,7 @@ export interface components {
         TipoDePagoOut: {
             /**
              * Config
-             * @description Por `kind`: transferencia {entity, accountNumber, …}; pago en línea {cuenta_id}.
+             * @description Por `kind`: transferencia {entity, accountNumber, documentType?, …}; pago en línea {cuenta_id}.
              */
             config: {
                 [key: string]: unknown;
@@ -26432,6 +29010,11 @@ export interface components {
             nombre: string;
             /** Position */
             position: number;
+            /**
+             * Tiene Qr
+             * @description Solo transferencia: la cuenta tiene un código QR subido. Se ve con `GET …/{id}/qr`.
+             */
+            tiene_qr: boolean;
         };
         /** TipoDePagoPatch */
         TipoDePagoPatch: {
@@ -27228,6 +29811,26 @@ export interface components {
             /** Responsable Admin Id */
             responsable_admin_id?: string | null;
         };
+        /** UbicacionEntranteBandera */
+        UbicacionEntranteBandera: {
+            /**
+             * Habilitada
+             * @description Si el pin que el cliente comparte por WhatsApp se guarda y abre turno del asistente. Apagada, el pin se descarta sin guardarse (como hasta hoy).
+             */
+            habilitada: boolean;
+        };
+        /** UbicacionEntranteBanderaIn */
+        UbicacionEntranteBanderaIn: {
+            /** Habilitada */
+            habilitada: boolean;
+        };
+        /** UbicacionIn */
+        UbicacionIn: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+        };
         /** UnlinkRequest */
         UnlinkRequest: {
             /** Tenant */
@@ -27359,6 +29962,45 @@ export interface components {
             limite: number | null;
             /** Usados */
             usados: number;
+        };
+        /** ValidacionesOut */
+        ValidacionesOut: {
+            /** Duplicados */
+            duplicados: {
+                [key: string]: unknown;
+            }[];
+            /** Fotos */
+            fotos: number;
+            /** Ubicacion */
+            ubicacion: boolean;
+        };
+        /** ValidacionesState */
+        ValidacionesState: {
+            /** Guardrails */
+            guardrails: components["schemas"]["ValidacionItem"][];
+        };
+        /**
+         * ValidacionesUpdate
+         * @description Las validaciones apagadas de UN módulo: las de los demás módulos no se tocan.
+         */
+        ValidacionesUpdate: {
+            /** Disabled */
+            disabled?: string[];
+            /** Plugin Id */
+            plugin_id: string;
+        };
+        /** ValidacionItem */
+        ValidacionItem: {
+            /** Disabled */
+            disabled: boolean;
+            /** Etiqueta */
+            etiqueta: string;
+            /** Explicacion */
+            explicacion: string;
+            /** Name */
+            name: string;
+            /** Plugin Id */
+            plugin_id: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -31402,7 +34044,10 @@ export interface operations {
     };
     listar_automatizaciones_api_v1_admin_automatizaciones_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Solo las de un ajuste: un pack (`pack_subscriptions`…), `captar_leads` o `plataforma`. Sin él, todas las del negocio. */
+                modulo?: string | null;
+            };
             header?: {
                 "X-Device-Id"?: string | null;
                 "X-Tenant-Id"?: string | null;
@@ -32243,6 +34888,219 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConnectionsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leer_acceso_api_v1_admin_connections__connection_id__access_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccesoConexion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_acceso_api_v1_admin_connections__connection_id__access_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambiarAcceso"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccesoConexion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agregar_contacto_api_v1_admin_connections__connection_id__access_contacts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactoNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactoAutorizado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_contacto_api_v1_admin_connections__connection_id__access_contacts__contact_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generar_codigo_de_vinculo_api_v1_admin_connections__connection_id__access_link_code_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodigoDeVinculo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rechazos_recientes_api_v1_admin_connections__connection_id__access_rejections_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RechazosRecientes"];
                 };
             };
             /** @description Validation Error */
@@ -41693,6 +44551,114 @@ export interface operations {
             };
         };
     };
+    get_ubicacion_entrante_api_v1_admin_platform_tenants__tenant_id__ubicacion_entrante_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UbicacionEntranteBandera"];
+                };
+            };
+            /** @description No es el admin master (tampoco el tester ni un colaborador). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcionesErrorOut"];
+                };
+            };
+            /** @description El negocio no existe o está borrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcionesErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_ubicacion_entrante_api_v1_admin_platform_tenants__tenant_id__ubicacion_entrante_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UbicacionEntranteBanderaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UbicacionEntranteBandera"];
+                };
+            };
+            /** @description No es el admin master (tampoco el tester ni un colaborador). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcionesErrorOut"];
+                };
+            };
+            /** @description El negocio no existe o está borrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcionesErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     playground_history_api_v1_admin_playground_get: {
         parameters: {
             query?: {
@@ -41844,7 +44810,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -41933,7 +44899,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -43650,6 +46616,13 @@ export interface operations {
                     "application/json": components["schemas"]["BrainSettings"];
                 };
             };
+            /** @description `plan_nivel_ia_not_included`: el plan no incluye el nivel de IA pedido. No se guardó nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -43744,6 +46717,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_validaciones_api_v1_admin_settings_guardrails_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidacionesState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_validaciones_api_v1_admin_settings_guardrails_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidacionesUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidacionesState"];
                 };
             };
             /** @description Validation Error */
@@ -45580,7 +48621,7 @@ export interface operations {
                     "application/json": components["schemas"]["MensajesGuardadosOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -45634,7 +48675,7 @@ export interface operations {
                     "application/json": components["schemas"]["GuardadoErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -45774,7 +48815,7 @@ export interface operations {
                     "application/json": components["schemas"]["GuardadoErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -45860,7 +48901,7 @@ export interface operations {
                     "application/json": components["schemas"]["GuardadoErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -48674,85 +51715,6 @@ export interface operations {
             };
         };
     };
-    formas_de_pago_del_agente_api_v1_pack_commerce_agents__agent_id__payment_forms_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Device-Id"?: string | null;
-                "X-Tenant-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FormasDePagoOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    guardar_formas_de_pago_api_v1_pack_commerce_agents__agent_id__payment_forms_put: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Device-Id"?: string | null;
-                "X-Tenant-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FormasDePagoIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FormasDePagoOut"];
-                };
-            };
-            /** @description `payment_accounts_moved`: las cuentas ya no se editan aquí, sino en la sección Pagos de Configuración. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     ver_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_get: {
         parameters: {
             query?: never;
@@ -49259,6 +52221,66 @@ export interface operations {
             };
         };
     };
+    create_counter_order_api_v1_pack_commerce_orders_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Reintento con la misma `Idempotency-Key`: devuelve el pedido ya creado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Producto, cliente o descuento inválidos (`producto_invalido`, `cliente_invalido`, `cliente_incompleto`, `descuento_invalido`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `sin_stock` o `idempotency_key_en_uso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     comprobantes_del_pedido_api_v1_pack_commerce_orders__order_id__payment_proofs_get: {
         parameters: {
             query?: never;
@@ -49700,6 +52722,1974 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_asesores_api_v1_pack_inmobiliario_asesores_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AsesorOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_captaciones_api_v1_pack_inmobiliario_captaciones_get: {
+        parameters: {
+            query?: {
+                estado?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CaptacionOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_captacion_api_v1_pack_inmobiliario_captaciones_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaptacionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptacionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                captacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptacionDetalle"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    aprobar_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__aprobar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                captacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AprobacionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cma_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__cma_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                captacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CmaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CmaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                captacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptacionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rechazar_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__rechazar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                captacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RechazoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptacionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_api_v1_pack_inmobiliario_contratos_get: {
+        parameters: {
+            query?: {
+                arrendatario_customer_id?: string | null;
+                estado?: string | null;
+                estado_cobro?: string | null;
+                inmueble_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ContratoOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_api_v1_pack_inmobiliario_contratos_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContratoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_api_v1_pack_inmobiliario_contratos__contrato_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                contrato_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoDetalle"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    editar_api_v1_pack_inmobiliario_contratos__contrato_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                contrato_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContratoEdicion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    terminar_api_v1_pack_inmobiliario_contratos__contrato_id__terminar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                contrato_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    marcar_vigente_api_v1_pack_inmobiliario_contratos__contrato_id__vigente_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                contrato_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_ajustes_api_v1_pack_inmobiliario_contratos_ajustes_get: {
+        parameters: {
+            query?: {
+                contrato_id?: string | null;
+                estado?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AjusteOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    aprobar_ajuste_api_v1_pack_inmobiliario_contratos_ajustes__ajuste_id__aprobar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                ajuste_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AjusteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descartar_ajuste_api_v1_pack_inmobiliario_contratos_ajustes__ajuste_id__descartar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                ajuste_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AjusteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    importar_api_v1_pack_inmobiliario_importacion_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_importar_api_v1_pack_inmobiliario_importacion_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReporteImportacionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plantilla_api_v1_pack_inmobiliario_importacion_plantilla_csv_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Plantilla CSV. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    vista_previa_api_v1_pack_inmobiliario_importacion_vista_previa_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_vista_previa_api_v1_pack_inmobiliario_importacion_vista_previa_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReporteImportacionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_inmuebles_api_v1_pack_inmobiliario_inmuebles_get: {
+        parameters: {
+            query?: {
+                asesor_admin_id?: string | null;
+                estado?: string | null;
+                operacion?: string | null;
+                page?: number;
+                page_size?: number;
+                q?: string | null;
+                sin_ubicacion?: boolean;
+                tipo?: string | null;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_InmuebleResumen_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_inmueble_api_v1_pack_inmobiliario_inmuebles_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InmuebleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmuebleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_inmueble_api_v1_pack_inmobiliario_inmuebles__inmueble_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                inmueble_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmuebleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    editar_inmueble_api_v1_pack_inmobiliario_inmuebles__inmueble_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                inmueble_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InmuebleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmuebleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cma_de_inmueble_api_v1_pack_inmobiliario_inmuebles__inmueble_id__cma_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                inmueble_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CmaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CmaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_estado_api_v1_pack_inmobiliario_inmuebles__inmueble_id__estado_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                inmueble_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstadoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmuebleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subir_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                inmueble_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_subir_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmuebleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos__medio_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                inmueble_id: string;
+                medio_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmuebleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    foto_de_portada_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos__medio_id__portada_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                inmueble_id: string;
+                medio_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmuebleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    poner_pin_api_v1_pack_inmobiliario_inmuebles__inmueble_id__ubicacion_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                inmueble_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UbicacionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmuebleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resumen_inventario_api_v1_pack_inmobiliario_inmuebles_resumen_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenInventario"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tablero_api_v1_pack_inmobiliario_kpis_get: {
+        parameters: {
+            query?: {
+                mes?: string | null;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmoKpisTableroOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_mercado_api_v1_pack_inmobiliario_mercado_get: {
+        parameters: {
+            query?: {
+                meses?: number;
+                operacion?: string | null;
+                tipo?: string | null;
+                zona?: string | null;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmoMercadoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_estancados_api_v1_pack_inmobiliario_mercado_estancados_get: {
+        parameters: {
+            query?: {
+                /** @description Por defecto, `mercado_dias_estancado` del negocio (60) */
+                dias?: number | null;
+                operacion?: string | null;
+                tipo?: string | null;
+                zona?: string | null;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmoEstancadosOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opciones_api_v1_pack_inmobiliario_opciones_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcionesInventario"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_api_v1_pack_inmobiliario_oportunidades_get: {
+        parameters: {
+            query?: {
+                abiertas?: boolean;
+                asesor_admin_id?: string | null;
+                customer_id?: string | null;
+                etapa?: string | null;
+                page?: number;
+                page_size?: number;
+                tipo?: ("compra" | "arriendo" | "captacion") | null;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_OportunidadOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_api_v1_pack_inmobiliario_oportunidades_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OportunidadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OportunidadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                oportunidad_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OportunidadDetalle"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reasignar_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__asesor_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                oportunidad_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AsesorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OportunidadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_etapa_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__etapa_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                oportunidad_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EtapaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OportunidadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resumen_api_v1_pack_inmobiliario_oportunidades_resumen_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_api_v1_pack_invoicing_invoices_get: {
+        parameters: {
+            query?: {
+                customer?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                document_type?: string | null;
+                limit?: number;
+                offset?: number;
+                q?: string | null;
+                status?: string | null;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detalle_api_v1_pack_invoicing_invoices__invoice_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    aprobar_api_v1_pack_invoicing_invoices__invoice_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    completar_datos_api_v1_pack_invoicing_invoices__invoice_id__data_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerDataIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descartar_api_v1_pack_invoicing_invoices__invoice_id__discard_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descargar_api_v1_pack_invoicing_invoices__invoice_id__download_get: {
+        parameters: {
+            query?: {
+                kind?: "pdf" | "xml";
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DownloadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consumidor_final_api_v1_pack_invoicing_invoices__invoice_id__final_consumer_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reenviar_api_v1_pack_invoicing_invoices__invoice_id__resend_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reintentar_api_v1_pack_invoicing_invoices__invoice_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verificar_api_v1_pack_invoicing_invoices__invoice_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportar_api_v1_pack_invoicing_invoices_export_get: {
+        parameters: {
+            query?: {
+                date_from?: string | null;
+                date_to?: string | null;
+                document_type?: string | null;
+                status?: string | null;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings__api_v1_pack_invoicing_settings_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicingSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_settings_api_v1_pack_invoicing_settings_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoicingSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicingSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_probar_conexion_api_v1_pack_invoicing_settings_test_connection_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoicingConnectionTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicingConnectionTestOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -51010,6 +56000,170 @@ export interface operations {
             };
         };
     };
+    ver_qr_api_v1_pack_payments_types__tipo_id__qr_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QrOut"];
+                };
+            };
+            /** @description El tipo no existe en este negocio o no tiene QR. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subir_qr_api_v1_pack_payments_types__tipo_id__qr_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_subir_qr_api_v1_pack_payments_types__tipo_id__qr_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoDePagoOut"];
+                };
+            };
+            /** @description Imagen no válida. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El tipo no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_qr_api_v1_pack_payments_types__tipo_id__qr_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El tipo no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    catalogo_de_entidades_api_v1_pack_payments_types_catalogo_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoEntidadesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listar_api_v1_plantillas_opciones_get: {
         parameters: {
             query?: never;
@@ -51076,7 +56230,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -51189,7 +56343,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -51236,7 +56390,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -51283,7 +56437,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -51365,7 +56519,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -51512,7 +56666,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
