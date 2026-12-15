@@ -50,6 +50,7 @@ const PLANTILLAS = [
   plantilla("agenda", "Agenda"),
   plantilla("cobranza", "Cobranza"),
   plantilla("suscripciones", "Suscripciones", { available: false }),
+  plantilla("personal", "Asistente personal"),
 ];
 const DATOS_DE_LA_CITA = {
   agente_id: "a-1",
@@ -70,14 +71,16 @@ const DATOS_DE_LA_CITA = {
 };
 const laura: AgenteDelNegocio = { id: "a-9", key: "ventas", name: "Laura", status: "active", virtual: false };
 
-function responder(opciones: { borrador?: { key: string; name: string; latest_version: number | null } } = {}) {
+function responder(
+  opciones: { borrador?: { key: string; name: string; latest_version: number | null }; destinos?: unknown[] } = {},
+) {
   mockGet.mockImplementation((path: string) => {
     if (path === "/admin/agent-types") return Promise.resolve({ types: PLANTILLAS });
     if (path === "/admin/agents/a-1" && opciones.borrador)
       return Promise.resolve({ id: "a-1", status: "active", ...opciones.borrador });
     if (path === "/admin/agents/a-1/publish-targets")
       return Promise.resolve({
-        items: [
+        items: opciones.destinos ?? [
           { connection_id: "c1", label: "WhatsApp", channel: "whatsapp", covers_skills: true, installed: false },
           { connection_id: "c2", label: "Chat web", channel: "webchat", covers_skills: true, installed: false },
         ],
@@ -265,6 +268,57 @@ describe("AsistenteDeAgente en 5 estaciones (HU-APP-23)", () => {
     expect(mockPost).toHaveBeenCalledWith("/admin/connections/c1/releases/r1/promote");
     expect(api.getByText("Tomás quedó publicado y ya atiende.")).toBeTruthy();
     expect(secureSet).toHaveBeenLastCalledWith("sh-nuevo-agente:n-1", "");
+  });
+
+  describe("asistente personal en «Dónde atiende» (HU-PERS-09)", () => {
+    const PUBLICA = { connection_id: "p1", label: "Número de la tienda", channel: "whatsapp", covers_skills: true, installed: false, acceso: "publico" };
+    const RESTRINGIDA = { connection_id: "r1", label: "Mi número", channel: "whatsapp", covers_skills: true, installed: false, acceso: "restringido" };
+    const CHAT = { connection_id: "w1", label: "Chat web", channel: "webchat", covers_skills: true, installed: false, acceso: "publico" };
+
+    async function llegarAlPaso5(destinos: unknown[]) {
+      responder({ borrador: { key: "personal", name: "Mi asistente", latest_version: null }, destinos });
+      (secureGet as jest.Mock).mockResolvedValue(JSON.stringify({ agentId: "a-1", estacion: 5 }));
+      const api = await render(<AsistenteDeAgente agentes={[]} onTerminar={jest.fn()} />);
+      await waitFor(() => api.getByText("Nuevo agente · 5 de 5"));
+      return api;
+    }
+
+    it("llega con la restringida marcada y la pública deshabilitada, con el motivo y dónde restringirla", async () => {
+      const api = await llegarAlPaso5([PUBLICA, RESTRINGIDA]);
+      await waitFor(() => api.getByTestId("asistente-conexion-r1"));
+      expect(api.getByTestId("asistente-conexion-r1").props.accessibilityState.selected).toBe(true);
+      expect(api.getByTestId("asistente-conexion-p1").props.accessibilityState.selected).toBe(false);
+      expect(api.getByTestId("asistente-conexion-p1").props.accessibilityState.disabled).toBe(true);
+      expect(api.getByText(/cualquiera podría escribirle a tu asistente personal/)).toBeTruthy();
+      expect(api.queryByTestId("asistente-sin-restringida")).toBeNull();
+      expect(api.queryByTestId("asistente-sin-canal")).toBeNull();
+    });
+
+    it("el chat web explica que no se puede restringir", async () => {
+      const api = await llegarAlPaso5([CHAT, RESTRINGIDA]);
+      await waitFor(() => api.getByTestId("asistente-conexion-w1"));
+      expect(api.getByText(/visitante anónimo/)).toBeTruthy();
+      expect(api.getByTestId("asistente-conexion-w1").props.accessibilityState.disabled).toBe(true);
+    });
+
+    it("sin ninguna restringida pide elegir o crear una, no marca ninguna y avisa que aún no atiende; se puede probar", async () => {
+      const api = await llegarAlPaso5([PUBLICA]);
+      await waitFor(() => api.getByTestId("asistente-sin-restringida"));
+      expect(String(api.getByTestId("asistente-sin-restringida").props.children)).toMatch(/solo atiende en una conexión restringida/);
+      expect(api.getByTestId("asistente-conexion-p1").props.accessibilityState.selected).toBe(false);
+      expect(String(api.getByTestId("asistente-sin-canal").props.children)).toMatch(/aún no atiende por ningún canal/);
+      expect(mockGet).toHaveBeenCalledWith("/admin/playground", { agent_id: "a-1" });
+    });
+
+    it("un agente de cliente no cambia: la pública se marca y no hay avisos de personal", async () => {
+      responder({ borrador: { key: "agenda", name: "Tomás", latest_version: null }, destinos: [PUBLICA] });
+      (secureGet as jest.Mock).mockResolvedValue(JSON.stringify({ agentId: "a-1", estacion: 5 }));
+      const api = await render(<AsistenteDeAgente agentes={[]} onTerminar={jest.fn()} />);
+      await waitFor(() => api.getByTestId("asistente-conexion-p1"));
+      expect(api.getByTestId("asistente-conexion-p1").props.accessibilityState.selected).toBe(true);
+      expect(api.queryByTestId("asistente-sin-restringida")).toBeNull();
+      expect(api.queryByTestId("asistente-sin-canal")).toBeNull();
+    });
   });
 
   it("con el borrador creado, «Usar lo recomendado» no le cambia el tipo y su guion queda fijo", async () => {

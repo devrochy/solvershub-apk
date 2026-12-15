@@ -305,6 +305,27 @@ describe("ConfiguracionScreen (HU-APP-12)", () => {
     baja();
   });
 
+  it("las conexiones que se pueden restringir llevan «Acceso» y lo abren con su lista (HU-PERS-04)", async () => {
+    const base = mockGet.getMockImplementation()!;
+    mockGet.mockImplementation((path: string) =>
+      path === "/admin/connections/waweb-1/access"
+        ? Promise.resolve({ acceso: "publico", contactos: [], restringible: true })
+        : base(path),
+    );
+    const { getByTestId, queryByTestId, findByTestId } = await render(<ConfiguracionScreen />);
+    await waitFor(() => expect(getByTestId("config-conexiones")).toBeTruthy());
+    await fireEvent.press(getByTestId("config-conexiones"));
+
+    await waitFor(() => expect(getByTestId("conexion-waweb-1-acceso")).toBeTruthy());
+    // Una conexión que no es de clientes (Google Calendar) no lleva «Acceso».
+    expect(queryByTestId("conexion-google-1-acceso")).toBeNull();
+    await fireEvent.press(getByTestId("conexion-waweb-1-acceso"));
+    // La sesión de la prueba no es la del propietario: ve el modo pero no el botón para cambiarlo.
+    expect(String((await findByTestId("acceso-modo")).props.children)).toMatch(/Público/);
+    expect(queryByTestId("acceso-cambiar")).toBeNull();
+    expect(mockGet).toHaveBeenCalledWith("/admin/connections/waweb-1/access");
+  });
+
   it("muestra el nombre y el número del WhatsApp Web vinculado", async () => {
     const { getByTestId, getByText } = await render(<ConfiguracionScreen />);
     await waitFor(() => expect(getByTestId("config-conexiones")).toBeTruthy());

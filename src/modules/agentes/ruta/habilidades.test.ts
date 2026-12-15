@@ -84,7 +84,7 @@ describe("estación 2, Habilidades (HU-APP-23)", () => {
 
   describe("«Al cobrar» con tipos de pago del negocio (ADR-0220)", () => {
     const tipo = (p: Partial<TipoDePago>): TipoDePago => ({
-      id: "t", kind: "transferencia", nombre: "N", enabled: true, is_default: false, position: 0, instructions: "", config: {}, ...p,
+      id: "t", kind: "transferencia", nombre: "N", enabled: true, is_default: false, position: 0, instructions: "", config: {}, tiene_qr: false, ...p,
     });
     const nequi = tipo({ id: "tr", config: { entity: "Nequi", accountNumber: "1", holderName: "Ana", proof_required: false } });
 
