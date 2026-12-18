@@ -32,6 +32,11 @@ import {
   ordenarPorRuta,
   posicionEnRuta,
 } from "../features/navegacion/navegacion";
+import {
+  AVISO_UBICACION,
+  aceptarAvisoUbicacion,
+  avisoUbicacionAceptado,
+} from "../features/trayectoria/aviso-ubicacion";
 import { useTrayectoria } from "../features/trayectoria/use-trayectoria";
 import { usePosicion } from "../features/trayectoria/use-posicion";
 import { usePantallaActiva } from "../navigation/pantalla-activa-context";
@@ -88,6 +93,8 @@ export function TrayectoDiarioScreen() {
   // Solo por sus efectos: reporta la posición mientras la trayectoria está activa.
   usePosicion(api, carteraId, trayectoria.activa, trayectoria.puntos.length);
   const [trayectoriaMensaje, setTrayectoriaMensaje] = useState<string | null>(null);
+  // Aviso de privacidad antes de compartir la ubicación (HU-COB-11): una vez por versión del texto.
+  const [avisoUbicacionAbierto, setAvisoUbicacionAbierto] = useState(false);
   const [generandoTrayecto, setGenerandoTrayecto] = useState(false);
   const [trayectoriaEnviando, setTrayectoriaEnviando] = useState(false);
   const { abrir: abrirTrayectosOverlay } = useTrayectosOverlay();
@@ -348,17 +355,29 @@ export function TrayectoDiarioScreen() {
     }
   }
 
-  async function detenerYEnviarTrayectoria() {
-    const puntos = trayectoria.detener();
-    if (puntos.length < 2) {
-      setTrayectoriaMensaje("Se necesitan al menos 2 puntos de ubicación.");
+  async function iniciarTrayectoria() {
+    if (await avisoUbicacionAceptado()) {
+      await trayectoria.iniciar();
       return;
     }
+    setAvisoUbicacionAbierto(true);
+  }
+
+  async function aceptarAvisoEIniciar() {
+    setAvisoUbicacionAbierto(false);
+    await aceptarAvisoUbicacion();
+    await trayectoria.iniciar();
+  }
+
+  async function detenerYEnviarTrayectoria() {
+    const puntos = trayectoria.detener();
+    // El envío también cierra la jornada en el panel (HU-COB-11): se manda aunque haya menos de 2
+    // puntos, para que el gestor no quede «sin señal» hasta la medianoche.
     setTrayectoriaEnviando(true);
     setTrayectoriaMensaje(null);
     try {
       await api.registrarTrayectoriaReal(carteraId, { puntos });
-      setTrayectoriaMensaje("Trayectoria enviada.");
+      setTrayectoriaMensaje(puntos.length < 2 ? "Jornada cerrada." : "Trayectoria enviada.");
     } catch (err) {
       if (esErrorDeRed(err)) {
         const guardado = await offline.encolar("trayectoria", { carteraId, puntos });
@@ -562,7 +581,7 @@ export function TrayectoDiarioScreen() {
                 size="lg"
                 iconLeft="my-location"
                 fullWidth
-                onPress={trayectoria.iniciar}
+                onPress={() => void iniciarTrayectoria()}
               >
                 Iniciar GPS
               </Button>
@@ -728,6 +747,27 @@ export function TrayectoDiarioScreen() {
           );
         }}
       />
+
+      <ModalConFooter
+        visible={avisoUbicacionAbierto}
+        titulo={AVISO_UBICACION.titulo}
+        onCerrar={() => setAvisoUbicacionAbierto(false)}
+        onCancelar={() => setAvisoUbicacionAbierto(false)}
+        onConfirmar={() => void aceptarAvisoEIniciar()}
+        labelCancelar={AVISO_UBICACION.rechazar}
+        labelConfirmar={AVISO_UBICACION.aceptar}
+        cancelarTestID="aviso-ubicacion-ahora-no"
+        confirmarTestID="aviso-ubicacion-aceptar"
+        testID="aviso-ubicacion"
+      >
+        <View style={styles.avisoUbicacion}>
+          {AVISO_UBICACION.parrafos.map((parrafo) => (
+            <Text key={parrafo} style={styles.avisoUbicacionTexto}>
+              {parrafo}
+            </Text>
+          ))}
+        </View>
+      </ModalConFooter>
 
       <ModalConFooter
         visible={gastoAbierto}
@@ -1059,6 +1099,8 @@ function crearEstilos({ c, banda }: KitTema) {
   clienteNombre: { ...shType.block, color: c.text },
   llegar: { marginLeft: -shSpace[2] },
   gastoMensaje: { ...shType.dense, color: c.statusSuccessFg },
+  avisoUbicacion: { gap: shSpace[3], paddingVertical: shSpace[2] },
+  avisoUbicacionTexto: { ...shType.body, color: c.text },
   gastoMensajeError: { color: c.statusDangerFg },
 });
 }
