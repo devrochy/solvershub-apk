@@ -78,6 +78,15 @@ import {
   type EstadoDelAsistente,
   type Ocupado,
 } from "../asistente";
+import {
+  AVISO_SIN_CANAL,
+  destinoElegible,
+  elegidasIniciales,
+  esAsistentePersonal,
+  motivoNoElegible,
+  sinConexionRestringida,
+  TEXTO_SIN_CONEXION_RESTRINGIDA,
+} from "../personal";
 import { EstacionDelAgente } from "../ruta/EstacionDelAgente";
 
 const MENSAJE_DE_RED = "Se cortó la conexión. Lo que elegiste sigue aquí: vuelve a intentarlo.";
@@ -212,6 +221,8 @@ export function AsistenteDeAgente({
   const actual: EstadoDelAsistente | null = estado ?? recomendado;
   const plantilla = plantillas?.find((p) => p.key === actual?.plantilla) ?? null;
   const key = plantilla?.key ?? null;
+  // HU-PERS-09: un asistente personal solo se publica en una conexión restringida.
+  const personal = esAsistentePersonal(key);
   const tipo = tipoDeLaPlantilla(key);
   const nombre = actual?.nombre.trim() ?? "";
   const quien = nombre || "tu agente";
@@ -242,15 +253,14 @@ export function AsistenteDeAgente({
       .then((d) => {
         if (!vivo) return;
         setDestinos(d);
-        const propias = d.filter((x) => x.covers_skills && (x.installed || d.length === 1)).map((x) => x.connection_id);
-        const primera = d.find((x) => x.covers_skills);
-        setElegidas(propias.length > 0 ? propias : primera ? [primera.connection_id] : []);
+        // HU-PERS-09: un asistente personal nunca llega con una conexión pública marcada.
+        setElegidas(elegidasIniciales(d, esAsistentePersonal(key)));
       })
       .catch(() => vivo && setDestinos([]));
     return () => {
       vivo = false;
     };
-  }, [api, numero, agenteId, destinos]);
+  }, [api, numero, agenteId, destinos, key]);
 
   function cambiar(cambios: Partial<EstadoDelAsistente>) {
     if (!actual) return;
@@ -634,6 +644,15 @@ export function AsistenteDeAgente({
                 </Text>
                 <Marca texto="Recomendado" />
               </View>
+              {personal && elegidas.length === 0 ? (
+                <Text
+                  testID="asistente-sin-canal"
+                  accessibilityRole="alert"
+                  style={[shType.dense, { color: c.statusWarningFg }]}
+                >
+                  {AVISO_SIN_CANAL}
+                </Text>
+              ) : null}
               <PasoProbar
                 destino={{ agent_id: agenteId }}
                 nombre={quien}
@@ -652,6 +671,15 @@ export function AsistenteDeAgente({
                 </Text>
               ) : (
                 <View style={styles.grupo} accessibilityLabel="Conexiones donde atiende">
+                  {sinConexionRestringida(destinos, personal) ? (
+                    <Text
+                      testID="asistente-sin-restringida"
+                      accessibilityRole="alert"
+                      style={[shType.dense, { color: c.statusWarningFg }]}
+                    >
+                      {TEXTO_SIN_CONEXION_RESTRINGIDA}
+                    </Text>
+                  ) : null}
                   {destinos.map((d, i) => (
                     <Elegible
                       key={d.connection_id}
@@ -659,9 +687,13 @@ export function AsistenteDeAgente({
                       rol="checkbox"
                       icono="forum"
                       titulo={d.label || d.channel}
-                      ayuda={d.covers_skills ? undefined : "Le faltan habilidades para este agente."}
-                      etiqueta={i === destinos.findIndex((x) => x.covers_skills) ? "Recomendado" : undefined}
-                      deshabilitado={!d.covers_skills}
+                      ayuda={
+                        d.covers_skills
+                          ? (motivoNoElegible(d, personal) ?? undefined)
+                          : "Le faltan habilidades para este agente."
+                      }
+                      etiqueta={i === destinos.findIndex((x) => destinoElegible(x, personal)) ? "Recomendado" : undefined}
+                      deshabilitado={!destinoElegible(d, personal)}
                       elegido={elegidas.includes(d.connection_id)}
                       onPress={() =>
                         setElegidas((e) =>

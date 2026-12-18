@@ -1,19 +1,14 @@
-import type { AccionDeAgente, CuentaDePago, HabilidadDeAgente } from "./api";
+import type { AccionDeAgente, HabilidadDeAgente } from "./api";
 
 /**
  * Textos de la ficha del agente (ADR-0190, HU-AOS-66): sus habilidades y sus acciones agrupadas por lo que
- * hacen. El backend manda solo claves (`pack_payments`, grupo `citas`…); los nombres los pone la app, con los
+ * hacen. El backend manda solo claves (`pack_knowledge`, grupo `citas`…); los nombres los pone la app, con los
  * mismos textos que el panel. De cara al dueño se dice «habilidad» y «acción», nunca pack, plugin ni tool.
  */
 
-export const PAGOS = "pack_payments";
 export const CONOCIMIENTO = "pack_knowledge";
 
 const HABILIDADES: Record<string, { nombre: string; descripcion: string }> = {
-  [PAGOS]: {
-    nombre: "Pagos en línea",
-    descripcion: "El agente envía links de pago y confirma los pagos con la cuenta Wompi elegida.",
-  },
   [CONOCIMIENTO]: {
     nombre: "Conocimiento",
     descripcion: "El agente responde con los documentos que le cargues.",
@@ -34,14 +29,11 @@ export function estadoDeHabilidad(h: HabilidadDeAgente): EstadoDeHabilidad {
   return h.status === "active" ? "lista" : "falta_configurar";
 }
 
-/** La cuenta Wompi que eligió el agente, si sigue existiendo entre las del negocio. */
-export function cuentaDelAgente(h: HabilidadDeAgente, cuentas: CuentaDePago[]): CuentaDePago | undefined {
-  const id = h.config?.["cuenta_id"];
-  return typeof id === "string" ? cuentas.find((c) => c.id === id) : undefined;
-}
+/** Los grupos de acciones que cobran: ahí tiene sentido mostrar con qué formas de pago cobra el agente. */
+const GRUPOS_DE_COBRO = ["pedidos", "pagos", "cartera", "suscripciones"];
 
-export function etiquetaDeCuenta(c: CuentaDePago): string {
-  return `${c.name} · ${c.sandbox ? "pruebas" : "producción"}`;
+export function cobra(acciones: AccionDeAgente[]): boolean {
+  return acciones.some((a) => GRUPOS_DE_COBRO.includes(a.group));
 }
 
 /** Grupos en el orden en que se muestran; «Otras acciones» siempre al final. */

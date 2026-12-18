@@ -1,16 +1,23 @@
-import type { FormasDePago, Superpoder } from "../api";
+import type { Superpoder, TipoDePago } from "../api";
 import {
   agruparPorDominio,
   conFrase,
   contenidoConHabilidades,
+  cambioDeCuenta,
   cuentaDeLaRuta,
+  ENTIDADES_DE_RESPALDO,
+  entidadesSugeridas,
+  errorDelArchivoQr,
+  filtrarEntidades,
+  mensajeDeErrorDeQr,
+  puedeGestionarQr,
+  QR_MAX_BYTES,
+  seleccionConLinea,
   errorDeHabilidades,
   errorDeLaCuenta,
   estadoDesdeBorrador,
-  formasConCuenta,
   frasesDistintas,
   habilidadesRecomendadas,
-  mismaCuenta,
   resumenDeHabilidades,
   textoDeRecomendadoDelGrupo,
 } from "./habilidades";
@@ -75,30 +82,75 @@ describe("estación 2, Habilidades (HU-APP-23)", () => {
     expect(resumenDeHabilidades({ activos: ["pack_calendar.agendar"], frases: {} }, CATALOGO)).toBe("1 de 3 encendidas");
   });
 
-  it("«Al cobrar» guarda la cuenta, enciende transferencia y conserva lo demás", () => {
-    const formas: FormasDePago = {
-      agent_id: "a",
-      configurada: true,
-      pago_en_linea_disponible: false,
-      transfer_proof_required: true,
-      transfer_ocr_enabled: false,
-      transfer_accounts: [{ entity: "Nequi", accountNumber: "1", accountType: "ahorros", holderName: "Ana", holderDocument: "9" }],
-      forms: [
-        { method: "efectivo_contraentrega", enabled: true, instructions: "", estado: "activa", falta: "", label: "", superpoder: null },
-        { method: "transferencia", enabled: false, instructions: "x", estado: "apagada", falta: "", label: "", superpoder: null },
-      ],
-    };
-    expect(cuentaDeLaRuta(formas)).toEqual({ entidad: "Nequi", numero: "1" });
-    expect(mismaCuenta(formas, { entidad: "Nequi ", numero: "1" })).toBe(true);
-    const cuerpo = formasConCuenta(formas, { entidad: "Bancolombia", numero: "123" });
-    expect(cuerpo.transfer_accounts).toEqual([
-      { entity: "Bancolombia", accountNumber: "123", accountType: "ahorros", holderName: "Ana", holderDocument: "9" },
-    ]);
-    expect(cuerpo.forms).toEqual([
-      { method: "efectivo_contraentrega", enabled: true, instructions: "" },
-      { method: "transferencia", enabled: true, instructions: "x" },
-    ]);
-    expect(errorDeLaCuenta({ entidad: "Nequi", numero: "" })).toBe("La cuenta necesita la entidad y el número.");
-    expect(errorDeLaCuenta({ entidad: "", numero: "" })).toBeNull();
+  describe("«Al cobrar» con tipos de pago del negocio (ADR-0220)", () => {
+    const tipo = (p: Partial<TipoDePago>): TipoDePago => ({
+      id: "t", kind: "transferencia", nombre: "N", enabled: true, is_default: false, position: 0, instructions: "", config: {}, tiene_qr: false, ...p,
+    });
+    const nequi = tipo({ id: "tr", config: { entity: "Nequi", accountNumber: "1", holderName: "Ana", proof_required: false } });
+
+    it("lee la cuenta del primer tipo de transferencia", () => {
+      expect(cuentaDeLaRuta([tipo({ kind: "contra_entrega" }), nequi])).toEqual({ entidad: "Nequi", numero: "1" });
+      expect(cuentaDeLaRuta(null)).toEqual({ entidad: "", numero: "" });
+      expect(errorDeLaCuenta({ entidad: "Nequi", numero: "" })).toBe("La cuenta necesita la entidad y el número.");
+      expect(errorDeLaCuenta({ entidad: "", numero: "" })).toBeNull();
+    });
+
+    it("edita el tipo existente conservando titular y comprobante; crea uno si no hay; no toca si no cambió", () => {
+      expect(cambioDeCuenta([nequi], { entidad: "Nequi ", numero: "1" })).toBeNull();
+      expect(cambioDeCuenta([nequi], { entidad: "Bancolombia", numero: "123" })).toEqual({
+        accion: "editar",
+        id: "tr",
+        config: { entity: "Bancolombia", accountNumber: "123", holderName: "Ana", proof_required: false },
+      });
+      expect(cambioDeCuenta([], { entidad: "Bancolombia", numero: "123" })).toEqual({
+        accion: "crear",
+        cuerpo: { kind: "transferencia", nombre: "Bancolombia", config: { entity: "Bancolombia", accountNumber: "123", proof_required: true, ocr_enabled: true } },
+      });
+      expect(cambioDeCuenta([nequi], { entidad: "", numero: "" })).toBeNull(); // la ruta no borra tipos
+    });
+
+    it("elegir otro pago en línea reemplaza al anterior y conserva el resto", () => {
+      const tipos = [tipo({ id: "ce", kind: "contra_entrega" }), nequi, tipo({ id: "l1", kind: "pago_en_linea" }), tipo({ id: "l2", kind: "pago_en_linea" })];
+      expect(seleccionConLinea(["ce", "tr", "l1"], tipos, "l2")).toEqual(["ce", "tr", "l2"]);
+    });
+  });
+});
+
+describe("«Al cobrar»: sugerencias de entidad y QR", () => {
+  it("usa el catálogo (billeteras y bancos, sin repetidos) o el respaldo si no hay", () => {
+    expect(entidadesSugeridas({ bancos: ["Bancolombia", "Nequi"], billeteras: ["Nequi", "Daviplata"] })).toEqual(["Nequi", "Daviplata", "Bancolombia"]);
+    expect(entidadesSugeridas(null)).toEqual(ENTIDADES_DE_RESPALDO);
+    expect(entidadesSugeridas({ bancos: [], billeteras: [] })).toEqual(ENTIDADES_DE_RESPALDO);
+  });
+
+  it("filtra sin tildes ni mayúsculas, y una coincidencia exacta ya no sugiere", () => {
+    const o = ["Banco de Bogotá", "Bancolombia", "Nequi"];
+    expect(filtrarEntidades(o, "")).toEqual(o);
+    expect(filtrarEntidades(o, "BOGOTA")).toEqual(["Banco de Bogotá"]);
+    expect(filtrarEntidades(o, "banco")).toEqual(["Banco de Bogotá", "Bancolombia"]);
+    expect(filtrarEntidades(o, "nequi")).toEqual([]);
+    expect(filtrarEntidades(o, "otra cosa")).toEqual([]);
+  });
+
+  it("valida el QR: PNG/JPEG/WEBP, no vacío y hasta 2 MB", () => {
+    expect(errorDelArchivoQr({ type: "image/png", bytes: 1000 })).toBeNull();
+    expect(errorDelArchivoQr({ type: "image/webp", bytes: QR_MAX_BYTES })).toBeNull();
+    expect(errorDelArchivoQr({ type: "image/gif", bytes: 1000 })).toMatch(/PNG, JPG o WEBP/);
+    expect(errorDelArchivoQr({ type: "image/png", bytes: 0 })).toMatch(/vacía/);
+    expect(errorDelArchivoQr({ type: "image/png", bytes: QR_MAX_BYTES + 1 })).toMatch(/2 MB/);
+  });
+
+  it("traduce los códigos del servidor y deja pasar el resto", () => {
+    expect(mensajeDeErrorDeQr("formato", "x")).toMatch(/PNG/);
+    expect(mensajeDeErrorDeQr("muy_grande", "x")).toMatch(/2 MB/);
+    expect(mensajeDeErrorDeQr("vacio", "x")).toMatch(/vacía/);
+    expect(mensajeDeErrorDeQr("otro", "tal cual")).toBe("tal cual");
+  });
+
+  it("solo master y dueño gestionan el QR", () => {
+    expect(puedeGestionarQr({ role: "master" })).toBe(true);
+    expect(puedeGestionarQr({ role: "admin", tenantRole: "owner" })).toBe(true);
+    expect(puedeGestionarQr({ role: "admin", tenantRole: "colaborador" })).toBe(false);
+    expect(puedeGestionarQr(null)).toBe(false);
   });
 });

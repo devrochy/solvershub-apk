@@ -17,6 +17,8 @@ import { baseActual } from "@data/bootstrap";
 import { TarjetaDatosDePrueba } from "@shared/datos-prueba";
 import { useAdminSession } from "@core/session/admin-session-context";
 import { AvisosDeSeguimiento } from "../components/AvisosDeSeguimiento";
+import { NuevoPedidoModal } from "../components/NuevoPedidoModal";
+import { variantesVendibles } from "../pedido-de-mostrador";
 import { cambiarEstadoPedidoConOffline } from "../offline";
 import { crearCategoria, crearProducto, crearPromocion, editarProducto } from "../api";
 import { FOTO_URL_MAX, esFotoValida } from "../foto";
@@ -44,6 +46,9 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
   const { sesion } = useAdminSession();
   // Los avisos son ajustes del pack: los guarda quien puede escribir habilidades (HU-CRM-22).
   const puedeEditarAvisos = sesion?.role === "master" || sesion?.permissions?.plugins === "write";
+  // HU-MOS-01: crear un pedido a mano es escribir en Comercio.
+  const puedeVender = sesion?.role === "master" || sesion?.permissions?.pack_commerce === "write";
+  const [ventaAbierta, setVentaAbierta] = useState(false);
   const [pestana, setPestana] = usePestanaInicial<Pestana>("resumen", PESTANAS, pestanaInicial);
   const [kpis, setKpis] = useState<KpiComercio | null>(null);
   const [pedidos, setPedidos] = useState<OrderOut[]>([]);
@@ -224,6 +229,28 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
           {error}
         </Text>
       ) : null}
+
+      {pestana === "pedidos" && puedeVender ? (
+        <Pressable
+          testID="comercio-nuevo-pedido"
+          onPress={() => setVentaAbierta(true)}
+          style={[styles.fab, { backgroundColor: colores.primario }]}
+        >
+          <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>+ Nuevo pedido</Text>
+        </Pressable>
+      ) : null}
+
+      <NuevoPedidoModal
+        visible={ventaAbierta}
+        api={api}
+        catalogo={variantesVendibles(productos)}
+        alCerrar={() => setVentaAbierta(false)}
+        alCrear={(pedido) => {
+          setVentaAbierta(false);
+          Alert.alert(`Pedido ${pedido.public_order_number} creado`, "Falta registrar el pago.");
+          void cargar();
+        }}
+      />
 
       {pestana === "productos" || pestana === "categorias" || pestana === "promociones" ? (
         <Pressable

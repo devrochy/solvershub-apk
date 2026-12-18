@@ -1,39 +1,51 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { AdminApiError } from "@core/api/admin";
+import { useAdminSessionOpcional } from "@core/session/admin-session-context";
 import { useAdminApi } from "@core/session/use-admin-api";
 import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { cambiosFrenteARecomendado } from "@shared/ruta-de-lanzamiento";
 import { useAvisoVisible } from "@shared/ruta/aviso-visible";
 import type { PropsDeEstacionDelAgente } from "@shared/ruta/estacion-del-agente";
 import { BarraRecomendado, Button, Elegible, Field, Icono, RadioGroup, TextField, useKit } from "@shared/ui";
+import { CampoQr } from "./CampoQr";
+import { elegirQr } from "./elegir-qr";
+import { SelectorDeEntidad } from "./SelectorDeEntidad";
 import {
+  cargarCatalogoDeEntidades,
+  cargarQr,
+  quitarQr,
+  subirQr,
+  type ArchivoQr,
   cargarBorrador,
-  cargarCuentasDePago,
-  cargarFormasDePago,
-  cargarHabilidades,
+  cargarSeleccionDePagos,
+  cargarTiposDePago,
+  crearTipoDePago,
+  editarTipoDePago,
+  guardarSeleccionDePagos,
   cargarMinimoDeFrases,
   cargarSuperpoderes,
   guardarBorrador,
-  guardarFormasDePago,
-  guardarHabilidad,
-  type CuentaDePago,
-  type FormasDePago,
+  type TipoDePago,
   type Superpoder,
 } from "../api";
-import { PAGOS } from "../habilidades";
 import {
   agruparPorDominio,
   conFrase,
   contenidoConHabilidades,
+  cambioDeCuenta,
   cuentaDeLaRuta,
+  entidadesSugeridas,
+  mensajeDeErrorDeQr,
+  puedeGestionarQr,
+  transferenciaDeLaRuta,
+  pagosEnLinea,
+  seleccionConLinea,
   errorDeHabilidades,
   errorDeLaCuenta,
   estadoDesdeBorrador,
-  formasConCuenta,
   frasesDistintas,
   habilidadesRecomendadas,
-  mismaCuenta,
   resumenDeHabilidades,
   textoDeRecomendadoDelGrupo,
   type CuentaDeLaRuta,
@@ -52,9 +64,14 @@ type Cargado = {
   contenido: Record<string, unknown>;
   lock: number;
   minFrases: number;
-  formas: FormasDePago | null;
-  cuentasWompi: CuentaDePago[];
-  cuentaWompi: string | null;
+  /** Tipos de pago del negocio; `null` = no es Ventas o no se pudieron leer (no se muestra «Al cobrar»). */
+  tipos: TipoDePago[] | null;
+  /** Lo que ofrece el agente hoy (ids). */
+  seleccion: string[];
+  /** El agente tiene selección propia (si no, usa el valor por defecto del negocio). */
+  personalizada: boolean;
+  /** El pago en línea que ofrece el agente hoy. */
+  lineaElegida: string | null;
 };
 
 /**
@@ -65,6 +82,8 @@ type Cargado = {
  */
 export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, onResumen, mostrarAviso }: PropsDeEstacionDelAgente) {
   const api = useAdminApi();
+  const sesion = useAdminSessionOpcional()?.sesion ?? null;
+  const puedeQr = puedeGestionarQr(sesion);
   const { c, tonos } = useKit();
   const [datos, setDatos] = useState<Cargado | null>(null);
   const [errorDeCarga, setErrorDeCarga] = useState<string | null>(null);
@@ -72,6 +91,10 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
   const [cuenta, setCuenta] = useState<CuentaDeLaRuta>({ entidad: "", numero: "" });
   const [cuentaWompi, setCuentaWompi] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Sugerencias de entidad: el catálogo del servidor; si no carga, el respaldo (y el texto libre siempre vale).
+  const [sugerencias, setSugerencias] = useState<string[]>(() => entidadesSugeridas(null));
+  // QR de la transferencia: vista previa (URL firmada o imagen local), el archivo elegido antes de que exista el tipo, y su estado.
+  const [qr, setQr] = useState<{ uri: string | null; pendiente: ArchivoQr | null; ocupado: boolean; error: string | null }>({ uri: null, pendiente: null, ocupado: false, error: null });
   const [avanzadas, setAvanzadas] = useState(false);
   const [escritas, setEscritas] = useState<Record<string, string>>({});
   // El error queda al final del contenido, lejos del pie que lo provocó: se trae a la vista y se anuncia.
@@ -81,20 +104,21 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
     let vivo = true;
     (async () => {
       try {
-        const [catalogo, borrador, minFrases, formas, habilidades, cuentasWompi] = await Promise.all([
+        const [catalogo, borrador, minFrases, tipos, seleccionDelAgente] = await Promise.all([
           cargarSuperpoderes(api, agenteId),
           cargarBorrador(api, agenteId),
           cargarMinimoDeFrases(api).catch(() => 3),
-          tipo === "ventas" ? cargarFormasDePago(api, agenteId).catch(() => null) : Promise.resolve(null),
-          tipo === "ventas" ? cargarHabilidades(api, agenteId).catch(() => []) : Promise.resolve([]),
-          tipo === "ventas" ? cargarCuentasDePago(api).catch(() => []) : Promise.resolve([]),
+          tipo === "ventas" ? cargarTiposDePago(api).catch(() => null) : Promise.resolve(null),
+          tipo === "ventas" ? cargarSeleccionDePagos(api, agenteId).catch(() => null) : Promise.resolve(null),
         ]);
         if (!vivo) return;
-        const pagos = habilidades.find((h) => h.pack_id === PAGOS);
-        const elegida = typeof pagos?.config?.["cuenta_id"] === "string" ? (pagos.config["cuenta_id"] as string) : null;
-        setDatos({ catalogo, contenido: borrador.content, lock: borrador.lock_version, minFrases, formas, cuentasWompi, cuentaWompi: elegida });
+        const items = tipos?.items ?? null;
+        const seleccion = (seleccionDelAgente?.items ?? []).map((t) => t.id);
+        const elegida = seleccionDelAgente?.items.find((t) => t.kind === "pago_en_linea")?.id ?? null;
+        // Sin lectura de la selección no hay con qué guardar: «Al cobrar» no se ofrece.
+        setDatos({ catalogo, contenido: borrador.content, lock: borrador.lock_version, minFrases, tipos: seleccionDelAgente ? items : null, seleccion, personalizada: seleccionDelAgente?.personalizada ?? false, lineaElegida: elegida });
         setEstado(estadoDesdeBorrador(borrador.content));
-        setCuenta(cuentaDeLaRuta(formas));
+        setCuenta(cuentaDeLaRuta(items));
         setCuentaWompi(elegida);
       } catch {
         if (vivo) setErrorDeCarga("No pudimos cargar sus habilidades. Revisa tu conexión e inténtalo de nuevo.");
@@ -107,23 +131,47 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
 
   const catalogo = datos?.catalogo ?? [];
 
+  const hayTipos = datos?.tipos != null;
+  useEffect(() => {
+    if (!hayTipos) return;
+    let vivo = true;
+    cargarCatalogoDeEntidades(api)
+      .then((c) => vivo && setSugerencias(entidadesSugeridas(c)))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [api, hayTipos]);
+
+  const idConQr = transferenciaDeLaRuta(datos?.tipos ?? null)?.tiene_qr ? transferenciaDeLaRuta(datos?.tipos ?? null)?.id : undefined;
+  useEffect(() => {
+    if (!idConQr) return;
+    let vivo = true;
+    cargarQr(api, idConQr)
+      .then((r) => vivo && r && setQr((q) => (q.pendiente || q.uri ? q : { ...q, uri: r.url })))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [api, idConQr]);
+
   useEffect(() => {
     if (datos) onResumen("habilidades", resumenDeHabilidades(estado, datos.catalogo));
   }, [datos, estado, onResumen]);
 
   // «Guardar y seguir» lee siempre lo último que hay en pantalla.
-  const actual = useRef({ datos, estado, cuenta, cuentaWompi });
+  const actual = useRef({ datos, estado, cuenta, cuentaWompi, qr, sesion });
   useEffect(() => {
-    actual.current = { datos, estado, cuenta, cuentaWompi };
+    actual.current = { datos, estado, cuenta, cuentaWompi, qr, sesion };
   });
 
   const guardar = useCallback(async (): Promise<boolean> => {
-    const { datos: d, estado: e, cuenta: cu, cuentaWompi: wompi } = actual.current;
+    const { datos: d, estado: e, cuenta: cu, cuentaWompi: wompi, qr: qrActual, sesion: ses } = actual.current;
     if (!d) {
       setError("Espera a que carguen sus habilidades.");
       return false;
     }
-    const problema = errorDeHabilidades(e, d.catalogo, d.minFrases) ?? (d.formas ? errorDeLaCuenta(cu) : null);
+    const problema = errorDeHabilidades(e, d.catalogo, d.minFrases) ?? (d.tipos ? errorDeLaCuenta(cu) : null);
     if (problema) {
       setError(problema);
       return false;
@@ -138,14 +186,44 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
         lock = guardado.lock_version;
         contenido = guardado.content;
       }
-      let formas = d.formas;
-      if (d.formas && !mismaCuenta(d.formas, cu)) {
-        formas = await guardarFormasDePago(api, agenteId, formasConCuenta(d.formas, cu));
+      let tipos = d.tipos;
+      let seleccion = d.seleccion;
+      const cambio = d.tipos ? cambioDeCuenta(d.tipos, cu) : null;
+      if (d.tipos && cambio) {
+        const escrito = cambio.accion === "crear" ? await crearTipoDePago(api, cambio.cuerpo) : await editarTipoDePago(api, cambio.id, cambio.config);
+        tipos = cambio.accion === "crear" ? [...d.tipos, escrito] : d.tipos.map((t) => (t.id === escrito.id ? escrito : t));
+        // Sin selección propia el servidor ya incluye lo encendido que no es en línea; con ella, el tipo nuevo hay que sumarlo.
+        if (cambio.accion === "crear" && d.personalizada) {
+          seleccion = [...seleccion, escrito.id];
+          await guardarSeleccionDePagos(api, agenteId, seleccion);
+        }
       }
-      if (wompi && wompi !== d.cuentaWompi) {
-        await guardarHabilidad(api, agenteId, PAGOS, { installed: true, config: { cuenta_id: wompi } });
+      let lineaElegida = d.lineaElegida;
+      if (d.tipos && wompi && wompi !== d.lineaElegida) {
+        seleccion = seleccionConLinea(d.seleccion, d.tipos, wompi);
+        await guardarSeleccionDePagos(api, agenteId, seleccion);
+        lineaElegida = wompi;
       }
-      setDatos({ ...d, contenido, lock, formas, cuentaWompi: wompi });
+      setDatos({ ...d, contenido, lock, tipos, seleccion, lineaElegida });
+      // El QR elegido antes de que existiera el tipo se sube ya con su id. Lo demás quedó guardado: si esto falla, se
+      // avisa, el archivo sigue pendiente y «Guardar y seguir» lo reintenta sin crear nada dos veces.
+      const destino = transferenciaDeLaRuta(tipos);
+      if (qrActual.pendiente && !destino) {
+        setError("Para subir el QR completa la entidad y el número de cuenta, o quita el QR para seguir sin él.");
+        return false;
+      }
+      if (qrActual.pendiente && destino && ses) {
+        try {
+          const subido = await subirQr(ses, destino.id, qrActual.pendiente);
+          setDatos((x) => (x ? { ...x, tipos: (x.tipos ?? []).map((t) => (t.id === subido.id ? subido : t)) } : x));
+          setQr((q) => ({ ...q, pendiente: null, error: null }));
+        } catch (errQr) {
+          const msg = mensajeDeErrorDeQr(errQr instanceof AdminApiError ? errQr.code : undefined, "No pudimos subir el QR. Revisa tu conexión e inténtalo de nuevo.");
+          setQr((q) => ({ ...q, error: msg }));
+          setError(`La cuenta quedó guardada, pero el QR no se subió. ${msg} También puedes quitarlo para seguir sin él.`);
+          return false;
+        }
+      }
       return true;
     } catch (err) {
       setError(
@@ -179,6 +257,48 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
     Object.fromEntries(catalogo.map((p) => [p.id, estado.activos.includes(p.id)])),
     Object.fromEntries(catalogo.map((p) => [p.id, recomendadas.includes(p.id)])),
   ).length;
+
+  const transferencia = transferenciaDeLaRuta(datos.tipos);
+
+  async function adjuntarQr() {
+    setQr((q) => ({ ...q, error: null }));
+    try {
+      const elegido = await elegirQr();
+      if (!elegido) return;
+      if ("error" in elegido) {
+        setQr((q) => ({ ...q, error: elegido.error }));
+        return;
+      }
+      const { archivo } = elegido;
+      if (!transferencia || !sesion) {
+        // Aún no hay tipo de pago (se crea al guardar): el archivo queda pendiente y se sube después.
+        setQr((q) => ({ ...q, uri: archivo.uri, pendiente: archivo }));
+        return;
+      }
+      setQr((q) => ({ ...q, ocupado: true }));
+      const subido = await subirQr(sesion, transferencia.id, archivo);
+      setDatos((x) => (x ? { ...x, tipos: (x.tipos ?? []).map((t) => (t.id === subido.id ? subido : t)) } : x));
+      setQr({ uri: archivo.uri, pendiente: null, ocupado: false, error: null });
+    } catch (err) {
+      setQr((q) => ({ ...q, ocupado: false, error: mensajeDeErrorDeQr(err instanceof AdminApiError ? err.code : undefined, err instanceof AdminApiError ? err.message : "No pudimos subir el QR. Revisa tu conexión e inténtalo de nuevo.") }));
+    }
+  }
+
+  async function sacarQr() {
+    if (qr.pendiente || !transferencia) {
+      setQr({ uri: null, pendiente: null, ocupado: false, error: null });
+      setError(null);
+      return;
+    }
+    setQr((q) => ({ ...q, ocupado: true, error: null }));
+    try {
+      await quitarQr(api, transferencia.id);
+      setDatos((x) => (x ? { ...x, tipos: (x.tipos ?? []).map((t) => (t.id === transferencia.id ? { ...t, tiene_qr: false } : t)) } : x));
+      setQr({ uri: null, pendiente: null, ocupado: false, error: null });
+    } catch (err) {
+      setQr((q) => ({ ...q, ocupado: false, error: err instanceof AdminApiError ? err.message : "No pudimos quitar el QR. Inténtalo de nuevo." }));
+    }
+  }
 
   function alternar(id: string) {
     setError(null);
@@ -232,23 +352,15 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
         </View>
       ))}
 
-      {datos.formas ? (
+      {datos.tipos ? (
         <View style={styles.grupo} testID="habilidades-al-cobrar">
           <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
             Al cobrar
           </Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            La cuenta a la que {nombre} pide las transferencias. Las demás formas de pago se ajustan en el panel web.
+            La cuenta a la que {nombre} pide las transferencias. Los demás tipos de pago se ajustan en Configuración › Pagos del panel web.
           </Text>
-          <Field label="Entidad">
-            <TextField
-              testID="habilidades-entidad"
-              value={cuenta.entidad}
-              placeholder="Bancolombia, Nequi…"
-              maxLength={80}
-              onChangeText={(entidad) => setCuenta((x) => ({ ...x, entidad }))}
-            />
-          </Field>
+          <SelectorDeEntidad value={cuenta.entidad} onChange={(entidad) => setCuenta((x) => ({ ...x, entidad }))} opciones={sugerencias} />
           <Field label="Número de cuenta">
             <TextField
               testID="habilidades-numero"
@@ -258,13 +370,14 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
               onChangeText={(numero) => setCuenta((x) => ({ ...x, numero }))}
             />
           </Field>
-          {datos.cuentasWompi.length > 0 ? (
+          <CampoQr uri={qr.uri} pendiente={Boolean(qr.pendiente)} ocupado={qr.ocupado} error={qr.error} puedeEditar={puedeQr} onElegir={adjuntarQr} onQuitar={sacarQr} />
+          {pagosEnLinea(datos.tipos).length > 0 ? (
             <RadioGroup
-              label="Cuenta de Pagos en línea"
+              label="Pago en línea"
               testID="habilidades-wompi"
               value={cuentaWompi ?? undefined}
               onValueChange={setCuentaWompi}
-              options={datos.cuentasWompi.map((w) => ({ value: w.id, label: w.name, description: w.sandbox ? "De pruebas" : undefined }))}
+              options={pagosEnLinea(datos.tipos).map((t) => ({ value: t.id, label: t.nombre, description: t.is_default ? "Predeterminado" : undefined }))}
             />
           ) : null}
         </View>

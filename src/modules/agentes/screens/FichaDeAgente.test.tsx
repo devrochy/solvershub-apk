@@ -22,12 +22,6 @@ const pagina = (items: unknown[]) => ({
   total: items.length,
 });
 const habilidades = [
-  {
-    pack_id: "pack_payments",
-    installed: true,
-    status: "active",
-    config: { cuenta_id: "c1" },
-  },
   { pack_id: "pack_knowledge", installed: false, status: null, config: {} },
 ];
 const acciones = [
@@ -52,18 +46,22 @@ const acciones = [
     requires_confirmation: false,
   },
 ];
-const cuentas = [{ id: "c1", name: "Tienda principal", sandbox: false, agent_ids: ["ag-1"] }];
+const pagos = {
+  personalizada: false,
+  items: [
+    { id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {} },
+    { id: "l1", kind: "pago_en_linea", nombre: "Tienda principal", enabled: true, is_default: true, position: 1, instructions: "", config: {} },
+  ],
+};
 
-function responder(opciones: { cuentas?: unknown; fallaHabilidades?: boolean } = {}) {
+function responder(opciones: { pagos?: unknown; fallaHabilidades?: boolean } = {}) {
   mockGet.mockImplementation((ruta: string) => {
     if (ruta.endsWith("/skills")) {
       return opciones.fallaHabilidades ? Promise.reject(new Error("sin red")) : Promise.resolve(pagina(habilidades));
     }
     if (ruta.endsWith("/actions")) return Promise.resolve(pagina(acciones));
-    if (ruta === "/pack/payments/accounts") {
-      return opciones.cuentas instanceof Error
-        ? Promise.reject(opciones.cuentas)
-        : Promise.resolve(opciones.cuentas ?? cuentas);
+    if (ruta === "/pack/commerce/agents/ag-1/payment-types") {
+      return opciones.pagos instanceof Error ? Promise.reject(opciones.pagos) : Promise.resolve(opciones.pagos ?? pagos);
     }
     return Promise.reject(new Error(`ruta inesperada ${ruta}`));
   });
@@ -75,12 +73,12 @@ describe("FichaDeAgente (HU-AOS-66)", () => {
     (useAdminApi as jest.Mock).mockReturnValue(cliente);
   });
 
-  it("muestra las habilidades con la cuenta Wompi y las acciones agrupadas, sin controles de edición", async () => {
+  it("muestra las habilidades, las formas de pago y las acciones agrupadas, sin controles de edición", async () => {
     responder();
     const { getByText, getAllByText, getByTestId, queryByRole } = await render(
       <FichaDeAgente agentId="ag-1" nombre="Ventas" onVolver={jest.fn()} />,
     );
-    await waitFor(() => getByText("Pagos en línea"));
+    await waitFor(() => getByText("Conocimiento"));
     expect(mockGet).toHaveBeenCalledWith("/admin/agents/ag-1/skills", {
       page: 1,
       page_size: 100,
@@ -89,8 +87,8 @@ describe("FichaDeAgente (HU-AOS-66)", () => {
       page: 1,
       page_size: 100,
     });
-    expect(getByText("Lista")).toBeTruthy();
-    expect(getByText("Cobra con: Tienda principal · producción")).toBeTruthy();
+    expect(getByTestId("formas-de-pago")).toBeTruthy();
+    expect(getByText("Tienda principal")).toBeTruthy();
     expect(getByText("Conocimiento")).toBeTruthy();
     expect(getByText("Sin agregar")).toBeTruthy();
     expect(getByTestId("grupo-pedidos")).toBeTruthy();
@@ -102,16 +100,17 @@ describe("FichaDeAgente (HU-AOS-66)", () => {
     expect(getByText(/entra al panel web/)).toBeTruthy();
   });
 
-  it("sin permiso para ver las cuentas, la ficha se muestra igual", async () => {
-    responder({ cuentas: new Error("403") });
-    const { getByText } = await render(<FichaDeAgente agentId="ag-1" nombre="Ventas" onVolver={jest.fn()} />);
-    await waitFor(() => getByText("Cobra con una cuenta Wompi del negocio."));
+  it("sin permiso para ver las formas de pago, la ficha se muestra igual sin esa sección", async () => {
+    responder({ pagos: new Error("403") });
+    const { getByText, queryByTestId } = await render(<FichaDeAgente agentId="ag-1" nombre="Ventas" onVolver={jest.fn()} />);
+    await waitFor(() => getByText("Conocimiento"));
+    expect(queryByTestId("formas-de-pago")).toBeNull();
   });
 
   it("los textos no hablan de pack, plugin ni tool", async () => {
     responder();
     const { getByText, toJSON } = await render(<FichaDeAgente agentId="ag-1" nombre="Ventas" onVolver={jest.fn()} />);
-    await waitFor(() => getByText("Pagos en línea"));
+    await waitFor(() => getByText("Conocimiento"));
     const textos: string[] = [];
     const recorrer = (n: unknown): void => {
       if (typeof n === "string") textos.push(n);
@@ -133,7 +132,7 @@ describe("FichaDeAgente (HU-AOS-66)", () => {
     await waitFor(() => getByText(/No pudimos cargar este agente/));
     responder();
     await fireEvent.press(getByText("Reintentar"));
-    await waitFor(() => getByText("Pagos en línea"));
+    await waitFor(() => getByText("Conocimiento"));
     await fireEvent.press(getByLabelText("Volver a agentes"));
     expect(onVolver).toHaveBeenCalled();
   });

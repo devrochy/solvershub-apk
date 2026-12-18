@@ -1,4 +1,4 @@
-import type { CuentaDeTransferencia, FormasDePago, FormasDePagoIn, Superpoder } from "../api";
+import type { Superpoder, TipoDePago } from "../api";
 
 /**
  * Estación 2 de la ruta, «Habilidades» (HU-APP-23, tableros `rb2`/`rn2`): qué superpoderes tiene encendidos el
@@ -140,9 +140,10 @@ export function resumenDeHabilidades(estado: EstadoDeHabilidades, catalogo: read
 /** La cuenta de transferencia que se edita en la ruta: entidad y número (lo demás, en el panel web). */
 export type CuentaDeLaRuta = { entidad: string; numero: string };
 
-export function cuentaDeLaRuta(formas: FormasDePago | null): CuentaDeLaRuta {
-  const primera = formas?.transfer_accounts[0];
-  return { entidad: primera?.entity ?? "", numero: primera?.accountNumber ?? "" };
+export function cuentaDeLaRuta(tipos: TipoDePago[] | null): CuentaDeLaRuta {
+  const primera = (tipos ?? []).find((t) => t.kind === "transferencia");
+  const c = (primera?.config ?? {}) as Record<string, unknown>;
+  return { entidad: typeof c.entity === "string" ? c.entity : "", numero: typeof c.accountNumber === "string" ? c.accountNumber : "" };
 }
 
 /** Qué impide guardar «Al cobrar», o `null`. Una cuenta a medias se marca; sin cuenta se guarda igual. */
@@ -153,38 +154,91 @@ export function errorDeLaCuenta(cuenta: CuentaDeLaRuta): string | null {
   return null;
 }
 
+/** Si la cuenta en pantalla es la misma que ya está guardada. */
+export function mismaCuenta(tipos: TipoDePago[] | null, cuenta: CuentaDeLaRuta): boolean {
+  const guardada = cuentaDeLaRuta(tipos);
+  return guardada.entidad.trim() === cuenta.entidad.trim() && guardada.numero.trim() === cuenta.numero.trim();
+}
+
 /**
- * El cuerpo de `PUT …/payment-forms` con la cuenta de la ruta: reemplaza la primera cuenta (o la agrega), conserva
- * las demás, y enciende transferencia si hay cuenta. Las otras formas quedan como estaban.
+ * Lo que hay que escribir para que la cuenta de la ruta quede como tipo de pago de transferencia: editar el primero
+ * (conserva titular, comprobante y OCR) o crear uno nuevo. Sin entidad no se hace nada: la ruta no borra tipos.
  */
-export function formasConCuenta(formas: FormasDePago, cuenta: CuentaDeLaRuta): FormasDePagoIn {
-  const entidad = cuenta.entidad.trim();
-  const numero = cuenta.numero.trim();
-  const [primera, ...resto] = formas.transfer_accounts;
-  const nueva: CuentaDeTransferencia | null = entidad
-    ? {
-        entity: entidad,
-        accountNumber: numero,
-        accountType: primera?.accountType ?? "",
-        holderName: primera?.holderName ?? "",
-        holderDocument: primera?.holderDocument ?? "",
-      }
-    : null;
-  const cuentas = nueva ? [nueva, ...resto] : resto;
+export type CambioDeCuenta =
+  | { accion: "crear"; cuerpo: { kind: "transferencia"; nombre: string; config: Record<string, unknown> } }
+  | { accion: "editar"; id: string; config: Record<string, unknown> };
+
+export function cambioDeCuenta(tipos: TipoDePago[] | null, cuenta: CuentaDeLaRuta): CambioDeCuenta | null {
+  const entity = cuenta.entidad.trim();
+  const accountNumber = cuenta.numero.trim();
+  if (!entity || !accountNumber || mismaCuenta(tipos, cuenta)) return null;
+  const primera = (tipos ?? []).find((t) => t.kind === "transferencia");
+  if (primera) return { accion: "editar", id: primera.id, config: { ...primera.config, entity, accountNumber } };
   return {
-    forms: formas.forms.map((f) => ({
-      method: f.method,
-      instructions: f.instructions,
-      enabled: f.method === "transferencia" && nueva ? true : f.enabled,
-    })),
-    transfer_accounts: cuentas,
-    transfer_proof_required: formas.transfer_proof_required,
-    transfer_ocr_enabled: formas.transfer_ocr_enabled,
+    accion: "crear",
+    cuerpo: { kind: "transferencia", nombre: entity, config: { entity, accountNumber, proof_required: true, ocr_enabled: true } },
   };
 }
 
-/** Si la cuenta en pantalla es la misma que ya está guardada. */
-export function mismaCuenta(formas: FormasDePago | null, cuenta: CuentaDeLaRuta): boolean {
-  const guardada = cuentaDeLaRuta(formas);
-  return guardada.entidad.trim() === cuenta.entidad.trim() && guardada.numero.trim() === cuenta.numero.trim();
+// ------------------------------------------------------------------ sugerencias de entidad y QR de la transferencia
+
+/** Respaldo si el catálogo del servidor no carga: las entidades más usadas. El texto libre siempre vale. */
+export const ENTIDADES_DE_RESPALDO: string[] = [
+  "Bancolombia", "Nequi", "Daviplata", "Davivienda", "Banco de Bogotá", "BBVA", "Banco de Occidente", "Banco Popular", "AV Villas", "Scotiabank Colpatria", "Nu", "Lulo Bank",
+];
+
+/** Bancos y billeteras del catálogo (sin repetidos); sin catálogo, el respaldo. */
+export function entidadesSugeridas(catalogo: { bancos?: string[]; billeteras?: string[] } | null): string[] {
+  const lista = [...(catalogo?.billeteras ?? []), ...(catalogo?.bancos ?? [])];
+  return lista.length > 0 ? [...new Set(lista)] : ENTIDADES_DE_RESPALDO;
+}
+
+const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Las sugerencias que contienen lo escrito (sin tildes ni mayúsculas); vacío = las primeras. Una coincidencia exacta ya no sugiere. */
+export function filtrarEntidades(opciones: string[], texto: string, max = 8): string[] {
+  const t = sinTildes(texto.trim());
+  if (!t) return opciones.slice(0, max);
+  if (opciones.some((o) => sinTildes(o) === t)) return [];
+  return opciones.filter((o) => sinTildes(o).includes(t)).slice(0, max);
+}
+
+export const QR_TIPOS_PERMITIDOS = ["image/png", "image/jpeg", "image/webp"];
+export const QR_MAX_BYTES = 2 * 1024 * 1024;
+
+/** Qué impide subir esta imagen como QR, o `null` (mismo criterio que el servidor: PNG/JPEG/WEBP de hasta 2 MB). */
+export function errorDelArchivoQr(archivo: { type: string; bytes: number }): string | null {
+  if (!QR_TIPOS_PERMITIDOS.includes(archivo.type.toLowerCase())) return "El QR debe ser una imagen PNG, JPG o WEBP.";
+  if (archivo.bytes <= 0) return "La imagen está vacía.";
+  if (archivo.bytes > QR_MAX_BYTES) return "El QR pesa más de 2 MB. Elige una imagen más liviana.";
+  return null;
+}
+
+/** El mensaje del servidor al rechazar el QR (`code`: formato, muy_grande, vacio), en palabras de la app. */
+export function mensajeDeErrorDeQr(code: string | undefined, porDefecto: string): string {
+  if (code === "formato") return "El QR debe ser una imagen PNG, JPG o WEBP.";
+  if (code === "muy_grande") return "El QR pesa más de 2 MB. Elige una imagen más liviana.";
+  if (code === "vacio") return "La imagen está vacía.";
+  return porDefecto;
+}
+
+/** Solo el dueño del negocio y master suben o quitan el QR. */
+export function puedeGestionarQr(sesion: { role?: string | null; tenantRole?: string | null } | null | undefined): boolean {
+  return sesion?.role === "master" || sesion?.tenantRole === "owner";
+}
+
+/** La primera transferencia del negocio (la que edita «Al cobrar»). */
+export function transferenciaDeLaRuta(tipos: TipoDePago[] | null): TipoDePago | null {
+  return (tipos ?? []).find((t) => t.kind === "transferencia") ?? null;
+}
+
+/** Los pagos en línea que el agente puede elegir: los encendidos del negocio. */
+export function pagosEnLinea(tipos: TipoDePago[] | null): TipoDePago[] {
+  return (tipos ?? []).filter((t) => t.kind === "pago_en_linea" && t.enabled);
+}
+
+/** La selección del agente con otro pago en línea: un agente cobra con una sola cuenta. */
+export function seleccionConLinea(ids: string[], tipos: TipoDePago[], elegido: string): string[] {
+  const sinLinea = ids.filter((id) => tipos.find((t) => t.id === id)?.kind !== "pago_en_linea");
+  return [...sinLinea, elegido];
 }

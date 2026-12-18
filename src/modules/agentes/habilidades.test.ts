@@ -1,7 +1,7 @@
 import type { AccionDeAgente } from "./api";
 import {
   agruparAcciones,
-  cuentaDelAgente,
+  cobra,
   estadoDeAccion,
   estadoDeHabilidad,
   nombreDeAccion,
@@ -38,19 +38,18 @@ describe("habilidades del agente (HU-AOS-66)", () => {
     expect(tituloDeGrupo("promesas")).toBe("Promesas de pago");
   });
 
-  it("estado de la habilidad y cuenta elegida", () => {
+  it("estado de la habilidad y cuándo la ficha muestra las formas de pago", () => {
     const pagos = {
-      pack_id: "pack_payments",
+      pack_id: "pack_knowledge",
       installed: true,
       status: "active" as const,
-      config: { cuenta_id: "c1" },
+      config: {},
     };
     expect(estadoDeHabilidad(pagos)).toBe("lista");
     expect(estadoDeHabilidad({ ...pagos, status: "pending_config" })).toBe("falta_configurar");
     expect(estadoDeHabilidad({ ...pagos, installed: false, status: null })).toBe("sin_agregar");
-    const cuenta = { id: "c1", name: "Tienda", sandbox: true } as never;
-    expect(cuentaDelAgente(pagos, [cuenta])).toBe(cuenta);
-    expect(cuentaDelAgente({ ...pagos, config: {} }, [cuenta])).toBeUndefined();
+    expect(cobra([accion("crear_pedido", "pedidos")])).toBe(true);
+    expect(cobra([accion("create_calendar_event", "citas")])).toBe(false);
   });
 
   it("una acción sin binding que concede un superpoder no se muestra apagada (D-67)", () => {

@@ -74,6 +74,26 @@ export async function editarProducto(
   });
 }
 
+/**
+ * HU-MOS-01: venta de mostrador. El servidor calcula precios y totales; la `Idempotency-Key` hace que un
+ * reintento por red devuelva el pedido ya creado en lugar de duplicar la venta y el descuento de stock.
+ */
+export interface CuerpoDeVenta {
+  items: { variant_id: string; quantity: number }[];
+  payment_method: string;
+  discount: string;
+  customer?: { name: string; phone?: string; email?: string };
+  sell_without_stock?: boolean;
+}
+
+export async function crearPedidoDeMostrador(
+  api: ClienteAdmin,
+  cuerpo: CuerpoDeVenta,
+  claveDeIdempotencia: string,
+): Promise<OrderOut> {
+  return api.post<OrderOut>("/pack/commerce/orders", cuerpo, { "Idempotency-Key": claveDeIdempotencia });
+}
+
 export async function crearCategoria(
   api: ClienteAdmin,
   datos: { name: string },

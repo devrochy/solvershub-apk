@@ -1,5 +1,9 @@
-import { AdminApiError, type ClienteAdmin } from "@core/api/admin";
+import { AdminApiError, errorDeRespuesta, type ClienteAdmin } from "@core/api/admin";
+import { fetchApi } from "@core/api/http";
+import { construirMultipart } from "@core/api/multipart";
 import type { components } from "@core/api/schema";
+import { apiV1 } from "@core/config";
+import type { AdminSesion } from "@core/session/types";
 
 export type VistaDeAgentes = components["schemas"]["AgentsOverview"];
 export type AgenteDeLista = components["schemas"]["AgentOverviewItem"];
@@ -45,6 +49,81 @@ export async function cargarCuentasDePago(api: ClienteAdmin): Promise<CuentaDePa
   return api.get<CuentaDePago[]>("/pack/payments/accounts");
 }
 
+// Tipos de pago del negocio (ADR-0220): lo que los agentes pueden ofrecer.
+// `tiene_qr` y `config.documentType` los trae el backend (pago por transferencia con QR); el schema generado de la
+// app aún no los incluye y no se regenera en bloque, así que se suman a mano aquí.
+export type TipoDePago = components["schemas"]["TipoDePagoOut"] & { tiene_qr?: boolean };
+export type TiposDePago = components["schemas"]["TiposDePagoOut"];
+export type SeleccionDePagos = components["schemas"]["SeleccionOut"];
+
+/** Sugerencias para la cuenta de transferencia (`GET /pack/payments/types/catalogo`). */
+export type CatalogoDeEntidades = {
+  bancos: string[];
+  billeteras: string[];
+  tipos_de_cuenta: string[];
+  tipos_de_documento: string[];
+};
+
+export async function cargarCatalogoDeEntidades(api: ClienteAdmin): Promise<CatalogoDeEntidades> {
+  return api.get<CatalogoDeEntidades>("/pack/payments/types/catalogo");
+}
+
+/** El QR de una transferencia: URL firmada para mostrarlo ya (caduca; no se guarda). */
+export type QrDeTransferencia = { url: string; expires_in: number };
+
+/** La URL firmada del QR, o `null` si el tipo no tiene (404). */
+export async function cargarQr(api: ClienteAdmin, tipoId: string): Promise<QrDeTransferencia | null> {
+  try {
+    return await api.get<QrDeTransferencia>(`/pack/payments/types/${tipoId}/qr`);
+  } catch (e) {
+    if (e instanceof AdminApiError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+export type ArchivoQr = { uri: string; name: string; type: string };
+
+/** Sube o reemplaza el QR (`PUT .../qr`). Multipart a mano: el fetch de Expo no acepta las partes de React Native. */
+export async function subirQr(sesion: AdminSesion, tipoId: string, archivo: ArchivoQr): Promise<TipoDePago> {
+  const { body, boundary } = await construirMultipart({}, [{ campo: "file", ...archivo }]);
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${sesion.token}`,
+    "Content-Type": `multipart/form-data; boundary=${boundary}`,
+  };
+  if (sesion.tenantId) headers["X-Tenant-Id"] = sesion.tenantId;
+  const res = await fetchApi(apiV1(`/pack/payments/types/${tipoId}/qr`), { method: "PUT", headers, body: body as unknown as BodyInit });
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return (await res.json()) as TipoDePago;
+}
+
+export async function quitarQr(api: ClienteAdmin, tipoId: string): Promise<void> {
+  await api.del<void>(`/pack/payments/types/${tipoId}/qr`);
+}
+
+export async function cargarTiposDePago(api: ClienteAdmin): Promise<TiposDePago> {
+  return api.get<TiposDePago>("/pack/payments/types");
+}
+
+export async function crearTipoDePago(
+  api: ClienteAdmin,
+  cuerpo: { kind: TipoDePago["kind"]; nombre: string; config: Record<string, unknown> },
+): Promise<TipoDePago> {
+  return api.post<TipoDePago>("/pack/payments/types", cuerpo);
+}
+
+export async function editarTipoDePago(api: ClienteAdmin, id: string, config: Record<string, unknown>): Promise<TipoDePago> {
+  return api.patch<TipoDePago>(`/pack/payments/types/${id}`, { config });
+}
+
+/** Lo que ofrece el agente: su selección propia o, si no la tiene, el valor por defecto del negocio. */
+export async function cargarSeleccionDePagos(api: ClienteAdmin, agentId: string): Promise<SeleccionDePagos> {
+  return api.get<SeleccionDePagos>(`/pack/commerce/agents/${agentId}/payment-types`);
+}
+
+export async function guardarSeleccionDePagos(api: ClienteAdmin, agentId: string, typeIds: string[]): Promise<SeleccionDePagos> {
+  return api.put<SeleccionDePagos>(`/pack/commerce/agents/${agentId}/payment-types`, { type_ids: typeIds });
+}
+
 export async function cargarAgentes(api: ClienteAdmin): Promise<VistaDeAgentes> {
   return api.get<VistaDeAgentes>("/admin/agents/overview");
 }
@@ -83,9 +162,6 @@ export async function publicarAgente(
 export type Superpoder = components["schemas"]["Superpower"];
 export type BorradorDelAgente = components["schemas"]["AgentDraft"];
 export type DetalleDeAgente = components["schemas"]["AgentDetail"];
-export type FormasDePago = components["schemas"]["FormasDePagoOut"];
-export type FormasDePagoIn = components["schemas"]["FormasDePagoIn"];
-export type CuentaDeTransferencia = components["schemas"]["CuentaDeTransferencia"];
 
 /** El agente con su borrador (para retomar Nuevo agente: si sigue sin publicar, su tipo y su nombre). */
 export async function cargarAgente(api: ClienteAdmin, agentId: string): Promise<DetalleDeAgente> {
@@ -121,30 +197,6 @@ export async function guardarBorrador(
   lockVersion: number,
 ): Promise<BorradorDelAgente> {
   return api.put<BorradorDelAgente>(`/admin/agents/${agentId}/draft`, { content, lock_version: lockVersion });
-}
-
-/** Formas de pago del agente de Ventas («Al cobrar»); `null` si el agente no tiene Comercio (404). */
-export async function cargarFormasDePago(api: ClienteAdmin, agentId: string): Promise<FormasDePago | null> {
-  try {
-    return await api.get<FormasDePago>(`/pack/commerce/agents/${agentId}/payment-forms`);
-  } catch (e) {
-    if (e instanceof AdminApiError && e.status === 404) return null;
-    throw e;
-  }
-}
-
-export async function guardarFormasDePago(api: ClienteAdmin, agentId: string, formas: FormasDePagoIn): Promise<FormasDePago> {
-  return api.put<FormasDePago>(`/pack/commerce/agents/${agentId}/payment-forms`, formas);
-}
-
-/** Agrega o configura una habilidad del agente (Pagos en línea con su cuenta Wompi: `config.cuenta_id`). */
-export async function guardarHabilidad(
-  api: ClienteAdmin,
-  agentId: string,
-  packId: string,
-  cuerpo: { installed: boolean; config?: Record<string, unknown> | null },
-): Promise<HabilidadDeAgente> {
-  return api.put<HabilidadDeAgente>(`/admin/agents/${agentId}/skills/${packId}`, cuerpo);
 }
 
 /** Cambia el nombre (o la descripción) del agente. */

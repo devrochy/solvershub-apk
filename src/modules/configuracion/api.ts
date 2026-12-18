@@ -234,7 +234,11 @@ export async function guardarIdentity(
   await api.put<void>("/admin/settings/identity", values);
 }
 
-export async function guardarBrain(api: ClienteAdmin, values: BrainSettings): Promise<void> {
+/**
+ * `nivel_ia` se omite a propósito: la API solo lo cambia si viene en el cuerpo (`model_fields_set`), y el nivel se
+ * elige en otra pantalla. Mandar el valor por defecto lo volvería a «estándar» al guardar el cerebro.
+ */
+export async function guardarBrain(api: ClienteAdmin, values: Omit<BrainSettings, "nivel_ia">): Promise<void> {
   await api.put<void>("/admin/settings/brain", values);
 }
 
