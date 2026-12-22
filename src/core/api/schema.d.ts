@@ -8830,6 +8830,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/cobranza/collectors/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Collectors Live
+         * @description Gestores activos con su última posición de hoy y su estado (HU-COB-11). Lo sondea el panel.
+         */
+        get: operations["collectors_live_api_v1_pack_cobranza_collectors_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/cobranza/credits/{credit_id}": {
         parameters: {
             query?: never;
@@ -9358,7 +9378,7 @@ export interface paths {
         };
         /**
          * Get Route
-         * @description Clientes del día (mora desc), el último plan con sus trayectos y el recorrido real de hoy.
+         * @description Clientes del día (mora desc), el último plan con sus trayectos, el recorrido de hoy y el gestor en campo.
          */
         get: operations["get_route_api_v1_pack_cobranza_portfolios__cartera_id__route_get"];
         put?: never;
@@ -9849,6 +9869,154 @@ export interface paths {
         put?: never;
         /** Toggle Promotion */
         post: operations["toggle_promotion_api_v1_pack_commerce_promotions__promotion_id__toggle_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Tienda
+         * @description La tienda del negocio con su borrador y lo publicado. Sin tienda, `status = sin_crear`.
+         */
+        get: operations["ver_tienda_api_v1_pack_commerce_tienda_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/borrador": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Guardar Borrador
+         * @description Guarda la configuración como borrador (una versión nueva). La tienda publicada no cambia.
+         */
+        put: operations["guardar_borrador_api_v1_pack_commerce_tienda_borrador_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/pausar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pausar */
+        post: operations["pausar_api_v1_pack_commerce_tienda_pausar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/publicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publicar
+         * @description Publica una versión. Con una anterior, la tienda vuelve a como estaba. Ninguna versión se borra.
+         */
+        post: operations["publicar_api_v1_pack_commerce_tienda_publicar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/reanudar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reanudar */
+        post: operations["reanudar_api_v1_pack_commerce_tienda_reanudar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/validar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validar Configuracion
+         * @description Revisa una configuración sin guardarla.
+         */
+        post: operations["validar_configuracion_api_v1_pack_commerce_tienda_validar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/versiones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Versiones */
+        get: operations["listar_versiones_api_v1_pack_commerce_tienda_versiones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/versiones/{version_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Version */
+        get: operations["ver_version_api_v1_pack_commerce_tienda_versiones__version_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11618,6 +11786,50 @@ export interface paths {
          * @description `recibido → en_revision`. Repetirlo el mismo master responde 200; si lo tomó otro, 409.
          */
         post: operations["tomar_api_v1_platform_feedback_reports__report_id__tomar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/web-chat/{key}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Audio
+         * @description Nota de voz del visitante (ADR-0234). Mismas barreras que un mensaje, más un cupo propio.
+         *
+         *     El cuerpo es la grabación (WebM, OGG o MP4); `X-Visitor-Id` y `X-Turnstile-Token` van en encabezados. Se
+         *     convierte y se encola al MISMO stream: la transcripción, su costo y las respuestas fijas son las de siempre.
+         */
+        post: operations["post_audio_api_v1_public_web_chat__key__audio_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/web-chat/{key}/audio/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Audio
+         * @description El audio de un mensaje de la conversación del visitante. 202 mientras la voz se crea; 404 si no hay, con el
+         *     texto de respaldo cuando la nota no se pudo crear y nadie lo mandó escrito.
+         */
+        get: operations["get_audio_api_v1_public_web_chat__key__audio__message_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13737,6 +13949,122 @@ export interface components {
             /** Start At */
             start_at?: string | null;
         };
+        /** BloqueAnuncio */
+        BloqueAnuncio: {
+            /** Texto */
+            texto: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "anuncio";
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+        };
+        /** BloqueCategorias */
+        BloqueCategorias: {
+            /**
+             * Categoria Ids
+             * @description Vacía: todas.
+             */
+            categoria_ids?: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "categorias";
+            /** Titulo */
+            titulo?: string | null;
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+        };
+        /** BloqueContacto */
+        BloqueContacto: {
+            /** Correo */
+            correo?: string | null;
+            /** Direccion */
+            direccion?: string | null;
+            /**
+             * Facebook
+             * @description Usuario, sin @ ni enlace.
+             */
+            facebook?: string | null;
+            /** Horario */
+            horario?: string | null;
+            /**
+             * Instagram
+             * @description Usuario, sin @ ni enlace.
+             */
+            instagram?: string | null;
+            /** Telefono */
+            telefono?: string | null;
+            /**
+             * Tiktok
+             * @description Usuario, sin @ ni enlace.
+             */
+            tiktok?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "contacto";
+            /** Titulo */
+            titulo?: string | null;
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+        };
+        /** BloqueCuadricula */
+        BloqueCuadricula: {
+            /**
+             * Categoria Id
+             * @description Vacía: todo el catálogo.
+             */
+            categoria_id?: string | null;
+            /**
+             * Columnas
+             * @default 3
+             * @enum {integer}
+             */
+            columnas: 2 | 3 | 4;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "cuadricula";
+            /** Titulo */
+            titulo?: string | null;
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+        };
+        /** BloqueDestacados */
+        BloqueDestacados: {
+            /** Producto Ids */
+            producto_ids: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "destacados";
+            /** Titulo */
+            titulo?: string | null;
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+        };
         /** BloqueGeneral */
         BloqueGeneral: {
             /** Kpis */
@@ -13751,6 +14079,89 @@ export interface components {
              * @description Serie diaria cero-rellena de todo el negocio (todos los agentes, el Coordinador y lo no atribuido); vacía sin la sección `agents`.
              */
             serie?: components["schemas"]["PuntoActividadOut"][];
+        };
+        /** BloquePie */
+        BloquePie: {
+            /** Texto */
+            texto?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "pie";
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+        };
+        /** BloquePortada */
+        BloquePortada: {
+            boton?: components["schemas"]["BotonTienda"] | null;
+            /**
+             * Producto Id
+             * @description Producto cuya foto se usa de imagen.
+             */
+            producto_id?: string | null;
+            /** Texto */
+            texto?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "portada";
+            /** Titulo */
+            titulo: string;
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+        };
+        /** BloquePreguntas */
+        BloquePreguntas: {
+            /** Preguntas */
+            preguntas: components["schemas"]["PreguntaTienda"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "preguntas";
+            /** Titulo */
+            titulo?: string | null;
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+        };
+        /** BloqueTextoImagen */
+        BloqueTextoImagen: {
+            /**
+             * Imagen A La
+             * @default derecha
+             * @enum {string}
+             */
+            imagen_a_la: "izquierda" | "derecha";
+            /**
+             * Producto Id
+             * @description Producto cuya foto se usa de imagen.
+             */
+            producto_id?: string | null;
+            /** Texto */
+            texto: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "texto_imagen";
+            /** Titulo */
+            titulo?: string | null;
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
         };
         /** Body_foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post */
         Body_foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post: {
@@ -13871,6 +14282,20 @@ export interface components {
             /** File */
             file: string;
         };
+        /**
+         * BotonTienda
+         * @description Un botón lleva a una parte de la tienda, nunca a un enlace libre.
+         */
+        BotonTienda: {
+            /**
+             * Destino
+             * @default catalogo
+             * @enum {string}
+             */
+            destino: "catalogo" | "contacto";
+            /** Texto */
+            texto: string;
+        };
         /** BotPausedState */
         BotPausedState: {
             /** Paused */
@@ -13963,6 +14388,13 @@ export interface components {
             /** Created */
             created: boolean;
             release: components["schemas"]["ReleaseSummary"];
+        };
+        /** BuscadoresTienda */
+        BuscadoresTienda: {
+            /** Descripcion */
+            descripcion?: string | null;
+            /** Titulo */
+            titulo?: string | null;
         };
         /** BusinessNumberItem */
         BusinessNumberItem: {
@@ -14683,6 +15115,20 @@ export interface components {
             /** Tipos De Documento */
             tipos_de_documento: string[];
         };
+        /** CatalogoTienda */
+        CatalogoTienda: {
+            /**
+             * Mostrar Agotados
+             * @default true
+             */
+            mostrar_agotados: boolean;
+            /**
+             * Orden
+             * @default recientes
+             * @enum {string}
+             */
+            orden: "recientes" | "nombre" | "precio_asc" | "precio_desc";
+        };
         /** CatalogResponse */
         CatalogResponse: {
             /** Categories */
@@ -15304,6 +15750,34 @@ export interface components {
              */
             telefono: string;
         };
+        /**
+         * CollectorLive
+         * @description Gestor en campo (HU-COB-11): su última posición de hoy y el estado que se deduce de ella.
+         */
+        CollectorLive: {
+            /** Cartera Id */
+            cartera_id?: string | null;
+            /** Cartera Nombre */
+            cartera_nombre?: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "en_linea" | "sin_senal" | "sin_jornada";
+            /**
+             * Gestor Id
+             * Format: uuid
+             */
+            gestor_id: string;
+            /** Lat */
+            lat?: number | null;
+            /** Lng */
+            lng?: number | null;
+            /** Nombre */
+            nombre: string;
+            /** Reportado En */
+            reportado_en?: string | null;
+        };
         /** CollectorPermissions */
         CollectorPermissions: {
             /** Activos */
@@ -15315,6 +15789,43 @@ export interface components {
         CollectorPermissionsUpdate: {
             /** Permisos */
             permisos: string[];
+        };
+        /** ColoresTienda */
+        ColoresTienda: {
+            /**
+             * Acento
+             * @description Enlaces y precios.
+             * @default #1f3a8a
+             */
+            acento: string;
+            /**
+             * Fondo
+             * @default #ffffff
+             */
+            fondo: string;
+            /**
+             * Primario
+             * @description Fondo de los botones principales.
+             * @default #1f3a8a
+             */
+            primario: string;
+            /**
+             * Superficie
+             * @description Fondo de tarjetas y secciones alternas.
+             * @default #f5f5f5
+             */
+            superficie: string;
+            /**
+             * Texto
+             * @default #1a1a1a
+             */
+            texto: string;
+            /**
+             * Texto Primario
+             * @description Texto sobre el color primario.
+             * @default #ffffff
+             */
+            texto_primario: string;
         };
         /** ColumnaOut */
         ColumnaOut: {
@@ -15520,6 +16031,25 @@ export interface components {
             webhook_inbound_url: string;
             /** Webhook Status Url */
             webhook_status_url: string;
+        };
+        /**
+         * ConfigTienda
+         * @description La configuración completa de una tienda.
+         */
+        ConfigTienda: {
+            /** Bloques */
+            bloques: (components["schemas"]["BloqueAnuncio"] | components["schemas"]["BloquePortada"] | components["schemas"]["BloqueCategorias"] | components["schemas"]["BloqueDestacados"] | components["schemas"]["BloqueCuadricula"] | components["schemas"]["BloqueTextoImagen"] | components["schemas"]["BloquePreguntas"] | components["schemas"]["BloqueContacto"] | components["schemas"]["BloquePie"])[];
+            buscadores?: components["schemas"]["BuscadoresTienda"];
+            catalogo?: components["schemas"]["CatalogoTienda"];
+            marca: components["schemas"]["MarcaTienda"];
+            politicas?: components["schemas"]["PoliticasTienda"];
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            tema?: components["schemas"]["TemaTienda"];
         };
         /**
          * ConfiguredSecret
@@ -21298,6 +21828,16 @@ export interface components {
             plantilla: components["schemas"]["PlantillaImportacionOut"];
             vista_previa: components["schemas"]["VistaPreviaImportacion"];
         };
+        /**
+         * MarcaTienda
+         * @description La identidad visible. La voz de marca no se repite aquí: vive en los ajustes del asistente.
+         */
+        MarcaTienda: {
+            /** Eslogan */
+            eslogan?: string | null;
+            /** Nombre */
+            nombre: string;
+        };
         /** MarkReadRequest */
         MarkReadRequest: {
             /**
@@ -24457,6 +24997,15 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** PoliticasTienda */
+        PoliticasTienda: {
+            /** Cambios */
+            cambios?: string | null;
+            /** Datos Personales */
+            datos_personales?: string | null;
+            /** Envios */
+            envios?: string | null;
+        };
         /** Portfolio */
         Portfolio: {
             /**
@@ -24655,6 +25204,13 @@ export interface components {
             tipo: "una" | "varias";
             /** Titulo */
             titulo: string;
+        };
+        /** PreguntaTienda */
+        PreguntaTienda: {
+            /** Pregunta */
+            pregunta: string;
+            /** Respuesta */
+            respuesta: string;
         };
         /** PrimerosPasosResponse */
         PrimerosPasosResponse: {
@@ -27801,6 +28357,7 @@ export interface components {
         RouteOut: {
             /** Clientes */
             clientes: components["schemas"]["RouteClient"][];
+            gestor?: components["schemas"]["CollectorLive"] | null;
             plan: components["schemas"]["RoutePlan"] | null;
             real?: components["schemas"]["RouteReal"] | null;
         };
@@ -28645,6 +29202,28 @@ export interface components {
              */
             password?: string | null;
         };
+        /** TemaTienda */
+        TemaTienda: {
+            /**
+             * Bordes
+             * @default suaves
+             * @enum {string}
+             */
+            bordes: "rectos" | "suaves" | "redondos";
+            colores?: components["schemas"]["ColoresTienda"];
+            /**
+             * Tipografia Textos
+             * @default sistema
+             * @enum {string}
+             */
+            tipografia_textos: "sistema" | "inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto";
+            /**
+             * Tipografia Titulos
+             * @default sistema
+             * @enum {string}
+             */
+            tipografia_titulos: "sistema" | "inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto";
+        };
         /**
          * TemplateCreate
          * @description Alta de plantilla (texto; los encabezados con multimedia se suben aparte).
@@ -28923,6 +29502,129 @@ export interface components {
             language: string;
             /** Name */
             name: string;
+        };
+        /** TiendaBorradorIn */
+        TiendaBorradorIn: {
+            config: components["schemas"]["ConfigTienda"];
+            /** Lock Version */
+            lock_version: number;
+        };
+        /** TiendaCambioIn */
+        TiendaCambioIn: {
+            /** Lock Version */
+            lock_version: number;
+        };
+        /** TiendaOut */
+        TiendaOut: {
+            /** @description Cambios guardados sin publicar. */
+            draft?: components["schemas"]["TiendaVersionDetalleOut"] | null;
+            /**
+             * Enabled
+             * @description La plataforma tiene encendida la tienda.
+             */
+            enabled: boolean;
+            /**
+             * Included In Plan
+             * @description El plan del negocio incluye la tienda (desde Basic).
+             */
+            included_in_plan: boolean;
+            /**
+             * Ineligible Since
+             * @description Desde cuándo el plan o la suscripción no dan derecho a la tienda. A los 30 días se retira.
+             */
+            ineligible_since?: string | null;
+            /**
+             * Lock Version
+             * @description Se devuelve en cada escritura. 0 si todavía no hay tienda.
+             */
+            lock_version: number;
+            /** @description Lo que ve el público. */
+            published?: components["schemas"]["TiendaVersionDetalleOut"] | null;
+            /** Published At */
+            published_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "sin_crear" | "borrador" | "publicada" | "pausada" | "retirada";
+        };
+        /** TiendaPublicarIn */
+        TiendaPublicarIn: {
+            /** Lock Version */
+            lock_version: number;
+            /**
+             * Version Id
+             * Format: uuid
+             * @description La versión que se revisó en la vista previa, o una anterior.
+             */
+            version_id: string;
+        };
+        /** TiendaValidarIn */
+        TiendaValidarIn: {
+            config: components["schemas"]["ConfigTienda"];
+        };
+        /** TiendaVersionDetalleOut */
+        TiendaVersionDetalleOut: {
+            /** Base Version Id */
+            base_version_id: string | null;
+            config: components["schemas"]["ConfigTienda"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** First Published At */
+            first_published_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "manual" | "ia";
+        };
+        /** TiendaVersionesOut */
+        TiendaVersionesOut: {
+            /** Items */
+            items: components["schemas"]["TiendaVersionOut"][];
+            /**
+             * Next Before
+             * @description Valor de `before` para la página siguiente.
+             */
+            next_before?: number | null;
+        };
+        /** TiendaVersionOut */
+        TiendaVersionOut: {
+            /** Base Version Id */
+            base_version_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** First Published At */
+            first_published_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "manual" | "ia";
         };
         /** TimelineItem */
         TimelineItem: {
@@ -50298,6 +51000,38 @@ export interface operations {
             };
         };
     };
+    collectors_live_api_v1_pack_cobranza_collectors_live_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectorLive"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_credit_api_v1_pack_cobranza_credits__credit_id__delete: {
         parameters: {
             query?: never;
@@ -52718,6 +53452,345 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_tienda_api_v1_pack_commerce_tienda_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    guardar_borrador_api_v1_pack_commerce_tienda_borrador_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaBorradorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error`: `error.fields` dice qué campo falla · `contraste_insuficiente`: además `error.details.colores = [{campo, actual, propuesto}]`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pausar_api_v1_pack_commerce_tienda_pausar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaCambioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publicar_api_v1_pack_commerce_tienda_publicar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaPublicarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reanudar_api_v1_pack_commerce_tienda_reanudar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaCambioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validar_configuracion_api_v1_pack_commerce_tienda_validar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaValidarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error`: `error.fields` dice qué campo falla · `contraste_insuficiente`: además `error.details.colores = [{campo, actual, propuesto}]`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listar_versiones_api_v1_pack_commerce_tienda_versiones_get: {
+        parameters: {
+            query?: {
+                /** @description Solo versiones con número menor. */
+                before?: number | null;
+                limit?: number;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaVersionesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_version_api_v1_pack_commerce_tienda_versiones__version_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaVersionDetalleOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -56949,6 +58022,69 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_audio_api_v1_public_web_chat__key__audio_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_audio_api_v1_public_web_chat__key__audio__message_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
