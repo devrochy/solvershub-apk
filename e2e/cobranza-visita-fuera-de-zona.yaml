@@ -3,18 +3,14 @@
 # Variables: las mismas que el flujo en zona; el gestor se simula a ~3 km del cliente.
 appId: com.solvershub.apk
 env:
-  GESTOR_LAT: "4.7380"
-  GESTOR_LNG: "-74.0721"
+  GESTOR_LAT: ${GESTOR_LAT || "4.7380"}
+  GESTOR_LNG: ${GESTOR_LNG || "-74.0721"}
 ---
 - setLocation:
     latitude: ${GESTOR_LAT}
     longitude: ${GESTOR_LNG}
 - runFlow: _cobranza-abrir-cliente.yaml
-- tapOn:
-    id: "accion-pago"
-- tapOn:
-    id: "pago-valor"
-- inputText: "100"
+- runFlow: _cobranza-llenar-pago.yaml
 - tapOn:
     id: "guardar-pago-cuota"
 - extendedWaitUntil:
