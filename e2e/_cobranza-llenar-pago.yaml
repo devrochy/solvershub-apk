@@ -1,0 +1,50 @@
+# Sub-flujo compartido (HU-COB-07): con el cliente abierto, abre la cuota actual y deja el pago de $100 listo.
+# No guarda: el flujo que lo llama toca `guardar-pago-cuota`.
+appId: com.solvershub.apk
+---
+# «Cuota actual» sale dos veces: la leyenda (0) y la cuota (1).
+- scrollUntilVisible:
+    element:
+      text: "Cuota actual"
+      index: 1
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Cuota actual"
+    index: 1
+- scrollUntilVisible:
+    element:
+      id: "accion-pago"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "accion-pago"
+- scrollUntilVisible:
+    element:
+      id: "pago-valor"
+    direction: DOWN
+    timeout: 30000
+# El campo llega con el valor completo de la cuota: se borra antes de escribir.
+- tapOn:
+    id: "pago-valor"
+- eraseText: 20
+- inputText: "100"
+- assertVisible:
+    id: "pago-valor"
+    text: "100"
+# Con el teclado abierto, `ModalConFooter` salta sin parar entre dos posiciones y el toque en guardar se
+# pierde (KeyboardAvoidingView con behavior "height" dentro de un Modal). Quitar esto al corregirlo.
+# Se toca una etiqueta sin acción porque `hideKeyboard` usa «atrás» y cierra la hoja; tres veces, por los saltos.
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          text: "Pagos"
+          retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "guardar-pago-cuota"
+    direction: DOWN
+    timeout: 30000
