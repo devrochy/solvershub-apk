@@ -90,6 +90,7 @@
 
 ### Corregido
 
+- Ficha del cliente en la app de campo: un cliente con tipo de documento `cc` o `ce` (los que guarda el panel) mostraba «Documento: undefined» y el gestor no podía corregir su número. Llega por OTA.
 - Pantallas del panel sin encabezado propio (Inicio, Comercio, Calendario, Negocio,
   Configuración) y el selector de negocio respetan el área segura: las pestañas ya no quedan
   bajo la barra de estado (el toque se perdía en Android edge-to-edge).

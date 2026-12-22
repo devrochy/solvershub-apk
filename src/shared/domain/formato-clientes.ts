@@ -141,7 +141,7 @@ export const TIPO_DOCUMENTO_LABEL: Record<string, string> = {
 };
 
 export function etiquetaTipoDocumento(valor: string | null | undefined): string {
-  return (valor && TIPO_DOCUMENTO_LABEL[valor]) || valor || "—";
+  return (valor && TIPO_DOCUMENTO_LABEL[valor.trim().toLowerCase()]) || valor || "—";
 }
 
 /** Enlace de WhatsApp con un saludo por defecto; null si el teléfono no tiene dígitos suficientes. */
