@@ -949,6 +949,36 @@ describe("ClienteScreen — edición de cliente en modal (offline)", () => {
     );
   });
 
+  it.each([
+    ["CC", "Cédula de ciudadanía 1029384756"],
+    ["ce", "Cédula de extranjería 1029384756"],
+    ["RUT", "RUT 1029384756"],
+  ])("muestra el documento de tipo %s sin «undefined»", async (tipoDocumento, esperado) => {
+    const { getByTestId } = await renderConApi({
+      tarjeta: jest.fn().mockResolvedValue({ ...tarjeta, tipoDocumento, numeroDocumento: "1029384756" }),
+    });
+    await waitFor(() => expect(getByTestId("dato-documento")).toHaveTextContent(`Documento: ${esperado}`));
+  });
+
+  it("permite corregir el número de un cliente con cédula de ciudadanía", async () => {
+    const encolarSiNoExiste = jest.fn().mockResolvedValue(true);
+    const { getByTestId } = await renderConApi(
+      { tarjeta: jest.fn().mockResolvedValue({ ...tarjeta, tipoDocumento: "CC", numeroDocumento: "1029384756" }) },
+      { ...offlineValor, encolarSiNoExiste },
+    );
+    await waitFor(() => expect(getByTestId("btn-editar-cliente")).toBeTruthy());
+    await fireEvent.press(getByTestId("btn-editar-cliente"));
+    await fireEvent.changeText(getByTestId("editar-doc-numero"), "1029384757");
+    await fireEvent.press(getByTestId("guardar-cambio-cliente"));
+    await waitFor(() =>
+      expect(encolarSiNoExiste).toHaveBeenCalledWith(
+        "cambio_cliente",
+        { clienteId: "2", input: { numeroDocumento: "1029384757" } },
+        "cambio_cliente-2",
+      ),
+    );
+  });
+
   it("no guarda el cambio si el teléfono queda inválido", async () => {
     const encolarSiNoExiste = jest.fn().mockResolvedValue(true);
     const offlineConError: OfflineValue = { ...offlineValor, encolarSiNoExiste };

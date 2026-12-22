@@ -32,11 +32,13 @@ import { EvidenciasModal } from "../components/EvidenciasModal";
 import {
   ETIQUETAS_TIPO_DOCUMENTO,
   TIPOS_DOCUMENTO,
+  esTipoDocumentoValido,
   validarNumeroDocumento,
 } from "@shared/domain/tipo-documento";
 import { ModalConFooter } from "../components/ModalConFooter";
 import { METODOS_PAGO, MOTIVOS_NO_PAGO } from "@shared/domain/catalogos";
 import { etiquetaEstatus } from "@shared/domain/estatus";
+import { etiquetaTipoDocumento } from "@shared/domain/formato-clientes";
 import {
   cambioClientePayload,
   camposCambiados,
@@ -1190,9 +1192,11 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 <Text style={styles.datoCedulaValor}>
                   {tarjeta.numeroDocumento
                     ? `${
-                        tarjeta.tipoDocumento
-                          ? ETIQUETAS_TIPO_DOCUMENTO[tarjeta.tipoDocumento]
-                          : "Documento"
+                        !tarjeta.tipoDocumento
+                          ? "Documento"
+                          : esTipoDocumentoValido(tarjeta.tipoDocumento)
+                            ? ETIQUETAS_TIPO_DOCUMENTO[tarjeta.tipoDocumento]
+                            : etiquetaTipoDocumento(tarjeta.tipoDocumento)
                       } ${tarjeta.numeroDocumento}`
                     : "—"}
                 </Text>

@@ -13,7 +13,13 @@ export const ETIQUETAS_TIPO_DOCUMENTO: Record<TipoDocumento, string> = {
   otro: "Otro",
 };
 
-const PATRONES: Record<TipoDocumento, RegExp> = {
+/**
+ * El servidor guarda el tipo como texto libre: el panel escribe `cc` o `ce` y los datos cargados,
+ * `CC`. No se ofrecen al registrar desde el campo, pero hay que poder corregir su número.
+ */
+const PATRONES: Record<string, RegExp> = {
+  cc: /^[0-9]{5,15}$/,
+  ce: /^[A-Z0-9]{5,15}$/,
   // CI: solo números (5-15 dígitos).
   ci: /^[0-9]{5,15}$/,
   pasaporte: /^[A-Z0-9]{5,15}$/,
@@ -30,10 +36,10 @@ export function normalizarNumeroDocumento(numero: string): string {
 }
 
 export function validarNumeroDocumento(
-  tipo: TipoDocumento,
+  tipo: string,
   numero: string,
 ): boolean {
-  const patron = PATRONES[tipo];
+  const patron = PATRONES[tipo.trim().toLowerCase()];
   if (!patron) {
     return false;
   }
