@@ -9963,7 +9963,7 @@ export interface paths {
         put?: never;
         /**
          * Publicar
-         * @description Publica una versión. Con una anterior, la tienda vuelve a como estaba. Ninguna versión se borra.
+         * @description Publica una versión. La primera vez, la tienda toma su dirección. Con una anterior, la tienda vuelve a como estaba. Ninguna versión se borra.
          */
         post: operations["publicar_api_v1_pack_commerce_tienda_publicar_post"];
         delete?: never;
@@ -9983,6 +9983,46 @@ export interface paths {
         put?: never;
         /** Reanudar */
         post: operations["reanudar_api_v1_pack_commerce_tienda_reanudar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/subdominio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Cambiar Subdominio
+         * @description Cambia la dirección de la tienda. La anterior sigue siendo suya y lleva a la nueva.
+         */
+        put: operations["cambiar_subdominio_api_v1_pack_commerce_tienda_subdominio_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/subdominio/disponible": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Disponibilidad
+         * @description La dirección que saldría de `nombre` y si se puede usar. No la aparta: se toma al publicar o al cambiarla.
+         */
+        get: operations["ver_disponibilidad_api_v1_pack_commerce_tienda_subdominio_disponible_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -29602,17 +29642,56 @@ export interface components {
              * @enum {string}
              */
             status: "sin_crear" | "borrador" | "publicada" | "pausada" | "retirada";
+            /**
+             * Subdominio
+             * @description Se toma al publicar por primera vez.
+             */
+            subdominio?: string | null;
+            /**
+             * Url
+             * @description Dirección pública de la tienda.
+             */
+            url?: string | null;
         };
         /** TiendaPublicarIn */
         TiendaPublicarIn: {
             /** Lock Version */
             lock_version: number;
             /**
+             * Subdominio
+             * @description Dirección para la primera publicación. Sin él, sale del nombre de la marca.
+             */
+            subdominio?: string | null;
+            /**
              * Version Id
              * Format: uuid
              * @description La versión que se revisó en la vista previa, o una anterior.
              */
             version_id: string;
+        };
+        /** TiendaSubdominioDisponibleOut */
+        TiendaSubdominioDisponibleOut: {
+            /**
+             * Alternativas
+             * @description Hasta tres nombres libres, si ese no está disponible.
+             */
+            alternativas: string[];
+            /** Disponible */
+            disponible: boolean;
+            /**
+             * Subdominio
+             * @description El nombre que sale del texto, sin tildes ni espacios. Puede quedar vacío.
+             */
+            subdominio: string;
+            /** Url */
+            url: string | null;
+        };
+        /** TiendaSubdominioIn */
+        TiendaSubdominioIn: {
+            /** Lock Version */
+            lock_version: number;
+            /** Subdominio */
+            subdominio: string;
         };
         /** TiendaValidarIn */
         TiendaValidarIn: {
@@ -53749,14 +53828,14 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la dirección: `subdominio_no_disponible` (`error.details.alternativas`) · `direcciones_al_tope` · `ya_tiene_direccion`. */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Validation Error */
+            /** @description `subdominio_invalido`: `error.details.alternativas` propone otros. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -53764,6 +53843,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+            /** @description `rate_limited`: demasiados nombres seguidos (60 por minuto y negocio). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -53814,6 +53900,104 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    cambiar_subdominio_api_v1_pack_commerce_tienda_subdominio_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaSubdominioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la dirección: `subdominio_no_disponible` (`error.details.alternativas`) · `direcciones_al_tope` · `ya_tiene_direccion`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `subdominio_invalido`: `error.details.alternativas` propone otros. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `rate_limited`: demasiados nombres seguidos (60 por minuto y negocio). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_disponibilidad_api_v1_pack_commerce_tienda_subdominio_disponible_get: {
+        parameters: {
+            query: {
+                nombre: string;
+            };
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaSubdominioDisponibleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `rate_limited`: demasiados nombres seguidos (60 por minuto y negocio). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
