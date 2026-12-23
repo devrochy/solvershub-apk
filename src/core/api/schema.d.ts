@@ -13770,6 +13770,28 @@ export interface components {
             };
         };
         /**
+         * AsistenteTienda
+         * @description El botón que abre el chat web del negocio. Solo se muestra si ese chat está encendido.
+         */
+        AsistenteTienda: {
+            /**
+             * Activo
+             * @description Al publicar, el chat web queda abierto a los visitantes de la tienda.
+             * @default false
+             */
+            activo: boolean;
+            /**
+             * Color
+             * @description Fondo del botón. Vacío: el primario del tema.
+             */
+            color?: string | null;
+            /**
+             * Etiqueta
+             * @description Texto del botón.
+             */
+            etiqueta?: string | null;
+        };
+        /**
          * AttemptOut
          * @description Valor de un solo uso que el panel devuelve con el `code` del popup.
          */
@@ -16114,6 +16136,7 @@ export interface components {
          * @description La configuración completa de una tienda.
          */
         ConfigTienda: {
+            asistente?: components["schemas"]["AsistenteTienda"] | null;
             /** Bloques */
             bloques: (components["schemas"]["BloqueAnuncio"] | components["schemas"]["BloquePortada"] | components["schemas"]["BloqueCategorias"] | components["schemas"]["BloqueDestacados"] | components["schemas"]["BloqueCuadricula"] | components["schemas"]["BloqueTextoImagen"] | components["schemas"]["BloquePreguntas"] | components["schemas"]["BloqueContacto"] | components["schemas"]["BloquePie"])[];
             buscadores?: components["schemas"]["BuscadoresTienda"];
@@ -29611,6 +29634,12 @@ export interface components {
         };
         /** TiendaOut */
         TiendaOut: {
+            /**
+             * Asistente Visible
+             * @description La tienda publicada muestra el botón del chat. `false` con el asistente encendido: el chat web está apagado o no admite la tienda, o la suscripción no está al día.
+             * @default false
+             */
+            asistente_visible: boolean;
             /** @description Cambios guardados sin publicar. */
             draft?: components["schemas"]["TiendaVersionDetalleOut"] | null;
             /**
