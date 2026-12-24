@@ -70,6 +70,8 @@ export async function editarProducto(
     sku: variante?.sku ?? "",
     price: cambios.price ?? producto.price,
     stock: variante?.stock ?? 0,
+    // Igual a `stock`: el servidor no toca el inventario, aunque se haya vendido mientras se editaba (ADR-0235).
+    stock_visto: variante?.stock ?? 0,
     image_url: cambios.image_url,
   });
 }

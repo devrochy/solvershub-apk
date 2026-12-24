@@ -153,6 +153,7 @@ describe("ComercioScreen (HU-APP-10)", () => {
         sku: "CA-01",
         price: 300,
         stock: 7,
+        stock_visto: 7,
         image_url: "https://cdn.tienda.com/casco-2.jpg",
       }),
     );
