@@ -21,7 +21,7 @@ import { NuevoPedidoModal } from "../components/NuevoPedidoModal";
 import { variantesVendibles } from "../pedido-de-mostrador";
 import { cambiarEstadoPedidoConOffline } from "../offline";
 import { crearCategoria, crearProducto, crearPromocion, editarProducto } from "../api";
-import { FOTO_URL_MAX, esFotoValida } from "../foto";
+import { FOTO_URL_MAX, esFotoValida, fotoMini } from "../foto";
 import {
   alternarPromocion,
   cargarCategorias,
@@ -128,13 +128,16 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
     );
   };
 
+  // La foto subida manda sobre el link y se cambia en el panel: aquí se muestra y no se toca (HU-CRM-30).
+  const conFotoSubida = Boolean(editando?.image_key);
   const fotoInvalida = campoFoto.trim() !== "" && !esFotoValida(campoFoto);
 
   const abrirEdicion = (producto: ProductOut) => {
     setEditando(producto);
     setCampoNuevo(producto.name);
     setCampoPrecio(producto.price ? String(producto.price) : "");
-    setCampoFoto(producto.image_url ?? "");
+    // El link crudo: `image_url` puede venir firmada y vence.
+    setCampoFoto(producto.image_url_externa ?? "");
     setModalNuevo("producto");
   };
 
@@ -151,7 +154,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
       setError("Escribe el nombre del producto.");
       return;
     }
-    if (modalNuevo === "producto" && fotoInvalida) {
+    if (modalNuevo === "producto" && !conFotoSubida && fotoInvalida) {
       setError("La foto tiene que ser un link https://");
       return;
     }
@@ -161,7 +164,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
         await editarProducto(api, editando, {
           name: campoNuevo.trim(),
           price: Number(campoPrecio) || undefined,
-          image_url: campoFoto.trim(),
+          image_url: conFotoSubida ? undefined : campoFoto.trim(),
         });
       } else if (modalNuevo === "producto") {
         await crearProducto(api, {
@@ -288,7 +291,14 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
                     placeholder="Precio (opcional)" placeholderTextColor={colores.textoSuave} keyboardType="numeric"
                     style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]} />
                 ) : null}
-                {modalNuevo === "producto" ? (
+                {modalNuevo === "producto" && editando && conFotoSubida ? (
+                  <View style={styles.filaFoto}>
+                    <Text testID="modal-foto-subida" style={{ flex: 1, color: colores.textoSuave, fontSize: 12 }}>
+                      Este producto tiene una foto subida. Para cambiarla o quitarla, usa el panel web.
+                    </Text>
+                    <FotoProducto url={fotoMini(editando)} nombre={editando.name} grande />
+                  </View>
+                ) : modalNuevo === "producto" ? (
                   <View style={styles.filaFoto}>
                     <View style={{ flex: 1, gap: 4 }}>
                       <TextInput testID="modal-foto" value={campoFoto} onChangeText={setCampoFoto}
@@ -390,7 +400,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
               accessibilityHint="Editar el producto"
               style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta, gap: 10 }]}
             >
-              <FotoProducto url={item.image_url} nombre={item.name} />
+              <FotoProducto url={fotoMini(item)} nombre={item.name} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colores.texto, fontWeight: "600" }}>{item.name}</Text>
                 <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
