@@ -25433,6 +25433,10 @@ export interface components {
             image_url?: string | null;
             /** Image Url Externa */
             image_url_externa?: string | null;
+            /** Image Url Grande */
+            image_url_grande?: string | null;
+            /** Image Url Mini */
+            image_url_mini?: string | null;
             /** Name */
             name: string;
             /** Price */
