@@ -11,3 +11,12 @@ export function esFotoValida(url: string | null | undefined): boolean {
     !/\s/.test(valor)
   );
 }
+
+/** Lo que trae la API de la foto de un producto: la original y su versión liviana (HU-CRM-30). */
+export interface FotosDeProducto {
+  image_url?: string | null;
+  image_url_mini?: string | null;
+}
+
+/** Foto de hasta 320 px, para listas y miniaturas. Una API sin versiones livianas solo trae la original. */
+export const fotoMini = (p: FotosDeProducto) => p.image_url_mini || p.image_url;

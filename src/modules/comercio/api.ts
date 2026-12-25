@@ -2,8 +2,7 @@ import type { ClienteAdmin } from "@core/api/admin";
 import type { components } from "@core/api/schema";
 
 export type OrderOut = components["schemas"]["OrderOut"];
-// HU-CRM-01: `image_url` llega con agent-core#504; se quita el agregado al regenerar schema.d.ts.
-export type ProductOut = components["schemas"]["ProductOut"] & { image_url?: string | null };
+export type ProductOut = components["schemas"]["ProductOut"];
 export type PromotionOut = components["schemas"]["PromotionOut"];
 export type CategoryOut = components["schemas"]["CategoryOut"];
 
@@ -54,12 +53,12 @@ export async function crearProducto(
 /**
  * Edición desde la app (HU-CRM-01): nombre, precio y foto. La API reemplaza descripción,
  * categoría y stock con lo que reciba, así que se reenvían los del producto tal cual.
- * `image_url: ""` quita la foto.
+ * `image_url: ""` quita la foto; sin `image_url` la foto queda como está (HU-CRM-30).
  */
 export async function editarProducto(
   api: ClienteAdmin,
   producto: ProductOut,
-  cambios: { name: string; price?: number; image_url: string },
+  cambios: { name: string; price?: number; image_url?: string },
 ): Promise<void> {
   const variante = producto.variants[0];
   await api.post("/pack/commerce/products", {
@@ -72,7 +71,7 @@ export async function editarProducto(
     stock: variante?.stock ?? 0,
     // Igual a `stock`: el servidor no toca el inventario, aunque se haya vendido mientras se editaba (ADR-0235).
     stock_visto: variante?.stock ?? 0,
-    image_url: cambios.image_url,
+    ...(cambios.image_url === undefined ? {} : { image_url: cambios.image_url }),
   });
 }
 
