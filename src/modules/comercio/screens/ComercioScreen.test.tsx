@@ -157,6 +157,7 @@ describe("ComercioScreen (HU-APP-10)", () => {
         sku: "CA-01",
         price: 300,
         stock: 7,
+        stock_visto: 7,
         image_url: "https://cdn.tienda.com/casco-2.jpg",
       }),
     );
@@ -258,6 +259,7 @@ describe("ComercioScreen (HU-APP-10)", () => {
           sku: "GU-01",
           price: 90,
           stock: 4,
+          stock_visto: 4,
         },
       ]);
     });
