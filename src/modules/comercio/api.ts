@@ -21,6 +21,15 @@ export async function cambiarEstadoPedido(
   await api.post(`/pack/commerce/orders/${id}/status`, { status });
 }
 
+/** HU-TDA-13: aceptar un pedido contra entrega de la tienda. `reabrir` recupera uno vencido si hay stock. */
+export async function confirmarPedido(api: ClienteAdmin, id: string, reabrir: boolean): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/confirm`, { reabrir });
+}
+
+export async function rechazarPedido(api: ClienteAdmin, id: string, motivo: string): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/status`, { status: "cancelado", motivo });
+}
+
 export async function cargarProductos(api: ClienteAdmin): Promise<ProductOut[]> {
   return api.get<ProductOut[]>("/pack/commerce/products");
 }

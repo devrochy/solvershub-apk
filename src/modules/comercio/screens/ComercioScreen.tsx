@@ -11,6 +11,7 @@ import {
  Modal, TextInput } from "react-native";
 import { usePestanaInicial, type SolicitudPestana } from "@shared/pestana-inicial";
 import { useTheme } from "@core/theme/theme-context";
+import { AdminApiError } from "@core/api/admin";
 import { useAdminApi } from "@core/session/use-admin-api";
 import NetInfo from "@react-native-community/netinfo";
 import { baseActual } from "@data/bootstrap";
@@ -19,7 +20,9 @@ import { useAdminSession } from "@core/session/admin-session-context";
 import { AvisosDeSeguimiento } from "../components/AvisosDeSeguimiento";
 import { NuevoPedidoModal } from "../components/NuevoPedidoModal";
 import { variantesVendibles } from "../pedido-de-mostrador";
-import { cambiarEstadoPedidoConOffline } from "../offline";
+import { PedidoPorConfirmarModal } from "../components/PedidoPorConfirmarModal";
+import { esperaConfirmacion, estadosPosibles } from "../confirmar-pedido";
+import { cambiarEstadoPedidoConOffline, cambiosRechazados, descartarRechazado, type CambioRechazado } from "../offline";
 import { crearCategoria, crearProducto, crearPromocion, editarProducto } from "../api";
 import { FOTO_URL_MAX, esFotoValida, fotoMini } from "../foto";
 import {
@@ -64,8 +67,12 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
   const [campoFoto, setCampoFoto] = useState("");
   const [editando, setEditando] = useState<ProductOut | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [porConfirmarId, setPorConfirmarId] = useState<string | null>(null);
+  const [rechazados, setRechazados] = useState<CambioRechazado[]>([]);
+  const porConfirmar = pedidos.find((p) => p.id === porConfirmarId && esperaConfirmacion(p));
 
   const cargar = useCallback(async () => {
+    setRechazados(await cambiosRechazados(baseActual()).catch(() => []));
     try {
       const [k, p, pr, pm, c] = await Promise.all([
         cargarResumenComercio(api),
@@ -91,7 +98,12 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
   }, [cargar]);
 
   const cambiarEstado = (pedido: OrderOut) => {
-    const opciones = ESTADOS_PEDIDO.filter((e) => e !== pedido.status).slice(0, 3);
+    if (esperaConfirmacion(pedido) && puedeVender) {
+      setPorConfirmarId(pedido.id);
+      return;
+    }
+    const opciones = estadosPosibles(pedido, ESTADOS_PEDIDO);
+    if (opciones.length === 0) return;
     Alert.alert(
       `Pedido ${pedido.public_order_number}`,
       "¿A qué estado lo movemos?",
@@ -108,6 +120,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
                   pedido.id,
                   estado,
                   red.isConnected !== false,
+                  pedido.public_order_number,
                 );
                 if (resultado === "encolado") {
                   Alert.alert(
@@ -117,8 +130,9 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
                 } else {
                   await cargar();
                 }
-              } catch {
-                setError("No se pudo cambiar el estado del pedido.");
+              } catch (e) {
+                // Un 409 dice por qué (p. ej. ya venció): se muestra tal cual.
+                setError(e instanceof AdminApiError ? e.message : "No se pudo cambiar el estado del pedido.");
               }
             })();
           },
@@ -330,6 +344,19 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
         </View>
       </Modal>
 
+      {porConfirmar ? (
+        <PedidoPorConfirmarModal
+          key={porConfirmar.id}
+          pedido={porConfirmar}
+          api={api}
+          alCerrar={() => setPorConfirmarId(null)}
+          alResolver={(cerrar) => {
+            if (cerrar) setPorConfirmarId(null);
+            void cargar();
+          }}
+        />
+      ) : null}
+
       {cargando ? (
         <ActivityIndicator size="large" style={{ marginTop: 30 }} />
       ) : pestana === "resumen" ? (
@@ -356,6 +383,25 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
           testID="comercio-lista-pedidos"
           data={pedidos}
           keyExtractor={(o) => o.id}
+          ListHeaderComponent={
+            <>
+              {rechazados.map((r) => (
+                <View key={r.id} testID="pedido-rechazado" style={[styles.fila, { borderColor: colores.peligro, backgroundColor: colores.tarjeta, gap: 10 }]}>
+                  <Text accessibilityRole="alert" style={{ flex: 1, color: colores.texto }}>{r.texto}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setRechazados((lista) => lista.filter((x) => x.id !== r.id));
+                      void descartarRechazado(baseActual(), r.id);
+                    }}
+                    style={{ minHeight: 44, justifyContent: "center" }}
+                  >
+                    <Text style={{ color: colores.acento }}>Entendido</Text>
+                  </Pressable>
+                </View>
+              ))}
+            </>
+          }
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
               Sin pedidos por ahora.
@@ -375,7 +421,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
                   {item.delivery_full_name ?? "Sin destinatario"} · pago {item.payment_status}
                 </Text>
               </View>
-              <Text style={{ color: colores.acento, fontSize: 12 }}>{item.status} ›</Text>
+              <Text style={{ color: colores.acento, fontSize: 12 }}>{item.awaiting_confirmation ? "por confirmar" : item.status} ›</Text>
             </Pressable>
           )}
         />
