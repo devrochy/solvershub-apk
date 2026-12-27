@@ -1,6 +1,7 @@
 import type { ClienteAdmin } from "@core/api/admin";
 import type { SqlExecutor } from "@data/db/executor";
 import { encolarEscritura, registrarDespachador } from "@data/escrituras";
+import { eliminarEvento, listarEventos } from "@data/repos/cola";
 import { registrarAccionCritica } from "@data/auditoria-sync";
 import { cambiarEstadoPedido, type EstadoPedido } from "./api";
 
@@ -18,6 +19,7 @@ export async function cambiarEstadoPedidoConOffline(
   pedidoId: string,
   status: EstadoPedido,
   enLinea: boolean,
+  numero?: string,
 ): Promise<"ok" | "encolado"> {
   if (db) {
     await registrarAccionCritica(db, {
@@ -34,8 +36,28 @@ export async function cambiarEstadoPedidoConOffline(
   if (!db) {
     throw new Error("offline_sin_base");
   }
-  await encolarEscritura(db, MODULO, TIPO_PEDIDO_ESTADO, { pedidoId, status });
+  await encolarEscritura(db, MODULO, TIPO_PEDIDO_ESTADO, { pedidoId, status, numero });
   return "encolado";
+}
+
+export interface CambioRechazado {
+  id: string;
+  texto: string;
+}
+
+/** Cambios hechos sin conexión que el servidor no aceptó: la persona creía que habían quedado (HU-TDA-13). */
+export async function cambiosRechazados(db: SqlExecutor | null): Promise<CambioRechazado[]> {
+  if (!db) return [];
+  const eventos = (await listarEventos(db, MODULO)).filter((e) => e.estado === "error" && e.tipo === TIPO_PEDIDO_ESTADO);
+  return eventos.map((e) => {
+    const p = JSON.parse(e.payload) as { status: string; numero?: string; rechazo?: string };
+    const pedido = p.numero ? `El pedido ${p.numero}` : "Un pedido";
+    return { id: e.id, texto: `${pedido} no pasó a «${p.status}»: ${p.rechazo ?? "el servidor no lo aceptó."}` };
+  });
+}
+
+export async function descartarRechazado(db: SqlExecutor | null, id: string): Promise<void> {
+  if (db) await eliminarEvento(db, id);
 }
 
 /** Registra el despachador de escrituras encoladas del módulo (idempotente). */
