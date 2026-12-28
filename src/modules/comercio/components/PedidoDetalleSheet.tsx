@@ -74,6 +74,13 @@ export function PedidoDetalleSheet({
   const [error, setError] = useState<string | null>(null);
   // El estado tarda un render en deshabilitar los botones: esto frena el doble toque.
   const ocupado = useRef(false);
+  const enPantalla = useRef(true);
+  useEffect(() => {
+    enPantalla.current = true;
+    return () => {
+      enPantalla.current = false;
+    };
+  }, []);
 
   const leer = useCallback(async (): Promise<boolean> => {
     try {
@@ -101,10 +108,6 @@ export function PedidoDetalleSheet({
   const cargando = detalle === "cargando";
   /** Sin el detalle no hay acciones: la lista puede estar vieja y el servidor aceptaría devolver un pedido ya entregado. */
   const puedeActuar = puedeEscribir && !cargando && !noExiste;
-  // Cerrar a mitad de un envío escondería su error.
-  const cerrar = () => {
-    if (!ocupado.current) alCerrar();
-  };
   const reintentar = () => {
     setDetalle("cargando");
     void leer().then((ok) => {
@@ -151,7 +154,10 @@ export function PedidoDetalleSheet({
       if (!(await leer())) alCerrar();
     } catch (e) {
       const deLaApi = e instanceof AdminApiError;
-      setError(deLaApi ? e.message : sinConexion);
+      const mensaje = deLaApi ? e.message : sinConexion;
+      setError(mensaje);
+      // Cerró la hoja a mitad del envío: sin esto creería que el cambio quedó.
+      if (!enPantalla.current) Alert.alert(`Pedido ${pedido?.public_order_number}`, mensaje);
       if (deLaApi && e.status === 409) {
         // Alguien llegó antes o venció: se muestra cómo quedó.
         setRechazando(false);
@@ -211,7 +217,7 @@ export function PedidoDetalleSheet({
     <Sheet
       visible
       testID="pedido-detalle"
-      onClose={cerrar}
+      onClose={alCerrar}
       title={`Pedido ${numero}`}
       description={formatearFechaHora(pedido.created_at)}
       footer={

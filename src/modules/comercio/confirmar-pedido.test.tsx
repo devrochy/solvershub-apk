@@ -215,18 +215,19 @@ describe("detalle de un pedido", () => {
     expect(otro.queryByTestId("pedido-mas-acciones")).toBeNull();
   });
 
-  it("no se cierra a mitad de un envío", async () => {
+  it("si se cierra a mitad de un envío que falla, el error se avisa igual", async () => {
+    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     const p = await montar(delAgente());
     let fallar: (e: Error) => void = () => undefined;
     post.mockReturnValue(new Promise((_, no) => (fallar = no)));
     await fireEvent.press(p.getByTestId("pedido-siguiente"));
     await waitFor(() => expect(post).toHaveBeenCalled());
     await fireEvent.press(p.getByTestId("pedido-detalle-cerrar"));
-    expect(alCerrar).not.toHaveBeenCalled();
-    fallar(new TypeError("Network request failed"));
-    await waitFor(() => expect(p.getByTestId("pedido-error")).toBeTruthy());
-    await fireEvent.press(p.getByTestId("pedido-detalle-cerrar"));
     expect(alCerrar).toHaveBeenCalled();
+    await p.unmount();
+    fallar(new AdminApiError(409, "not_confirmed", "Primero confirma el pedido."));
+    await waitFor(() => expect(alerta).toHaveBeenCalledWith("Pedido T-7", "Primero confirma el pedido."));
+    alerta.mockRestore();
   });
 
   it("con solo lectura se ve todo y no se ofrece cambiar nada", async () => {
