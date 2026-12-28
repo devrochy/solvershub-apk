@@ -77,7 +77,10 @@ export function siguientePaso(p: PedidoPorConfirmar): CambioDeEstado | null {
 /** Los demás cambios. La tienda tiene una tabla cerrada: lo que el servidor rechazaría no se ofrece. */
 export function otrosCambios(p: PedidoPorConfirmar): CambioDeEstado[] {
   const todos = Object.values(PASAR_A).filter((c) => c.estado !== p.status && c.estado !== SIGUIENTE[p.status]);
-  if (p.origin !== "tienda") return todos;
+  if (p.origin !== "tienda") {
+    // Con el pago devuelto no se reabre: el servidor pide un pedido nuevo.
+    return pedidoCerrado(p.status) && p.payment_status === "devuelto" ? todos.filter((c) => pedidoCerrado(c.estado)) : todos;
+  }
   const permitidos: Record<string, EstadoPedido[]> = {
     // Sin confirmar no se cancela desde aquí: se rechaza con su motivo.
     abierto: p.awaiting_confirmation ? [] : sePuedeDespachar(p) ? ["entregado", "cancelado"] : ["cancelado"],

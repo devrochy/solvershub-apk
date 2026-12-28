@@ -10,6 +10,7 @@ export function ConMotivo({
   ejemplo,
   boton,
   enviando,
+  destructivo = true,
   alEnviar,
   alVolver,
   testID,
@@ -19,6 +20,7 @@ export function ConMotivo({
   ejemplo: string;
   boton: string;
   enviando: boolean;
+  destructivo?: boolean;
   alEnviar: (motivo: string) => void;
   alVolver: () => void;
   testID: string;
@@ -35,7 +37,7 @@ export function ConMotivo({
         <Button testID={`${testID}-volver`} variant="ghost" disabled={enviando} onPress={alVolver}>
           Volver
         </Button>
-        <Button testID={`${testID}-enviar`} variant="danger" loading={enviando} disabled={!motivo.trim()} onPress={() => alEnviar(motivo.trim())}>
+        <Button testID={`${testID}-enviar`} variant={destructivo ? "danger" : "primary"} loading={enviando} disabled={!motivo.trim()} onPress={() => alEnviar(motivo.trim())}>
           {boton}
         </Button>
       </View>

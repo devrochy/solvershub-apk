@@ -55,6 +55,7 @@ const montar = async (p: OrderOut, props: Partial<Parameters<typeof PedidoDetall
     />,
   );
   await waitFor(() => expect(get).toHaveBeenCalledWith(RUTA));
+  await waitFor(() => expect(v.queryByLabelText("Cargando el contacto")).toBeNull());
   return v;
 };
 
@@ -188,6 +189,46 @@ describe("detalle de un pedido", () => {
     alerta.mockRestore();
   });
 
+  it("mientras carga no deja actuar sobre lo que decía la lista", async () => {
+    let llegar: (p: unknown) => void = () => undefined;
+    get.mockReturnValue(new Promise((ok) => (llegar = ok)));
+    const viejo = delAgente();
+    const p = await montar(viejo);
+    await fireEvent.press(p.getByTestId("pedido-siguiente"));
+    expect(p.queryByTestId("pedido-mas-acciones")).toBeNull();
+    expect(post).not.toHaveBeenCalled();
+    llegar({ ...viejo, ...CONTACTO, status: "entregado" });
+    await waitFor(() => expect(p.getByText("Entregado")).toBeTruthy());
+    expect(p.queryByTestId("pedido-siguiente")).toBeNull();
+  });
+
+  it("si no se actualizó, avisa y deja reintentar; si ya no existe, no ofrece nada", async () => {
+    get.mockRejectedValueOnce(new TypeError("Network request failed"));
+    const p = await montar(delAgente());
+    await fireEvent.press(await p.findByTestId("pedido-reintentar"));
+    await waitFor(() => expect(p.queryByTestId("pedido-sin-cargar")).toBeNull());
+    expect(get).toHaveBeenCalledTimes(2);
+    get.mockRejectedValue(new AdminApiError(404, "not_found", "Pedido no encontrado."));
+    const otro = await montar(delAgente());
+    await waitFor(() => expect(otro.getByText("No encontramos este pedido.")).toBeTruthy());
+    expect(otro.queryByTestId("pedido-siguiente")).toBeNull();
+    expect(otro.queryByTestId("pedido-mas-acciones")).toBeNull();
+  });
+
+  it("no se cierra a mitad de un envío", async () => {
+    const p = await montar(delAgente());
+    let fallar: (e: Error) => void = () => undefined;
+    post.mockReturnValue(new Promise((_, no) => (fallar = no)));
+    await fireEvent.press(p.getByTestId("pedido-siguiente"));
+    await waitFor(() => expect(post).toHaveBeenCalled());
+    await fireEvent.press(p.getByTestId("pedido-detalle-cerrar"));
+    expect(alCerrar).not.toHaveBeenCalled();
+    fallar(new TypeError("Network request failed"));
+    await waitFor(() => expect(p.getByTestId("pedido-error")).toBeTruthy());
+    await fireEvent.press(p.getByTestId("pedido-detalle-cerrar"));
+    expect(alCerrar).toHaveBeenCalled();
+  });
+
   it("con solo lectura se ve todo y no se ofrece cambiar nada", async () => {
     comprobantes = [{ id: "cp-1", status: "en_revision", image_url: null, extracted: {}, match: {}, review_note: null, reviewed_at: null, created_at: "2026-12-27T15:00:00Z" }];
     const p = await montar(delAgente({ payment_method: "transferencia", payment_status: "en_revision" }), { puedeEscribir: false });
@@ -211,6 +252,7 @@ describe("detalle de un pedido", () => {
     expect(cambios({ status: "entregado" })).toEqual([null, []]);
     expect(cambios({ status: "cancelado", payment_status: "devuelto" })).toEqual([null, []]);
     expect(cambios({ origin: "agente" })).toEqual(["despachado", ["entregado", "cancelado", "expirado"]]);
+    expect(cambios({ origin: "agente", status: "cancelado", payment_status: "devuelto" })).toEqual([null, ["expirado"]]);
   });
 });
 
@@ -247,6 +289,21 @@ describe("pagos del pedido", () => {
     await fireEvent.changeText(p.getByTestId("comprobante-motivo"), "No coincide");
     await fireEvent.press(p.getByTestId("comprobante-enviar"));
     await waitFor(() => expect(post).toHaveBeenCalledWith(`${RUTA}/payment-status`, { accion: "rechazar", nota: "No coincide", proof_id: "cp-1" }));
+  });
+
+  it("decide sobre el que está en revisión aunque después llegara otro que no sirvió", async () => {
+    comprobantes = [{ ...enRevision, id: "cp-2", status: "rechazado" }, enRevision];
+    const p = await montar(transferencia({ payment_status: "en_revision" }));
+    await fireEvent.press(await p.findByTestId("comprobante-confirmar"));
+    await waitFor(() => expect(post).toHaveBeenCalledWith(`${RUTA}/payment-status`, { accion: "confirmar", nota: "", proof_id: "cp-1" }));
+  });
+
+  it("marcar pagado uno en revisión sin comprobante pide el motivo que exige el servidor", async () => {
+    const p = await montar(transferencia({ payment_status: "en_revision" }));
+    await fireEvent.press(await p.findByTestId("comprobante-marcar-pagado"));
+    await fireEvent.changeText(p.getByTestId("marcar-pagado-motivo"), "Está en el banco");
+    await fireEvent.press(p.getByTestId("marcar-pagado-enviar"));
+    await waitFor(() => expect(post).toHaveBeenCalledWith(`${RUTA}/payment-status`, { accion: "marcar_pagado", nota: "Está en el banco", proof_id: null }));
   });
 
   it("sin comprobante, marcarlo pagado pide confirmación", async () => {

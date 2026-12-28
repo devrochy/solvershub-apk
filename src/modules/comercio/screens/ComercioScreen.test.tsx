@@ -5,7 +5,8 @@ jest.mock("@core/session/admin-session-context", () => ({
 }));
 
 import { Alert } from "react-native";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { emitirNavegacion } from "@shared/navegacion-evento";
 import { useAdminApi } from "@core/session/use-admin-api";
 import { ComercioScreen } from "./ComercioScreen";
 
@@ -108,6 +109,11 @@ describe("ComercioScreen (HU-APP-10)", () => {
     expect(await p.findByText("Pedido OC-o-80")).toBeTruthy();
     await p.rerender(<ComercioScreen pestanaInicial={pestana(2)} pedidoInicial={{ id: "o-81", n: 2 }} />);
     expect(await p.findByText("Pedido OC-o-81")).toBeTruthy();
+    // La lista también se recarga con el segundo aviso.
+    await waitFor(() => expect(mockGet.mock.calls.filter(([r]) => r === "/pack/commerce/orders")).toHaveLength(2));
+    // Un aviso que lleva a otro módulo cierra la hoja.
+    await act(async () => emitirNavegacion({ tab: "calendario" }));
+    await waitFor(() => expect(p.queryByTestId("pedido-detalle")).toBeNull());
   });
 
   it("muestra productos y promociones en sus pestañas", async () => {

@@ -10,6 +10,7 @@ import {
   View,
  Modal, TextInput } from "react-native";
 import { usePestanaInicial, type SolicitudPestana } from "@shared/pestana-inicial";
+import { suscribirNavegacion } from "@shared/navegacion-evento";
 import { formatearCop } from "@shared/domain/formato-clientes";
 import { useTheme } from "@core/theme/theme-context";
 import { useAdminApi } from "@core/session/use-admin-api";
@@ -105,7 +106,15 @@ export function ComercioScreen({
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial: los setState ocurren después del await (no síncronos)
     void cargar().finally(() => setCargando(false));
-  }, [cargar]);
+  }, [cargar, avisoAtendido]); // un aviso trae un pedido nuevo: la lista también se pone al día
+
+  // La hoja es una ventana aparte: si un aviso lleva a otro módulo, quedaría encima.
+  useEffect(() => {
+    if (!abierto) return;
+    return suscribirNavegacion((destino) => {
+      if (destino.tab !== "comercio") setAbierto(null);
+    });
+  }, [abierto]);
 
   // La foto subida manda sobre el link y se cambia en el panel: aquí se muestra y no se toca (HU-CRM-30).
   const conFotoSubida = Boolean(editando?.image_key);
@@ -317,7 +326,8 @@ export function ComercioScreen({
           api={api}
           puedeEscribir={puedeVender}
           puedeVerClientes={puedeVerClientes}
-          alCerrar={() => setAbierto(null)}
+          // Un envío que termina tarde no cierra el pedido que se abrió después.
+          alCerrar={() => setAbierto((actual) => (actual === abierto ? null : actual))}
           alCambiar={() => void cargar()}
         />
       ) : null}

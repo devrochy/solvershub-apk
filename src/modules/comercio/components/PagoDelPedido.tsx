@@ -36,6 +36,7 @@ export function PagoPorResolver({ pedido, enviando, resolver }: { pedido: OrderO
         ejemplo={DECISIONES_DE_PAGO[decision].ejemplo}
         boton={DECISIONES_DE_PAGO[decision].label}
         enviando={enviando}
+        destructivo={decision !== "aceptar_pago"}
         alEnviar={(nota) => resolver(decision, nota)}
         alVolver={() => setDecision(null)}
       />
@@ -71,6 +72,7 @@ export function ComprobanteDelPedido({
   const [datos, setDatos] = useState<ComprobantesOut | "cargando" | "error">("cargando");
   const [intento, setIntento] = useState(0);
   const [rechazando, setRechazando] = useState(false);
+  const [marcando, setMarcando] = useState(false);
 
   useEffect(() => {
     let vigente = true;
@@ -107,9 +109,25 @@ export function ComprobanteDelPedido({
   const pagado = datos.payment_status === "pagado";
   const devuelto = datos.payment_status === "devuelto";
   const puedeDecidir = puedeEscribir && !pagado && !devuelto && !pedidoCerrado(pedido.status);
-  const ultimo = datos.items[0];
+  // El que espera decisión manda: si después llegó otro que no sirvió, el pago sigue en revisión por el primero.
+  const ultimo = datos.items.find((c) => c.status === "en_revision") ?? datos.items[0];
 
   if (!ultimo) {
+    if (marcando) {
+      return (
+        <ConMotivo
+          testID="marcar-pagado"
+          etiqueta="Motivo"
+          efecto="El pago está en revisión: escribe cómo lo verificaste."
+          ejemplo="Por ejemplo: la transferencia aparece en el banco."
+          boton="Marcar pagado"
+          enviando={enviando}
+          destructivo={false}
+          alEnviar={(nota) => resolver("marcar_pagado", nota)}
+          alVolver={() => setMarcando(false)}
+        />
+      );
+    }
     const confirmarPago = () =>
       Alert.alert(
         "¿Marcar el pedido como pagado?",
@@ -130,7 +148,10 @@ export function ComprobanteDelPedido({
               : "Aún no llega un comprobante. El agente lo pide cuando el cliente dice que transfirió."}
         </Text>
         {puedeDecidir ? (
-          <Button testID="comprobante-marcar-pagado" variant="secondary" loading={enviando} onPress={confirmarPago}>
+          <Button testID="comprobante-marcar-pagado" variant="secondary" loading={enviando}
+            // Con el pago en revisión el servidor exige el motivo.
+            onPress={datos.payment_status === "en_revision" ? () => setMarcando(true) : confirmarPago}
+          >
             Marcar pagado
           </Button>
         ) : null}
@@ -144,7 +165,7 @@ export function ComprobanteDelPedido({
   return (
     <View testID="comprobante" style={{ gap: 10 }}>
       <Badge {...RESULTADO[ultimo.status]} />
-      {datos.items.length > 1 ? <Text style={suave}>{`El más reciente de ${datos.items.length} comprobantes`}</Text> : null}
+      {datos.items.length > 1 ? <Text style={suave}>{`Este pedido tiene ${datos.items.length} comprobantes`}</Text> : null}
       {url ? (
         <Pressable accessibilityRole="link" accessibilityLabel="Abrir la foto del comprobante" onPress={() => void Linking.openURL(url)}>
           <Image source={{ uri: url }} resizeMode="contain" style={[styles.foto, { borderColor: colores.borde }]} />
