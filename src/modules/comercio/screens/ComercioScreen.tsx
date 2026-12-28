@@ -418,7 +418,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
               >
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colores.texto, fontWeight: "600" }}>
-                    {item.public_order_number} · ${item.total}
+                    {item.public_order_number}{item.origin === "tienda" ? " · Tienda" : ""} · ${item.total}
                   </Text>
                   <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
                     {item.delivery_full_name ?? "Sin destinatario"} · pago {item.payment_status}
