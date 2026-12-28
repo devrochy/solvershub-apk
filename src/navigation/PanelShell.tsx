@@ -89,6 +89,7 @@ type ParamsModulo =
   | {
       pestanaInicial?: SolicitudPestana;
       ajustesInicial?: string;
+      pedidoInicial?: { id: string; n: number };
       entrada?: EntradaPestanas;
       screen?: string;
       params?: object;
@@ -132,7 +133,7 @@ function ContenidoDeModulo({ modulo, params }: { modulo: ModuloPanel; params: Pa
     case "comercio":
       return (
         <ConHeader modulo={modulo}>
-          <ComercioScreen pestanaInicial={pestanaInicial} />
+          <ComercioScreen pestanaInicial={pestanaInicial} pedidoInicial={params?.pedidoInicial} />
         </ConHeader>
       );
     case "calendario":
@@ -302,6 +303,7 @@ function PanelShellInterno() {
         ...(destino.ajustes ? { ajustesInicial: destino.ajustes } : {}),
         // HU-CRM-20: `n` distingue dos avisos seguidos al mismo cliente.
         ...(destino.cliente ? { clienteInicial: { id: destino.cliente, n } } : {}),
+        ...(destino.pedido ? { pedidoInicial: { id: destino.pedido, n } } : {}),
         // HU-CRM-22: el resumen de Ventas abre Clientes ya filtrada.
         ...(destino.filtro ? { filtroInicial: { valor: destino.filtro, n } } : {}),
         entrada,
@@ -355,6 +357,7 @@ function PanelShellInterno() {
         pestana: destino.pestana,
         ajustes: destino.ajustes,
         cliente: destino.cliente,
+        pedido: destino.pedido,
         filtro: destino.filtro,
       });
     });

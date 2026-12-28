@@ -4,6 +4,9 @@ import type { components } from "@core/api/schema";
 export type OrderOut = components["schemas"]["OrderOut"];
 /** Un pedido con el contacto del comprador de la tienda, que la lista no lleva (HU-TDA-07). */
 export type OrderDetailOut = components["schemas"]["OrderDetailOut"];
+/** Los comprobantes de transferencia de un pedido y lo que se leyó de cada uno (HU-COM-22). */
+export type ComprobantesOut = components["schemas"]["ComprobantesOut"];
+export type ComprobanteOut = components["schemas"]["ComprobanteOut"];
 export type ProductOut = components["schemas"]["ProductOut"];
 export type PromotionOut = components["schemas"]["PromotionOut"];
 export type CategoryOut = components["schemas"]["CategoryOut"];
@@ -34,6 +37,19 @@ export async function confirmarPedido(api: ClienteAdmin, id: string, reabrir: bo
 
 export async function rechazarPedido(api: ClienteAdmin, id: string, motivo: string): Promise<void> {
   await api.post(`/pack/commerce/orders/${id}/status`, { status: "cancelado", motivo });
+}
+
+export async function cargarComprobantes(api: ClienteAdmin, id: string): Promise<ComprobantesOut> {
+  return api.get<ComprobantesOut>(`/pack/commerce/orders/${id}/payment-proofs`);
+}
+
+/** Decisión de una persona sobre el pago (HU-COM-22, HU-TDA-06): el servidor guarda quién, cuándo y la nota. */
+export async function resolverPago(
+  api: ClienteAdmin,
+  id: string,
+  cuerpo: components["schemas"]["EstadoDePagoIn"],
+): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/payment-status`, cuerpo);
 }
 
 export async function cargarProductos(api: ClienteAdmin): Promise<ProductOut[]> {

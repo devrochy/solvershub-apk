@@ -269,6 +269,14 @@ describe("PanelShell (HU-APP-03, HU-DS-11)", () => {
     expect((await findByTestId("cliente-detalle")).props.children).toBe("cli-2");
   });
 
+  it("un aviso de pedido abre ese pedido sobre Ventas, también con la app cerrada", async () => {
+    mockSesionValue = { ...DUENO, permissions: { pack_commerce: "read" } };
+    emitirNavegacion({ tab: "comercio", pestana: "pedidos", pedido: "o-1" });
+    const { findByTestId, getByTestId } = await renderShell();
+    expect(await findByTestId("pedido-detalle")).toBeTruthy();
+    expect(getByTestId("panel-titulo").props.children).toBe("Ventas");
+  });
+
   it("la raíz de Cobranza lleva el header del panel (sin header nativo encima)", async () => {
     mockSesionValue = { ...DUENO, permissions: { "pack_cobranza:resumen": "read" } };
     const { findByTestId, getByTestId } = await renderShell();

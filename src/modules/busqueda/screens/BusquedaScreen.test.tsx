@@ -66,6 +66,21 @@ describe("BusquedaScreen (HU-APP-14)", () => {
     expect(DESTINO_POR_ENTIDAD.cita).toEqual({ tab: "calendario", pestana: "semana" });
   });
 
+  it("un pedido encontrado abre su detalle, no solo la lista", async () => {
+    mockGet.mockResolvedValue({
+      resultados: [{ seccion: "pack_commerce", label: "Comercio", items: [{ id: "o-7", tipo: "pedido", titulo: "OC-0007", subtitulo: "Pedido · abierto", extra: {} }] }],
+    });
+    jest.useFakeTimers();
+    const { getByTestId } = await render(<BusquedaScreen />);
+    await fireEvent.changeText(getByTestId("busqueda-campo"), "OC-0007");
+    await act(async () => {
+      jest.advanceTimersByTime(400);
+    });
+    jest.useRealTimers();
+    await fireEvent.press(await waitFor(() => getByTestId("busqueda-item-pedido-o-7")));
+    expect(emitirNavegacion).toHaveBeenCalledWith({ tab: "comercio", pestana: "pedidos", pedido: "o-7" });
+  });
+
   it("con menos de 2 caracteres no consulta", async () => {
     jest.useFakeTimers();
     const { getByTestId } = await render(<BusquedaScreen />);

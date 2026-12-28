@@ -128,7 +128,8 @@ export function BusquedaScreen() {
             testID={`busqueda-item-${item.item.tipo}-${item.item.id}`}
             onPress={() => {
               // El shell cambia de módulo; Búsqueda es un módulo más, no un stack.
-              emitirNavegacion(DESTINO_POR_ENTIDAD[item.item.tipo] ?? { tab: "inicio" });
+              const destino = DESTINO_POR_ENTIDAD[item.item.tipo] ?? { tab: "inicio" };
+              emitirNavegacion(item.item.tipo === "pedido" ? { ...destino, pedido: item.item.id } : destino);
             }}
             style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}
           >
