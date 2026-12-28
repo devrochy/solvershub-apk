@@ -1,5 +1,6 @@
 jest.mock("expo-secure-store");
 
+import { Linking } from "react-native";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { AdminApiError } from "@core/api/admin";
 import { ESTADOS_PEDIDO, type OrderOut } from "./api";
@@ -26,7 +27,8 @@ const pedido = (campos: Partial<OrderOut> = {}): OrderOut => ({
   ...campos,
 });
 const post = jest.fn();
-const api = { get: jest.fn(), post, put: jest.fn(), patch: jest.fn(), del: jest.fn() };
+const get = jest.fn();
+const api = { get, post, put: jest.fn(), patch: jest.fn(), del: jest.fn() };
 const alCerrar = jest.fn();
 const alResolver = jest.fn();
 const montar = (p: OrderOut) => render(<PedidoPorConfirmarModal pedido={p} api={api} alCerrar={alCerrar} alResolver={alResolver} />);
@@ -35,6 +37,27 @@ describe("confirmar un pedido de la tienda (HU-TDA-13)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     post.mockResolvedValue(undefined);
+    get.mockResolvedValue({ ...pedido(), buyer_phone: "+573000000000", buyer_email: "ana@example.com", delivery_city: "Manizales", customer_visible: false });
+  });
+
+  it("muestra el contacto del comprador para comprobarlo antes de confirmar (HU-TDA-07)", async () => {
+    const abrir = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    const p = await montar(pedido());
+    await waitFor(() => expect(p.getByText("+573000000000")).toBeTruthy());
+    expect(get).toHaveBeenCalledWith("/pack/commerce/orders/o-1");
+    expect(p.getByText("ana@example.com")).toBeTruthy();
+    await fireEvent.press(p.getByText("Llamar"));
+    expect(abrir).toHaveBeenCalledWith("tel:+573000000000");
+    await fireEvent.press(p.getByText("WhatsApp"));
+    expect(abrir).toHaveBeenLastCalledWith("https://wa.me/573000000000?text=Hola%20Ana");
+  });
+
+  it("si el contacto no carga, se puede confirmar igual", async () => {
+    get.mockRejectedValue(new AdminApiError(404, "not_found", "No encontrado."));
+    const p = await montar(pedido());
+    await waitFor(() => expect(p.getByText(/No pudimos cargar el contacto/)).toBeTruthy());
+    await fireEvent.press(p.getByTestId("pedido-enviar"));
+    await waitFor(() => expect(alResolver).toHaveBeenCalledWith(true));
   });
 
   it("confirma", async () => {

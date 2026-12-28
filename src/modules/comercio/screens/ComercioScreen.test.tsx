@@ -91,6 +91,27 @@ describe("ComercioScreen (HU-APP-10)", () => {
     alertSpy.mockRestore();
   });
 
+  it("un pedido de la tienda dice de dónde vino y abre el contacto del comprador (HU-TDA-07)", async () => {
+    const base = mockGet.getMockImplementation()!;
+    const [delAsistente] = await base("/pack/commerce/orders");
+    const deLaTienda = { ...delAsistente, id: "o-2", public_order_number: "OC-0002", origin: "tienda", confirmed_at: "2026-12-27T16:00:00Z" };
+    mockGet.mockImplementation((path: string) => {
+      if (path === "/pack/commerce/orders") return Promise.resolve([delAsistente, deLaTienda]);
+      if (path === "/pack/commerce/orders/o-2") return Promise.resolve({ ...deLaTienda, buyer_phone: "+573000000000" });
+      return base(path);
+    });
+    const { getByTestId, getByText, queryByTestId, queryByText } = await render(<ComercioScreen />);
+    await waitFor(() => expect(getByTestId("comercio-resumen")).toBeTruthy());
+    await fireEvent.press(getByTestId("comercio-pedidos"));
+    await waitFor(() => expect(getByText("OC-0002 · Tienda · $150")).toBeTruthy());
+    expect(queryByTestId("contacto-OC-0001")).toBeNull();
+
+    await fireEvent.press(getByTestId("contacto-OC-0002"));
+    await waitFor(() => expect(getByText("+573000000000")).toBeTruthy());
+    await fireEvent.press(getByTestId("contacto-OC-0002"));
+    expect(queryByText("+573000000000")).toBeNull();
+  });
+
   it("muestra productos y promociones en sus pestañas", async () => {
     const { getByTestId, getByText } = await render(<ComercioScreen />);
     await waitFor(() => expect(getByTestId("comercio-resumen")).toBeTruthy());
