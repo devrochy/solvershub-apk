@@ -9676,6 +9676,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/commerce/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Pedido
+         * @description El detalle de un pedido.
+         */
+        get: operations["ver_pedido_api_v1_pack_commerce_orders__order_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/commerce/orders/{order_id}/confirm": {
         parameters: {
             query?: never;
@@ -15975,6 +15995,14 @@ export interface components {
             /** Promotions */
             promotions: number;
         };
+        /** CompraTienda */
+        CompraTienda: {
+            /**
+             * Entregas
+             * @description Formas de entrega que se ofrecen al comprar.
+             */
+            entregas?: ("domicilio" | "recoger_en_tienda")[];
+        };
         /** ComprobanteOut */
         ComprobanteOut: {
             /**
@@ -16164,6 +16192,7 @@ export interface components {
             bloques: (components["schemas"]["BloqueAnuncio"] | components["schemas"]["BloquePortada"] | components["schemas"]["BloqueCategorias"] | components["schemas"]["BloqueDestacados"] | components["schemas"]["BloqueCuadricula"] | components["schemas"]["BloqueTextoImagen"] | components["schemas"]["BloquePreguntas"] | components["schemas"]["BloqueContacto"] | components["schemas"]["BloquePie"])[];
             buscadores?: components["schemas"]["BuscadoresTienda"];
             catalogo?: components["schemas"]["CatalogoTienda"];
+            compra?: components["schemas"]["CompraTienda"] | null;
             marca: components["schemas"]["MarcaTienda"];
             politicas?: components["schemas"]["PoliticasTienda"];
             /**
@@ -23717,6 +23746,92 @@ export interface components {
              * @default false
              */
             sell_without_stock: boolean;
+        };
+        /**
+         * OrderDetailOut
+         * @description Un pedido con el contacto de quien compró en la tienda. No va en la lista: solo hace falta para atenderlo.
+         */
+        OrderDetailOut: {
+            /**
+             * Awaiting Confirmation
+             * @description El negocio debe confirmarlo o rechazarlo antes de `expires_at`; si no, vence.
+             * @default false
+             */
+            awaiting_confirmation: boolean;
+            /** Buyer Email */
+            buyer_email?: string | null;
+            /**
+             * Buyer Phone
+             * @description Sin verificar: lo escribió el comprador.
+             */
+            buyer_phone?: string | null;
+            /**
+             * Can Reopen And Confirm
+             * @description Venció sin confirmarse: `POST /orders/{id}/confirm` con `reabrir` lo recupera si hay stock.
+             * @default false
+             */
+            can_reopen_and_confirm: boolean;
+            /** Confirmed At */
+            confirmed_at?: string | null;
+            /** Confirmed By */
+            confirmed_by?: string | null;
+            /** Created At */
+            created_at: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name?: string | null;
+            /**
+             * Customer Visible
+             * @description `false`: comprador de la tienda sin compra confirmada; su ficha de cliente todavía no se abre.
+             * @default true
+             */
+            customer_visible: boolean;
+            /** Delivery Address */
+            delivery_address: string | null;
+            /** Delivery City */
+            delivery_city?: string | null;
+            /** Delivery Full Name */
+            delivery_full_name: string | null;
+            /** Delivery Method */
+            delivery_method: string;
+            /**
+             * Expires At
+             * @description Hasta cuándo aparta stock un pedido de la tienda.
+             */
+            expires_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Line Items */
+            line_items: components["schemas"]["OrderLine"][];
+            /**
+             * Origin
+             * @default agente
+             */
+            origin: string;
+            /** Payment Method */
+            payment_method: string;
+            /** Payment Status */
+            payment_status: string;
+            /** Public Order Number */
+            public_order_number: string;
+            /** Status */
+            status: string;
+            /**
+             * Status Reason
+             * @description Por qué se canceló o venció.
+             */
+            status_reason?: string | null;
+            /** Total */
+            total: number;
         };
         /** OrderLine */
         OrderLine: {
@@ -53245,6 +53360,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_pedido_api_v1_pack_commerce_orders__order_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailOut"];
+                };
             };
             /** @description Validation Error */
             422: {

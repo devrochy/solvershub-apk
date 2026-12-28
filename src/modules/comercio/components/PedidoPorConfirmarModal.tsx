@@ -5,6 +5,7 @@ import { useTheme } from "@core/theme/theme-context";
 import { Sheet } from "@shared/ui/Sheet";
 import { confirmarPedido, rechazarPedido, type OrderOut } from "../api";
 import { explicacionDeConfirmar } from "../confirmar-pedido";
+import { ContactoDelComprador } from "./ContactoDelComprador";
 
 /**
  * Confirmar o rechazar un pedido de la tienda (HU-TDA-13). Exige conexión: en cola podría llegar cuando el pedido
@@ -91,6 +92,7 @@ export function PedidoPorConfirmarModal({
           {pedido.delivery_full_name ?? pedido.customer_name ?? "Sin destinatario"} · ${pedido.total}
         </Text>
         {pedido.delivery_address ? <Text style={{ color: colores.textoSuave }}>{pedido.delivery_address}</Text> : null}
+        <ContactoDelComprador pedidoId={pedido.id} api={api} />
         {pedido.line_items.map((l, i) => (
           <Text key={`${l.name}-${i}`} style={{ color: colores.texto }}>
             {l.quantity} × {l.name}

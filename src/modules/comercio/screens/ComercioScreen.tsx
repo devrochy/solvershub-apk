@@ -20,6 +20,7 @@ import { useAdminSession } from "@core/session/admin-session-context";
 import { AvisosDeSeguimiento } from "../components/AvisosDeSeguimiento";
 import { NuevoPedidoModal } from "../components/NuevoPedidoModal";
 import { variantesVendibles } from "../pedido-de-mostrador";
+import { ContactoDelComprador } from "../components/ContactoDelComprador";
 import { PedidoPorConfirmarModal } from "../components/PedidoPorConfirmarModal";
 import { esperaConfirmacion, estadosPosibles } from "../confirmar-pedido";
 import { cambiarEstadoPedidoConOffline, cambiosRechazados, descartarRechazado, type CambioRechazado } from "../offline";
@@ -69,6 +70,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
   const [enviando, setEnviando] = useState(false);
   const [porConfirmarId, setPorConfirmarId] = useState<string | null>(null);
   const [rechazados, setRechazados] = useState<CambioRechazado[]>([]);
+  const [contactoDe, setContactoDe] = useState<string | null>(null);
   const porConfirmar = pedidos.find((p) => p.id === porConfirmarId && esperaConfirmacion(p));
 
   const cargar = useCallback(async () => {
@@ -408,21 +410,37 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
             </Text>
           }
           renderItem={({ item }) => (
-            <Pressable
-              testID={`pedido-${item.public_order_number}`}
-              onPress={() => cambiarEstado(item)}
-              style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: colores.texto, fontWeight: "600" }}>
-                  {item.public_order_number} · ${item.total}
-                </Text>
-                <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  {item.delivery_full_name ?? "Sin destinatario"} · pago {item.payment_status}
-                </Text>
-              </View>
-              <Text style={{ color: colores.acento, fontSize: 12 }}>{item.awaiting_confirmation ? "por confirmar" : item.status} ›</Text>
-            </Pressable>
+            <View>
+              <Pressable
+                testID={`pedido-${item.public_order_number}`}
+                onPress={() => cambiarEstado(item)}
+                style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: colores.texto, fontWeight: "600" }}>
+                    {item.public_order_number} · ${item.total}
+                  </Text>
+                  <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
+                    {item.delivery_full_name ?? "Sin destinatario"} · pago {item.payment_status}
+                  </Text>
+                </View>
+                <Text style={{ color: colores.acento, fontSize: 12 }}>{item.awaiting_confirmation ? "por confirmar" : item.status} ›</Text>
+              </Pressable>
+              {item.origin === "tienda" ? (
+                <View style={{ paddingHorizontal: 12 }}>
+                  <Pressable
+                    testID={`contacto-${item.public_order_number}`}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: contactoDe === item.id }}
+                    onPress={() => setContactoDe(contactoDe === item.id ? null : item.id)}
+                    style={{ minHeight: 44, justifyContent: "center" }}
+                  >
+                    <Text style={{ color: colores.acento }}>{contactoDe === item.id ? "Ocultar contacto" : "Ver contacto del comprador"}</Text>
+                  </Pressable>
+                  {contactoDe === item.id ? <ContactoDelComprador pedidoId={item.id} api={api} /> : null}
+                </View>
+              ) : null}
+            </View>
           )}
         />
       ) : pestana === "productos" ? (

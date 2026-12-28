@@ -2,6 +2,8 @@ import type { ClienteAdmin } from "@core/api/admin";
 import type { components } from "@core/api/schema";
 
 export type OrderOut = components["schemas"]["OrderOut"];
+/** Un pedido con el contacto del comprador de la tienda, que la lista no lleva (HU-TDA-07). */
+export type OrderDetailOut = components["schemas"]["OrderDetailOut"];
 export type ProductOut = components["schemas"]["ProductOut"];
 export type PromotionOut = components["schemas"]["PromotionOut"];
 export type CategoryOut = components["schemas"]["CategoryOut"];
@@ -11,6 +13,10 @@ export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number];
 
 export async function cargarPedidos(api: ClienteAdmin): Promise<OrderOut[]> {
   return api.get<OrderOut[]>("/pack/commerce/orders");
+}
+
+export async function cargarPedido(api: ClienteAdmin, id: string): Promise<OrderDetailOut> {
+  return api.get<OrderDetailOut>(`/pack/commerce/orders/${id}`);
 }
 
 export async function cambiarEstadoPedido(
