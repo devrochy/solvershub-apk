@@ -1,4 +1,4 @@
-import type { EstadoPedido, OrderOut } from "./api";
+import type { OrderOut } from "./api";
 
 /** Pedidos contra entrega de la tienda que esperan al negocio (HU-TDA-13). El servidor decide cuáles son. */
 export type PedidoPorConfirmar = Pick<
@@ -22,14 +22,4 @@ export function explicacionDeConfirmar(p: PedidoPorConfirmar, ahora: Date = new 
   if (!vence) return base;
   const dia = vence.toDateString() === ahora.toDateString() ? "hoy" : `el ${dos(vence.getDate())}/${dos(vence.getMonth() + 1)}`;
   return `${base} Tienes hasta ${dia} a las ${dos(vence.getHours())}:${dos(vence.getMinutes())}.`;
-}
-
-/** A qué estados se puede pasar. En la tienda no se ofrece lo que el servidor rechazaría. */
-export function estadosPosibles(p: PedidoPorConfirmar, todos: readonly EstadoPedido[]): EstadoPedido[] {
-  if (p.origin !== "tienda") return todos.filter((e) => e !== p.status).slice(0, 3);
-  const listo = p.payment_status === "pagado" || Boolean(p.confirmed_at);
-  if (p.status === "abierto") return listo ? ["despachado", "cancelado"] : ["cancelado"];
-  if (p.status === "despachado") return ["entregado", "cancelado"];
-  if (p.status === "cancelado" || p.status === "expirado") return p.payment_status === "devuelto" ? [] : ["abierto"];
-  return [];
 }

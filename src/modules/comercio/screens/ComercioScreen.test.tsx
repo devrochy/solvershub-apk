@@ -71,45 +71,43 @@ describe("ComercioScreen (HU-APP-10)", () => {
     });
   });
 
-  it("lista pedidos y cambia el estado con confirmación", async () => {
-    const alertSpy = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, botones) => {
-      const despachar = botones?.find((b) => b.text === "despachado");
-      despachar?.onPress?.();
-    });
-
-    const { getByTestId, getByText } = await render(<ComercioScreen />);
-    await waitFor(() => expect(getByTestId("comercio-resumen")).toBeTruthy());
-    await fireEvent.press(getByTestId("comercio-pedidos"));
-    await waitFor(() => expect(getByText("OC-0001 · $150")).toBeTruthy());
-
-    await fireEvent.press(getByTestId("pedido-OC-0001"));
-    await waitFor(() =>
-      expect(mockPost).toHaveBeenCalledWith("/pack/commerce/orders/o-1/status", {
-        status: "despachado",
-      }),
-    );
-    alertSpy.mockRestore();
-  });
-
-  it("un pedido de la tienda dice de dónde vino y abre el contacto del comprador (HU-TDA-07)", async () => {
+  it("la lista dice cómo va cada pedido y al tocar uno abre su detalle, no el menú de estados", async () => {
     const base = mockGet.getMockImplementation()!;
     const [delAsistente] = await base("/pack/commerce/orders");
-    const deLaTienda = { ...delAsistente, id: "o-2", public_order_number: "OC-0002", origin: "tienda", confirmed_at: "2026-12-27T16:00:00Z" };
+    const deLaTienda = { ...delAsistente, id: "o-2", public_order_number: "OC-0002", origin: "tienda", awaiting_confirmation: true, delivery_full_name: "Luis" };
     mockGet.mockImplementation((path: string) => {
       if (path === "/pack/commerce/orders") return Promise.resolve([delAsistente, deLaTienda]);
-      if (path === "/pack/commerce/orders/o-2") return Promise.resolve({ ...deLaTienda, buyer_phone: "+573000000000" });
+      if (path === "/pack/commerce/orders/o-1") return Promise.resolve(delAsistente);
       return base(path);
     });
-    const { getByTestId, getByText, queryByTestId, queryByText } = await render(<ComercioScreen />);
+    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    const { getByTestId, getByText, findByTestId } = await render(<ComercioScreen />);
     await waitFor(() => expect(getByTestId("comercio-resumen")).toBeTruthy());
     await fireEvent.press(getByTestId("comercio-pedidos"));
-    await waitFor(() => expect(getByText("OC-0002 · Tienda · $150")).toBeTruthy());
-    expect(queryByTestId("contacto-OC-0001")).toBeNull();
+    await waitFor(() => expect(getByText("OC-0001 · $ 150")).toBeTruthy());
+    expect(getByText("Juanita · Pago pendiente")).toBeTruthy();
+    expect(getByText("OC-0002 · Tienda · $ 150")).toBeTruthy();
+    expect(getByText("Por confirmar ›")).toBeTruthy();
 
-    await fireEvent.press(getByTestId("contacto-OC-0002"));
-    await waitFor(() => expect(getByText("+573000000000")).toBeTruthy());
-    await fireEvent.press(getByTestId("contacto-OC-0002"));
-    expect(queryByText("+573000000000")).toBeNull();
+    await fireEvent.press(getByTestId("pedido-OC-0001"));
+    await fireEvent.press(await findByTestId("pedido-siguiente"));
+    await waitFor(() => expect(mockPost).toHaveBeenCalledWith("/pack/commerce/orders/o-1/status", { status: "despachado" }));
+    expect(alerta).not.toHaveBeenCalled();
+    alerta.mockRestore();
+  });
+
+  it("un aviso abre su pedido aunque no esté en la lista, y otro aviso cambia de pedido", async () => {
+    const base = mockGet.getMockImplementation()!;
+    const [uno] = await base("/pack/commerce/orders");
+    mockGet.mockImplementation((path: string) => {
+      const id = /orders\/(o-\d+)$/.exec(path)?.[1];
+      return id ? Promise.resolve({ ...uno, id, public_order_number: `OC-${id}` }) : base(path);
+    });
+    const pestana = (n: number) => ({ pestana: "pedidos", n });
+    const p = await render(<ComercioScreen pestanaInicial={pestana(1)} pedidoInicial={{ id: "o-80", n: 1 }} />);
+    expect(await p.findByText("Pedido OC-o-80")).toBeTruthy();
+    await p.rerender(<ComercioScreen pestanaInicial={pestana(2)} pedidoInicial={{ id: "o-81", n: 2 }} />);
+    expect(await p.findByText("Pedido OC-o-81")).toBeTruthy();
   });
 
   it("muestra productos y promociones en sus pestañas", async () => {
