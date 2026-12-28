@@ -110,7 +110,8 @@ export function ComprobanteDelPedido({
   const devuelto = datos.payment_status === "devuelto";
   const puedeDecidir = puedeEscribir && !pagado && !devuelto && !pedidoCerrado(pedido.status);
   // El que espera decisión manda: si después llegó otro que no sirvió, el pago sigue en revisión por el primero.
-  const ultimo = datos.items.find((c) => c.status === "en_revision") ?? datos.items[0];
+  // Ya pagado no: al confirmar uno, el servidor no cierra los demás.
+  const ultimo = (pagado ? undefined : datos.items.find((c) => c.status === "en_revision")) ?? datos.items[0];
 
   if (!ultimo) {
     if (marcando) {

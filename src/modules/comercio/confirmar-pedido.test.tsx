@@ -299,6 +299,14 @@ describe("pagos del pedido", () => {
     await waitFor(() => expect(post).toHaveBeenCalledWith(`${RUTA}/payment-status`, { accion: "confirmar", nota: "", proof_id: "cp-1" }));
   });
 
+  it("ya pagado, muestra el más reciente y no «En revisión» por otro que quedó pendiente", async () => {
+    comprobantes = [{ ...enRevision, id: "cp-2", status: "pagado" }, enRevision];
+    const p = await montar(transferencia({ payment_status: "pagado" }));
+    await waitFor(() => expect(p.getByText("Coincide: pago confirmado")).toBeTruthy());
+    expect(p.queryByText("En revisión")).toBeNull();
+    expect(p.queryByTestId("comprobante-confirmar")).toBeNull();
+  });
+
   it("marcar pagado uno en revisión sin comprobante pide el motivo que exige el servidor", async () => {
     const p = await montar(transferencia({ payment_status: "en_revision" }));
     await fireEvent.press(await p.findByTestId("comprobante-marcar-pagado"));
