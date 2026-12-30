@@ -8,7 +8,7 @@ import { emitirNavegacion } from "@shared/navegacion-evento";
 import type { OrderOut } from "./api";
 import { PedidoDetalleSheet } from "./components/PedidoDetalleSheet";
 import { explicacionDeConfirmar } from "./confirmar-pedido";
-import { decisionesDePago, otrosCambios, siguientePaso } from "./pedido";
+import { decisionesDePago, motivosEnPalabras, otrosCambios, siguientePaso } from "./pedido";
 
 const pedido = (campos: Partial<OrderOut> = {}): OrderOut => ({
   id: "o-1",
@@ -339,4 +339,11 @@ describe("pagos del pedido", () => {
     expect(decisionesDePago(transferencia({ payment_status: "pagado", status: "cancelado" }))).toEqual(["registrar_devolucion"]);
     expect(decisionesDePago(transferencia({ payment_status: "pagado" }))).toEqual([]);
   });
+});
+
+it("cada motivo de un comprobante en revisión tiene su texto", () => {
+  const motivos = ["sin_cuota", "vision_no_disponible", "vision_no_respondio", "muchas_fotos", "pago_en_partes", "otro_comprobante_en_duda"];
+  expect(motivosEnPalabras({ motivos })).toHaveLength(6);
+  expect(motivosEnPalabras({ motivos })).not.toContain("Otro motivo");
+  expect(motivosEnPalabras({ motivos: ["x", "y"] })).toEqual(["Otro motivo"]);
 });
