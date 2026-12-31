@@ -1,3 +1,4 @@
+import { respuestaDeLaApi, textoDeLaApi } from "@/core/i18n/api";
 import { apiV1 } from "@core/config";
 import type { AdminSesion } from "@core/session/types";
 import { fetchApi } from "./http";
@@ -100,14 +101,14 @@ export async function errorDeRespuesta(res: Response): Promise<AdminApiError> {
     message = anidado?.message ?? (typeof data.error === "string" ? data.error : undefined) ?? message;
     const campos = Object.entries(anidado?.fields ?? {}).filter(
       (par): par is [string, string] => typeof par[1] === "string",
-    );
+    ).map(([campo, texto]) => [campo, textoDeLaApi(texto)]);
     if (campos.length > 0) fields = Object.fromEntries(campos);
     const detalles = anidado?.details;
     if (detalles && typeof detalles === "object" && !Array.isArray(detalles)) details = detalles as Record<string, unknown>;
   } catch {
     // sin cuerpo JSON
   }
-  return new AdminApiError(res.status, code, message, fields, details);
+  return new AdminApiError(res.status, code, textoDeLaApi(message), fields, details);
 }
 
 async function pedir<T>(
@@ -129,7 +130,7 @@ async function pedir<T>(
   if (res.status === 204) {
     return undefined as T;
   }
-  return (await res.json()) as T;
+  return respuestaDeLaApi(path, (await res.json()) as T);
 }
 
 export function crearClienteAdmin(sesion: AdminSesion | null): ClienteAdmin {

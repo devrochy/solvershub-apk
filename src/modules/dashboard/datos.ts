@@ -1,6 +1,6 @@
+import { t, pct as signoPct } from "@/core/i18n";
 import type { DashboardResponse, KpiResumen, ResumenPorAgente } from "./api";
 import type { DefWidget } from "./widgets";
-import { t } from "@/core/i18n";
 
 /** La cifra de un widget KPI dentro de `/admin/dashboard/agents`; `undefined` si no vino (sin permiso o sin pack). */
 export function kpiDeWidget(def: DefWidget, datos: ResumenPorAgente | null): KpiResumen | undefined {
@@ -58,7 +58,7 @@ export function alertasDe(d: DashboardResponse | null): AlertaResumen[] {
   }
   const metrica = d.billing?.alert_metric ?? d.billing?.warning_metric ?? null;
   if (metrica) {
-    const pct = metrica.percent !== null && metrica.percent !== undefined ? `${Math.round(metrica.percent)} %` : null;
+    const pct = metrica.percent !== null && metrica.percent !== undefined ? `${Math.round(metrica.percent)}${signoPct()}` : null;
     alertas.push({
       id: "consumo",
       texto: pct ? t("Usage at {pct}: {label}", { pct, label: metrica.label }) : t("Plan usage: {label}", { label: metrica.label }),
@@ -84,7 +84,7 @@ export function consumoDe(d: DashboardResponse | null): ConsumoResumen | null {
   const dias = b.days_left !== null && b.days_left !== undefined ? t("{days_left} days left", { days_left: b.days_left }) : undefined;
   const m = b.alert_metric ?? b.warning_metric ?? null;
   if (m && m.percent !== null && m.percent !== undefined) {
-    return { label: t("Plan usage"), value: `${Math.round(m.percent)} %`, hint: [m.label, dias].filter(Boolean).join(" · ") };
+    return { label: t("Plan usage"), value: `${Math.round(m.percent)}${signoPct()}`, hint: [m.label, dias].filter(Boolean).join(" · ") };
   }
   return { label: "Plan", value: b.plan_name, hint: dias };
 }

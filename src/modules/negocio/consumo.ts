@@ -1,6 +1,6 @@
+import { pct as signoPct, localized, localizedList, t } from "@/core/i18n";
 import { formatearCop, formatearNumero } from "@shared/domain/formato-clientes";
 import type { PlanResponse } from "./api";
-import { localized, localizedList, t } from "@/core/i18n";
 import { mesCorto } from "@/core/i18n/meses";
 
 /**
@@ -146,7 +146,7 @@ export function recargaEnPalabras(paquete: Recarga): {
     creditos: creditos(paquete.creditos),
     precio: formatearCop(paquete.precio_cop),
     lista: conDescuento ? formatearCop(paquete.precio_lista_cop) : null,
-    descuento: conDescuento ? `−${paquete.descuento_pct} %` : null,
+    descuento: conDescuento ? `−${paquete.descuento_pct}${signoPct()}` : null,
   };
 }
 

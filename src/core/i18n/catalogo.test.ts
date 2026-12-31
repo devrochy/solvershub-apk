@@ -7,6 +7,7 @@ import es from "./es.json";
 
 const RAIZ = join(__dirname, "../../..");
 const CATALOGO: Record<string, string> = es;
+const DIRS = ["src"];
 
 function archivos(dir: string): string[] {
   return readdirSync(dir).flatMap((nombre) => {
@@ -43,6 +44,29 @@ function llaves(): Map<string, string> {
   return usadas;
 }
 
+const VISIBLES = /^(title|label|placeholder|alt|aria-label|description|hint|help|ayuda|titulo|texto|etiqueta|descripcion)$/;
+const ESPANOL =
+  /[áéíóúñ¿¡]|\b(el|la|los|las|una|del|para|con|sin|por|que|tu|tus|este|esta|guardar|cancelar|editar|nuevo|nueva|cargando|cerrar|volver|buscar)\b/i;
+
+/** Textos en español escritos a mano en el JSX, fuera de `t()`. */
+function sueltos(): string[] {
+  return DIRS.flatMap((d) => archivos(join(RAIZ, d))).filter((r) => r.endsWith(".tsx")).flatMap((ruta) => {
+    const sf = ts.createSourceFile(ruta, readFileSync(ruta, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const hallados: string[] = [];
+    const visitar = (n: ts.Node): void => {
+      const texto = ts.isJsxText(n)
+        ? n.text.trim()
+        : ts.isJsxAttribute(n) && n.initializer && ts.isStringLiteral(n.initializer) && VISIBLES.test(n.name.getText())
+          ? n.initializer.text
+          : "";
+      if (/[a-z]{3}/i.test(texto) && ESPANOL.test(texto)) hallados.push(`${ruta.slice(RAIZ.length + 1)}: ${texto}`);
+      ts.forEachChild(n, visitar);
+    };
+    visitar(sf);
+    return hallados;
+  });
+}
+
 const marcas = (s: string) => [...new Set(s.match(/\{\w+\}|<\/?\d+>/g) ?? [])].sort().join(" ");
 
 describe("catálogo en español", () => {
@@ -60,5 +84,10 @@ describe("catálogo en español", () => {
   it("conserva los datos y las marcas de cada texto", () => {
     const distintas = Object.entries(CATALOGO).filter(([llave, texto]) => marcas(llave.split("||")[0]) !== marcas(texto));
     expect(distintas).toEqual([]);
+  });
+
+  it("no hay textos en español escritos a mano en la interfaz", () => {
+    // Datos de ejemplo de una dirección o del catálogo de componentes.
+    expect(sueltos().filter((x) => !x.includes("CatalogoScreen"))).toEqual([]);
   });
 });

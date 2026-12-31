@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/core/i18n/api";
 import { apiV1 } from "@core/config";
 import type { LoginResult } from "@shared/types/auth";
 import type { MeAdmin, TenantAdmin } from "../session/types";
@@ -48,7 +49,7 @@ export async function parseError(res: Response): Promise<ApiAuthError> {
   } catch {
     // sin cuerpo JSON: se usa el mensaje genérico
   }
-  return new ApiAuthError(res.status, code, message);
+  return new ApiAuthError(res.status, code, textoDeLaApi(message));
 }
 
 export async function apiLoginAdmin(

@@ -1,10 +1,10 @@
+import { localeTag, localized, t, pct as signoPct } from "@/core/i18n";
 import { Linking } from "react-native";
 import { emitirNavegacion } from "@shared/navegacion-evento";
 import type { KpiPolarity } from "@shared/ui";
 import type { KpiResumen } from "./api";
 import { destinoDeResumen, urlDeResumen } from "./destinos";
 import { versusDeDias } from "./periodos";
-import { localeTag, localized, t } from "@/core/i18n";
 import { deLaApi } from "@/core/i18n/de-la-api";
 
 const SIN_DATO = "—";
@@ -18,7 +18,7 @@ export function valorDeKpi(k: Pick<KpiResumen, "valor" | "unidad">): string {
   if (k.valor === null || k.valor === undefined) return SIN_DATO;
   switch (k.unidad) {
     case "pct":
-      return `${numero.format(k.valor)} %`;
+      return `${numero.format(k.valor)}${signoPct()}`;
     case "usd":
       return `US$ ${dolares.format(k.valor)}`;
     case "money":
