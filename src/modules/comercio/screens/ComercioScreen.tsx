@@ -25,6 +25,7 @@ import { etiquetaDelPago, etiquetaDelPedido, nombreDelCliente } from "../pedido"
 import { cambiosRechazados, descartarRechazado, type CambioRechazado } from "../offline";
 import { crearCategoria, crearProducto, crearPromocion, editarProducto } from "../api";
 import { FOTO_URL_MAX, esFotoValida, fotoMini } from "../foto";
+import { leerPrecio } from "../precio";
 import {
   alternarPromocion,
   cargarCategorias,
@@ -121,6 +122,8 @@ export function ComercioScreen({
   const conFotoSubida = Boolean(editando?.image_key);
   const fotoInvalida = campoFoto.trim() !== "" && !esFotoValida(campoFoto);
 
+  const precio = leerPrecio(campoPrecio);
+
   const abrirEdicion = (producto: ProductOut) => {
     setEditando(producto);
     setCampoNuevo(producto.name);
@@ -147,18 +150,19 @@ export function ComercioScreen({
       setError(t("The photo has to be an https:// link"));
       return;
     }
+    if (modalNuevo === "producto" && precio === null) return; // el motivo está bajo el campo
     setEnviando(true);
     try {
       if (modalNuevo === "producto" && editando) {
         await editarProducto(api, editando, {
           name: campoNuevo.trim(),
-          price: Number(campoPrecio) || undefined,
+          price: precio || undefined,
           image_url: conFotoSubida ? undefined : campoFoto.trim(),
         });
       } else if (modalNuevo === "producto") {
         await crearProducto(api, {
           name: campoNuevo.trim(),
-          price: Number(campoPrecio) || undefined,
+          price: precio || undefined,
           image_url: campoFoto.trim() || undefined,
         });
       } else if (modalNuevo === "categoria") {
@@ -278,7 +282,13 @@ export function ComercioScreen({
                 {modalNuevo === "producto" ? (
                   <TextInput testID="modal-precio" value={campoPrecio} onChangeText={setCampoPrecio}
                     placeholder={t("Price (optional)")} placeholderTextColor={colores.textoSuave} keyboardType="numeric"
-                    style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]} />
+                    accessibilityLabel={t("Product price")}
+                    style={[styles.campo, { borderColor: precio === null ? colores.peligro : colores.borde, color: colores.texto }]} />
+                ) : null}
+                {modalNuevo === "producto" && precio === null ? (
+                  <Text testID="modal-precio-error" style={{ color: colores.peligro, fontSize: 12 }}>
+                    {t("We couldn't read the price. Write it like this: 25000 or 25.000")}
+                  </Text>
                 ) : null}
                 {modalNuevo === "producto" && editando && conFotoSubida ? (
                   <View style={styles.filaFoto}>
