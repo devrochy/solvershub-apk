@@ -3,6 +3,7 @@ import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Avatar, Badge, Icono, useKit } from "@shared/ui";
 import type { CollaboratorItem } from "../api";
 import { rolLabel } from "./dominio";
+import { t } from "@/core/i18n";
 
 function contador(cantidad: number, singular: string, plural: string): string {
   return `${cantidad} ${cantidad === 1 ? singular : plural}`;
@@ -28,7 +29,7 @@ export function TarjetaColaborador({
     ? colaborador.email
     : colaborador.username
       ? `@${colaborador.username}`
-      : "Sin usuario";
+      : t("No username");
   const rol = colaborador.is_platform_master ? "Master" : rolLabel(colaborador.role);
   const permisos = colaborador.permissions.length;
 
@@ -36,9 +37,9 @@ export function TarjetaColaborador({
     nombre,
     secundario,
     rol,
-    colaborador.active ? "activa" : "inactiva",
-    permisos === 0 ? "permisos del rol" : contador(permisos, "permiso", "permisos"),
-    contador(colaborador.links.length, "negocio", "negocios"),
+    colaborador.active ? t("active") : t("inactive"),
+    permisos === 0 ? t("role permissions") : contador(permisos, t("permission"), t("permissions")),
+    contador(colaborador.links.length, t("business"), t("businesses")),
   ].join(", ");
 
   return (
@@ -46,7 +47,7 @@ export function TarjetaColaborador({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
-      accessibilityHint="Abre la ficha para ver permisos, negocios y cuenta."
+      accessibilityHint={t("Opens the record to view permissions, businesses, and account.")}
       onPress={onPress}
       android_ripple={{ color: ripple.superficie }}
       style={({ pressed }) => [
@@ -62,7 +63,7 @@ export function TarjetaColaborador({
           size="lg"
           status={{
             tone: colaborador.active ? "success" : "neutral",
-            label: colaborador.active ? "Activa" : "Inactiva",
+            label: colaborador.active ? t("Active") : t("Inactive"),
           }}
         />
         <View style={styles.textos}>
@@ -70,7 +71,7 @@ export function TarjetaColaborador({
             <Text style={[shType.block, styles.nombre, { color: c.text }]} numberOfLines={1}>
               {nombre}
             </Text>
-            {colaborador.is_self ? <Badge label="tú" tone="neutral" /> : null}
+            {colaborador.is_self ? <Badge label={t("you")} tone="neutral" /> : null}
           </View>
           <Text style={[shType.dense, { color: c.textMuted }]} numberOfLines={1}>
             {secundario}
@@ -82,7 +83,7 @@ export function TarjetaColaborador({
               testID={testID ? `${testID}-rol` : undefined}
             />
             <Badge
-              label={colaborador.active ? "Activa" : "Inactiva"}
+              label={colaborador.active ? t("Active") : t("Inactive")}
               tone={colaborador.active ? "success" : "neutral"}
               icon={colaborador.active ? "check-circle" : "block"}
               testID={testID ? `${testID}-estado` : undefined}
@@ -104,13 +105,13 @@ export function TarjetaColaborador({
         <View style={styles.metaItem}>
           <Icono name="shield" size={16} color={c.textMuted} />
           <Text style={[shType.caption, styles.metaTexto, { color: c.textMuted }]}>
-            {permisos === 0 ? "Permisos del rol" : contador(permisos, "permiso", "permisos")}
+            {permisos === 0 ? t("Role permissions") : contador(permisos, t("permission"), t("permissions"))}
           </Text>
         </View>
         <View style={styles.metaItem}>
           <Icono name="business" size={16} color={c.textMuted} />
           <Text style={[shType.caption, styles.metaTexto, { color: c.textMuted }]}>
-            {contador(colaborador.links.length, "negocio", "negocios")}
+            {contador(colaborador.links.length, t("business"), t("businesses"))}
           </Text>
         </View>
       </View>

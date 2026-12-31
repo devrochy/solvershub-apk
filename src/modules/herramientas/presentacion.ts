@@ -1,6 +1,7 @@
 import type { IconName } from "@shared/ui";
 
 import type { PlatformTenant } from "./api";
+import { localeTag, localized, t } from "@/core/i18n";
 
 export type TonoDePlan = "neutral" | "accent" | "success" | "warning" | "danger";
 
@@ -15,14 +16,14 @@ export interface EstadoDelPlan {
  * `active`, `trialing`, `past_due`, `expired` y `canceled`; sin suscripción llega
  * `sin_suscripcion`. «Vigente» evita confundirlo con el estado del negocio.
  */
-export const ESTADOS_DEL_PLAN: Record<string, { label: string; tone: TonoDePlan; icon: IconName }> = {
-  active: { label: "Vigente", tone: "success", icon: "check-circle" },
-  trialing: { label: "En prueba", tone: "accent", icon: "schedule" },
-  past_due: { label: "Pago pendiente", tone: "warning", icon: "schedule" },
-  expired: { label: "Vencida", tone: "danger", icon: "error-outline" },
-  canceled: { label: "Cancelada", tone: "neutral", icon: "cancel" },
-  sin_suscripcion: { label: "Sin plan", tone: "neutral", icon: "remove-circle-outline" },
-};
+export const ESTADOS_DEL_PLAN: Record<string, { label: string; tone: TonoDePlan; icon: IconName }> = localized(() => ({
+  active: { label: t("Current"), tone: "success", icon: "check-circle" },
+  trialing: { label: t("In trial"), tone: "accent", icon: "schedule" },
+  past_due: { label: t("Payment pending"), tone: "warning", icon: "schedule" },
+  expired: { label: t("Expired||vencida"), tone: "danger", icon: "error-outline" },
+  canceled: { label: t("Canceled||cancelada"), tone: "neutral", icon: "cancel" },
+  sin_suscripcion: { label: t("No plan"), tone: "neutral", icon: "remove-circle-outline" },
+}));
 
 /** Plan y estado de suscripción listos para el badge de la tarjeta. */
 export function estadoDelPlan(
@@ -33,11 +34,11 @@ export function estadoDelPlan(
     tenant.plan_name === "—" ||
     tenant.plan_status === "sin_suscripcion";
   if (sinPlan) {
-    return { label: "Sin plan", tone: "neutral", icon: "remove-circle-outline" };
+    return { label: t("No plan"), tone: "neutral", icon: "remove-circle-outline" };
   }
 
   const estado = ESTADOS_DEL_PLAN[tenant.plan_status] ?? {
-    label: tenant.plan_status || "Sin plan",
+    label: tenant.plan_status || t("No plan"),
     tone: "neutral" as const,
     icon: "workspace-premium" as const,
   };
@@ -48,7 +49,7 @@ export function estadoDelPlan(
     (tenant.plan_status === "active" || tenant.plan_status === "trialing")
   ) {
     return {
-      label: `${tenant.plan_name} · Sin operar`,
+      label: t("{plan_name} · Not operating", { plan_name: tenant.plan_name }),
       tone: "warning",
       icon: "pause-circle-outline",
     };
@@ -61,19 +62,19 @@ export function estadoDelPlan(
   };
 }
 
-const PESOS = new Intl.NumberFormat("es-CO", {
+const PESOS = localized(() => new Intl.NumberFormat(localeTag(), {
   style: "currency",
   currency: "COP",
   maximumFractionDigits: 0,
-});
+}));
 
 export function formatearPrecio(cop: number): string {
-  return cop === 0 ? "Gratis" : PESOS.format(cop);
+  return cop === 0 ? t("Free") : PESOS.format(cop);
 }
 
 export function formatearFechaCorta(iso: string | null | undefined): string {
   if (!iso) return "—";
   const fecha = new Date(iso);
   if (Number.isNaN(fecha.getTime())) return iso;
-  return new Intl.DateTimeFormat("es-CO", { dateStyle: "short" }).format(fecha);
+  return new Intl.DateTimeFormat(localeTag(), { dateStyle: "short" }).format(fecha);
 }

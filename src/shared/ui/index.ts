@@ -21,6 +21,7 @@ export {
 } from "./EncabezadoEscenario";
 export { EmptyState, type EmptyStateAction, type EmptyStateProps } from "./EmptyState";
 export { Field, nombreDeCampo, useField, type FieldContexto, type FieldProps } from "./Field";
+export { LanguageSwitch } from "./LanguageSwitch";
 export { IconButton, type IconButtonProps, type IconButtonSize, type IconButtonTone } from "./IconButton";
 export { Icono, type IconName } from "./icono";
 export { formatearDelta, KpiTile, type KpiPolarity, type KpiTileProps } from "./KpiTile";

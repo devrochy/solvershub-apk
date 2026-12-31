@@ -9,6 +9,7 @@ import { aliasesDeTexto, type ColorTipo } from "../../domain/agenda";
 import { parsearHorario, serializarHorario, type Horario } from "../../domain/horario";
 import { HorarioCampos } from "../HorarioCampos";
 import { SelectorColor } from "../SelectorColor";
+import { t } from "@/core/i18n";
 
 /** Alta o edición de una agenda (interna o la de una cuenta de Google). */
 export function FormularioAgenda({
@@ -44,11 +45,11 @@ export function FormularioAgenda({
 
   async function guardar() {
     if (!nombreLimpio) {
-      setError("El nombre de la agenda es obligatorio.");
+      setError(t("The calendar name is required."));
       return;
     }
     if (nombreLimpio.length > 60) {
-      setError("El nombre no puede pasar de 60 caracteres.");
+      setError(t("The name can't be longer than 60 characters."));
       return;
     }
     setCargando(true);
@@ -90,7 +91,7 @@ export function FormularioAgenda({
       }
       onGuardado();
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : "No se pudo guardar la agenda.");
+      setError(fallo instanceof Error ? fallo.message : t("Couldn't save the calendar."));
     } finally {
       setCargando(false);
     }
@@ -104,7 +105,7 @@ export function FormularioAgenda({
         </Text>
       ) : null}
 
-      <Field label="Nombre" required hint="Es el que el asistente le dice al cliente (ej. «Dra. Ana», «Sede Norte»).">
+      <Field label={t("Name")} required hint={t("It's what the assistant tells the customer (e.g. “Dr. Ana”, “North Branch”).")}>
         <TextField
           value={nombre}
           onChangeText={setNombre}
@@ -113,7 +114,7 @@ export function FormularioAgenda({
           testID="form-agenda-nombre"
         />
       </Field>
-      <Field label="Descripción" hint="Para quién es o qué atiende; ayuda al asistente a recomendar.">
+      <Field label={t("Description")} hint={t("Who it's for or what it handles; helps the assistant recommend it.")}>
         <TextField
           value={descripcion}
           onChangeText={setDescripcion}
@@ -123,7 +124,7 @@ export function FormularioAgenda({
           testID="form-agenda-descripcion"
         />
       </Field>
-      <Field label="Alias" hint="Otras formas de nombrarla, separadas por coma.">
+      <Field label={t("Aliases")} hint={t("Other names for it, separated by commas.")}>
         <TextField
           value={alias}
           onChangeText={setAlias}
@@ -137,22 +138,22 @@ export function FormularioAgenda({
       </Field>
 
       <Field
-        label="Zona horaria"
-        hint={`Vacío = la del negocio (${zonaNegocio}). Ej. America/Bogota.`}
+        label={t("Time zone")}
+        hint={t("Empty = the business's ({zonaNegocio}). E.g. America/Bogota.", { zonaNegocio })}
       >
         <TextField
           value={zona}
           onChangeText={setZona}
-          placeholder="La del negocio"
+          placeholder={t("The business's")}
           autoCapitalize="none"
           disabled={!puedeEscribir}
           testID="form-agenda-zona"
         />
       </Field>
 
-      <Field label="Responsable" hint="Recibe los avisos de las citas de esta agenda.">
+      <Field label={t("Person in charge")} hint={t("Gets the notices for this calendar's appointments.")}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.opciones}>
-          <Opcion activo={!responsable} etiqueta="Dueños" onPress={() => setResponsable("")} disabled={!puedeEscribir} />
+          <Opcion activo={!responsable} etiqueta={t("Owners")} onPress={() => setResponsable("")} disabled={!puedeEscribir} />
           {activos.map((colaborador) => (
             <Opcion
               key={colaborador.id}
@@ -167,8 +168,8 @@ export function FormularioAgenda({
 
       <View style={[styles.switchFila, { borderColor: c.border }]}>
         <View style={styles.switchTexto}>
-          <Text style={[shType.label, { color: c.text }]}>Horario propio</Text>
-          <Text style={[shType.caption, { color: c.textMuted }]}>Si no, usa el horario del negocio.</Text>
+          <Text style={[shType.label, { color: c.text }]}>{t("Own hours")}</Text>
+          <Text style={[shType.caption, { color: c.textMuted }]}>{t("Otherwise it uses the business hours.")}</Text>
         </View>
         <Switch
           testID="form-agenda-propio"
@@ -186,8 +187,8 @@ export function FormularioAgenda({
       {agenda && !agenda.is_default ? (
         <View style={[styles.switchFila, { borderColor: c.border }]}>
           <View style={styles.switchTexto}>
-            <Text style={[shType.label, { color: c.text }]}>Activa</Text>
-            <Text style={[shType.caption, { color: c.textMuted }]}>El asistente la ofrece a los clientes.</Text>
+            <Text style={[shType.label, { color: c.text }]}>{t("Active")}</Text>
+            <Text style={[shType.caption, { color: c.textMuted }]}>{t("The assistant offers it to customers.")}</Text>
           </View>
           <Switch
             testID="form-agenda-activa"
@@ -203,10 +204,10 @@ export function FormularioAgenda({
       {puedeEscribir ? (
         <View style={styles.botones}>
           <Button variant="ghost" onPress={onCancelar}>
-            Cancelar
+            {t("Cancel")}
           </Button>
           <Button loading={cargando} onPress={() => void guardar()} testID="form-agenda-guardar">
-            {agenda ? "Guardar agenda" : "Crear agenda"}
+            {agenda ? t("Save calendar") : t("Create calendar")}
           </Button>
         </View>
       ) : null}

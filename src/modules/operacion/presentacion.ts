@@ -1,4 +1,6 @@
 import type { IconName, Tono } from "@shared/ui";
+import { localeTag, localized, t } from "@/core/i18n";
+import { deLaApi } from "@/core/i18n/de-la-api";
 
 /** Etiquetas y tonos compartidos por la bandeja y el chat (mismos nombres que el panel). */
 
@@ -8,62 +10,62 @@ export interface EstadoVisual {
   icon: IconName;
 }
 
-export const CONVERSACION_ESTADO: Record<string, EstadoVisual> = {
-  open: { label: "Abierta", tone: "info", icon: "forum" },
-  escalated: { label: "Escalada", tone: "warning", icon: "priority-high" },
-  closed: { label: "Cerrada", tone: "neutral", icon: "check-circle-outline" },
-};
+export const CONVERSACION_ESTADO: Record<string, EstadoVisual> = localized(() => ({
+  open: { label: t("Open"), tone: "info", icon: "forum" },
+  escalated: { label: t("Escalated"), tone: "warning", icon: "priority-high" },
+  closed: { label: t("Closed||cerrada"), tone: "neutral", icon: "check-circle-outline" },
+}));
 
 export function estadoDeConversacion(status: string | null | undefined): EstadoVisual {
   return (
     (status ? CONVERSACION_ESTADO[status] : undefined) ?? {
-      label: status || "Sin estado",
+      label: status || t("No status"),
       tone: "neutral",
       icon: "label",
     }
   );
 }
 
-export const ESTADO_AGENTE: Record<"activo" | "pausado", EstadoVisual> = {
-  activo: { label: "Agente activo", tone: "success", icon: "smart-toy" },
-  pausado: { label: "Agente pausado", tone: "warning", icon: "pause-circle-outline" },
-};
+export const ESTADO_AGENTE: Record<"activo" | "pausado", EstadoVisual> = localized(() => ({
+  activo: { label: t("Agent active"), tone: "success", icon: "smart-toy" },
+  pausado: { label: t("Agent paused"), tone: "warning", icon: "pause-circle-outline" },
+}));
 
-export const ESCALACION_ESTADO: Record<string, EstadoVisual> = {
-  pendiente: { label: "Pendiente", tone: "warning", icon: "schedule" },
-  asignada: { label: "Asignada", tone: "info", icon: "person" },
-  resuelta: { label: "Resuelta", tone: "success", icon: "check-circle-outline" },
-};
+export const ESCALACION_ESTADO: Record<string, EstadoVisual> = localized(() => ({
+  pendiente: { label: t("Pending"), tone: "warning", icon: "schedule" },
+  asignada: { label: t("Assigned"), tone: "info", icon: "person" },
+  resuelta: { label: t("Resolved"), tone: "success", icon: "check-circle-outline" },
+}));
 
 export function estadoDeEscalacion(status: string | null | undefined): EstadoVisual {
   return (
     (status ? ESCALACION_ESTADO[status] : undefined) ?? {
-      label: status || "Sin estado",
+      label: status || t("No status"),
       tone: "neutral",
       icon: "label",
     }
   );
 }
 
-export const MOTIVO: Record<string, string> = {
-  solicitud_cliente: "Solicitud del cliente",
-  queja: "Queja",
-  fuera_de_alcance: "Fuera de alcance",
-  intentos_fallidos: "Intentos fallidos",
-  monto_alto: "Monto alto",
-  palabra_clave: "Pidió hablar con una persona",
-  accion_habilidad: "Acción de una habilidad",
-  regla_negocio: "Regla del negocio",
-  verificacion: "Respuesta no verificada",
-  frase_prohibida: "Frase prohibida por la personalidad",
-  falla_ia: "Falla del asistente de IA",
-  rechazo_ia: "El asistente no pudo responder",
-  envio_fallido: "No se pudo enviar el mensaje",
-  sin_resolver: "Varios turnos sin resolver",
-  limite_iteraciones: "El asistente no llegó a una respuesta",
-  creditos_agotados: "Se agotó el crédito del plan",
-  otro: "Otro",
-};
+export const MOTIVO: Record<string, string> = localized(() => ({
+  solicitud_cliente: t("Customer request"),
+  queja: t("Complaint"),
+  fuera_de_alcance: t("Out of scope"),
+  intentos_fallidos: t("Failed attempts"),
+  monto_alto: t("High amount"),
+  palabra_clave: t("Asked to talk to a person"),
+  accion_habilidad: t("A skill's action"),
+  regla_negocio: t("Business rule"),
+  verificacion: t("Unverified reply"),
+  frase_prohibida: t("Phrase banned by the personality"),
+  falla_ia: t("AI assistant failure"),
+  rechazo_ia: t("The assistant couldn't reply"),
+  envio_fallido: t("Couldn't send the message"),
+  sin_resolver: t("Several unresolved turns"),
+  limite_iteraciones: t("The assistant didn't reach an answer"),
+  creditos_agotados: t("Plan credit ran out"),
+  otro: t("Other"),
+}));
 
 // `creditos_agotados` pide una decisión del dueño (revisar el plan), no es una falla técnica.
 const MOTIVO_DE_RIESGO = new Set(["queja", "monto_alto", "creditos_agotados"]);
@@ -87,24 +89,24 @@ export function tonoDelMotivo(codigo: string): Tono {
 export function etiquetaDelMotivo(
   esc: { reason_code?: string | null; reason_label?: string | null; reason?: string | null },
 ): string {
-  return esc.reason_label || (esc.reason_code ? MOTIVO[esc.reason_code] : undefined) || esc.reason || "Otro";
+  return (esc.reason_label && deLaApi(esc.reason_label)) || (esc.reason_code ? MOTIVO[esc.reason_code] : undefined) || esc.reason || t("Other");
 }
 
-export const CANAL: Record<string, string> = {
+export const CANAL: Record<string, string> = localized(() => ({
   whatsapp: "WhatsApp",
   whatsapp_cloud: "WhatsApp Cloud",
   whatsapp_waweb: "WhatsApp Web (QR)",
   instagram: "Instagram",
   messenger: "Messenger",
   facebook: "Facebook",
-  email: "Correo",
+  email: t("Email"),
   sms: "SMS",
-  webchat: "Chat web",
+  webchat: t("Web chat"),
   web: "Web",
-};
+}));
 
 export function canalLabel(id: string | null | undefined): string {
-  return (id && CANAL[id]) || id || "Canal";
+  return (id && CANAL[id]) || id || t("Channel");
 }
 
 type ChatConConexion = {
@@ -123,13 +125,13 @@ export function conexionDelChat(chat: ChatConConexion): string {
 }
 
 export function nombreDelChat(chat: { customer_name: string | null; external_id: string | null }): string {
-  return chat.customer_name || chat.external_id || "Cliente";
+  return chat.customer_name || chat.external_id || t("Customer");
 }
 
-export const PREFIJO_REMITENTE: Record<string, string> = {
-  agent: "Agente: ",
-  human: "Equipo: ",
-};
+export const PREFIJO_REMITENTE: Record<string, string> = localized(() => ({
+  agent: `${t("Agent:")} `,
+  human: `${t("Team:")} `,
+}));
 
 export function actividadDe(chat: { last_message_at?: string | null; started_at: string }): string {
   return chat.last_message_at ?? chat.started_at;
@@ -153,32 +155,32 @@ export function contadorPendientes(n: number): string {
 
 /** Texto accesible de los mensajes que esperan respuesta. */
 export function textoPendientes(n: number): string {
-  if (n > 99) return "Más de 99 mensajes sin responder";
-  if (n === 1) return "1 mensaje sin responder";
-  return `${n} mensajes sin responder`;
+  if (n > 99) return t("More than 99 unanswered messages");
+  if (n === 1) return t("1 unanswered message");
+  return t("{n} unanswered messages", { n });
 }
 
-const NUMERO = new Intl.NumberFormat("es-CO");
-const USD = new Intl.NumberFormat("es-CO", {
+const NUMERO = localized(() => new Intl.NumberFormat(localeTag()));
+const USD = localized(() => new Intl.NumberFormat(localeTag(), {
   style: "currency",
   currency: "USD",
   maximumFractionDigits: 4,
-});
-const HORA = new Intl.DateTimeFormat("es-CO", { hour: "2-digit", minute: "2-digit" });
-const FECHA = new Intl.DateTimeFormat("es-CO", { day: "2-digit", month: "2-digit", year: "2-digit" });
-const FECHA_HORA = new Intl.DateTimeFormat("es-CO", {
+}));
+const HORA = localized(() => new Intl.DateTimeFormat(localeTag(), { hour: "2-digit", minute: "2-digit" }));
+const FECHA = localized(() => new Intl.DateTimeFormat(localeTag(), { day: "2-digit", month: "2-digit", year: "2-digit" }));
+const FECHA_HORA = localized(() => new Intl.DateTimeFormat(localeTag(), {
   day: "2-digit",
   month: "2-digit",
   year: "2-digit",
   hour: "2-digit",
   minute: "2-digit",
-});
-const DIA_LARGO = new Intl.DateTimeFormat("es-CO", {
+}));
+const DIA_LARGO = localized(() => new Intl.DateTimeFormat(localeTag(), {
   weekday: "long",
   day: "numeric",
   month: "long",
   year: "numeric",
-});
+}));
 
 function fechaValida(value: string | Date | null | undefined): Date | null {
   if (!value) return null;
@@ -204,10 +206,10 @@ export function formatearFechaHora(value: string | Date | null | undefined): str
 export function formatearDia(value: string | Date | null | undefined, ahora: Date = new Date()): string {
   const fecha = fechaValida(value);
   if (!fecha) return "";
-  if (fecha.toDateString() === ahora.toDateString()) return "Hoy";
+  if (fecha.toDateString() === ahora.toDateString()) return t("Today");
   const ayer = new Date(ahora);
   ayer.setDate(ayer.getDate() - 1);
-  if (fecha.toDateString() === ayer.toDateString()) return "Ayer";
+  if (fecha.toDateString() === ayer.toDateString()) return t("Yesterday");
   return DIA_LARGO.format(fecha);
 }
 

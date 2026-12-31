@@ -19,6 +19,7 @@ import {
   type PreflightOut,
   type TipoChecklist,
 } from "../api";
+import { t as i18nT } from "@/core/i18n";
 
 /**
  * Estado de una comprobación automática. `ok: null` es "no concluyente" en la API (p. ej.
@@ -61,7 +62,7 @@ export function MetaChecklist() {
           setChecks(res.checks ?? []);
           setNotas(Object.fromEntries(res.steps.map((p) => [p.key, p.notes ?? ""])));
         })
-        .catch(() => setError("No pudimos cargar la checklist."))
+        .catch(() => setError(i18nT("We couldn't load the checklist.")))
         .finally(() => setCargando(false));
     },
     [api],
@@ -76,7 +77,7 @@ export function MetaChecklist() {
   const alternar = (paso: ChecklistStep, done: boolean) => {
     setPasos((previo) => previo.map((p) => (p.key === paso.key ? { ...p, done } : p)));
     guardarPasoChecklist(api, { step_key: paso.key, done, notes: notas[paso.key] ?? "" }).catch(
-      () => setError("No se pudo guardar el paso."),
+      () => setError(i18nT("Couldn't save the step.")),
     );
   };
 
@@ -89,7 +90,7 @@ export function MetaChecklist() {
       step_key: paso.key,
       done: paso.done,
       notes: notas[paso.key] ?? "",
-    }).catch(() => setError("No se pudo guardar la nota."));
+    }).catch(() => setError(i18nT("Couldn't save the note.")));
   };
 
   const correr = () => {
@@ -97,7 +98,7 @@ export function MetaChecklist() {
     setError(null);
     correrChecksProduccion(api)
       .then(setChecks)
-      .catch(() => setError("No se pudieron correr las comprobaciones."))
+      .catch(() => setError(i18nT("Couldn't run the checks.")))
       .finally(() => setCorriendo(false));
   };
 
@@ -111,8 +112,8 @@ export function MetaChecklist() {
     >
       <View style={[styles.pestanas, { borderColor: colores.borde }]}>
         {([
-          { key: "requirements" as TipoChecklist, label: "Requisitos" },
-          { key: "production" as TipoChecklist, label: "Producción" },
+          { key: "requirements" as TipoChecklist, label: i18nT("Requirements") },
+          { key: "production" as TipoChecklist, label: i18nT("Production") },
         ]).map((t) => (
           <Pressable
             key={t.key}
@@ -147,15 +148,13 @@ export function MetaChecklist() {
       ) : (
         <>
           <Text testID="checklist-progreso" style={{ color: colores.textoSuave, fontSize: 12, marginBottom: 8 }}>
-            {`${hechos} de ${pasos.length} pasos completados${
-              tipo === "requirements" ? " · comprobaciones automáticas arriba" : ""
-            }`}
+            {tipo === "requirements" ? i18nT("{hechos} of {length} steps completed · automatic checks above", { hechos, length: pasos.length }) : i18nT("{hechos} of {length} steps completed", { hechos, length: pasos.length })}
           </Text>
 
           {tipo === "requirements" && checks.length > 0 ? (
             <View testID="checklist-checks" style={{ marginBottom: 12 }}>
               <Text style={{ color: colores.texto, fontWeight: "700", fontSize: 13, marginBottom: 6 }}>
-                Comprobaciones automáticas
+                {i18nT("Automatic checks")}
               </Text>
               {checks.map((c) => (
                 <View
@@ -177,7 +176,7 @@ export function MetaChecklist() {
           {tipo === "production" && checks.length > 0 ? (
             <View testID="checklist-checks" style={{ marginBottom: 12 }}>
               <Text style={{ color: colores.texto, fontWeight: "700", fontSize: 13, marginBottom: 6 }}>
-                Comprobaciones de producción
+                {i18nT("Production checks")}
               </Text>
               {checks.map((c) => (
                 <View
@@ -204,10 +203,10 @@ export function MetaChecklist() {
           >
             <Text style={{ color: colores.texto, fontWeight: "600", fontSize: 12 }}>
               {corriendo
-                ? "Corriendo…"
+                ? i18nT("Running…")
                 : tipo === "requirements"
-                  ? "Actualizar comprobaciones"
-                  : "Ejecutar comprobaciones"}
+                  ? i18nT("Update checks")
+                  : i18nT("Run checks")}
             </Text>
           </Pressable>
 
@@ -233,7 +232,7 @@ export function MetaChecklist() {
                 value={notas[p.key] ?? ""}
                 onChangeText={(v) => editarNota(p.key, v)}
                 onBlur={() => guardarNota(p)}
-                placeholder="Nota"
+                placeholder={i18nT("Note")}
                 placeholderTextColor={colores.textoSuave}
                 style={[styles.nota, { borderColor: colores.borde, color: colores.texto }]}
               />

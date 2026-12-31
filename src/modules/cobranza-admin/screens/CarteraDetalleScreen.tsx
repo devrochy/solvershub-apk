@@ -29,6 +29,7 @@ import {
   type Ruta,
 } from "../api";
 import type { CobranzaAdminStackParamList } from "../navigation";
+import { t } from "@/core/i18n";
 
 type Props = NativeStackScreenProps<CobranzaAdminStackParamList, "CarteraDetalle">;
 
@@ -61,7 +62,7 @@ export function CarteraDetalleScreen({ route, navigation }: Props) {
       setRuta(r);
       setClientes(cl);
     } catch {
-      setError("No pudimos cargar la cartera.");
+      setError(t("We couldn't load the portfolio."));
     }
   }, [api, id]);
 
@@ -79,10 +80,10 @@ export function CarteraDetalleScreen({ route, navigation }: Props) {
       setMotivo("");
       await cargar();
       if (exito) {
-        Alert.alert("Listo", exito);
+        Alert.alert(t("Done"), exito);
       }
     } catch {
-      setError("No se pudo completar la acción.");
+      setError(t("Couldn't complete the action."));
     } finally {
       setEnviando(false);
     }
@@ -90,31 +91,31 @@ export function CarteraDetalleScreen({ route, navigation }: Props) {
 
   const confirmar = (tituloAlerta: string, mensaje: string, accion: () => Promise<void>, exito?: string) => {
     Alert.alert(tituloAlerta, mensaje, [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Confirmar", onPress: () => void ejecutar(accion, exito) },
+      { text: t("Cancel"), style: "cancel" },
+      { text: t("Confirm"), onPress: () => void ejecutar(accion, exito) },
     ]);
   };
 
   const enviarModal = () => {
     const numero = Number(valor);
     if (!Number.isFinite(numero)) {
-      setError("Escribe un valor numérico.");
+      setError(t("Enter a number."));
       return;
     }
     if (modal === "ajuste") {
-      void ejecutar(() => ajustarCaja(api, id, numero, motivo), "Caja ajustada.");
+      void ejecutar(() => ajustarCaja(api, id, numero, motivo), t("Cash register adjusted."));
     } else {
-      void ejecutar(() => inyectarCapital(api, id, numero, motivo), "Inyección registrada.");
+      void ejecutar(() => inyectarCapital(api, id, numero, motivo), t("Cash injection recorded."));
     }
   };
 
   const liquidar = () => {
-    Alert.alert("Liquidar cartera", "¿Qué período liquidamos?", [
+    Alert.alert(t("Settle portfolio"), t("Which period are we settling?"), [
       ...["diario", "semanal", "quincenal", "mensual"].map((periodo) => ({
         text: periodo,
-        onPress: () => void ejecutar(() => liquidarCartera(api, id, periodo), "Liquidación generada."),
+        onPress: () => void ejecutar(() => liquidarCartera(api, id, periodo), t("Settlement generated.")),
       })),
-      { text: "Cancelar", style: "cancel" as const },
+      { text: t("Cancel"), style: "cancel" as const },
     ]);
   };
 
@@ -135,28 +136,28 @@ export function CarteraDetalleScreen({ route, navigation }: Props) {
         <Text style={[styles.saldo, { color: colores.texto }]}>
           ${caja?.saldo_actual ?? 0}
         </Text>
-        <Text style={{ color: colores.textoSuave, fontSize: 12 }}>Caja actual · inicial ${caja?.saldo_inicial ?? 0}</Text>
+        <Text style={{ color: colores.textoSuave, fontSize: 12 }}>{t("Current cash · opening ${saldo_inicial}", { saldo_inicial: caja?.saldo_inicial ?? 0 })}</Text>
       </View>
 
       <View style={styles.botones}>
-        <Boton label="Abrir caja" onPress={() => confirmar("Abrir caja", "¿Abrir la caja del día?", () => abrirCaja(api, id), "Caja abierta.")} />
-        <Boton label="Cerrar caja" onPress={() => confirmar("Cerrar caja", "¿Cerrar la caja del día?", () => cerrarCaja(api, id), "Caja cerrada.")} />
-        <Boton label="Ajustar" onPress={() => setModal("ajuste")} />
-        <Boton label="Inyectar" onPress={() => setModal("inyeccion")} />
-        <Boton label="Liquidar" onPress={liquidar} />
-        <Boton label="Optimizar ruta" onPress={() => void ejecutar(() => optimizarRuta(api, id), "Ruta optimizada.")} />
+        <Boton label={t("Open register")} onPress={() => confirmar(t("Open register"), t("Open today's cash register?"), () => abrirCaja(api, id), t("Cash register opened."))} />
+        <Boton label={t("Close register")} onPress={() => confirmar(t("Close register"), t("Close today's cash register?"), () => cerrarCaja(api, id), t("Cash register closed."))} />
+        <Boton label={t("Adjust")} onPress={() => setModal("ajuste")} />
+        <Boton label={t("Inject")} onPress={() => setModal("inyeccion")} />
+        <Boton label={t("Settle")} onPress={liquidar} />
+        <Boton label={t("Optimize route")} onPress={() => void ejecutar(() => optimizarRuta(api, id), t("Route optimized."))} />
       </View>
 
       {clientes ? (
         <View testID="cartera-clientes" style={styles.bloque}>
-          <Text style={[styles.seccion, { color: colores.texto }]}>Clientes</Text>
+          <Text style={[styles.seccion, { color: colores.texto }]}>{t("Customers")}</Text>
           {clientes.length === 0 ? (
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginVertical: 12 }}>
-              Sin clientes en esta cartera.
+              {t("No customers in this portfolio.")}
             </Text>
           ) : (
             clientes.map((cl) => {
-              const nombre = `${cl.nombre} ${cl.apellido ?? ""}`.trim() || "Cliente";
+              const nombre = `${cl.nombre} ${cl.apellido ?? ""}`.trim() || t("Customer");
               return (
                 <ListItem
                   key={cl.id}
@@ -180,22 +181,22 @@ export function CarteraDetalleScreen({ route, navigation }: Props) {
         </View>
       ) : null}
 
-      <Text style={[styles.seccion, { color: colores.texto }]}>Ruta del día</Text>
+      <Text style={[styles.seccion, { color: colores.texto }]}>{t("Day's route")}</Text>
       {ruta?.plan ? (
         <Text style={{ color: colores.textoSuave, fontSize: 12, marginBottom: 6 }}>
-          {ruta.plan.orden.length} visitas · {ruta.plan.distancia_km} km · {ruta.plan.tiempo_min} min
+          {t("{length} visits · {distancia_km} km · {tiempo_min} min", { length: ruta.plan.orden.length, distancia_km: ruta.plan.distancia_km, tiempo_min: ruta.plan.tiempo_min })}
         </Text>
       ) : null}
       {(ruta?.clientes ?? []).length === 0 ? (
         <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 12 }}>
-          Sin visitas para hoy.
+          {t("No visits for today.")}
         </Text>
       ) : (
         (ruta?.clientes ?? []).map((c, i) => (
           <View key={c.id} style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
             <Text style={{ color: colores.texto, fontWeight: "600" }}>{i + 1}. {c.cliente}</Text>
             <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-              saldo ${c.saldo} · mora {c.mora} · {c.riesgo}
+              {t("balance ${saldo} · past due {mora} · {riesgo}", { saldo: c.saldo, mora: c.mora, riesgo: c.riesgo })}
             </Text>
           </View>
         ))
@@ -205,14 +206,14 @@ export function CarteraDetalleScreen({ route, navigation }: Props) {
         <View style={styles.modalFondo}>
           <View style={[styles.modalCaja, { backgroundColor: colores.tarjeta }]}>
             <Text style={[styles.modalTitulo, { color: colores.texto }]}>
-              {modal === "ajuste" ? "Ajustar caja" : "Inyectar capital"}
+              {modal === "ajuste" ? t("Adjust cash") : t("Inject capital")}
             </Text>
             <TextInput
               testID="modal-valor"
               value={valor}
               onChangeText={setValor}
               keyboardType="numeric"
-              placeholder={modal === "ajuste" ? "Nuevo saldo" : "Valor a inyectar"}
+              placeholder={modal === "ajuste" ? t("New balance") : t("Amount to inject")}
               placeholderTextColor={colores.textoSuave}
               style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]}
             />
@@ -220,13 +221,13 @@ export function CarteraDetalleScreen({ route, navigation }: Props) {
               testID="modal-motivo"
               value={motivo}
               onChangeText={setMotivo}
-              placeholder="Motivo / comentario"
+              placeholder={t("Reason / comment")}
               placeholderTextColor={colores.textoSuave}
               style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]}
             />
             <View style={styles.modalBotones}>
               <Pressable onPress={() => setModal("ninguno")} style={styles.modalBoton}>
-                <Text style={{ color: colores.textoSuave }}>Cancelar</Text>
+                <Text style={{ color: colores.textoSuave }}>{t("Cancel")}</Text>
               </Pressable>
               <Pressable
                 testID="modal-confirmar"
@@ -234,7 +235,7 @@ export function CarteraDetalleScreen({ route, navigation }: Props) {
                 onPress={enviarModal}
                 style={[styles.modalBoton, { backgroundColor: colores.primario, borderRadius: 8 }]}
               >
-                <Text style={{ color: "#ffffff", fontWeight: "700" }}>Confirmar</Text>
+                <Text style={{ color: "#ffffff", fontWeight: "700" }}>{t("Confirm")}</Text>
               </Pressable>
             </View>
           </View>

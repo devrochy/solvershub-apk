@@ -6,6 +6,7 @@ import { Button, useKit, type ColoresKit } from "@shared/ui";
 import { HeaderApp } from "./HeaderApp";
 import type { ClienteTrayectoDiarioPublic, TrayectoPublic } from "@shared/types/gestor";
 import { enlaceGoogleMapsCartera } from "../features/navegacion/navegacion";
+import { t } from "@/core/i18n";
 
 export interface TrayectosListaProps {
   clientes: ClienteTrayectoDiarioPublic[];
@@ -16,7 +17,7 @@ function nombreDeParada(
   clientes: ClienteTrayectoDiarioPublic[],
   clienteId: string,
 ): string {
-  return clientes.find((c) => c.clienteId === clienteId)?.nombre ?? `Cliente ${clienteId}`;
+  return clientes.find((c) => c.clienteId === clienteId)?.nombre ?? t("Customer {clienteId}", { clienteId });
 }
 
 /**
@@ -31,10 +32,8 @@ export function TrayectosLista({ clientes, trayectos }: TrayectosListaProps) {
   return (
     <SafeAreaView testID="trayectos-lista" style={styles.contenedor} edges={["left", "right", "bottom"]}>
       <HeaderApp
-        titulo="Trayectos del día"
-        subtitulo={`${trayectos.ordenClientes.length} trayecto${
-          trayectos.ordenClientes.length === 1 ? "" : "s"
-        } · ${trayectos.distanciaEstimadaKm} km · ${trayectos.tiempoEstimadoMin} min`}
+        titulo={t("Today's legs")}
+        subtitulo={trayectos.ordenClientes.length === 1 ? t("{length} leg · {distanciaEstimadaKm} km · {tiempoEstimadoMin} min", { length: trayectos.ordenClientes.length, distanciaEstimadaKm: trayectos.distanciaEstimadaKm, tiempoEstimadoMin: trayectos.tiempoEstimadoMin }) : t("{length} legs · {distanciaEstimadaKm} km · {tiempoEstimadoMin} min", { length: trayectos.ordenClientes.length, distanciaEstimadaKm: trayectos.distanciaEstimadaKm, tiempoEstimadoMin: trayectos.tiempoEstimadoMin })}
       />
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -43,9 +42,9 @@ export function TrayectosLista({ clientes, trayectos }: TrayectosListaProps) {
           return (
             <View key={indice} style={styles.trayecto}>
               <View style={styles.trayectoFila}>
-                <Text style={styles.trayectoTitulo}>Trayecto {indice + 1}</Text>
+                <Text style={styles.trayectoTitulo}>{t("Leg {indice}", { indice: indice + 1 })}</Text>
                 <Text style={styles.paradasContador}>
-                  {trayecto.length} parada{trayecto.length === 1 ? "" : "s"}
+                  {trayecto.length === 1 ? t("{length} stop", { length: trayecto.length }) : t("{length} stops", { length: trayecto.length })}
                 </Text>
               </View>
               <View style={styles.paradas}>
@@ -69,7 +68,7 @@ export function TrayectosLista({ clientes, trayectos }: TrayectosListaProps) {
                     void Linking.openURL(enlace);
                   }}
                 >
-                  Navegar trayecto
+                  {t("Navigate leg")}
                 </Button>
               ) : null}
             </View>

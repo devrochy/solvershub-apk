@@ -6,6 +6,7 @@ appId: com.solvershub.apk
 ---
 - launchApp
 - assertVisible: "SolversHub"
+- runFlow: _idioma-espanol.yaml
 - tapOn:
     id: "login-usuario"
 - inputText: "dueno-a@demo.test"

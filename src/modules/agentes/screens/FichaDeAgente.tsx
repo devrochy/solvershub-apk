@@ -20,6 +20,7 @@ import {
   textoDeHabilidad,
   type EstadoDeHabilidad,
 } from "../habilidades";
+import { localized, t as texto } from "@/core/i18n";
 
 type Datos = {
   habilidades: HabilidadDeAgente[];
@@ -28,11 +29,11 @@ type Datos = {
   pagos: SeleccionDePagos | null;
 };
 
-const ESTADO: Record<EstadoDeHabilidad, { texto: string; tono: "success" | "warning" | null }> = {
-  sin_agregar: { texto: "Sin agregar", tono: null },
-  lista: { texto: "Lista", tono: "success" },
-  falta_configurar: { texto: "Falta configurar", tono: "warning" },
-};
+const ESTADO: Record<EstadoDeHabilidad, { texto: string; tono: "success" | "warning" | null }> = localized(() => ({
+  sin_agregar: { texto: texto("Not added"), tono: null },
+  lista: { texto: texto("List"), tono: "success" },
+  falta_configurar: { texto: texto("Needs setup"), tono: "warning" },
+}));
 
 /**
  * Ficha del agente, de solo lectura (ADR-0190, HU-AOS-66): sus habilidades —Pagos en línea con la cuenta Wompi
@@ -66,13 +67,13 @@ export function FichaDeAgente({
       cargarSeleccionDePagos(api, agentId).catch(() => null),
     ])
       .then(([habilidades, acciones, pagos]) => vivo && setDatos({ habilidades, acciones, pagos }))
-      .catch(() => vivo && setError("No pudimos cargar este agente. Revisa tu conexión e inténtalo de nuevo."));
+      .catch(() => vivo && setError(texto("We couldn't load this agent. Check your connection and try again.")));
     return () => {
       vivo = false;
     };
   }, [api, agentId, intento]);
 
-  const encabezado = <PageHeader title={nombre} onBack={onVolver} backLabel="Volver a agentes" testID="ficha-agente" />;
+  const encabezado = <PageHeader title={nombre} onBack={onVolver} backLabel={texto("Back to agents")} testID="ficha-agente" />;
 
   if (error) {
     return (
@@ -82,7 +83,7 @@ export function FichaDeAgente({
           {error}
         </Text>
         <Button variant="secondary" onPress={reintentar}>
-          Reintentar
+          {texto("Retry")}
         </Button>
       </View>
     );
@@ -102,10 +103,10 @@ export function FichaDeAgente({
       {encabezado}
 
       <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
-        Habilidades
+        {texto("Skills")}
       </Text>
       {datos.habilidades.length === 0 ? (
-        <Text style={[shType.body, { color: c.textMuted }]}>Este agente no tiene habilidades para agregar.</Text>
+        <Text style={[shType.body, { color: c.textMuted }]}>{texto("This agent has no skills to add.")}</Text>
       ) : (
         datos.habilidades.map((h) => {
           const { nombre: titulo, descripcion } = textoDeHabilidad(h.pack_id);
@@ -133,7 +134,7 @@ export function FichaDeAgente({
       {datos.pagos && cobra(datos.acciones) ? (
         <View style={styles.grupo} testID="formas-de-pago">
           <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
-            Formas de pago
+            {texto("Payment methods")}
           </Text>
           {datos.pagos.items.map((t) => (
             <ListItem key={t.id} title={t.nombre} subtitle={SUBTITULO_DE_PAGO[t.kind]} />
@@ -142,10 +143,10 @@ export function FichaDeAgente({
       ) : null}
 
       <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
-        Acciones
+        {texto("Actions")}
       </Text>
       {grupos.length === 0 ? (
-        <Text style={[shType.body, { color: c.textMuted }]}>Este agente todavía no tiene acciones.</Text>
+        <Text style={[shType.body, { color: c.textMuted }]}>{texto("This agent doesn't have any actions yet.")}</Text>
       ) : (
         grupos.map((g) => (
           <View key={g.id} style={styles.grupo} testID={`grupo-${g.id}`}>
@@ -156,14 +157,14 @@ export function FichaDeAgente({
               <ListItem
                 key={a.tool}
                 title={nombreDeAccion(a.tool)}
-                subtitle={a.requires_confirmation ? "Pide confirmación antes de hacerlo" : undefined}
+                subtitle={a.requires_confirmation ? texto("Asks for confirmation before doing it") : undefined}
                 badge={
                   estadoDeAccion(a) === "encendida" ? (
-                    <Badge tone="success" icon="check-circle" label="Encendida" />
+                    <Badge tone="success" icon="check-circle" label={texto("On")} />
                   ) : estadoDeAccion(a) === "por_superpoder" ? (
-                    <Badge tone="success" icon="check-circle" label="La usa un superpoder" />
+                    <Badge tone="success" icon="check-circle" label={texto("Used by a superpower")} />
                   ) : (
-                    <Badge label="Apagada" />
+                    <Badge label={texto("Off")} />
                   )
                 }
               />
@@ -173,17 +174,17 @@ export function FichaDeAgente({
       )}
 
       <Text style={[shType.caption, { color: c.textMuted }]}>
-        Para cambiar las habilidades, las formas de pago o las acciones de este agente, entra al panel web.
+        {texto("To change this agent's skills, payment methods, or actions, go to the web panel.")}
       </Text>
     </ScrollView>
   );
 }
 
-const SUBTITULO_DE_PAGO = {
-  contra_entrega: "Contra entrega",
-  transferencia: "Pago con transferencia",
-  pago_en_linea: "Pago en línea",
-} as const;
+const SUBTITULO_DE_PAGO = localized(() => ({
+  contra_entrega: texto("Cash on delivery||contra-entrega"),
+  transferencia: texto("Payment by bank transfer"),
+  pago_en_linea: texto("Online payment"),
+} as const));
 
 const styles = StyleSheet.create({
   contenido: { padding: shSpace["4"], gap: shSpace["3"] },

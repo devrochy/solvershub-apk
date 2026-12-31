@@ -19,6 +19,7 @@ import {
   perfilDeSesion,
   type PerfilAdmin,
 } from "./types";
+import { t } from "@/core/i18n";
 
 export interface AdminSessionValue {
   sesion: AdminSesion | null;
@@ -229,7 +230,7 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
 export function useAdminSession(): AdminSessionValue {
   const ctx = useContext(AdminSessionContext);
   if (!ctx) {
-    throw new Error("useAdminSession debe usarse dentro de AdminSessionProvider");
+    throw new Error(t("useAdminSession must be used within AdminSessionProvider"));
   }
   return ctx;
 }

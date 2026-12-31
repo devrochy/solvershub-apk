@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button, Icono, RadioGroup, Sheet, useKit } from "@shared/ui";
 import { MOTIVO } from "../presentacion";
+import { t } from "@/core/i18n";
 
 /** Filtro por motivo de la escalación, como el select del panel. */
 export function FiltrosEscalaciones({
@@ -14,14 +15,14 @@ export function FiltrosEscalaciones({
 }) {
   const { c } = useKit();
   const [abierto, setAbierto] = useState(false);
-  const etiqueta = motivo ? MOTIVO[motivo] ?? motivo : "Todos los motivos";
+  const etiqueta = motivo ? MOTIVO[motivo] ?? motivo : t("All reasons");
 
   return (
     <View style={styles.contenedor}>
       <Pressable
         testID="filtro-motivo"
         accessibilityRole="button"
-        accessibilityLabel={`Motivo: ${etiqueta}`}
+        accessibilityLabel={t("Reason: {etiqueta}", { etiqueta })}
         onPress={() => setAbierto(true)}
         style={[
           styles.chip,
@@ -39,22 +40,22 @@ export function FiltrosEscalaciones({
 
       {motivo ? (
         <Button variant="link" size="sm" iconLeft="filter-alt-off" onPress={() => onChange(undefined)} testID="escalaciones-filtros-limpiar">
-          Limpiar
+          {t("Clear")}
         </Button>
       ) : null}
 
       <Sheet
         visible={abierto}
         onClose={() => setAbierto(false)}
-        title="Filtrar por motivo"
-        description="Muestra solo las escalaciones con ese motivo."
+        title={t("Filter by reason")}
+        description={t("Shows only the escalations with that reason.")}
         testID="sheet-motivos"
       >
         <RadioGroup
-          label="Motivo"
+          label={t("Reason")}
           value={motivo ?? ""}
           options={[
-            { value: "", label: "Todos los motivos" },
+            { value: "", label: t("All reasons") },
             ...Object.entries(MOTIVO).map(([value, label]) => ({ value, label })),
           ]}
           onValueChange={(valor) => {
@@ -64,7 +65,7 @@ export function FiltrosEscalaciones({
           testID="motivo"
         />
         <Button variant="secondary" fullWidth onPress={() => setAbierto(false)}>
-          Cerrar
+          {t("Close")}
         </Button>
       </Sheet>
     </View>

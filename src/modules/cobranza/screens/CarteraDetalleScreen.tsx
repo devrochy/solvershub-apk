@@ -32,6 +32,7 @@ import type {
   EstadisticasCarteraPublic,
   CarteraNotaPublic,
 } from "@shared/types/gestor";
+import { localizedList, t } from "@/core/i18n";
 
 export interface CarteraDetalleScreenProps {
   carteraId?: string;
@@ -54,12 +55,12 @@ function formatoFecha(iso: string): string {
 }
 
 /** Pares actual/anterior que muestra la sección de estadísticas. */
-const PARES_ESTADISTICA: { campo: keyof EstadisticasConteosPublic; label: string }[] = [
-  { campo: "clientesAtrasados", label: "Atrasados" },
-  { campo: "clientesVencidos", label: "Vencidos" },
-  { campo: "totalClientes", label: "Clientes" },
-  { campo: "sinVisitaHoy", label: "No visitados" },
-];
+const PARES_ESTADISTICA: { campo: keyof EstadisticasConteosPublic; label: string }[] = localizedList(() => [
+  { campo: "clientesAtrasados", label: t("Late||atrasados") },
+  { campo: "clientesVencidos", label: t("Expired") },
+  { campo: "totalClientes", label: t("Customers") },
+  { campo: "sinVisitaHoy", label: t("Not visited") },
+]);
 
 /**
  * Detalle de cartera (B3/N3): información de la cartera con KPIs (total clientes,
@@ -140,7 +141,7 @@ export function CarteraDetalleScreen({
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else {
-        setError("No se pudieron cargar los datos de la cartera.");
+        setError(t("Couldn't load the portfolio data."));
       }
     }
   }, [api, carteraId, logout]);
@@ -195,15 +196,15 @@ export function CarteraDetalleScreen({
     const tipoInteres = Number(editTipoInteres);
     const numCuotas = Number(editNumCuotas);
     if (!nombre) {
-      setEditMensaje("El nombre es obligatorio.");
+      setEditMensaje(t("The name is required."));
       return;
     }
     if (!Number.isFinite(tipoInteres) || tipoInteres <= 0) {
-      setEditMensaje("El interés debe ser mayor que 0.");
+      setEditMensaje(t("Interest must be greater than 0."));
       return;
     }
     if (!Number.isInteger(numCuotas) || numCuotas < 1) {
-      setEditMensaje("El número de cuotas debe ser al menos 1.");
+      setEditMensaje(t("The number of installments must be at least 1."));
       return;
     }
 
@@ -215,7 +216,7 @@ export function CarteraDetalleScreen({
     } catch (err) {
       setEditEnviando(false);
       setEditMensaje(
-        apiErrorStatus(err) === 401 ? "Sesión expirada." : "No se pudo guardar la cartera.",
+        apiErrorStatus(err) === 401 ? t("Session expired.") : t("Couldn't save the portfolio."),
       );
       return;
     }
@@ -231,7 +232,7 @@ export function CarteraDetalleScreen({
 
   async function guardarNota() {
     if (!notaTexto.trim()) {
-      setNotaMensaje("Escribe el texto de la nota.");
+      setNotaMensaje(t("Enter the note text."));
       return;
     }
     setNotaEnviando(true);
@@ -239,7 +240,7 @@ export function CarteraDetalleScreen({
     try {
       await api.crearNota(carteraId, notaTexto.trim());
     } catch {
-      setNotaMensaje("No se pudo guardar la nota.");
+      setNotaMensaje(t("Couldn't save the note."));
       setNotaEnviando(false);
       return;
     }
@@ -254,14 +255,14 @@ export function CarteraDetalleScreen({
   if (!carteraId) {
     return (
       <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
-        <HeaderApp titulo="Inicio" />
+        <HeaderApp titulo={t("Home")} />
         <View style={styles.sinCartera}>
           <View style={styles.sinCarteraIcono}>
             <Icono name="account-balance-wallet" size={28} color={c.textMuted} />
           </View>
-          <Text style={styles.sinCarteraTexto}>Selecciona una cartera para ver su información.</Text>
+          <Text style={styles.sinCarteraTexto}>{t("Select a portfolio to see its information.")}</Text>
           <Button testID="btn-ir-seleccion" onPress={cerrar}>
-            Seleccionar cartera
+            {t("Select portfolio")}
           </Button>
         </View>
       </SafeAreaView>
@@ -284,19 +285,19 @@ export function CarteraDetalleScreen({
     >
       <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
         <HeaderApp
-          titulo="Inicio"
+          titulo={t("Home")}
           subtitulo={nombreCartera}
           acciones={
             <Pressable
               testID="btn-editar-cartera"
               accessibilityRole="button"
-              accessibilityLabel="Editar cartera"
+              accessibilityLabel={t("Edit portfolio")}
               hitSlop={8}
               style={estilosHeader.accionPill}
               onPress={() => (puedeEditar ? abrirEdicion() : setAvisoEdicion(true))}
             >
               <MaterialIcons name="edit" size={18} color={kit.banda.texto} />
-              <Text style={estilosHeader.accionPillTexto}>Editar</Text>
+              <Text style={estilosHeader.accionPillTexto}>{t("Edit")}</Text>
             </Pressable>
           }
         />
@@ -305,40 +306,40 @@ export function CarteraDetalleScreen({
         <View style={styles.aviso} accessibilityLiveRegion="polite">
           <Icono name="info-outline" size={18} color={c.statusWarningFg} />
           <Text style={styles.avisoTexto}>
-            La edición de cartera se realiza desde el panel.
+            {t("Portfolios are edited from the panel.")}
           </Text>
         </View>
       ) : null}
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContenido}>
         <View style={styles.seccion}>
-          <Text accessibilityRole="header" style={styles.seccionTitulo}>Información de la cartera</Text>
+          <Text accessibilityRole="header" style={styles.seccionTitulo}>{t("Portfolio information")}</Text>
           <View style={styles.kpis}>
             <View style={styles.kpi}>
-              <KpiTile testID="kpi-total-clientes" label="Clientes" value={String(clientes.length)} />
+              <KpiTile testID="kpi-total-clientes" label={t("Customers")} value={String(clientes.length)} />
             </View>
             <View style={styles.kpi}>
               <KpiTile
                 testID="kpi-clientes-trayectoDiario"
-                label="Del día"
+                label={t("Today's")}
                 value={String(trayectoDiario.clientes.length)}
               />
             </View>
             <View style={styles.kpi}>
-              <KpiTile testID="kpi-en-mora" label="En mora" value={String(enMora)} />
+              <KpiTile testID="kpi-en-mora" label={t("Past due")} value={String(enMora)} />
             </View>
           </View>
           <View style={styles.estadoFila}>
-            <Text style={styles.estadoEtiqueta}>Estado</Text>
+            <Text style={styles.estadoEtiqueta}>{t("Status")}</Text>
             <Text style={styles.estadoValor}>{etiquetaEstatus(estatus)}</Text>
           </View>
         </View>
 
         {estadisticas ? (
           <View style={styles.seccion} testID="seccion-estadisticas">
-            <Text accessibilityRole="header" style={styles.seccionTitulo}>Estadísticas</Text>
+            <Text accessibilityRole="header" style={styles.seccionTitulo}>{t("Statistics")}</Text>
             {estadisticasOffline ? (
-              <Badge testID="aviso-offline-estadisticas" tone="warning" icon="cloud-off" label="Datos sin conexión" />
+              <Badge testID="aviso-offline-estadisticas" tone="warning" icon="cloud-off" label={t("Offline data")} />
             ) : null}
             <View style={styles.pares}>
               {PARES_ESTADISTICA.map(({ campo, label }) => {
@@ -351,8 +352,8 @@ export function CarteraDetalleScreen({
                     <Text style={styles.parEtiqueta}>{label}</Text>
                     <Text style={styles.parAnterior}>
                       {estadisticas.anterior
-                        ? `ayer ${estadisticas.anterior[campo]}`
-                        : "sin ayer"}
+                        ? t("yesterday {anterior}", { anterior: estadisticas.anterior[campo] })
+                        : t("no yesterday")}
                     </Text>
                     <Text
                       testID={`estadistica-delta-${campo}`}
@@ -374,23 +375,23 @@ export function CarteraDetalleScreen({
 
         <View style={styles.seccion}>
           <View style={styles.seccionFila}>
-            <Text accessibilityRole="header" style={styles.seccionTitulo}>Notas</Text>
+            <Text accessibilityRole="header" style={styles.seccionTitulo}>{t("Notes")}</Text>
             <Button
               testID="btn-agregar-nota"
               variant="secondary"
               size="sm"
               iconLeft="add"
-              accessibilityHint="Agrega una nota a la cartera"
+              accessibilityHint={t("Add a note to the portfolio")}
               onPress={() => {
                 setNotaAbierta(true);
                 setNotaMensaje(null);
               }}
             >
-              Nota
+              {t("Note")}
             </Button>
           </View>
           {notas.length === 0 ? (
-            <Text style={styles.vacio}>Esta cartera no tiene notas.</Text>
+            <Text style={styles.vacio}>{t("This portfolio has no notes.")}</Text>
           ) : (
             notas.map((nota) => (
               <View key={nota.id} style={styles.nota} testID={`nota-item-${nota.id}`}>
@@ -406,7 +407,7 @@ export function CarteraDetalleScreen({
 
       <ModalConFooter
         visible={notaAbierta}
-        titulo="Nueva nota"
+        titulo={t("New note")}
         onCerrar={() => setNotaAbierta(false)}
         onCancelar={() => setNotaAbierta(false)}
         onConfirmar={guardarNota}
@@ -415,8 +416,8 @@ export function CarteraDetalleScreen({
       >
         <CampoModal
           testID="nota-textarea"
-          label="Nota"
-          placeholder="Escribe una nota para la cartera…"
+          label={t("Note")}
+          placeholder={t("Write a note for the portfolio…")}
           multiline
           style={styles.textarea}
           value={notaTexto}
@@ -430,7 +431,7 @@ export function CarteraDetalleScreen({
 
       <ModalConFooter
         visible={editarAbierto}
-        titulo="Editar cartera"
+        titulo={t("Edit portfolio")}
         onCerrar={() => setEditarAbierto(false)}
         onCancelar={() => setEditarAbierto(false)}
         onConfirmar={guardarEdicion}
@@ -439,23 +440,23 @@ export function CarteraDetalleScreen({
       >
         <CampoModal
           testID="editar-cartera-nombre"
-          label="Nombre"
-          placeholder="Nombre de la cartera"
+          label={t("Name")}
+          placeholder={t("Portfolio name")}
           value={editNombre}
           onChangeText={setEditNombre}
         />
         <CampoModal
           testID="editar-cartera-tipoInteres"
-          label="Interés %"
-          placeholder="Interés"
+          label={t("Interest %")}
+          placeholder={t("Interest")}
           keyboardType="decimal-pad"
           value={editTipoInteres}
           onChangeText={setEditTipoInteres}
         />
         <CampoModal
           testID="editar-cartera-numCuotas"
-          label="Nº de cuotas"
-          placeholder="Número de cuotas"
+          label={t("No. of installments")}
+          placeholder={t("Number of installments")}
           keyboardType="number-pad"
           value={editNumCuotas}
           onChangeText={setEditNumCuotas}

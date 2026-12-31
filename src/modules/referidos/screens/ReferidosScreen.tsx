@@ -8,6 +8,7 @@ import { Badge, Button, Card, EmptyState, KpiTile, PageHeader, useKit } from "@s
 import { leerMiCodigo, listarReferidos, type ReferidosMiCodigo, type ReferidosPagina, type ReferidosReferido } from "../api";
 import { creditos, detalleDeReferido, infoDeEstado, mensajeDeError, mensajeParaCompartir, recompensaEnPalabras } from "../textos";
 import { formatearNumero } from "@shared/domain/formato-clientes";
+import { t } from "@/core/i18n";
 
 export interface ReferidosScreenProps {
   onBack(): void;
@@ -87,11 +88,11 @@ export function ReferidosScreen({ onBack }: ReferidosScreenProps) {
   const cabecera = codigo ? (
     <View style={styles.cabecera}>
       <Card testID="referidos-codigo-card">
-        <Text style={[shType.caption, { color: c.textMuted }]}>Tu código de referido</Text>
+        <Text style={[shType.caption, { color: c.textMuted }]}>{t("Your referral code")}</Text>
         <Text
           testID="referidos-codigo"
           selectable
-          accessibilityLabel={`Tu código de referido es ${codigo.codigo.split("").join(" ")}`}
+          accessibilityLabel={t("Your referral code is {split}", { split: codigo.codigo.split("").join(" ") })}
           style={[styles.codigo, { color: c.text }]}
         >
           {codigo.codigo}
@@ -99,31 +100,30 @@ export function ReferidosScreen({ onBack }: ReferidosScreenProps) {
         <Text testID="referidos-enlace" selectable style={[shType.dense, { color: c.link }]}>
           {codigo.enlace}
         </Text>
-        <Button testID="referidos-compartir" iconLeft="share" fullWidth onPress={() => void compartir()} accessibilityHint="Abre el menú de compartir del teléfono con tu enlace">
-          Compartir mi enlace
+        <Button testID="referidos-compartir" iconLeft="share" fullWidth onPress={() => void compartir()} accessibilityHint={t("Opens the phone's share menu with your link")}>
+          {t("Share my link")}
         </Button>
         {falloCompartir ? (
           <Text testID="referidos-compartir-error" accessibilityRole="alert" style={[shType.dense, { color: c.statusDangerFg }]}>
-            No pudimos abrir el menú de compartir. Intenta de nuevo.
+            {t("We couldn't open the share menu. Try again.")}
           </Text>
         ) : null}
         {!codigo.programa.activo ? (
           <Text testID="referidos-programa-apagado" style={[shType.dense, { color: c.textMuted }]}>
-            El programa no está activo por ahora: tu código se guarda, pero los regalos empiezan cuando se active.
+            {t("The program isn't active right now: your code is saved, but gifts start once it's activated.")}
           </Text>
         ) : null}
       </Card>
 
       {codigo.programa.recompensas.length > 0 ? (
         <Card testID="referidos-recompensas">
-          <Text style={[shType.label, { color: c.text }]}>Cómo funciona</Text>
+          <Text style={[shType.label, { color: c.text }]}>{t("How it works")}</Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            Cuando el negocio que recomiendas paga su primer plan, los dos reciben créditos de regalo
-            {codigo.programa.espera_dias ? ` pasados ${codigo.programa.espera_dias} días` : ""}.
+            {codigo.programa.espera_dias ? t("When the business you refer pays for its first plan, you both get gift credits after {espera_dias} days.", { espera_dias: codigo.programa.espera_dias }) : t("When the business you refer pays for its first plan, you both get gift credits.")}
           </Text>
           {codigo.programa.recompensas.map((r) => (
             <Text key={r.plan} style={[shType.dense, { color: c.text }]}>
-              {`Plan ${r.plan_nombre}: tú recibes ${creditos(r.referidor)} y tu referido ${creditos(r.referido)}`}
+              {t("{plan_nombre} plan: you get {creditos} and your referral gets {creditos2}", { plan_nombre: r.plan_nombre, creditos: creditos(r.referidor), creditos2: creditos(r.referido) })}
             </Text>
           ))}
         </Card>
@@ -131,15 +131,15 @@ export function ReferidosScreen({ onBack }: ReferidosScreenProps) {
 
       {resumen ? (
         <View testID="referidos-resumen" style={styles.kpis}>
-          <KpiTile testID="referidos-kpi-ganados" label="Créditos ganados" value={formatearNumero(resumen.creditos_ganados)} />
-          <KpiTile testID="referidos-kpi-espera" label="En espera" value={formatearNumero(resumen.creditos_en_espera)} />
-          <KpiTile testID="referidos-kpi-activos" label="Referidos activos" value={formatearNumero(resumen.referidos_activos)} />
+          <KpiTile testID="referidos-kpi-ganados" label={t("Credits earned")} value={formatearNumero(resumen.creditos_ganados)} />
+          <KpiTile testID="referidos-kpi-espera" label={t("On hold")} value={formatearNumero(resumen.creditos_en_espera)} />
+          <KpiTile testID="referidos-kpi-activos" label={t("Active referrals")} value={formatearNumero(resumen.referidos_activos)} />
         </View>
       ) : null}
 
       {items.length > 0 ? (
         <Text accessibilityRole="header" style={[shType.label, { color: c.text }]}>
-          Tus referidos
+          {t("Your referrals")}
         </Text>
       ) : null}
     </View>
@@ -149,8 +149,8 @@ export function ReferidosScreen({ onBack }: ReferidosScreenProps) {
     <View testID="referidos" style={[styles.pantalla, { backgroundColor: c.bg, paddingTop: insets.top }]}>
       <PageHeader
         testID="referidos-header"
-        title="Referidos"
-        description="Recomienda SolversHub y gana créditos de regalo."
+        title={t("Referrals")}
+        description={t("Recommend SolversHub and earn gift credits.")}
         onBack={onBack}
       />
       <FlatList
@@ -164,24 +164,24 @@ export function ReferidosScreen({ onBack }: ReferidosScreenProps) {
         onEndReached={() => void cargarMas()}
         ListEmptyComponent={
           cargando && !codigo ? (
-            <View style={styles.cargando} testID="referidos-cargando" accessibilityLabel="Cargando referidos">
+            <View style={styles.cargando} testID="referidos-cargando" accessibilityLabel={t("Loading referrals")}>
               <ActivityIndicator color={c.link} />
             </View>
           ) : error ? (
             <EmptyState
               testID="referidos-error"
               icon="wifi-off"
-              title="No pudimos cargar los referidos"
+              title={t("We couldn't load the referrals")}
               description={error}
-              action={{ label: "Reintentar", onPress: () => void cargar() }}
+              action={{ label: t("Retry"), onPress: () => void cargar() }}
             />
           ) : codigo ? (
             <EmptyState
               testID="referidos-vacio"
               icon="group"
-              title="Aún no tienes referidos"
-              description="Comparte tu enlace con otros negocios. Aquí verás cómo avanza cada uno."
-              action={{ label: "Actualizar", onPress: () => void cargar() }}
+              title={t("You don't have any referrals yet")}
+              description={t("Share your link with other businesses. Here you'll see how each one is progressing.")}
+              action={{ label: t("Refresh"), onPress: () => void cargar() }}
             />
           ) : undefined
         }

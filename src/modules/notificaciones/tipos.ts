@@ -1,5 +1,6 @@
 import type { IconName, TonoEstado } from "@shared/ui";
 import type { components } from "@core/api/schema";
+import { localeTag, localized, localizedList, t } from "@/core/i18n";
 
 export type NotificacionItem = components["schemas"]["NotificationItem"];
 export type NotificacionPagina = components["schemas"]["NotificationPage"];
@@ -15,20 +16,20 @@ export type Categoria = (typeof CATEGORIAS)[number];
 export const SEVERIDADES = ["info", "success", "warning", "critical"] as const;
 export type Severidad = (typeof SEVERIDADES)[number];
 
-export const CATEGORIA: Record<Categoria, { label: string; icon: IconName }> = {
-  conversaciones: { label: "Conversaciones", icon: "chat-bubble-outline" },
-  ventas: { label: "Ventas", icon: "shopping-bag" },
-  cobros: { label: "Cobros", icon: "payments" },
-  agenda: { label: "Agenda", icon: "event" },
-  sistema: { label: "Sistema", icon: "dns" },
-};
+export const CATEGORIA: Record<Categoria, { label: string; icon: IconName }> = localized(() => ({
+  conversaciones: { label: t("Conversations"), icon: "chat-bubble-outline" },
+  ventas: { label: t("Sales"), icon: "shopping-bag" },
+  cobros: { label: t("Collections||cobros"), icon: "payments" },
+  agenda: { label: t("Scheduling"), icon: "event" },
+  sistema: { label: t("System"), icon: "dns" },
+}));
 
-export const SEVERIDAD: Record<Severidad, { label: string; icon: IconName; tono: TonoEstado }> = {
-  info: { label: "Información", icon: "info-outline", tono: "info" },
-  success: { label: "Éxito", icon: "check-circle-outline", tono: "success" },
-  warning: { label: "Atención", icon: "warning-amber", tono: "warning" },
-  critical: { label: "Urgente", icon: "error-outline", tono: "danger" },
-};
+export const SEVERIDAD: Record<Severidad, { label: string; icon: IconName; tono: TonoEstado }> = localized(() => ({
+  info: { label: t("Information"), icon: "info-outline", tono: "info" },
+  success: { label: t("Success"), icon: "check-circle-outline", tono: "success" },
+  warning: { label: t("Attention"), icon: "warning-amber", tono: "warning" },
+  critical: { label: t("Urgent"), icon: "error-outline", tono: "danger" },
+}));
 
 export function categoriaDe(valor: string): Categoria {
   return (CATEGORIAS as readonly string[]).includes(valor) ? (valor as Categoria) : "sistema";
@@ -85,14 +86,14 @@ export function severidadDe(valor: string): Severidad {
 /** «hace 5 min», «hace 3 h», «ayer»… */
 export function tiempoRelativo(iso: string, ahora: Date = new Date()): string {
   const min = Math.floor((ahora.getTime() - new Date(iso).getTime()) / 60_000);
-  if (min < 1) return "ahora";
-  if (min < 60) return `hace ${min} min`;
+  if (min < 1) return t("just now");
+  if (min < 60) return t("{min} min ago", { min });
   const horas = Math.floor(min / 60);
-  if (horas < 24) return `hace ${horas} h`;
+  if (horas < 24) return t("{horas} h ago", { horas });
   const dias = Math.floor(horas / 24);
-  if (dias === 1) return "ayer";
-  if (dias < 7) return `hace ${dias} días`;
-  return new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "short" });
+  if (dias === 1) return t("yesterday");
+  if (dias < 7) return t("{dias} days ago", { dias });
+  return new Date(iso).toLocaleDateString(localeTag(), { day: "numeric", month: "short" });
 }
 
 function inicioDelDia(f: Date): number {
@@ -101,9 +102,9 @@ function inicioDelDia(f: Date): number {
 
 export function etiquetaDeDia(iso: string, ahora: Date = new Date()): string {
   const dias = Math.round((inicioDelDia(ahora) - inicioDelDia(new Date(iso))) / 86_400_000);
-  if (dias <= 0) return "Hoy";
-  if (dias === 1) return "Ayer";
-  return new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "long" });
+  if (dias <= 0) return t("Today");
+  if (dias === 1) return t("Yesterday");
+  return new Date(iso).toLocaleDateString(localeTag(), { day: "numeric", month: "long" });
 }
 
 export interface GrupoDeDia {
@@ -123,11 +124,11 @@ export function agruparPorDia(items: NotificacionItem[], ahora: Date = new Date(
 }
 
 /** Opciones de silencio del push. `"manana"` = hasta las 8:00 del día siguiente. */
-export const OPCIONES_SILENCIO: { label: string; minutos: number | "manana" }[] = [
-  { label: "1 hora", minutos: 60 },
-  { label: "8 horas", minutos: 480 },
-  { label: "Hasta mañana", minutos: "manana" },
-];
+export const OPCIONES_SILENCIO: { label: string; minutos: number | "manana" }[] = localizedList(() => [
+  { label: t("1 hour"), minutos: 60 },
+  { label: t("8 hours"), minutos: 480 },
+  { label: t("Until tomorrow"), minutos: "manana" },
+]);
 
 export function minutosHastaManana(ahora: Date = new Date()): number {
   const manana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1, 8, 0, 0);

@@ -21,12 +21,13 @@ import { CampoModal } from "../components/CampoModal";
 import { estilosHeader } from "../components/HeaderPantalla";
 import { ModalConFooter } from "../components/ModalConFooter";
 import { useSession } from "../session/session-context";
+import { localized, t } from "@/core/i18n";
 
-const ROL_LABEL: Record<string, string> = {
-  gestor: "Gestor",
-  propietario: "Propietario",
-  admin: "Administrador",
-};
+const ROL_LABEL: Record<string, string> = localized(() => ({
+  gestor: t("Collector"),
+  propietario: t("Owner"),
+  admin: t("Administrator"),
+}));
 
 function Dato({
   etiqueta,
@@ -66,7 +67,7 @@ export function PerfilScreen() {
   const styles = useMemo(() => crearEstilos(c), [c]);
 
   const nombreCompleto =
-    `${gestor?.nombre ?? ""} ${gestor?.apellido ?? ""}`.trim() || "Usuario";
+    `${gestor?.nombre ?? ""} ${gestor?.apellido ?? ""}`.trim() || t("Username");
 
   function abrirEdicion() {
     setNombre(gestor?.nombre ?? "");
@@ -77,7 +78,7 @@ export function PerfilScreen() {
 
   async function guardar() {
     if (!nombre.trim() || !apellido.trim()) {
-      setError("Nombre y apellido son obligatorios.");
+      setError(t("First and last name are required."));
       return;
     }
     setGuardando(true);
@@ -89,7 +90,7 @@ export function PerfilScreen() {
       });
       setEditando(false);
     } catch {
-      setError("No se pudo guardar el perfil.");
+      setError(t("Couldn't save the profile."));
     } finally {
       setGuardando(false);
     }
@@ -103,24 +104,24 @@ export function PerfilScreen() {
     >
     <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
       <HeaderApp
-        titulo="Perfil"
-        subtitulo="Tus datos de usuario"
+        titulo={t("Profile")}
+        subtitulo={t("Your user details")}
         acciones={
           <Pressable
             testID="btn-editar-perfil"
             accessibilityRole="button"
-            accessibilityLabel="Editar perfil"
+            accessibilityLabel={t("Edit profile")}
             hitSlop={8}
             style={estilosHeader.accionPill}
             onPress={abrirEdicion}
           >
             <MaterialIcons name="edit" size={16} color={banda.texto} />
-            <Text style={estilosHeader.accionPillTexto}>Editar</Text>
+            <Text style={estilosHeader.accionPillTexto}>{t("Edit")}</Text>
           </Pressable>
         }
       />
 
-      <Breadcrumb seccion="Perfil" />
+      <Breadcrumb seccion={t("Profile")} />
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.tarjeta}>
@@ -135,12 +136,12 @@ export function PerfilScreen() {
           </View>
 
           <View style={styles.lista}>
-            <Dato etiqueta="Nombre" valor={gestor?.nombre ?? "—"} />
-            <Dato etiqueta="Apellido" valor={gestor?.apellido ?? "—"} />
-            <Dato etiqueta="Usuario" valor={gestor?.usuario ?? "—"} />
+            <Dato etiqueta={t("Name")} valor={gestor?.nombre ?? "—"} />
+            <Dato etiqueta={t("Last name")} valor={gestor?.apellido ?? "—"} />
+            <Dato etiqueta={t("Username")} valor={gestor?.usuario ?? "—"} />
             <Dato
               testID="perfil-rol"
-              etiqueta="Rol"
+              etiqueta={t("Role")}
               valor={gestor ? (ROL_LABEL[gestor.rol] ?? gestor.rol) : "—"}
             />
           </View>
@@ -149,7 +150,7 @@ export function PerfilScreen() {
 
       <ModalConFooter
         visible={editando}
-        titulo="Editar perfil"
+        titulo={t("Edit profile")}
         onCerrar={() => setEditando(false)}
         onCancelar={() => setEditando(false)}
         onConfirmar={guardar}
@@ -159,13 +160,13 @@ export function PerfilScreen() {
       >
         <CampoModal
           testID="perfil-nombre-input"
-          label="Nombre"
+          label={t("Name")}
           value={nombre}
           onChangeText={setNombre}
         />
         <CampoModal
           testID="perfil-apellido-input"
-          label="Apellido"
+          label={t("Last name")}
           value={apellido}
           onChangeText={setApellido}
         />

@@ -63,7 +63,7 @@ describe("propsDeKpi", () => {
       { tenantId: "t-1" },
     );
     agente.onPress?.();
-    expect(abrir).toHaveBeenCalledWith(expect.stringContaining("/agentes/x?tab=consumo"));
+    expect(abrir).toHaveBeenCalledWith(expect.stringContaining("/agents/x?tab=consumo"));
 
     expect(propsDeKpi(kpi({})).onPress).toBeUndefined();
     abrir.mockRestore();
@@ -89,9 +89,9 @@ describe("destinoDeResumen", () => {
     expect(destinoDeResumen({ ruta: "suscripciones", params: {} })).toBeUndefined();
     expect(destinoDeResumen(null)).toBeUndefined();
     // Pero sí tienen URL del panel: la cifra nunca queda muerta.
-    expect(urlDeResumen({ ruta: "agente", params: { ref: "a" } }, "t-1")).toContain("/agentes/a");
+    expect(urlDeResumen({ ruta: "agente", params: { ref: "a" } }, "t-1")).toContain("/agents/a");
     expect(urlDeResumen({ ruta: "suscripciones.lista", params: { estado: "activa" } }, "t-1")).toContain(
-      "/suscripciones/lista?estado=activa",
+      "/subscriptions/list?estado=activa",
     );
   });
 });

@@ -15,22 +15,23 @@ import {
   esBajaDelCliente,
   mensajeDeErrorAlGuardarConsentimiento,
 } from "../consentimiento-promos";
+import { localized, localizedList, t } from "@/core/i18n";
 
 const ESTADOS: Record<
   Consentimiento["estado"],
   { label: string; tone: "success" | "danger" | "neutral"; icon: "check-circle" | "block" | "help-outline" }
-> = {
-  otorgado: { label: "Acepta promociones", tone: "success", icon: "check-circle" },
-  revocado: { label: "Se dio de baja", tone: "danger", icon: "block" },
-  sin_registro: { label: "Sin consentimiento", tone: "neutral", icon: "help-outline" },
-};
+> = localized(() => ({
+  otorgado: { label: t("Accepts promotions"), tone: "success", icon: "check-circle" },
+  revocado: { label: t("Unsubscribed"), tone: "danger", icon: "block" },
+  sin_registro: { label: t("No consent"), tone: "neutral", icon: "help-outline" },
+}));
 
-const COMO: { value: ConsentimientoIn["como"]; label: string }[] = [
-  { value: "en_el_local", label: "En el local" },
-  { value: "por_telefono", label: "Por teléfono" },
-  { value: "por_escrito", label: "Por escrito" },
-  { value: "otro", label: "Otro" },
-];
+const COMO: { value: ConsentimientoIn["como"]; label: string }[] = localizedList(() => [
+  { value: "en_el_local", label: t("In the store") },
+  { value: "por_telefono", label: t("By phone") },
+  { value: "por_escrito", label: t("In writing") },
+  { value: "otro", label: t("Other") },
+]);
 
 /**
  * Consentimiento para promociones (HU-CRM-06): solo quien aceptó recibe un
@@ -63,7 +64,7 @@ export function ConsentimientoDelCliente({
       setDatos(await consentimientoDelCliente(api, leadId));
       setError(null);
     } catch {
-      setError("No pudimos cargar el consentimiento.");
+      setError(t("We couldn't load the consent."));
     }
   }, [api, leadId]);
 
@@ -102,24 +103,23 @@ export function ConsentimientoDelCliente({
   return (
     <View style={styles.contenedor}>
       <View style={styles.cabecera}>
-        <Text style={[shType.label, { color: c.text }]}>Promociones</Text>
+        <Text style={[shType.label, { color: c.text }]}>{t("Promotions")}</Text>
         <Badge size="sm" tone={estado.tone} icon={estado.icon} label={estado.label} testID="consentimiento-estado" />
       </View>
       {ultimo ? (
         <Text style={[shType.caption, { color: c.textMuted }]}>
-          {ultimo.origen.replace(/_/g, " ")} por {ultimo.quien}
-          {ultimo.evidencia ? ` · ${ultimo.evidencia}` : ""}
+          {t("{replace} by {quien}{value}", { replace: ultimo.origen.replace(/_/g, " "), quien: ultimo.quien, value: ultimo.evidencia ? ` · ${ultimo.evidencia}` : "" })}
         </Text>
       ) : null}
 
       {bajaDelCliente ? (
         <Text testID="consentimiento-baja-del-cliente" style={[shType.caption, { color: c.textMuted }]}>
-          {AVISO_BAJA_DEL_CLIENTE}
+          {AVISO_BAJA_DEL_CLIENTE()}
         </Text>
       ) : null}
       {!bajaDelCliente && !esPropietario && datos && datos.estado !== "otorgado" ? (
         <Text testID="consentimiento-solo-propietario" style={[shType.caption, { color: c.textMuted }]}>
-          {AVISO_SOLO_PROPIETARIO}
+          {AVISO_SOLO_PROPIETARIO()}
         </Text>
       ) : null}
 
@@ -133,7 +133,7 @@ export function ConsentimientoDelCliente({
               disabled={cargando}
               onPress={() => setMarcando(true)}
             >
-              Aceptó recibir promociones
+              {t("Agreed to receive promotions")}
             </Button>
           ) : null}
           {datos?.estado === "otorgado" ? (
@@ -144,15 +144,14 @@ export function ConsentimientoDelCliente({
               loading={cargando}
               onPress={() => void guardar("revocado")}
             >
-              Ya no quiere promociones
+              {t("No longer wants promotions")}
             </Button>
           ) : null}
         </View>
       ) : (
         <View style={[styles.formulario, { borderColor: c.borderSoft }]}>
           <Text style={[shType.caption, { color: c.textMuted }]}>
-            Márcalo solo si el cliente aceptó. Queda registrado con tu nombre, cómo lo obtuviste y el detalle, que es
-            obligatorio: es la prueba de que aceptó.
+            {t("Check it only if the customer agreed. It's recorded with your name, how you got it, and the details, which are required: it's the proof they agreed.")}
           </Text>
           <View style={styles.chips}>
             {COMO.map((opcion) => (
@@ -179,11 +178,11 @@ export function ConsentimientoDelCliente({
           </View>
           <TextField
             testID="consentimiento-evidencia"
-            accessibilityLabel={como === "otro" ? "Cuéntalo (obligatorio)" : "Detalle (obligatorio)"}
+            accessibilityLabel={como === "otro" ? t("Explain (required)") : t("Details (required)")}
             value={evidencia}
             onChangeText={setEvidencia}
             maxLength={400}
-            placeholder={como === "otro" ? "Cuéntalo (obligatorio)" : "Detalle obligatorio. Ej.: firmó la planilla del local"}
+            placeholder={como === "otro" ? t("Explain (required)") : t("Details required. E.g. signed the sheet in store")}
           />
           <View style={styles.acciones}>
             <Button
@@ -192,7 +191,7 @@ export function ConsentimientoDelCliente({
               disabled={cargando}
               onPress={() => setMarcando(false)}
             >
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button
               testID="consentimiento-guardar"
@@ -201,7 +200,7 @@ export function ConsentimientoDelCliente({
               disabled={!evidencia.trim()}
               onPress={() => void guardar("otorgado")}
             >
-              Guardar
+              {t("Save")}
             </Button>
           </View>
         </View>

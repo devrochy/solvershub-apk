@@ -11,7 +11,7 @@ function conTenant(base: string, tenantId: string | null): string {
 }
 
 /** Ruta del panel donde vive la wiki (solo con sesión del panel: el navegador pedirá iniciar sesión). */
-const RUTA_DOCUMENTACION = "/ayuda";
+const RUTA_DOCUMENTACION = "/help";
 
 /** Wiki de documentación del panel; `null` si no hay host de panel configurado (el ítem no se muestra). */
 export function urlDocumentacion(panelUrl: string = PANEL_URL): string | null {
@@ -24,17 +24,17 @@ export const URL_DOCUMENTACION: string | null = urlDocumentacion();
 
 /** Agenda del panel con el cajón de ajustes abierto (donde se conecta otra cuenta de Google). */
 export function urlPanelAgenda(tenantId: string | null, seccion: "agendas" | "tipos" | "horario" = "agendas"): string {
-  return conTenant(`${PANEL_URL}/calendario?ajustes=${seccion}`, tenantId);
+  return conTenant(`${PANEL_URL}/calendar?ajustes=${seccion}`, tenantId);
 }
 
 /** Ficha de una conexión de Google Calendar en el panel. */
 export function urlPanelConexion(connectionId: string): string {
-  return `${PANEL_URL}/conexiones/${encodeURIComponent(connectionId)}`;
+  return `${PANEL_URL}/connections/${encodeURIComponent(connectionId)}`;
 }
 
 /** Conexiones del panel (lista de canales). */
 export function urlPanelConexiones(tenantId: string | null): string {
-  return conTenant(`${PANEL_URL}/conexiones`, tenantId);
+  return conTenant(`${PANEL_URL}/connections`, tenantId);
 }
 
 type DestinoPanel = { ruta: string; params?: Record<string, string> };
@@ -53,32 +53,32 @@ export function urlPanelDestino(destino: DestinoPanel, tenantId: string | null):
   };
   switch (destino.ruta) {
     case "conversaciones":
-      return conTenant(`${PANEL_URL}/conversaciones`, tenantId);
+      return conTenant(`${PANEL_URL}/conversations`, tenantId);
     case "escalaciones":
-      return conTenant(`${PANEL_URL}/escalaciones${qs(["estado"])}`, tenantId);
+      return conTenant(`${PANEL_URL}/escalations${qs(["estado"])}`, tenantId);
     case "costos":
-      return conTenant(`${PANEL_URL}/costos`, tenantId);
+      return conTenant(`${PANEL_URL}/costs`, tenantId);
     case "agente": {
       if (!p.ref) return null;
       const tab = p.pestana && p.pestana !== "conversaciones" ? `?tab=${encodeURIComponent(p.pestana)}` : "";
-      return conTenant(`${PANEL_URL}/agentes/${encodeURIComponent(p.ref)}${tab}`, tenantId);
+      return conTenant(`${PANEL_URL}/agents/${encodeURIComponent(p.ref)}${tab}`, tenantId);
     }
     case "comercio.pedidos":
-      return conTenant(`${PANEL_URL}/comercio/pedidos${qs(["estado", "pago"])}`, tenantId);
+      return conTenant(`${PANEL_URL}/commerce/orders${qs(["estado", "pago"])}`, tenantId);
     case "calendario.citas":
-      return conTenant(`${PANEL_URL}/calendario`, tenantId);
+      return conTenant(`${PANEL_URL}/calendar`, tenantId);
     case "cobranza.pagos":
-      return conTenant(`${PANEL_URL}/cobranza/pagos`, tenantId);
+      return conTenant(`${PANEL_URL}/collections/payments`, tenantId);
     case "cobranza.carteras":
-      return conTenant(`${PANEL_URL}/cobranza/carteras${qs(["mora"])}`, tenantId);
+      return conTenant(`${PANEL_URL}/collections/portfolios${qs(["mora"])}`, tenantId);
     case "cobranza.promesas":
-      return conTenant(`${PANEL_URL}/cobranza/promesas${qs(["estado"])}`, tenantId);
+      return conTenant(`${PANEL_URL}/collections/promises${qs(["estado"])}`, tenantId);
     case "suscripciones":
-      return conTenant(`${PANEL_URL}/suscripciones`, tenantId);
+      return conTenant(`${PANEL_URL}/subscriptions`, tenantId);
     case "suscripciones.lista":
-      return conTenant(`${PANEL_URL}/suscripciones/lista${qs(["estado"])}`, tenantId);
+      return conTenant(`${PANEL_URL}/subscriptions/list${qs(["estado"])}`, tenantId);
     case "suscripciones.pagos":
-      return conTenant(`${PANEL_URL}/suscripciones/pagos${qs(["vencidos"])}`, tenantId);
+      return conTenant(`${PANEL_URL}/subscriptions/payments${qs(["vencidos"])}`, tenantId);
     case "leads":
       return conTenant(`${PANEL_URL}/leads`, tenantId);
     default:

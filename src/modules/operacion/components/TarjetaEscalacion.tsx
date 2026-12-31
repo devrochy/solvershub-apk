@@ -10,6 +10,7 @@ import {
   tonoDelMotivo,
 } from "../presentacion";
 import { BadgeEstado } from "./BadgeEstado";
+import { t } from "@/core/i18n";
 
 /** Tarjeta de una escalación: cliente, motivo, resumen, estado y fecha. */
 export function TarjetaEscalacion({
@@ -33,7 +34,7 @@ export function TarjetaEscalacion({
         testID={`escalacion-${escalacion.conversation_id}`}
         accessibilityRole="button"
         accessibilityLabel={`${nombre}, ${motivo}, ${estado.label}`}
-        accessibilityHint="Abrir la conversación"
+        accessibilityHint={t("Open the conversation")}
         onPress={onAbrir}
         android_ripple={{ color: ripple.superficie }}
         style={({ pressed }) => [styles.principal, pressed && { backgroundColor: c.hover }]}
@@ -53,16 +54,16 @@ export function TarjetaEscalacion({
             </Text>
           </View>
           <Text style={[shType.dense, { color: c.textMuted }]} numberOfLines={2}>
-            {escalacion.summary || "Sin resumen."}
+            {escalacion.summary || t("No summary.")}
           </Text>
         </View>
       </Pressable>
       <View style={[styles.pie, { borderTopColor: c.borderSoft }]}>
         <Button variant="link" size="sm" onPress={onVerResumen} testID={`escalacion-resumen-${escalacion.conversation_id}`}>
-          Ver resumen
+          {t("View summary")}
         </Button>
         <Button variant="link" size="sm" iconRight="arrow-forward" onPress={onAbrir}>
-          Abrir conversación
+          {t("Open conversation")}
         </Button>
       </View>
     </View>

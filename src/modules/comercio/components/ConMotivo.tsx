@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@core/theme/theme-context";
 import { Button, Field, TextField } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 /** Una decisión que exige decir por qué: el servidor la guarda con su motivo. */
 export function ConMotivo({
@@ -35,7 +36,7 @@ export function ConMotivo({
       </Field>
       <View style={styles.botones}>
         <Button testID={`${testID}-volver`} variant="ghost" disabled={enviando} onPress={alVolver}>
-          Volver
+          {t("Back")}
         </Button>
         <Button testID={`${testID}-enviar`} variant={destructivo ? "danger" : "primary"} loading={enviando} disabled={!motivo.trim()} onPress={() => alEnviar(motivo.trim())}>
           {boton}

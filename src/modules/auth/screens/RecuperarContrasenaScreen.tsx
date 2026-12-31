@@ -10,6 +10,7 @@ import {
 import { useTheme } from "@core/theme/theme-context";
 import { PasswordField, useKit } from "@shared/ui";
 import { ApiAuthError, apiOlvidarContrasena, apiRestablecerContrasena } from "@core/api/auth-admin";
+import { t as i18nT } from "@/core/i18n";
 
 export interface RecuperarContrasenaProps {
   volverAlLogin(): void;
@@ -27,7 +28,7 @@ export function RecuperarContrasenaScreen({ volverAlLogin }: RecuperarContrasena
 
   const solicitar = async () => {
     if (!identifier.trim()) {
-      setError("Escribe tu correo o usuario.");
+      setError(i18nT("Enter your email or username."));
       return;
     }
     setCargando(true);
@@ -36,7 +37,7 @@ export function RecuperarContrasenaScreen({ volverAlLogin }: RecuperarContrasena
       await apiOlvidarContrasena(identifier.trim());
       setPaso("aplicar");
     } catch {
-      setError("Sin conexión con el servidor. Intenta de nuevo.");
+      setError(i18nT("Can't reach the server. Try again."));
     } finally {
       setCargando(false);
     }
@@ -44,11 +45,11 @@ export function RecuperarContrasenaScreen({ volverAlLogin }: RecuperarContrasena
 
   const aplicar = async () => {
     if (!codigo.trim() || nueva.length < 8) {
-      setError("Escribe el código y una contraseña de al menos 8 caracteres.");
+      setError(i18nT("Enter the code and a password of at least 8 characters."));
       return;
     }
     if (nueva !== confirmacion) {
-      setError("Las contraseñas no coinciden.");
+      setError(i18nT("The passwords don't match."));
       return;
     }
     setCargando(true);
@@ -58,9 +59,9 @@ export function RecuperarContrasenaScreen({ volverAlLogin }: RecuperarContrasena
       setPaso("hecho");
     } catch (err) {
       if (err instanceof ApiAuthError && err.status === 400) {
-        setError("Código inválido o vencido.");
+        setError(i18nT("Invalid or expired code."));
       } else {
-        setError("Sin conexión con el servidor. Intenta de nuevo.");
+        setError(i18nT("Can't reach the server. Try again."));
       }
     } finally {
       setCargando(false);
@@ -69,35 +70,35 @@ export function RecuperarContrasenaScreen({ volverAlLogin }: RecuperarContrasena
 
   return (
     <View style={[styles.contenedor, { backgroundColor: colores.fondo }]}>
-      <Text style={[styles.titulo, { color: colores.texto }]}>Recuperar contraseña</Text>
+      <Text style={[styles.titulo, { color: colores.texto }]}>{i18nT("Recover password")}</Text>
 
       {paso === "solicitar" ? (
         <>
           <Text style={[styles.explicacion, { color: colores.textoSuave }]}>
-            Te enviaremos un código de un solo uso a tu correo.
+            {i18nT("We'll send a one-time code to your email.")}
           </Text>
           <TextInput
             testID="recuperar-identifier"
             value={identifier}
             onChangeText={setIdentifier}
-            placeholder="Correo o usuario"
+            placeholder={i18nT("Email or username")}
             placeholderTextColor={colores.textoSuave}
             autoCapitalize="none"
             autoCorrect={false}
             style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]}
           />
-          <BotonPrincipal cargando={cargando} testID="recuperar-solicitar" onPress={solicitar} texto="Enviar código" />
+          <BotonPrincipal cargando={cargando} testID="recuperar-solicitar" onPress={solicitar} texto={i18nT("Send code")} />
         </>
       ) : paso === "aplicar" ? (
         <>
           <Text style={[styles.explicacion, { color: colores.textoSuave }]}>
-            Escribe el código recibido y tu nueva contraseña.
+            {i18nT("Enter the code you received and your new password.")}
           </Text>
           <TextInput
             testID="recuperar-codigo"
             value={codigo}
             onChangeText={(t) => setCodigo(t.toUpperCase())}
-            placeholder="Código"
+            placeholder={i18nT("Code")}
             placeholderTextColor={colores.textoSuave}
             autoCapitalize="characters"
             autoCorrect={false}
@@ -107,24 +108,24 @@ export function RecuperarContrasenaScreen({ volverAlLogin }: RecuperarContrasena
             testID="recuperar-nueva"
             value={nueva}
             onChangeText={setNueva}
-            placeholder="Nueva contraseña"
+            placeholder={i18nT("New password")}
             style={[styles.campo, { borderColor: colores.borde, color: colores.texto, backgroundColor: "transparent" }]}
           />
           <PasswordField
             testID="recuperar-confirmacion"
             value={confirmacion}
             onChangeText={setConfirmacion}
-            placeholder="Repite la contraseña"
+            placeholder={i18nT("Repeat the password")}
             style={[styles.campo, { borderColor: colores.borde, color: colores.texto, backgroundColor: "transparent" }]}
           />
-          <BotonPrincipal cargando={cargando} testID="recuperar-aplicar" onPress={aplicar} texto="Restablecer" />
+          <BotonPrincipal cargando={cargando} testID="recuperar-aplicar" onPress={aplicar} texto={i18nT("Reset")} />
         </>
       ) : (
         <>
           <Text style={[styles.exito, { color: colores.acento }]}>
-            Contraseña restablecida. Ya puedes iniciar sesión.
+            {i18nT("Password reset. You can now sign in.")}
           </Text>
-          <BotonPrincipal cargando={false} testID="recuperar-volver" onPress={volverAlLogin} texto="Ir al login" />
+          <BotonPrincipal cargando={false} testID="recuperar-volver" onPress={volverAlLogin} texto={i18nT("Go to sign in")} />
         </>
       )}
 
@@ -136,7 +137,7 @@ export function RecuperarContrasenaScreen({ volverAlLogin }: RecuperarContrasena
 
       {paso !== "hecho" ? (
         <Pressable testID="recuperar-cancelar" onPress={volverAlLogin}>
-          <Text style={[styles.volver, { color: colores.acento }]}>Volver al login</Text>
+          <Text style={[styles.volver, { color: colores.acento }]}>{i18nT("Back to sign in")}</Text>
         </Pressable>
       ) : null}
     </View>

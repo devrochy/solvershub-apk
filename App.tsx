@@ -53,6 +53,7 @@ import {
 } from "./src/modules/notificaciones";
 import { emitirNavegacion } from "@shared/navegacion-evento";
 import { ThemeProvider } from "@core/theme/theme-context";
+import { useLocale } from "@core/i18n";
 import { inicializarBase } from "./src/data/bootstrap";
 import { SincronizadorProvider } from "./src/data/SincronizadorProvider";
 import { kitDeTema, ToastProvider } from "@shared/ui";
@@ -62,6 +63,7 @@ import {
   usePresentacion,
   type Presentacion,
 } from "./src/modules/presentacion";
+import { t } from "@/core/i18n";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const KIT_OSCURO = kitDeTema("oscuro");
@@ -83,7 +85,7 @@ function PushRoot({ children }: { children: React.ReactNode }) {
     if (typeof datos?.category !== "string") return;
     setAviso({
       id: String(datos.notificationId ?? `${Date.now()}`),
-      titulo: contenido?.title ?? "Nueva notificación",
+      titulo: contenido?.title ?? t("New notification"),
       cuerpo: contenido?.body,
       categoria: datos.category,
       severidad: typeof datos.severity === "string" ? datos.severity : "info",
@@ -397,6 +399,7 @@ export default function App() {
     Montserrat_600SemiBold,
     Montserrat_700Bold,
   });
+  const idioma = useLocale();
   const presentacion = usePresentacion();
   const listo = (fontsLoaded || Boolean(fontError)) && presentacion.listo;
 
@@ -409,7 +412,7 @@ export default function App() {
   }
 
   return (
-    <GestureHandlerRootView style={styles.raiz}>
+    <GestureHandlerRootView key={idioma} style={styles.raiz}>
       <SafeAreaProvider>
         <ThemeProvider>
           <ToastProvider>

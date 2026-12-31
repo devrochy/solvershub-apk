@@ -9,6 +9,7 @@ import { EstadoSincronizacion } from "./EstadoSincronizacion";
 import { HeaderPantalla, estilosHeader } from "./HeaderPantalla";
 import { useNotificaciones } from "../session/notificaciones-context";
 import type { RootStackParamList } from "../navigation/types";
+import { t } from "@/core/i18n";
 
 export interface HeaderAppProps {
   titulo: string;
@@ -51,7 +52,7 @@ export function HeaderApp({ titulo, subtitulo, acciones }: HeaderAppProps) {
           <Pressable
             testID="header-notificaciones"
             accessibilityRole="button"
-            accessibilityLabel={noLeidas > 0 ? `Notificaciones, ${noLeidas} sin leer` : "Notificaciones"}
+            accessibilityLabel={noLeidas > 0 ? t("Notifications, {noLeidas} unread", { noLeidas }) : t("Notifications")}
             android_ripple={{ color: ripple.relleno, borderless: true, radius: shDensity.controlLg / 2 }}
             style={styles.icono}
             onPress={() => {

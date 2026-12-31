@@ -18,6 +18,7 @@ import {
   type DecisionDePago,
 } from "../pedido";
 import { ConMotivo } from "./ConMotivo";
+import { t } from "@/core/i18n";
 
 export type ResolverPago = (accion: AccionDePago, nota?: string, comprobante?: string) => void;
 
@@ -31,7 +32,7 @@ export function PagoPorResolver({ pedido, enviando, resolver }: { pedido: OrderO
     return (
       <ConMotivo
         testID="pago"
-        etiqueta="Motivo"
+        etiqueta={t("Reason")}
         efecto={efectoDeLaDecision(decision, pedido)}
         ejemplo={DECISIONES_DE_PAGO[decision].ejemplo}
         boton={DECISIONES_DE_PAGO[decision].label}
@@ -87,11 +88,11 @@ export function ComprobanteDelPedido({
 
   const texto = { color: colores.texto };
   const suave = { color: colores.textoSuave };
-  if (datos === "cargando") return <ActivityIndicator accessibilityLabel="Cargando el comprobante" />;
+  if (datos === "cargando") return <ActivityIndicator accessibilityLabel={t("Loading receipt")} />;
   if (datos === "error") {
     return (
       <View style={{ gap: 8 }}>
-        <Text style={suave}>No pudimos cargar el comprobante. Revisa tu conexión.</Text>
+        <Text style={suave}>{t("We couldn't load the receipt. Check your connection.")}</Text>
         <Button
           testID="comprobante-reintentar"
           variant="secondary"
@@ -100,7 +101,7 @@ export function ComprobanteDelPedido({
             setIntento((n) => n + 1);
           }}
         >
-          Reintentar
+          {t("Retry")}
         </Button>
       </View>
     );
@@ -118,10 +119,10 @@ export function ComprobanteDelPedido({
       return (
         <ConMotivo
           testID="marcar-pagado"
-          etiqueta="Motivo"
-          efecto="El pago está en revisión: escribe cómo lo verificaste."
-          ejemplo="Por ejemplo: la transferencia aparece en el banco."
-          boton="Marcar pagado"
+          etiqueta={t("Reason")}
+          efecto={t("The payment is under review: write how you verified it.")}
+          ejemplo={t("For example: the transfer shows up at the bank.")}
+          boton={t("Mark as paid")}
           enviando={enviando}
           destructivo={false}
           alEnviar={(nota) => resolver("marcar_pagado", nota)}
@@ -131,11 +132,11 @@ export function ComprobanteDelPedido({
     }
     const confirmarPago = () =>
       Alert.alert(
-        "¿Marcar el pedido como pagado?",
-        "Úsalo si verificaste la transferencia en tu banco. El agente le podrá decir al cliente que su pago quedó confirmado.",
+        t("Mark the order as paid?"),
+        t("Use it if you verified the transfer in your bank. The agent will be able to tell the customer their payment is confirmed."),
         [
-          { text: "Volver", style: "cancel" },
-          { text: "Marcar pagado", onPress: () => resolver("marcar_pagado") },
+          { text: t("Back"), style: "cancel" },
+          { text: t("Mark as paid"), onPress: () => resolver("marcar_pagado") },
         ],
         { cancelable: true },
       );
@@ -143,17 +144,17 @@ export function ComprobanteDelPedido({
       <View style={{ gap: 8 }}>
         <Text style={suave}>
           {devuelto
-            ? "El pago se devolvió. No hay comprobante."
+            ? t("The payment was refunded. There's no receipt.")
             : pagado
-              ? "El pago se marcó a mano, sin comprobante."
-              : "Aún no llega un comprobante. El agente lo pide cuando el cliente dice que transfirió."}
+              ? t("The payment was marked by hand, without a receipt.")
+              : t("No receipt yet. The agent asks for it when the customer says they've transferred.")}
         </Text>
         {puedeDecidir ? (
           <Button testID="comprobante-marcar-pagado" variant="secondary" loading={enviando}
             // Con el pago en revisión el servidor exige el motivo.
             onPress={datos.payment_status === "en_revision" ? () => setMarcando(true) : confirmarPago}
           >
-            Marcar pagado
+            {t("Mark as paid")}
           </Button>
         ) : null}
       </View>
@@ -166,28 +167,28 @@ export function ComprobanteDelPedido({
   return (
     <View testID="comprobante" style={{ gap: 10 }}>
       <Badge {...RESULTADO[ultimo.status]} />
-      {datos.items.length > 1 ? <Text style={suave}>{`Este pedido tiene ${datos.items.length} comprobantes`}</Text> : null}
+      {datos.items.length > 1 ? <Text style={suave}>{t("This order has {length} receipts", { length: datos.items.length })}</Text> : null}
       {url ? (
-        <Pressable accessibilityRole="link" accessibilityLabel="Abrir la foto del comprobante" onPress={() => void Linking.openURL(url)}>
+        <Pressable accessibilityRole="link" accessibilityLabel={t("Open the receipt photo")} onPress={() => void Linking.openURL(url)}>
           <Image source={{ uri: url }} resizeMode="contain" style={[styles.foto, { borderColor: colores.borde }]} />
         </Pressable>
       ) : (
-        <Text style={suave}>La foto ya no está disponible.</Text>
+        <Text style={suave}>{t("The photo is no longer available.")}</Text>
       )}
-      {leidos.length === 0 ? <Text style={suave}>No se leyeron datos del comprobante.</Text> : null}
+      {leidos.length === 0 ? <Text style={suave}>{t("No data was read from the receipt.")}</Text> : null}
       {leidos.map((d) => (
         <Text key={d.label} style={texto}>{`${d.label}: ${d.valor}`}</Text>
       ))}
       {motivosEnPalabras(ultimo.match).map((m) => (
         <Text key={m} style={texto}>{`• ${m}`}</Text>
       ))}
-      {ultimo.review_note ? <Text style={suave}>{`Nota: ${ultimo.review_note}`}</Text> : null}
+      {ultimo.review_note ? <Text style={suave}>{t("Note: {review_note}", { review_note: ultimo.review_note })}</Text> : null}
       {puedeDecidir && enRevision && rechazando ? (
         <ConMotivo
           testID="comprobante"
-          etiqueta="Motivo del rechazo"
-          ejemplo="Por ejemplo: el monto no coincide con el pedido."
-          boton="Rechazar comprobante"
+          etiqueta={t("Rejection reason")}
+          ejemplo={t("For example: the amount doesn't match the order.")}
+          boton={t("Reject receipt")}
           enviando={enviando}
           alEnviar={(nota) => resolver("rechazar", nota, ultimo.id)}
           alVolver={() => setRechazando(false)}
@@ -195,10 +196,10 @@ export function ComprobanteDelPedido({
       ) : puedeDecidir && enRevision ? (
         <View style={styles.botones}>
           <Button testID="comprobante-confirmar" loading={enviando} onPress={() => resolver("confirmar", "", ultimo.id)}>
-            Confirmar pago
+            {t("Confirm payment")}
           </Button>
           <Button testID="comprobante-rechazar" variant="secondary" disabled={enviando} onPress={() => setRechazando(true)}>
-            Rechazar
+            {t("Decline")}
           </Button>
         </View>
       ) : null}

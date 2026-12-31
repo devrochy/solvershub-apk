@@ -354,7 +354,7 @@ describe("ConfiguracionScreen (HU-APP-12)", () => {
     await waitFor(() => expect(getByTestId("google-calendar")).toBeTruthy());
     expect(getByText("Agenda de Ana")).toBeTruthy();
     await fireEvent.press(getByTestId("google-conectar"));
-    expect(abrir).toHaveBeenCalledWith(`${apiRoot()}/calendario?ajustes=agendas&tenant=tenant-1`);
+    expect(abrir).toHaveBeenCalledWith(`${apiRoot()}/calendar?ajustes=agendas&tenant=tenant-1`);
     abrir.mockRestore();
   });
 

@@ -24,6 +24,7 @@ import {
   type UsuarioPerfil,
 } from "./token-store";
 import type { Invitacion, LoginResult, Negocio } from "@shared/types/auth";
+import { t } from "@/core/i18n";
 
 export interface ActualizarPerfilInput {
   nombre: string;
@@ -232,7 +233,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 export function useSession(): SessionValue {
   const ctx = useContext(SessionContext);
   if (!ctx) {
-    throw new Error("useSession debe usarse dentro de SessionProvider");
+    throw new Error(t("useSession must be used inside SessionProvider"));
   }
   return ctx;
 }

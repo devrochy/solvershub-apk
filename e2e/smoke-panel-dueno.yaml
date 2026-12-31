@@ -11,6 +11,7 @@ appId: com.solvershub.apk
 ---
 - launchApp
 - assertVisible: "SolversHub"
+- runFlow: _idioma-espanol.yaml
 # 1. Login del dueño → selector de negocio
 - tapOn:
     id: "login-usuario"

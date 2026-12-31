@@ -16,6 +16,7 @@ import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { IconButton } from "./IconButton";
 import { curva, duracion, useReduceMotion } from "./motion";
 import { useKit } from "./tema";
+import { t } from "@/core/i18n";
 
 export interface SheetProps {
   visible: boolean;
@@ -49,7 +50,7 @@ export function Sheet({
   description,
   children,
   footer,
-  closeLabel = "Cerrar",
+  closeLabel = t("Close"),
   testID,
 }: SheetProps) {
   const { c } = useKit();

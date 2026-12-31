@@ -1,3 +1,5 @@
+import { localeTag, localizedList, t } from "@/core/i18n";
+
 /**
  * Zona horaria de la agenda (HU-CAL-08). El backend devuelve los eventos en UTC y
  * la zona del negocio; la grilla y las hojas hablan en hora local del negocio.
@@ -108,7 +110,7 @@ export function diasDeSemana(inicio: string): DiaDeSemana[] {
   });
 }
 
-const NOMBRES_CORTOS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const NOMBRES_CORTOS = localizedList(() => [t("Sun||dom"), t("Mon||lun"), t("Tue||mar"), t("Wed"), t("Thu||jue"), t("Fri||vie"), t("Sat")]);
 
 export function nombreDiaCorto(diaSemana: number): string {
   return NOMBRES_CORTOS[diaSemana] ?? "";
@@ -117,7 +119,7 @@ export function nombreDiaCorto(diaSemana: number): string {
 /** «octubre de 2026» (o «octubre 2026») para el encabezado de la tira. */
 export function mesYAnio(clave: string): string {
   const [anio, mes] = clave.split("-").map(Number);
-  const texto = new Intl.DateTimeFormat("es-CO", {
+  const texto = new Intl.DateTimeFormat(localeTag(), {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
@@ -129,7 +131,7 @@ export function mesYAnio(clave: string): string {
 export function fechaCorta(clave: string): string {
   const [anio, mes, dia] = clave.split("-").map(Number);
   const fecha = new Date(Date.UTC(anio, mes - 1, dia));
-  return new Intl.DateTimeFormat("es-CO", {
+  return new Intl.DateTimeFormat(localeTag(), {
     weekday: "short",
     day: "numeric",
     month: "short",

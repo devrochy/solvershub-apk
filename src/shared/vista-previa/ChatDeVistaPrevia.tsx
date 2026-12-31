@@ -12,6 +12,7 @@ import {
   type CargadoDeVistaPrevia,
   type MensajeDeVistaPrevia,
 } from "./guion";
+import { t } from "@/core/i18n";
 
 export interface ChatDeVistaPreviaProps {
   tipo: TipoDeNegocio;
@@ -66,7 +67,7 @@ export function ChatDeVistaPrevia({ tipo, estacion, agente, negocio, cargados = 
     <View style={[styles.telefono, { borderColor: c.border, backgroundColor: c.surface2 }]} testID={testID}>
       <View style={styles.fila}>
         <Icono name="chat" size={18} color={c.textMuted} />
-        <Text style={[shType.label, { color: c.text }]}>Así respondería {agente || "tu agente"}</Text>
+        <Text style={[shType.label, { color: c.text }]}>{t("Here's how {agente} would reply", { agente: agente || t("your agent") })}</Text>
       </View>
       <Burbuja mensaje={saludo} agente={agente} />
       {mensajes.map((m, i) => (
@@ -74,7 +75,7 @@ export function ChatDeVistaPrevia({ tipo, estacion, agente, negocio, cargados = 
       ))}
       {escribiendo ? (
         <Text style={[shType.caption, { color: c.textMuted }]} accessibilityLiveRegion="polite" testID={`${testID}-escribiendo`}>
-          {agente || "Tu agente"} está escribiendo…
+          {t("{agente} is typing…", { agente: agente || t("Your agent") })}
         </Text>
       ) : null}
       <Text style={[shType.caption, { color: c.textMuted }]}>{rotuloDePruebas(estacion)}</Text>
@@ -92,7 +93,7 @@ export function ChatDeVistaPrevia({ tipo, estacion, agente, negocio, cargados = 
       </View>
       <View style={styles.fila}>
         <Icono name="lock" size={14} color={tonos.neutral.fg} />
-        <Text style={[shType.caption, { color: tonos.neutral.fg }]}>{LEYENDA_DEL_CHAT}</Text>
+        <Text style={[shType.caption, { color: tonos.neutral.fg }]}>{LEYENDA_DEL_CHAT()}</Text>
       </View>
     </View>
   );
@@ -101,7 +102,7 @@ export function ChatDeVistaPrevia({ tipo, estacion, agente, negocio, cargados = 
 function Burbuja({ mensaje, agente }: { mensaje: MensajeDeVistaPrevia; agente: string }) {
   const { c } = useKit();
   const delCliente = mensaje.tipo === "cliente";
-  const quien = delCliente ? "Cliente" : agente || "Tu agente";
+  const quien = delCliente ? t("Customer") : agente || t("Your agent");
   return (
     <View
       accessible

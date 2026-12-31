@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { shDensity, shSpace } from "@core/theme/tokens";
 import { Icono, TextField, useKit } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 /** Caja para responder como persona, con el botón de enviar en la zona del pulgar. */
 export function Composer({
@@ -23,8 +24,8 @@ export function Composer({
         testID="detalle-respuesta"
         value={valor}
         onChangeText={onChange}
-        placeholder="Responder como persona…"
-        accessibilityLabel="Mensaje para el cliente"
+        placeholder={t("Reply as a person…")}
+        accessibilityLabel={t("Message for the customer")}
         multiline
         maxLength={4096}
         style={styles.campo}
@@ -32,8 +33,8 @@ export function Composer({
       <Pressable
         testID="detalle-enviar"
         accessibilityRole="button"
-        accessibilityLabel="Enviar mensaje"
-        accessibilityHint="Envía el mensaje al cliente"
+        accessibilityLabel={t("Send message")}
+        accessibilityHint={t("Sends the message to the customer")}
         accessibilityState={{ disabled: inactivo, busy: enviando }}
         disabled={inactivo}
         onPress={onEnviar}

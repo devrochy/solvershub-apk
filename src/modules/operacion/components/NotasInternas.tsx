@@ -4,6 +4,7 @@ import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button, Sheet, TextField, useKit } from "@shared/ui";
 import type { ConversationNote } from "../api";
 import { formatearFechaHora } from "../presentacion";
+import { t } from "@/core/i18n";
 
 /** Notas internas del equipo: nunca se envían al cliente. */
 export function NotasInternas({
@@ -31,7 +32,7 @@ export function NotasInternas({
       await onGuardar(limpio);
       setTexto("");
     } catch {
-      setError("No se pudo guardar la nota. Intenta de nuevo.");
+      setError(t("Couldn't save the note. Try again."));
     } finally {
       setGuardando(false);
     }
@@ -41,13 +42,13 @@ export function NotasInternas({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Notas internas"
-      description={`Solo las ve el equipo${notas.length ? ` · ${notas.length}` : ""}.`}
+      title={t("Internal notes")}
+      description={t("Only the team sees them{value}.", { value: notas.length ? ` · ${notas.length}` : "" })}
       testID="sheet-notas"
     >
       {notas.length === 0 ? (
         <Text style={[shType.dense, { color: c.textSoft }]}>
-          Sin notas. Escribe la primera para que el equipo tenga contexto.
+          {t("No notes. Write the first one so the team has context.")}
         </Text>
       ) : (
         <View style={styles.lista}>
@@ -59,8 +60,7 @@ export function NotasInternas({
             >
               <Text style={[shType.dense, { color: c.text }]}>{nota.text}</Text>
               <Text style={[shType.caption, { color: c.textSoft }]}>
-                {nota.source === "human" ? (nota.author_email ?? "Equipo") : "Agente"}
-                {nota.created_at ? ` · ${formatearFechaHora(nota.created_at)}` : ""}
+                {nota.source === "human" ? `${(nota.author_email ?? t("Team"))}${nota.created_at ? ` · ${formatearFechaHora(nota.created_at)}` : ""}` : t("Agent{value}", { value: nota.created_at ? ` · ${formatearFechaHora(nota.created_at)}` : "" })}
               </Text>
             </View>
           ))}
@@ -71,8 +71,8 @@ export function NotasInternas({
         testID="detalle-nota-nueva"
         value={texto}
         onChangeText={setTexto}
-        placeholder="Nota para el equipo (el cliente no la ve)…"
-        accessibilityLabel="Nota interna"
+        placeholder={t("Note for the team (the customer doesn't see it)…")}
+        accessibilityLabel={t("Internal note")}
         multiline
         maxLength={2000}
         style={styles.campo}
@@ -93,7 +93,7 @@ export function NotasInternas({
         testID="detalle-nota-guardar"
         style={styles.guardar}
       >
-        Guardar nota
+        {t("Save note")}
       </Button>
     </Sheet>
   );

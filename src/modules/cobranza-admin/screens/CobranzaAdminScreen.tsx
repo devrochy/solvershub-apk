@@ -48,6 +48,8 @@ import { ClienteCobranzaCard } from "../components/ClienteCard";
 import { ClienteFormSheet } from "../components/ClienteFormSheet";
 import { TarjetaDatosDePrueba } from "@shared/datos-prueba";
 import { GestoresTab } from "./GestoresTab";
+import { t } from "@/core/i18n";
+import { deLaApi } from "@/core/i18n/de-la-api";
 
 type Nav = NativeStackNavigationProp<CobranzaAdminStackParamList>;
 type Pestana = "resumen" | "carteras" | "clientes" | "pagos" | "promesas" | "reportes" | "monitoreo" | "reglas" | "auditoria" | "gestores";
@@ -163,7 +165,7 @@ export function CobranzaAdminScreen({
       await Promise.all(pendientes);
       setError(null);
     } catch {
-      setError("No pudimos cargar la cobranza. Revisa tu conexión.");
+      setError(t("We couldn't load collections. Check your connection."));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- conSeccion deriva de la sesión y permisos
   }, [api, esMaster, permisos]);
@@ -177,7 +179,7 @@ export function CobranzaAdminScreen({
         setClientes(await cargarClientesApi(api, texto || undefined, carteraId));
         setError(null);
       } catch {
-        setError("No pudimos cargar los clientes. Revisa tu conexión.");
+        setError(t("We couldn't load the customers. Check your connection."));
       } finally {
         setCargandoClientes(false);
         setRefrescandoClientes(false);
@@ -207,21 +209,21 @@ export function CobranzaAdminScreen({
 
   const cambiarPromesa = (p: PromesaAdmin) => {
     const estados = ["cumplida", "incumplida", "pendiente"].filter((e) => e !== p.estado);
-    Alert.alert(`Promesa de ${p.cliente}`, "¿A qué estado la movemos?", [
+    Alert.alert(t("{cliente}'s promise", { cliente: p.cliente }), t("Which status should we move it to?"), [
       ...estados.map((estado) => ({
         text: estado,
         onPress: () => {
-          void cambiarEstadoPromesa(api, p.id, estado).then(cargar).catch(() => setError("No se pudo cambiar la promesa."));
+          void cambiarEstadoPromesa(api, p.id, estado).then(cargar).catch(() => setError(t("Couldn't change the promise.")));
         },
       })),
-      { text: "Cancelar", style: "cancel" as const },
+      { text: t("Cancel"), style: "cancel" as const },
     ]);
   };
 
   const abrirCliente = (c: ClientRow) =>
     navigation.navigate("ClienteDetalle", {
       id: c.id,
-      titulo: `${c.nombre} ${c.apellido ?? ""}`.trim() || "Cliente",
+      titulo: `${c.nombre} ${c.apellido ?? ""}`.trim() || t("Customer"),
       carteraId: c.cartera_id,
       carteraTitulo: c.cartera,
     });
@@ -232,7 +234,7 @@ export function CobranzaAdminScreen({
   const abrirNuevoCliente = () => {
     if (carteras.length === 0) {
       setPestana("carteras");
-      toast.error("Crea una cartera antes de registrar clientes.");
+      toast.error(t("Create a portfolio before adding customers."));
       return;
     }
     setClienteEditando(null);
@@ -245,26 +247,26 @@ export function CobranzaAdminScreen({
   };
 
   const confirmarEliminarCliente = (c: ClientRow) => {
-    const nombre = `${c.nombre} ${c.apellido ?? ""}`.trim() || "este cliente";
-    Alert.alert("Eliminar cliente", `¿Eliminar a ${nombre}? Esta acción no se puede deshacer.`, [
-      { text: "Cancelar", style: "cancel" },
+    const nombre = `${c.nombre} ${c.apellido ?? ""}`.trim() || t("this customer");
+    Alert.alert(t("Delete customer"), t("Delete {nombre}? This action can't be undone.", { nombre }), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Eliminar",
+        text: t("Delete"),
         style: "destructive",
         onPress: () => {
           void eliminarClienteApi(api, c.id)
             .then(() => {
-              toast.success(`${nombre} quedó eliminado.`);
+              toast.success(t("{nombre} was deleted.", { nombre }));
               return cargarListaDeClientes(busqueda, carteraFiltro);
             })
-            .catch(() => setError("No se pudo eliminar el cliente."));
+            .catch(() => setError(t("Couldn't delete the customer.")));
         },
       },
     ]);
   };
 
   const alGuardarCliente = () => {
-    toast.success(clienteEditando ? "Cliente actualizado." : "Cliente creado.");
+    toast.success(clienteEditando ? t("Customer updated.") : t("Customer created."));
     void cargarListaDeClientes(busqueda, carteraFiltro);
   };
 
@@ -273,8 +275,8 @@ export function CobranzaAdminScreen({
       return;
     }
     void guardarReglas(api, reglas)
-      .then(() => Alert.alert("Listo", "Reglas guardadas."))
-      .catch(() => setError("No se pudieron guardar las reglas."));
+      .then(() => Alert.alert(t("Done"), t("Rules saved.")))
+      .catch(() => setError(t("Couldn't save the rules.")));
   };
 
   const setRegla = (campo: keyof Reglas, valor: string) => {
@@ -350,7 +352,7 @@ export function CobranzaAdminScreen({
             {kpis.map((k) => (
               <View key={k.label} style={[styles.kpi, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
                 <Text style={[styles.kpiValor, { color: colores.texto }]}>{k.value}</Text>
-                <Text style={{ color: colores.textoSuave, fontSize: 12 }}>{k.label}</Text>
+                <Text style={{ color: colores.textoSuave, fontSize: 12 }}>{deLaApi(k.label)}</Text>
               </View>
             ))}
           </View>
@@ -368,17 +370,17 @@ export function CobranzaAdminScreen({
                 onPress={() => setPestana("clientes")}
                 style={[styles.campo, styles.buscarCliente, { borderColor: colores.borde }]}
               >
-                <Text style={{ color: colores.textoSuave, fontSize: 14 }}>Buscar cliente</Text>
+                <Text style={{ color: colores.textoSuave, fontSize: 14 }}>{t("Search customer")}</Text>
               </Pressable>
             ) : undefined
           }
-          ListEmptyComponent={<Text style={styles.vacio}>Sin carteras.</Text>}
+          ListEmptyComponent={<Text style={styles.vacio}>{t("No portfolios.")}</Text>}
           renderItem={({ item }) => (
             <Pressable onPress={() => abrirCartera(item)} style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colores.texto, fontWeight: "600" }}>{item.nombre}</Text>
                 <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  {item.num_cuotas} cuotas · {item.moneda} · {item.gestor ?? "sin gestor"}
+                  {t("{num_cuotas} installments · {moneda} · {gestor}", { num_cuotas: item.num_cuotas, moneda: item.moneda, gestor: item.gestor ?? t("no collector") })}
                 </Text>
               </View>
               <Text style={{ color: colores.acento, fontSize: 11 }}>{item.estatus} ›</Text>
@@ -390,8 +392,8 @@ export function CobranzaAdminScreen({
           <View style={styles.busquedaFila}>
             <TextField
               testID="cobranza-busqueda"
-              accessibilityLabel="Buscar clientes por nombre o documento"
-              placeholder="Buscar por nombre o documento"
+              accessibilityLabel={t("Search customers by name or ID number")}
+              placeholder={t("Search by name or ID number")}
               value={busqueda}
               onChangeText={setBusqueda}
               autoCapitalize="none"
@@ -400,7 +402,7 @@ export function CobranzaAdminScreen({
             />
             {puedeEscribirClientes ? (
               <Button testID="cobranza-nuevo-cliente" size="sm" iconLeft="add" onPress={abrirNuevoCliente}>
-                Nuevo
+                {t("New")}
               </Button>
             ) : null}
           </View>
@@ -414,7 +416,7 @@ export function CobranzaAdminScreen({
               <Pressable
                 testID="cobranza-filtro-cartera-todas"
                 accessibilityRole="radio"
-                accessibilityLabel="Todas las carteras"
+                accessibilityLabel={t("All portfolios")}
                 accessibilityState={{ selected: !carteraFiltro }}
                 onPress={() => setCarteraFiltro(undefined)}
                 style={[
@@ -426,7 +428,7 @@ export function CobranzaAdminScreen({
                 ]}
               >
                 <Text style={{ color: !carteraFiltro ? colores.texto : colores.textoSuave, fontSize: 12 }}>
-                  Todas
+                  {t("All||todas")}
                 </Text>
               </Pressable>
               {carteras.map((cartera) => {
@@ -474,21 +476,21 @@ export function CobranzaAdminScreen({
               }
               ListHeaderComponent={
                 <Text style={{ color: colores.textoSuave, fontSize: 12, marginBottom: 6 }}>
-                  {clientes.length} {clientes.length === 1 ? "cliente" : "clientes"}
+                  {clientes.length === 1 ? t("{length} customer", { length: clientes.length }) : t("{length} customers", { length: clientes.length })}
                 </Text>
               }
               ListEmptyComponent={
                 <EmptyState
                   testID="cobranza-clientes-vacio"
                   icon="people-outline"
-                  title="Sin clientes"
+                  title={t("No customers")}
                   description={
                     busqueda || carteraFiltro
-                      ? "Ningún cliente coincide con la búsqueda o la cartera."
-                      : "Registra el primer cliente de esta cartera."
+                      ? t("No customer matches the search or portfolio.")
+                      : t("Add the first customer to this portfolio.")
                   }
                   action={{
-                    label: busqueda || carteraFiltro ? "Limpiar filtros" : puedeEscribirClientes ? "Nuevo cliente" : "Actualizar",
+                    label: busqueda || carteraFiltro ? t("Clear filters") : puedeEscribirClientes ? t("New customer") : t("Refresh"),
                     onPress: () => {
                       if (busqueda || carteraFiltro) {
                         setBusqueda("");
@@ -516,7 +518,7 @@ export function CobranzaAdminScreen({
         </>
       ) : pestana === "pagos" ? (
         <FlatList testID="cobranza-lista-pagos" data={pagos} keyExtractor={(p) => p.id}
-          ListEmptyComponent={<Text style={styles.vacio}>Sin pagos recientes.</Text>}
+          ListEmptyComponent={<Text style={styles.vacio}>{t("No recent payments.")}</Text>}
           renderItem={({ item }) => (
             <View style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
               <View style={{ flex: 1 }}>
@@ -529,7 +531,7 @@ export function CobranzaAdminScreen({
         />
       ) : pestana === "promesas" ? (
         <FlatList testID="cobranza-lista-promesas" data={promesas} keyExtractor={(p) => p.id}
-          ListEmptyComponent={<Text style={styles.vacio}>Sin promesas.</Text>}
+          ListEmptyComponent={<Text style={styles.vacio}>{t("No promises.")}</Text>}
           renderItem={({ item }) => (
             <Pressable onPress={() => cambiarPromesa(item)} style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
               <View style={{ flex: 1 }}>
@@ -542,18 +544,18 @@ export function CobranzaAdminScreen({
         />
       ) : pestana === "reportes" ? (
         <FlatList testID="cobranza-lista-reportes" data={reportes?.filas ?? []} keyExtractor={(f) => f.cartera}
-          ListEmptyComponent={<Text style={styles.vacio}>Sin reportes.</Text>}
+          ListEmptyComponent={<Text style={styles.vacio}>{t("No reports.")}</Text>}
           renderItem={({ item }) => (
             <View style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colores.texto, fontWeight: "600" }}>{item.cartera}</Text>
                 <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  {item.clientes} clientes · {item.prestamos} préstamos · saldo ${item.saldo}
+                  {t("{clientes} customers · {prestamos} loans · balance ${saldo}", { clientes: item.clientes, prestamos: item.prestamos, saldo: item.saldo })}
                 </Text>
               </View>
               <View style={{ alignItems: "flex-end" }}>
                 <Text style={{ color: colores.texto, fontSize: 13 }}>${item.cobrado}</Text>
-                <Text style={{ color: colores.textoSuave, fontSize: 11 }}>caja ${item.caja}</Text>
+                <Text style={{ color: colores.textoSuave, fontSize: 11 }}>{t("cash ${caja}", { caja: item.caja })}</Text>
               </View>
             </View>
           )}
@@ -561,11 +563,11 @@ export function CobranzaAdminScreen({
       ) : pestana === "monitoreo" ? (
         <ScrollView>
           <View style={styles.grid}>
-            <KpiMini titulo="Conversaciones" valor={String(monitoreo?.conversaciones ?? 0)} />
-            <KpiMini titulo="Escalaciones" valor={String(monitoreo?.escalaciones ?? 0)} />
-            <KpiMini titulo="Promesas pendientes" valor={String(monitoreo?.promesas_pendientes ?? 0)} />
-            <KpiMini titulo="Cumplidas" valor={String(monitoreo?.promesas_cumplidas ?? 0)} />
-            <KpiMini titulo="Incumplidas" valor={String(monitoreo?.promesas_incumplidas ?? 0)} />
+            <KpiMini titulo={t("Conversations")} valor={String(monitoreo?.conversaciones ?? 0)} />
+            <KpiMini titulo={t("Escalations")} valor={String(monitoreo?.escalaciones ?? 0)} />
+            <KpiMini titulo={t("Pending promises")} valor={String(monitoreo?.promesas_pendientes ?? 0)} />
+            <KpiMini titulo={t("Kept")} valor={String(monitoreo?.promesas_cumplidas ?? 0)} />
+            <KpiMini titulo={t("Broken")} valor={String(monitoreo?.promesas_incumplidas ?? 0)} />
           </View>
           {validas.includes("promesas") ? (
             <Pressable
@@ -574,25 +576,25 @@ export function CobranzaAdminScreen({
               onPress={() => setPestana("promesas")}
               style={styles.enlace}
             >
-              <Text style={{ color: colores.acento, fontSize: 13, fontWeight: "600" }}>Ver promesas en Actividad ›</Text>
+              <Text style={{ color: colores.acento, fontSize: 13, fontWeight: "600" }}>{t("View promises in Activity ›")}</Text>
             </Pressable>
           ) : null}
         </ScrollView>
       ) : pestana === "reglas" ? (
         <ScrollView testID="cobranza-reglas">
-          <CampoRegla etiqueta="Máx. días de prórroga" valor={reglas?.max_dias_prorroga} onChange={(v) => setRegla("max_dias_prorroga", v)} />
-          <CampoRegla etiqueta="Mín. % de abono" valor={reglas?.min_abono_pct} onChange={(v) => setRegla("min_abono_pct", v)} />
-          <CampoRegla etiqueta="Máx. reprogramaciones" valor={reglas?.max_reprogramaciones} onChange={(v) => setRegla("max_reprogramaciones", v)} />
-          <CampoRegla etiqueta="Umbral saldo autónomo" valor={reglas?.umbral_saldo_autonomo} onChange={(v) => setRegla("umbral_saldo_autonomo", v)} />
+          <CampoRegla etiqueta={t("Max. extension days")} valor={reglas?.max_dias_prorroga} onChange={(v) => setRegla("max_dias_prorroga", v)} />
+          <CampoRegla etiqueta={t("Min. payment %")} valor={reglas?.min_abono_pct} onChange={(v) => setRegla("min_abono_pct", v)} />
+          <CampoRegla etiqueta={t("Max. reschedules")} valor={reglas?.max_reprogramaciones} onChange={(v) => setRegla("max_reprogramaciones", v)} />
+          <CampoRegla etiqueta={t("Self-approval balance threshold")} valor={reglas?.umbral_saldo_autonomo} onChange={(v) => setRegla("umbral_saldo_autonomo", v)} />
           <Pressable testID="reglas-guardar" onPress={guardarReglasAhora} style={[styles.botonGuardar, { backgroundColor: colores.primario }]}>
-            <Text style={{ color: "#ffffff", fontWeight: "700" }}>Guardar reglas</Text>
+            <Text style={{ color: "#ffffff", fontWeight: "700" }}>{t("Save rules")}</Text>
           </Pressable>
         </ScrollView>
       ) : pestana === "gestores" ? (
         <GestoresTab api={api} />
       ) : (
         <FlatList testID="cobranza-lista-auditoria" data={auditoria?.filas ?? []} keyExtractor={(f, i) => `${f.fecha}-${f.entidad_id ?? ""}-${i}`}
-          ListEmptyComponent={<Text style={styles.vacio}>Sin movimientos auditados.</Text>}
+          ListEmptyComponent={<Text style={styles.vacio}>{t("No audited activity.")}</Text>}
           renderItem={({ item }) => (
             <View style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
               <View style={{ flex: 1 }}>

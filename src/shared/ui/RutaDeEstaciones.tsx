@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { shSpace, shType } from "@core/theme/tokens";
 import { useKit } from "./tema";
+import { t } from "@/core/i18n";
 
 export interface EstacionDeRuta {
   id: string;
@@ -40,11 +41,11 @@ export function RutaDeEstaciones({
   const total = estaciones.length;
   const i = Math.min(Math.max(actual, 0), total - 1);
   const visible =
-    texto ?? `Paso ${i + 1} de ${total} · ${estaciones[i]?.titulo ?? ""}`;
+    texto ?? t("Step {i} of {total} · {titulo}", { i: i + 1, total, titulo: estaciones[i]?.titulo ?? "" });
   const hechas = estaciones.slice(0, i).map((e) => e.titulo);
   const etiqueta = [
     visible,
-    hechas.length > 0 ? `Hechas: ${hechas.join(", ")}` : null,
+    hechas.length > 0 ? t("Done: {hechas}", { hechas: hechas.join(", ") }) : null,
   ]
     .filter(Boolean)
     .join(". ");

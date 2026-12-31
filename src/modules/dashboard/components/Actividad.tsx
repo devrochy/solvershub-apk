@@ -7,20 +7,21 @@ import { Card, EmptyState, useKit } from "@shared/ui";
 import type { AgenteResumen, PuntoActividad, ResumenPorAgente } from "../api";
 import { DIAS_DEL_RESUMEN, etiquetaDeDias, rangoDePeriodo } from "../periodos";
 import { CajaWidget } from "../screens/WidgetsResumen";
+import { localeTag, localized, localizedList, t as texto } from "@/core/i18n";
 
 export type Metrica = "turnos" | "conversaciones" | "costo";
 
-const METRICAS: { id: Metrica; label: string }[] = [
-  { id: "turnos", label: "Turnos" },
-  { id: "conversaciones", label: "Conversaciones" },
-  { id: "costo", label: "Costo IA" },
-];
+const METRICAS: { id: Metrica; label: string }[] = localizedList(() => [
+  { id: "turnos", label: texto("Turns") },
+  { id: "conversaciones", label: texto("Conversations") },
+  { id: "costo", label: texto("AI cost") },
+]);
 
 const CLAVE_OTROS = "__otros";
 const MAX_SERIES = 4;
 
-const numero = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
-const dolares = new Intl.NumberFormat("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const numero = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 0 }));
+const dolares = localized(() => new Intl.NumberFormat(localeTag(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
 function formatoDe(metrica: Metrica): (v: number) => string {
   return metrica === "costo" ? (v) => `US$ ${dolares.format(v)}` : (v) => numero.format(v);
@@ -220,7 +221,7 @@ export function SelectorPeriodo({
   const { c } = useKit();
   return (
     <View style={styles.controles}>
-      <View style={styles.grupo} accessibilityRole="toolbar" accessibilityLabel="Período del resumen">
+      <View style={styles.grupo} accessibilityRole="toolbar" accessibilityLabel={texto("Overview period")}>
         {DIAS_DEL_RESUMEN.map((d) => (
           <Chip
             key={d}
@@ -258,7 +259,7 @@ export function ActividadDeAgentes({ datos, dias }: { datos: ResumenPorAgente; d
   const colores = [c.dataCat1, c.dataCat2, c.dataCat3, c.dataCat4];
   const series = top.map((a, i) => ({ key: a.ref, label: a.name, color: colores[i] }));
   if (otros.length > 0) {
-    series.push({ key: CLAVE_OTROS, label: "Otros", color: c.dataAxis });
+    series.push({ key: CLAVE_OTROS, label: texto("Others"), color: c.dataAxis });
   }
 
   const base = serieDe(activos[0] ?? agentes[0]);
@@ -279,19 +280,19 @@ export function ActividadDeAgentes({ datos, dias }: { datos: ResumenPorAgente; d
   });
 
   const formato = formatoDe(metrica);
-  const etiquetaMetrica = METRICAS.find((m) => m.id === metrica)?.label ?? "Turnos";
+  const etiquetaMetrica = METRICAS.find((m) => m.id === metrica)?.label ?? texto("Turns");
   const totalDeSerie = (key: string) =>
     key === CLAVE_OTROS
       ? otros.reduce((suma, a) => suma + totalDe(a, metrica), 0)
       : totalDe(activos.find((a) => a.ref === key), metrica);
-  const resumenGrafico = `Del ${rangoDePeriodo(datos.periodo)}. ${series
+  const resumenGrafico = texto("From {rangoDePeriodo}. {series}", { rangoDePeriodo: rangoDePeriodo(datos.periodo), series: series
     .map((s) => `${s.label}: ${formato(totalDeSerie(s.key))}`)
-    .join(". ")}`;
+    .join(". ") });
 
   return (
-    <CajaWidget clave="chart.tendencia_atencion" titulo="Evolución diaria">
+    <CajaWidget clave="chart.tendencia_atencion" titulo={texto("Daily trend")}>
       <View style={styles.controles}>
-        <View style={styles.grupo} accessibilityRole="toolbar" accessibilityLabel="Métrica de la actividad">
+        <View style={styles.grupo} accessibilityRole="toolbar" accessibilityLabel={texto("Activity metric")}>
           {METRICAS.filter((m) => m.id !== "costo" || verCosto).map((m) => (
             <Chip
               key={m.id}
@@ -307,19 +308,19 @@ export function ActividadDeAgentes({ datos, dias }: { datos: ResumenPorAgente; d
       <Card>
         <View style={styles.tarjeta}>
           <Text style={[shType.caption, { color: c.textMuted }]}>
-            {etiquetaMetrica} por día · {etiquetaDeDias(dias)}
+            {texto("{etiquetaMetrica} per day · {etiquetaDeDias}", { etiquetaMetrica, etiquetaDeDias: etiquetaDeDias(dias) })}
           </Text>
           {activos.length === 0 ? (
             <EmptyState
               icon="show-chart"
-              title="Sin actividad en este período"
-              description="Cuando tus agentes atiendan conversaciones, aquí verás su actividad por día."
-              action={{ label: "Ver agentes", onPress: () => emitirNavegacion({ tab: "agentes" }) }}
+              title={texto("No activity in this period")}
+              description={texto("Once your agents handle conversations, you'll see their daily activity here.")}
+              action={{ label: texto("View agents"), onPress: () => emitirNavegacion({ tab: "agentes" }) }}
             />
           ) : (
             <>
               <LineChartActividad
-                etiqueta={`${etiquetaMetrica} por agente y día. ${resumenGrafico}`}
+                etiqueta={texto("{etiquetaMetrica} by agent and day. {resumenGrafico}", { etiquetaMetrica, resumenGrafico })}
                 series={series}
                 data={data}
                 formato={formato}
@@ -334,8 +335,7 @@ export function ActividadDeAgentes({ datos, dias }: { datos: ResumenPorAgente; d
                 ))}
               </View>
               <Text style={[shType.caption, { color: c.textSoft }]}>
-                El General incluye lo no asignado. Los turnos del Coordinador van en «Agente general».
-                {otros.length > 0 ? " Los 4 agentes con más turnos van en la gráfica; el resto se suma en «Otros»." : ""}
+                {otros.length > 0 ? texto("General includes what's unassigned. The Coordinator's turns go under “General agent”. The 4 agents with the most turns appear in the chart; the rest are added into “Others”.") : texto("General includes what's unassigned. The Coordinator's turns go under “General agent”.")}
               </Text>
             </>
           )}

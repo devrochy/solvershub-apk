@@ -1,4 +1,5 @@
 import type { ClienteAdmin } from "@core/api/admin";
+import { joinList, localized, localizedList, t } from "@/core/i18n";
 
 export type ModuloDatosDePrueba = "ventas" | "agenda" | "cobranza" | "suscripciones";
 
@@ -39,57 +40,57 @@ export function borrarDatosDePrueba(api: ClienteAdmin, modulo: ModuloDatosDePrue
 export const MODULOS_DE_PRUEBA: Record<
   ModuloDatosDePrueba,
   { titulo: string; descripcion: string; aviso: string }
-> = {
+> = localized(() => ({
   ventas: {
-    titulo: "Ventas",
-    descripcion: "Productos, precios y categorías para probar el catálogo.",
-    aviso: "Se generan según la descripción de tu negocio. Lo que creaste a mano no cambia.",
+    titulo: t("Sales"),
+    descripcion: t("Products, prices and categories to test the catalog."),
+    aviso: t("They're generated from your business description. What you created by hand doesn't change."),
   },
   agenda: {
-    titulo: "Agenda",
-    descripcion: "Tipos de cita y citas próximas para probar la agenda.",
-    aviso: "Se generan según la descripción de tu negocio. Lo que creaste a mano no cambia.",
+    titulo: t("Scheduling"),
+    descripcion: t("Appointment types and upcoming appointments to test the calendar."),
+    aviso: t("They're generated from your business description. What you created by hand doesn't change."),
   },
   cobranza: {
-    titulo: "Cobranza",
-    descripcion: "Una cartera con clientes al día, en mora y sin préstamo.",
-    aviso: "Se generan según la descripción de tu negocio. Lo que creaste a mano no cambia.",
+    titulo: t("Collections"),
+    descripcion: t("A portfolio with customers who are up to date, past due and without a loan."),
+    aviso: t("They're generated from your business description. What you created by hand doesn't change."),
   },
   suscripciones: {
-    titulo: "Suscripciones",
-    descripcion: "Planes, clientes suscritos y cobros de ejemplo.",
-    aviso: "Se generan según la descripción de tu negocio. Lo que creaste a mano no cambia.",
+    titulo: t("Subscriptions"),
+    descripcion: t("Sample plans, subscribed customers and charges."),
+    aviso: t("They're generated from your business description. What you created by hand doesn't change."),
   },
-};
+}));
 
-const TIPOS: [string, string, string][] = [
+const TIPOS: [string, string, string][] = localizedList(() => [
   ["producto", "producto", "productos"],
-  ["categoria", "categoría", "categorías"],
-  ["tipo", "tipo de cita", "tipos de cita"],
+  ["categoria", t("category"), t("categories")],
+  ["tipo", t("appointment type"), t("appointment types")],
   ["cita", "cita", "citas"],
   ["cartera", "cartera", "carteras"],
   ["cliente", "cliente", "clientes"],
-  ["prestamo", "préstamo", "préstamos"],
-  ["suscripcion", "suscripción", "suscripciones"],
+  ["prestamo", t("loan"), t("loans")],
+  ["suscripcion", t("subscription"), t("subscriptions")],
   ["cargo", "cargo", "cargos"],
-];
+]);
 
 export function conteoLegible(conteos: Record<string, number>): string {
   const partes = TIPOS.filter(([k]) => (conteos[k] ?? 0) > 0).map(([k, uno, varios]) => {
     const n = conteos[k] ?? 0;
     return `${n} ${n === 1 ? uno : varios}`;
   });
-  if (partes.length === 0) return "sin registros nuevos";
+  if (partes.length === 0) return t("no new records");
   if (partes.length === 1) return partes[0]!;
-  return `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}`;
+  return joinList(partes);
 }
 
 export function resumenDelLote(lote: LoteGenerado): string {
   const que = conteoLegible(lote.conteos);
-  if (lote.origen === "llm") return `Listo: ${que}, generados con IA según tu negocio.`;
+  if (lote.origen === "llm") return t("Done: {que}, generated with AI for your business.", { que });
   const porque =
     lote.motivo_plantilla === "formato"
-      ? "la IA no devolvió datos válidos"
-      : "la IA no respondió";
-  return `Listo: ${que}, con la plantilla de ejemplo porque ${porque}.`;
+      ? t("the AI didn't return valid data")
+      : t("the AI didn't respond");
+  return t("Done: {que}, using the sample template because {porque}.", { que, porque });
 }

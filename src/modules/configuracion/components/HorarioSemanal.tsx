@@ -7,8 +7,9 @@ import { useTheme } from "@core/theme/theme-context";
 import { Icono } from "@shared/ui";
 
 import { DIAS_FRANJA, erroresDeFranjas, type Franja } from "../horarioAtencion";
+import { joinList, localizedList, t as i18nT } from "@/core/i18n";
 
-const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"] as const;
+const DIAS = localizedList(() => [i18nT("Monday"), i18nT("Tuesday"), i18nT("Wednesday"), i18nT("Thursday"), i18nT("Friday"), i18nT("Saturday"), i18nT("Sunday")] as const);
 const SEMANA_POR_DEFECTO: Franja[] = [
   ...[0, 1, 2, 3, 4].map((day) => ({ day, from: "08:00", to: "18:00" })),
   { day: 5, from: "08:00", to: "13:00" },
@@ -49,7 +50,7 @@ function etiquetaHora(hhmm: string): string {
 }
 
 function diasLegibles(dias: number[]): string {
-  if (dias.length === 7) return "Todos los días";
+  if (dias.length === 7) return i18nT("Every day");
   const tramos: number[][] = [];
   for (const dia of dias) {
     const ultimo = tramos[tramos.length - 1];
@@ -61,14 +62,14 @@ function diasLegibles(dias: number[]): string {
       t.length === 1
         ? DIAS_FRANJA[t[0]]
         : t.length === 2
-          ? `${DIAS_FRANJA[t[0]]} y ${DIAS_FRANJA[t[1]]}`
-          : `${DIAS_FRANJA[t[0]]} a ${DIAS_FRANJA[t[t.length - 1]]}`,
+          ? joinList([DIAS_FRANJA[t[0]], DIAS_FRANJA[t[1]]])
+          : i18nT("{desde} to {hasta}", { desde: DIAS_FRANJA[t[0]], hasta: DIAS_FRANJA[t[t.length - 1]] }),
     )
     .join(", ");
 }
 
 function resumenSemana(franjas: Franja[], errorPorDia: Map<number, string>): string {
-  if (franjas.length === 0) return "Siempre abierto, sin horario.";
+  if (franjas.length === 0) return i18nT("Always open, no business hours.");
 
   const grupos: { clave: string; dias: number[]; franjas: Franja[] }[] = [];
   for (let day = 0; day < 7; day++) {
@@ -87,17 +88,17 @@ function resumenSemana(franjas: Franja[], errorPorDia: Map<number, string>): str
 
   return grupos
     .map(({ clave, dias, franjas: delGrupo }) => {
-      if (clave === "error") return `${diasLegibles(dias)}, revisar`;
-      if (clave === "cerrado") return `${dias.length === 7 ? "Todos los días" : diasLegibles(dias)} cerrado`;
-      const horas = delGrupo.map((f) => `${etiquetaHora(f.from)} – ${etiquetaHora(f.to)}`).join(" y ");
+      if (clave === "error") return i18nT("{diasLegibles}, check", { diasLegibles: diasLegibles(dias) });
+      if (clave === "cerrado") return dias.length === 7 ? i18nT("Closed every day") : i18nT("{diasLegibles} closed", { diasLegibles: diasLegibles(dias) });
+      const horas = joinList(delGrupo.map((f) => `${etiquetaHora(f.from)} – ${etiquetaHora(f.to)}`));
       return `${diasLegibles(dias)}, ${horas}`;
     })
     .join(" · ");
 }
 
 function resumenDia(franjas: Franja[], error?: string): string {
-  if (!franjas.length) return "Cerrado";
-  if (error) return "Revisa el horario";
+  if (!franjas.length) return i18nT("Closed");
+  if (error) return i18nT("Check the business hours");
   return franjas.map((f) => `${etiquetaHora(f.from)} – ${etiquetaHora(f.to)}`).join(", ");
 }
 
@@ -183,7 +184,7 @@ function SelectorHora({
             onPress={() => setAbierto(false)}
             style={styles.listo}
           >
-            <Text style={[shType.label, { color: colores.acento }]}>Listo</Text>
+            <Text style={[shType.label, { color: colores.acento }]}>{i18nT("Done")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -293,23 +294,23 @@ export function HorarioSemanal({
     setCopiaAnterior(null);
   }
 
-  const resumen = siempre && modoInformativo ? "Sin horario para informar." : resumenSemana(franjas, errorPorDia);
+  const resumen = siempre && modoInformativo ? i18nT("No business hours to share.") : resumenSemana(franjas, errorPorDia);
 
   return (
     <View style={styles.contenedor}>
       <View style={styles.cabecera}>
-        <Text style={[shType.caption, { color: colores.textoSuave }]}>Así queda tu semana</Text>
+        <Text style={[shType.caption, { color: colores.textoSuave }]}>{i18nT("This is how your week looks")}</Text>
         {modoInformativo ? (
-          <Text style={[shType.caption, { color: colores.textoSuave }]}>El asistente responde siempre</Text>
+          <Text style={[shType.caption, { color: colores.textoSuave }]}>{i18nT("The assistant always replies")}</Text>
         ) : (
           <View style={styles.siempre}>
-            <Text style={[shType.caption, { color: colores.texto }]}>Atiende siempre</Text>
+            <Text style={[shType.caption, { color: colores.texto }]}>{i18nT("Always open")}</Text>
             <Switch
               testID={`${id}-siempre`}
               value={siempre}
               disabled={disabled}
               onValueChange={setSiempre}
-              accessibilityLabel="Atiende siempre"
+              accessibilityLabel={i18nT("Always open")}
               trackColor={{ false: colores.borde, true: colores.acento }}
               thumbColor={colores.tarjeta}
             />
@@ -333,7 +334,7 @@ export function HorarioSemanal({
         modoInformativo ? (
           <View style={[styles.nota, { borderColor: colores.borde, backgroundColor: colores.activoSuave }]}>
             <Text style={[shType.caption, styles.notaTexto, { color: colores.textoSuave }]}>
-              El asistente responde siempre. No hay horario para informar a tus clientes.
+              {i18nT("The assistant always replies. There are no business hours to tell your customers.")}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -341,19 +342,19 @@ export function HorarioSemanal({
               onPress={() => onChange(SEMANA_POR_DEFECTO)}
               style={styles.accion}
             >
-              <Text style={[shType.label, { color: colores.acento }]}>Definir horario</Text>
+              <Text style={[shType.label, { color: colores.acento }]}>{i18nT("Set business hours")}</Text>
             </Pressable>
           </View>
         ) : (
           <Text style={[shType.caption, styles.notaTexto, { color: colores.textoSuave }]}>
-            El asistente responde a toda hora. Para definir franjas, apaga «Atiende siempre».
+            {i18nT("The assistant replies at any time. To set time slots, turn off “Always open”.")}
           </Text>
         )
       ) : (
         <>
           {modoInformativo ? (
             <Text style={[shType.caption, styles.notaTexto, { color: colores.textoSuave }]}>
-              El asistente responde siempre; este horario se usa para informar a tus clientes.
+              {i18nT("The assistant always replies; these business hours are used to inform your customers.")}
             </Text>
           ) : null}
 
@@ -383,11 +384,11 @@ export function HorarioSemanal({
                   <View style={[styles.pista, { backgroundColor: colores.activoSuave }]}>
                     {error ? (
                       <View style={[styles.invalido, { borderColor: colores.peligro }]}>
-                        <Text style={[styles.pistaTexto, { color: colores.peligro }]}>Revisa</Text>
+                        <Text style={[styles.pistaTexto, { color: colores.peligro }]}>{i18nT("Check")}</Text>
                       </View>
                     ) : delDia.length === 0 ? (
                       <View style={styles.cerrado}>
-                        <Text style={[styles.pistaTexto, { color: colores.textoSuave }]}>Cerrado</Text>
+                        <Text style={[styles.pistaTexto, { color: colores.textoSuave }]}>{i18nT("Closed")}</Text>
                       </View>
                     ) : (
                       delDia.map((f, i) => {
@@ -437,7 +438,7 @@ export function HorarioSemanal({
                     {abierto ? (
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={`${nombre}: ${texto}; Editar el horario`}
+                        accessibilityLabel={i18nT("{nombre}: {texto}; Edit business hours", { nombre, texto })}
                         accessibilityState={{ expanded: diaAbierto === day, disabled }}
                         disabled={disabled}
                         onPress={() => setDiaAbierto(diaAbierto === day ? null : day)}
@@ -462,7 +463,7 @@ export function HorarioSemanal({
                     ) : (
                       <View style={styles.diaBoton}>
                         <Text style={[styles.diaNombre, { color: colores.texto }]}>{nombre}</Text>
-                        <Text style={[styles.diaResumen, { color: colores.textoSuave }]}>Cerrado</Text>
+                        <Text style={[styles.diaResumen, { color: colores.textoSuave }]}>{i18nT("Closed")}</Text>
                         <View style={styles.chevronVacio} />
                       </View>
                     )}
@@ -471,7 +472,7 @@ export function HorarioSemanal({
                       value={abierto}
                       disabled={disabled || ultimoAbierto}
                       onValueChange={(valor) => abrirDia(day, valor)}
-                      accessibilityLabel={`Abierto el ${nombre.toLowerCase()}`}
+                      accessibilityLabel={i18nT("Open on {nombre}", { nombre: nombre.toLowerCase() })}
                       trackColor={{ false: colores.borde, true: colores.acento }}
                       thumbColor={colores.tarjeta}
                     />
@@ -482,7 +483,7 @@ export function HorarioSemanal({
                       {delDia.map((franja, k) => (
                         <View key={franja.i} style={styles.franjaFila}>
                           <SelectorHora
-                            label={`${nombre}: abre`}
+                            label={i18nT("{nombre}: opens", { nombre })}
                             valor={franja.from}
                             disabled={disabled}
                             testID={`${id}-${day}-${franja.i}-desde`}
@@ -490,7 +491,7 @@ export function HorarioSemanal({
                           />
                           <Text style={{ color: colores.textoSuave }}>–</Text>
                           <SelectorHora
-                            label={`${nombre}: cierra`}
+                            label={i18nT("{nombre}: closes", { nombre })}
                             valor={franja.to}
                             disabled={disabled}
                             testID={`${id}-${day}-${franja.i}-hasta`}
@@ -499,7 +500,7 @@ export function HorarioSemanal({
                           {k > 0 ? (
                             <Pressable
                               accessibilityRole="button"
-                              accessibilityLabel={`Quitar la franja ${k + 1} del ${nombre.toLowerCase()}`}
+                              accessibilityLabel={i18nT("Remove time slot {k} on {nombre}", { k: k + 1, nombre: nombre.toLowerCase() })}
                               disabled={disabled}
                               onPress={() => quitarFranja(franja.i)}
                               style={styles.quitar}
@@ -518,7 +519,7 @@ export function HorarioSemanal({
                           style={styles.accion}
                         >
                           <Icono name="add" size={16} color={colores.acento} />
-                          <Text style={[shType.caption, { color: colores.acento }]}>Otra franja</Text>
+                          <Text style={[shType.caption, { color: colores.acento }]}>{i18nT("Another time slot")}</Text>
                         </Pressable>
                         {day === 0 ? (
                           <Pressable
@@ -528,7 +529,7 @@ export function HorarioSemanal({
                             style={styles.accion}
                           >
                             <Text style={[shType.caption, { color: colores.acento }]}>
-                              Copiar a martes–viernes
+                              {i18nT("Copy to Tuesday–Friday")}
                             </Text>
                           </Pressable>
                         ) : null}
@@ -539,7 +540,7 @@ export function HorarioSemanal({
                             onPress={deshacerCopia}
                             style={styles.accion}
                           >
-                            <Text style={[shType.caption, { color: colores.acento }]}>Deshacer</Text>
+                            <Text style={[shType.caption, { color: colores.acento }]}>{i18nT("Undo")}</Text>
                           </Pressable>
                         ) : null}
                       </View>
@@ -558,7 +559,7 @@ export function HorarioSemanal({
 
           {!modoInformativo && diasAbiertos === 1 && !disabled ? (
             <Text style={[shType.caption, { color: colores.textoSuave }]}>
-              Deja al menos un día abierto. Para no tener horario, activa «Atiende siempre».
+              {i18nT("Leave at least one day open. To have no business hours, turn on “Always open”.")}
             </Text>
           ) : null}
         </>

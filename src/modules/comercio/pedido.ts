@@ -2,6 +2,7 @@ import type { IconName } from "@shared/ui";
 import type { components } from "@core/api/schema";
 import type { ComprobanteOut, EstadoPedido, OrderOut } from "./api";
 import { esperaConfirmacion, type PedidoPorConfirmar } from "./confirmar-pedido";
+import { localized, t } from "@/core/i18n";
 
 /** El pedido en palabras y lo que se puede hacer con él. Mismos textos y reglas que el panel (`lib/ventas.ts`). */
 
@@ -9,46 +10,46 @@ export type Etiqueta =
   | { label: string; tone: "neutral" }
   | { label: string; tone: "info" | "success" | "warning" | "danger"; icon: IconName };
 
-const ESTADO: Record<string, Etiqueta> = {
-  abierto: { label: "Por despachar", tone: "info", icon: "inventory" },
-  despachado: { label: "En camino", tone: "neutral" },
-  entregado: { label: "Entregado", tone: "success", icon: "check-circle" },
-  cancelado: { label: "Cancelado", tone: "neutral" },
-  expirado: { label: "Venció", tone: "neutral" },
-};
+const ESTADO: Record<string, Etiqueta> = localized(() => ({
+  abierto: { label: t("To ship"), tone: "info", icon: "inventory" },
+  despachado: { label: t("On the way"), tone: "neutral" },
+  entregado: { label: t("Delivered"), tone: "success", icon: "check-circle" },
+  cancelado: { label: t("Canceled"), tone: "neutral" },
+  expirado: { label: t("Expired||vencio"), tone: "neutral" },
+}));
 
 /** «Por confirmar» antes que «Por despachar»: todavía no se puede enviar. */
 export function etiquetaDelPedido(p: Pick<OrderOut, "status" | "awaiting_confirmation">): Etiqueta {
-  if (p.awaiting_confirmation) return { label: "Por confirmar", tone: "warning", icon: "schedule" };
-  return ESTADO[p.status] ?? { label: "Sin estado", tone: "neutral" };
+  if (p.awaiting_confirmation) return { label: t("To confirm"), tone: "warning", icon: "schedule" };
+  return ESTADO[p.status] ?? { label: t("No status"), tone: "neutral" };
 }
 
-const PAGO: Record<string, Etiqueta> = {
-  pagado: { label: "Pagado", tone: "success", icon: "check-circle" },
-  pendiente: { label: "Pago pendiente", tone: "warning", icon: "schedule" },
-  en_revision: { label: "Pago en revisión", tone: "info", icon: "search" },
-  rechazado: { label: "Pago rechazado", tone: "danger", icon: "error" },
-  devuelto: { label: "Pago devuelto", tone: "neutral" },
-};
+const PAGO: Record<string, Etiqueta> = localized(() => ({
+  pagado: { label: t("Paid||pagado"), tone: "success", icon: "check-circle" },
+  pendiente: { label: t("Payment pending"), tone: "warning", icon: "schedule" },
+  en_revision: { label: t("Payment under review"), tone: "info", icon: "search" },
+  rechazado: { label: t("Payment rejected"), tone: "danger", icon: "error" },
+  devuelto: { label: t("Payment refunded"), tone: "neutral" },
+}));
 
-export const etiquetaDelPago = (estado: string): Etiqueta => PAGO[estado] ?? { label: "Sin dato de pago", tone: "neutral" };
+export const etiquetaDelPago = (estado: string): Etiqueta => PAGO[estado] ?? { label: t("No payment info"), tone: "neutral" };
 
-const METODO: Record<string, string> = {
-  efectivo_contraentrega: "Efectivo al entregar",
-  transferencia: "Transferencia",
-  pago_en_linea: "Pago en línea",
-  efectivo: "Efectivo",
-  datafono: "Datáfono",
-};
-const ENTREGA: Record<string, string> = { domicilio: "A domicilio", recoger_en_tienda: "Recoge en la tienda" };
-const ORIGEN: Record<string, string> = { tienda: "Tienda", agente: "Asistente", mostrador: "Mostrador" };
+const METODO: Record<string, string> = localized(() => ({
+  efectivo_contraentrega: t("Cash on delivery"),
+  transferencia: t("Bank transfer"),
+  pago_en_linea: t("Online payment"),
+  efectivo: t("Cash"),
+  datafono: t("Card terminal"),
+}));
+const ENTREGA: Record<string, string> = localized(() => ({ domicilio: t("Home delivery"), recoger_en_tienda: t("Store pickup") }));
+const ORIGEN: Record<string, string> = localized(() => ({ tienda: t("Store"), agente: t("Assistant"), mostrador: t("Counter") }));
 
-export const metodoDePago = (metodo: string): string => METODO[metodo] ?? "Otro medio de pago";
-export const formaDeEntrega = (metodo: string): string => ENTREGA[metodo] ?? "Entrega por acordar";
+export const metodoDePago = (metodo: string): string => METODO[metodo] ?? t("Other payment method");
+export const formaDeEntrega = (metodo: string): string => ENTREGA[metodo] ?? t("Delivery to be arranged");
 export const origenDelPedido = (origen: string): string | null => ORIGEN[origen] ?? null;
 
 export const nombreDelCliente = (p: Pick<OrderOut, "customer_name" | "delivery_full_name">): string =>
-  p.customer_name || p.delivery_full_name || "Cliente sin nombre";
+  p.customer_name || p.delivery_full_name || t("Unnamed customer");
 
 export const pedidoCerrado = (estado: string): boolean => estado === "cancelado" || estado === "expirado";
 
@@ -56,13 +57,13 @@ export const pedidoCerrado = (estado: string): boolean => estado === "cancelado"
 
 export type CambioDeEstado = { estado: EstadoPedido; label: string };
 
-const PASAR_A: Record<EstadoPedido, CambioDeEstado> = {
-  abierto: { estado: "abierto", label: "Volver a por despachar" },
-  despachado: { estado: "despachado", label: "Marcar como despachado" },
-  entregado: { estado: "entregado", label: "Marcar como entregado" },
-  cancelado: { estado: "cancelado", label: "Cancelar el pedido" },
-  expirado: { estado: "expirado", label: "Marcar como vencido" },
-};
+const PASAR_A: Record<EstadoPedido, CambioDeEstado> = localized(() => ({
+  abierto: { estado: "abierto", label: t("Move back to To ship") },
+  despachado: { estado: "despachado", label: t("Mark as shipped") },
+  entregado: { estado: "entregado", label: t("Mark as delivered") },
+  cancelado: { estado: "cancelado", label: t("Cancel the order") },
+  expirado: { estado: "expirado", label: t("Mark as expired") },
+}));
 const SIGUIENTE: Record<string, EstadoPedido> = { abierto: "despachado", despachado: "entregado" };
 
 /** Un pedido de la tienda sale cuando está pagado o confirmado; los demás, cuando el negocio quiera. */
@@ -97,23 +98,23 @@ export type AccionDePago = components["schemas"]["EstadoDePagoIn"]["accion"];
 export type DecisionDePago = Extract<AccionDePago, "aceptar_pago" | "registrar_devolucion" | "no_llego">;
 type PagoPorResolver = Pick<OrderOut, "status" | "payment_status" | "payment_method">;
 
-export const DECISIONES_DE_PAGO: Record<DecisionDePago, { label: string; efecto: string; ejemplo: string }> = {
+export const DECISIONES_DE_PAGO: Record<DecisionDePago, { label: string; efecto: string; ejemplo: string }> = localized(() => ({
   aceptar_pago: {
-    label: "Aceptar el pago",
-    efecto: "El pedido queda pagado. Si estaba cancelado o vencido, vuelve a quedar abierto para despacharlo.",
-    ejemplo: "Por ejemplo: sí tenemos el producto y lo vamos a entregar.",
+    label: t("Accept the payment"),
+    efecto: t("The order is marked paid. If it was canceled or expired, it reopens so you can ship it."),
+    ejemplo: t("For example: we do have the product and we'll deliver it."),
   },
   registrar_devolucion: {
-    label: "Registrar la devolución",
-    efecto: "Devuelve primero el dinero en tu pasarela o tu banco. Aquí queda registrado y no se puede deshacer.",
-    ejemplo: "Por ejemplo: devuelto por la pasarela, no había unidades.",
+    label: t("Record the refund"),
+    efecto: t("First return the money through your payment gateway or bank. It's recorded here and can't be undone."),
+    ejemplo: t("For example: refunded by the gateway, no units were left."),
   },
   no_llego: {
-    label: "El pago no llegó",
-    efecto: "El pago queda rechazado.",
-    ejemplo: "Por ejemplo: no aparece en la cuenta.",
+    label: t("The payment didn't arrive"),
+    efecto: t("The payment is rejected."),
+    ejemplo: t("For example: it doesn't show in the account."),
   },
-};
+}));
 
 /** Una transferencia en revisión de un pedido abierto no entra: se resuelve en su comprobante. */
 export function decisionesDePago(p: PagoPorResolver): DecisionDePago[] {
@@ -126,50 +127,50 @@ export function decisionesDePago(p: PagoPorResolver): DecisionDePago[] {
 
 export function efectoDeLaDecision(d: DecisionDePago, p: PagoPorResolver): string {
   const cancela = d === "registrar_devolucion" && !pedidoCerrado(p.status) && p.status !== "entregado";
-  return cancela ? `${DECISIONES_DE_PAGO[d].efecto} El pedido queda cancelado.` : DECISIONES_DE_PAGO[d].efecto;
+  return cancela ? t("{efecto} The order is canceled.", { efecto: DECISIONES_DE_PAGO[d].efecto }) : DECISIONES_DE_PAGO[d].efecto;
 }
 
 export function explicacionDelPago(p: PagoPorResolver): string {
-  const cierre = p.status === "expirado" ? "vencido" : "cancelado";
-  if (p.payment_status === "pagado") return `El cliente pagó y el pedido está ${cierre}. Si le devolviste el dinero, regístralo aquí.`;
-  if (pedidoCerrado(p.status)) return `Hay un pago por revisar y el pedido está ${cierre}. Decide qué hacer con ese dinero.`;
-  return "El pago necesita que lo revises. Compáralo con el total del pedido antes de aceptarlo.";
+  const cierre = p.status === "expirado" ? t("expired") : t("canceled");
+  if (p.payment_status === "pagado") return t("The customer paid and the order is {cierre}. If you refunded the money, record it here.", { cierre });
+  if (pedidoCerrado(p.status)) return t("There's a payment to review and the order is {cierre}. Decide what to do with that money.", { cierre });
+  return t("The payment needs your review. Compare it with the order total before accepting it.");
 }
 
 // ---------------------------------------------------------------- comprobantes (HU-COM-22)
 
-export const RESULTADO: Record<ComprobanteOut["status"], Etiqueta> = {
-  pagado: { label: "Coincide: pago confirmado", tone: "success", icon: "check-circle" },
-  en_revision: { label: "En revisión", tone: "info", icon: "search" },
-  rechazado: { label: "No coincide", tone: "danger", icon: "error" },
-};
+export const RESULTADO: Record<ComprobanteOut["status"], Etiqueta> = localized(() => ({
+  pagado: { label: t("Matches: payment confirmed"), tone: "success", icon: "check-circle" },
+  en_revision: { label: t("In review"), tone: "info", icon: "search" },
+  rechazado: { label: t("Doesn't match"), tone: "danger", icon: "error" },
+}));
 
-const MOTIVOS: Record<string, string> = {
-  monto_ilegible: "No se lee el monto",
-  monto_menor: "El monto es menor que el total",
-  monto_mayor: "El monto es mayor que el total",
-  transferencia_fallida: "El comprobante dice que la transferencia falló",
-  estado_no_exitoso: "No dice que la transferencia se hizo",
-  cuenta_no_coincide: "La cuenta no es una de las tuyas",
-  sin_cuenta: "No se ve la cuenta que recibe",
-  fecha_anterior: "La fecha es anterior al pedido",
-  sin_fecha: "No se ve la fecha",
-  duplicado: "Este comprobante ya se usó en otro pedido",
-  lectura_dudosa: "La foto no se lee bien",
-  ilegible: "No se pudo leer la foto",
-  lectura_apagada: "La lectura automática está apagada",
-  pedido_no_abierto: "El pedido ya estaba cancelado o vencido",
-  sin_cuota: "No quedaban créditos para leer la foto",
-  vision_no_disponible: "La lectura automática no está disponible",
-  vision_no_respondio: "La lectura automática no respondió",
-  muchas_fotos: "Llegaron muchas fotos de este pedido: esta no se leyó",
-  pago_en_partes: "Puede ser un pago en partes: mira los demás comprobantes",
-  otro_comprobante_en_duda: "Otro comprobante de este pedido está en duda y puede ser la misma transferencia",
-};
+const MOTIVOS: Record<string, string> = localized(() => ({
+  monto_ilegible: t("The amount can't be read"),
+  monto_menor: t("The amount is lower than the total"),
+  monto_mayor: t("The amount is higher than the total"),
+  transferencia_fallida: t("The receipt says the transfer failed"),
+  estado_no_exitoso: t("It doesn't say the transfer went through"),
+  cuenta_no_coincide: t("The account isn't one of yours"),
+  sin_cuenta: t("The receiving account isn't visible"),
+  fecha_anterior: t("The date is earlier than the order"),
+  sin_fecha: t("The date isn't visible"),
+  duplicado: t("This receipt was already used on another order"),
+  lectura_dudosa: t("The photo is hard to read"),
+  ilegible: t("Couldn't read the photo"),
+  lectura_apagada: t("Automatic reading is off"),
+  pedido_no_abierto: t("The order was already canceled or expired"),
+  sin_cuota: t("There were no credits left to read the photo"),
+  vision_no_disponible: t("Automatic reading isn't available"),
+  vision_no_respondio: t("Automatic reading didn't respond"),
+  muchas_fotos: t("Many photos arrived for this order: this one wasn't read"),
+  pago_en_partes: t("It may be a payment in parts: check the other receipts"),
+  otro_comprobante_en_duda: t("Another receipt for this order is in doubt and may be the same transfer"),
+}));
 
 export function motivosEnPalabras(match: Record<string, unknown>): string[] {
   const motivos = Array.isArray(match.motivos) ? match.motivos : [];
-  const textos = motivos.filter((m): m is string => typeof m === "string").map((m) => MOTIVOS[m] ?? "Otro motivo");
+  const textos = motivos.filter((m): m is string => typeof m === "string").map((m) => MOTIVOS[m] ?? t("Other reason"));
   return [...new Set(textos)];
 }
 
@@ -179,12 +180,12 @@ export function datosLeidos(leido: Record<string, unknown>, monto: (n: number) =
   const estado = texto(leido.estado);
   const cuenta = texto(leido.cuenta_destino);
   const datos: [string, string | null][] = [
-    ["Monto", typeof leido.monto === "number" ? monto(leido.monto) : null],
-    ["Fecha", texto(leido.fecha)?.replace("T", " ") ?? null],
-    ["Estado", estado && ({ exitoso: "Exitosa", pendiente: "En proceso", rechazado: "Fallida" }[estado] ?? "Sin dato")],
-    ["Entidad", texto(leido.banco)],
-    ["Cuenta", cuenta && `terminada en ${cuenta.slice(-4)}`],
-    ["Referencia", texto(leido.referencia)],
+    [t("Amount"), typeof leido.monto === "number" ? monto(leido.monto) : null],
+    [t("Date"), texto(leido.fecha)?.replace("T", " ") ?? null],
+    [t("Status"), estado && ({ exitoso: t("Successful"), pendiente: t("In progress"), rechazado: t("Failed") }[estado] ?? t("No data"))],
+    [t("Bank"), texto(leido.banco)],
+    [t("Account"), cuenta && t("ending in {cuenta}", { cuenta: cuenta.slice(-4) })],
+    [t("Reference"), texto(leido.referencia)],
   ];
   return datos.flatMap(([label, valor]) => (valor ? [{ label, valor }] : []));
 }

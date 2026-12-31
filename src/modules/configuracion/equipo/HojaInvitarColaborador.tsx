@@ -28,6 +28,7 @@ import {
   validarPassword,
   validarUsername,
 } from "./dominio";
+import { t } from "@/core/i18n";
 
 type Paso = "email" | "perfil";
 type EstadoUsername = "idle" | "checking" | "libre" | "ocupado" | "invalido";
@@ -161,7 +162,7 @@ export function HojaInvitarColaborador({
       setExiste(await emailExiste(api, email.trim()));
       setPaso("perfil");
     } catch {
-      setEmailError("No pudimos verificar el correo. Inténtalo de nuevo.");
+      setEmailError(t("We couldn't verify the email. Try again."));
     } finally {
       setVerificando(false);
     }
@@ -181,8 +182,8 @@ export function HojaInvitarColaborador({
     setLimite(null);
 
     if (!existe) {
-      const errorNombre = nombre.trim() ? null : "Escribe el nombre completo.";
-      const errorUsuario = validarUsername(username) ?? (estadoUsername === "ocupado" ? "Ese usuario ya está en uso." : null);
+      const errorNombre = nombre.trim() ? null : t("Enter the full name.");
+      const errorUsuario = validarUsername(username) ?? (estadoUsername === "ocupado" ? t("That username is already taken.") : null);
       const errorPassword = validarPassword(password);
       if (errorNombre || errorUsuario || errorPassword) {
         setError(errorNombre ?? errorUsuario ?? errorPassword);
@@ -198,7 +199,7 @@ export function HojaInvitarColaborador({
           role: rolElegido.rol,
           pack_roles: rolElegido.packRoles,
         });
-        onCreado("Invitación enviada.");
+        onCreado(t("Invitation sent."));
       } else {
         const res = await crearColaborador(api, {
           email: email.trim(),
@@ -214,9 +215,9 @@ export function HojaInvitarColaborador({
       cerrar();
     } catch (e) {
       if (e instanceof AdminApiError && esLimiteDePlan(e.code)) {
-        setLimite(e.message || "Llegaste al tope de colaboradores de tu plan.");
+        setLimite(e.message || t("You've reached your plan's collaborator limit."));
       } else {
-        setError(e instanceof Error && e.message ? e.message : "No pudimos guardar. Revisa los datos.");
+        setError(e instanceof Error && e.message ? e.message : t("We couldn't save. Check the details."));
       }
     } finally {
       setEnviando(false);
@@ -226,20 +227,20 @@ export function HojaInvitarColaborador({
   const opcionesRol = [
     {
       value: "colaborador",
-      label: "Colaborador",
-      description: "Gestiona el negocio según sus permisos",
+      label: t("Collaborator"),
+      description: t("Manages the business according to their permissions"),
     },
     ...packRoles.map((p) => ({
       value: `pack:${p.value}`,
       label: p.label,
-      description: "Rol de habilidad del pack",
+      description: t("Skill role from the pack"),
     })),
     ...(esMaster
       ? [
           {
             value: "master",
             label: "Master",
-            description: "Administra la plataforma",
+            description: t("Administers the platform"),
           },
         ]
       : []),
@@ -256,15 +257,15 @@ export function HojaInvitarColaborador({
     <Sheet
       visible={visible}
       onClose={cerrar}
-      title="Nuevo colaborador"
+      title={t("New collaborator")}
       description={
         paso === "email"
-          ? "Si la persona ya tiene cuenta, la invitamos; si no, la creamos."
+          ? t("If the person already has an account, we invite them; if not, we create it.")
           : existe
-            ? "Ese correo ya tiene cuenta. Elige su rol y envíale la invitación."
+            ? t("That email already has an account. Choose their role and send the invitation.")
             : tenantName
-              ? `El negocio es ${tenantName}.`
-              : "Completa el perfil del colaborador."
+              ? t("The business is {tenantName}.", { tenantName })
+              : t("Complete the collaborator's profile.")
       }
       testID="hoja-invitar"
       footer={
@@ -283,7 +284,7 @@ export function HojaInvitarColaborador({
                 }
               }}
             >
-              {paso === "email" ? "Cancelar" : "Volver"}
+              {paso === "email" ? t("Cancel") : t("Back")}
             </Button>
           </View>
           <View style={styles.pieBoton}>
@@ -294,7 +295,7 @@ export function HojaInvitarColaborador({
                 loading={verificando}
                 onPress={() => void continuar()}
               >
-                Continuar
+                {t("Continue")}
               </Button>
             ) : (
               <Button
@@ -304,7 +305,7 @@ export function HojaInvitarColaborador({
                 disabled={!puedeEnviar}
                 onPress={() => void enviar()}
               >
-                {existe ? "Enviar invitación" : "Crear colaborador"}
+                {existe ? t("Send invitation") : t("Create collaborator")}
               </Button>
             )}
           </View>
@@ -312,20 +313,20 @@ export function HojaInvitarColaborador({
       }
     >
       <View style={styles.pasos}>
-        <Text style={[shType.caption, { color: paso === "email" ? c.link : c.textMuted }]}>1 · Correo</Text>
+        <Text style={[shType.caption, { color: paso === "email" ? c.link : c.textMuted }]}>{t("1 · Email")}</Text>
         <Icono name="arrow-forward" size={14} color={c.textSoft} />
         <Text style={[shType.caption, { color: paso === "perfil" ? c.link : c.textMuted }]}>
-          2 · {existe ? "Invitación" : "Perfil"}
+          {existe ? t("2 · Invitation") : t("2 · Profile")}
         </Text>
       </View>
 
       {paso === "email" ? (
         <>
           <Field
-            label="Correo"
+            label={t("Email")}
             required
             error={emailError}
-            hint="Con este correo entrará al panel."
+            hint={t("They'll use this email to sign in to the panel.")}
           >
             <TextField
               testID="invitar-email"
@@ -350,30 +351,30 @@ export function HojaInvitarColaborador({
             >
               <Icono name="mail" size={18} color={tonos.warning.fg} />
               <Text style={[shType.dense, styles.avisoTexto, { color: tonos.warning.fg }]}>
-                Ya existe una cuenta con este correo. Le enviaremos una invitación para que acepte entrar a tu negocio.
+                {t("An account with this email already exists. We'll send them an invitation to join your business.")}
               </Text>
             </View>
           ) : (
             <>
-              <Field label="Nombre completo" required>
+              <Field label={t("Full name")} required>
                 <TextField
                   testID="invitar-nombre"
                   value={nombre}
                   onChangeText={setNombre}
                   autoComplete="name"
-                  placeholder="Nombre y apellido"
+                  placeholder={t("First and last name")}
                 />
               </Field>
-              <Field label="Teléfono" hint="Con indicativo; es opcional.">
+              <Field label={t("Phone")} hint={t("With country code; it's optional.")}>
                 <CampoTelefono valor={telefono} onChange={setTelefono} testID="invitar-telefono" />
               </Field>
             </>
           )}
 
           <View style={styles.campoRol}>
-            <Text style={[shType.label, { color: c.text }]}>Rol</Text>
+            <Text style={[shType.label, { color: c.text }]}>{t("Role")}</Text>
             <RadioGroup
-              label="Rol"
+              label={t("Role")}
               options={opcionesRol}
               value={rol}
               onValueChange={setRol}
@@ -384,14 +385,14 @@ export function HojaInvitarColaborador({
           {!existe ? (
             <>
               <Field
-                label="Usuario"
+                label={t("Username")}
                 required
-                hint="Único y sin espacios."
+                hint={t("Unique, with no spaces.")}
                 error={
                   estadoUsername === "ocupado"
-                    ? "Ese usuario ya está en uso."
+                    ? t("That username is already taken.")
                     : estadoUsername === "invalido"
-                      ? "Mínimo 3 caracteres: letras, números, puntos, guiones."
+                      ? t("At least 3 characters: letters, numbers, periods, hyphens.")
                       : undefined
                 }
               >
@@ -416,16 +417,16 @@ export function HojaInvitarColaborador({
                   </View>
                 </View>
                 {estadoUsername === "libre" ? (
-                  <Text style={[shType.caption, { color: tonos.success.fg }]}>Disponible</Text>
+                  <Text style={[shType.caption, { color: tonos.success.fg }]}>{t("Available")}</Text>
                 ) : null}
               </Field>
-              <Field label="Contraseña" required hint="Mínimo 8 caracteres.">
+              <Field label={t("Password||contrasena")} required hint={t("At least 8 characters.")}>
                 <PasswordField
                   testID="invitar-password"
                   value={password}
                   onChangeText={setPassword}
                   autoComplete="new-password"
-                  placeholder="Mínimo 8 caracteres"
+                  placeholder={t("At least 8 characters")}
                 />
               </Field>
             </>

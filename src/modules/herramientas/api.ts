@@ -1,5 +1,6 @@
 import type { ClienteAdmin } from "@core/api/admin";
 import type { components } from "@core/api/schema";
+import { t } from "@/core/i18n";
 
 export type DlqEntry = components["schemas"]["DlqEntry"];
 export type PlatformTenant = components["schemas"]["PlatformTenant"];
@@ -70,10 +71,10 @@ export function fraseDeEliminar(slug: string): string {
 }
 
 export const AVISO_DESACTIVAR_PRIMERO =
-  "Para eliminar un negocio, primero hay que desactivarlo. Suspéndelo y luego escribe la frase de confirmación.";
+  () => t("To delete a business, you first have to deactivate it. Suspend it and then type the confirmation phrase.");
 
 export const MENSAJE_NO_SUSPENDIDO =
-  "No se eliminó: el negocio sigue activo. Suspéndelo primero y vuelve a intentarlo.";
+  () => t("Not deleted: the business is still active. Suspend it first and try again.");
 
 export async function purgarNegocio(api: ClienteAdmin, tenantId: string, fraseConfirmacion: string): Promise<void> {
   await api.post(`/admin/platform/tenants/${tenantId}/purge`, { confirm_phrase: fraseConfirmacion });
