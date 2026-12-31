@@ -4,7 +4,7 @@ import type { ClienteAdmin } from "@core/api/admin";
 import { shSpace, shType } from "@core/theme/tokens";
 import { useKit } from "@shared/ui";
 import { cargarRegistros, sugerenciasDePrueba, type RegistroDePrueba } from "./carga";
-import { localized, t } from "@/core/i18n";
+import { quoted, localized, t } from "@/core/i18n";
 
 const TIPO: Record<string, string> = localized(() => ({
   producto: t("Product"),
@@ -79,7 +79,7 @@ export function PasoLoCargado({
           <Text style={[shType.block, { color: c.text }]}>{t("To test it, ask it for example:")}</Text>
           {frases.map((f) => (
             <Text key={f} style={[shType.body, { color: c.textMuted }]}>
-              «{f}»
+              {quoted(f)}
             </Text>
           ))}
         </View>

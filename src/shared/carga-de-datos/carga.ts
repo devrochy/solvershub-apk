@@ -79,7 +79,7 @@ function creditos(n: number): string {
 
 export function textoDeCotizacion(c: CotizacionFotos): string {
   const que = c.fotos === 1 ? t("Recognizing {fotos} photo costs {creditos}", { fotos: c.fotos, creditos: creditos(c.creditos) }) : t("Recognizing {fotos} photos costs {creditos}", { fotos: c.fotos, creditos: creditos(c.creditos) });
-  const llave = c.llave_propia ? ` (${t("you use your own vision key: only platform usage is charged)")}` : "";
+  const llave = c.llave_propia ? ` (${t("you use your own vision key: only platform usage is charged")})` : "";
   if (c.limite === null || c.limite === undefined) return `${que}${llave}.`;
   const disponible = c.disponible ?? Math.max(0, c.limite - c.usado);
   return t("{que}{llave}. You have {creditos} left this month.", { que, llave, creditos: creditos(disponible) });

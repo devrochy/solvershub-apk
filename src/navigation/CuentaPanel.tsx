@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Animated, Linking, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import type { Tema } from "@core/theme/theme";
 import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
-import { Avatar, Icono, useKit } from "@shared/ui";
+import { Avatar, Icono, LanguageSwitch, useKit } from "@shared/ui";
 import { t } from "@/core/i18n";
 
 export interface CuentaPanelProps {
@@ -25,7 +25,7 @@ export interface CuentaPanelProps {
 
 /**
  * Tarjeta de la cuenta fija al pie del cajón: avatar, nombre y correo. Al
- * tocarla despliega hacia arriba Perfil, Documentación, Referidos, Reportar un problema, Tema oscuro y Cerrar sesión, como la
+ * tocarla despliega hacia arriba Perfil, Documentación, Referidos, Reportar un problema, Tema oscuro, Idioma y Cerrar sesión, como la
  * `UserCard` del sidebar del panel web.
  */
 export function CuentaPanel({
@@ -143,6 +143,12 @@ export function CuentaPanel({
               trackColor={{ false: c.controlBorder, true: c.link }}
               thumbColor={c.surface}
             />
+          </View>
+
+          <View testID="cajon-idioma-fila" style={styles.temaFila}>
+            <Icono name="language" size={20} color={c.textMuted} />
+            <Text style={[styles.itemTexto, { color: c.text }]}>{t("Language")}</Text>
+            <LanguageSwitch />
           </View>
 
           <View style={[styles.separador, { backgroundColor: c.border }]} />

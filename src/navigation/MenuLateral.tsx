@@ -9,7 +9,7 @@ import { useSession } from "../modules/cobranza/session/session-context";
 import { useAdminSession } from "@core/session/admin-session-context";
 import { useTheme } from "@core/theme/theme-context";
 import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
-import { Drawer, useKit } from "@shared/ui";
+import { Drawer, LanguageSwitch, useKit } from "@shared/ui";
 import type { RootStackParamList } from "../modules/cobranza/navigation/types";
 import { ALTO_WORDMARK, ANCHO_WORDMARK, LOGO_PANEL } from "./marca-panel";
 import { t } from "@/core/i18n";
@@ -230,6 +230,11 @@ export function MenuLateral() {
                     {tema === "oscuro" ? t("Light mode") : t("Dark mode")}
                   </Text>
                 </Pressable>
+                <View testID="menu-item-idioma" style={styles.submenuItem}>
+                  <MaterialIcons name="language" size={20} color={c.text} />
+                  <Text style={[styles.itemTexto, { color: c.text }]}>{t("Language")}</Text>
+                  <LanguageSwitch />
+                </View>
                 <View style={[styles.submenuSeparador, { backgroundColor: c.border }]} />
                 <Pressable
                   testID="menu-logout"

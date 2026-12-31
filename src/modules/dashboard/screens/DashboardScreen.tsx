@@ -29,6 +29,7 @@ import {
   type EscalacionResumen,
 } from "./WidgetsResumen";
 import { t } from "@/core/i18n";
+import { deLaApi } from "@/core/i18n/de-la-api";
 
 type PaginaEscalaciones = { items: EscalacionResumen[] };
 type EstadoBot = components["schemas"]["BotPausedState"];
@@ -233,7 +234,7 @@ export function DashboardScreen() {
         <View style={styles.grilla}>
           {cobranza.datos.kpis.map((k) => (
             <View key={k.label} style={styles.celda}>
-              <KpiTile label={k.label} value={k.value} />
+              <KpiTile label={deLaApi(k.label)} value={k.value} />
             </View>
           ))}
         </View>

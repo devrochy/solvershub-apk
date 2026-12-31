@@ -38,8 +38,8 @@ export function TarjetaColaborador({
     secundario,
     rol,
     colaborador.active ? t("active") : t("inactive"),
-    permisos === 0 ? t("role permissions") : contador(permisos, "permiso", "permisos"),
-    contador(colaborador.links.length, "negocio", "negocios"),
+    permisos === 0 ? t("role permissions") : contador(permisos, t("permission"), t("permissions")),
+    contador(colaborador.links.length, t("business"), t("businesses")),
   ].join(", ");
 
   return (
@@ -105,13 +105,13 @@ export function TarjetaColaborador({
         <View style={styles.metaItem}>
           <Icono name="shield" size={16} color={c.textMuted} />
           <Text style={[shType.caption, styles.metaTexto, { color: c.textMuted }]}>
-            {permisos === 0 ? t("Role permissions") : contador(permisos, "permiso", "permisos")}
+            {permisos === 0 ? t("Role permissions") : contador(permisos, t("permission"), t("permissions"))}
           </Text>
         </View>
         <View style={styles.metaItem}>
           <Icono name="business" size={16} color={c.textMuted} />
           <Text style={[shType.caption, styles.metaTexto, { color: c.textMuted }]}>
-            {contador(colaborador.links.length, "negocio", "negocios")}
+            {contador(colaborador.links.length, t("business"), t("businesses"))}
           </Text>
         </View>
       </View>

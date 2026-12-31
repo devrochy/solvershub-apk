@@ -503,7 +503,7 @@ export function HerramientasScreen({
               options={planes.map((plan) => ({
                 value: plan.id,
                 label: plan.name,
-                description: plan.is_free ? texto("Free") : `${formatearPrecio(plan.price_cop)} / mes`,
+                description: plan.is_free ? texto("Free") : texto("{precio} / month", { precio: formatearPrecio(plan.price_cop) }),
               }))}
               value={planSeleccionado}
               onValueChange={setPlanElegido}

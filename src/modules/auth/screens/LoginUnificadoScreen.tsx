@@ -13,7 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { esNavidad } from "@core/navidad";
 import { useTheme } from "@core/theme/theme-context";
 import { shRadius, shSpace, shType } from "@core/theme/tokens";
-import { Button, Icono, PasswordField, TextField, useKit } from "@shared/ui";
+import { Button, Icono, LanguageSwitch, PasswordField, TextField, useKit } from "@shared/ui";
 import type { LoginResult } from "@shared/types/auth";
 import { useAdminSession } from "@core/session/admin-session-context";
 import { ApiAuthError, apiGestorToken } from "@core/api/auth-admin";
@@ -215,6 +215,10 @@ export function LoginUnificadoScreen({
                 />
               </View>
             ) : null}
+
+            <View style={styles.idioma}>
+              <LanguageSwitch />
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -238,6 +242,7 @@ const styles = StyleSheet.create({
   error: { flexDirection: "row", alignItems: "center", gap: shSpace[1] },
   errorTexto: { flexShrink: 1 },
   recuperar: { alignSelf: "center" },
+  idioma: { alignSelf: "center" },
   biometria: {
     flexDirection: "row",
     justifyContent: "space-between",

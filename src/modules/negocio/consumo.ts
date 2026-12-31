@@ -1,6 +1,7 @@
 import { formatearCop, formatearNumero } from "@shared/domain/formato-clientes";
 import type { PlanResponse } from "./api";
 import { localized, localizedList, t } from "@/core/i18n";
+import { mesCorto } from "@/core/i18n/meses";
 
 /**
  * «Plan y consumo» de los planes v3 (D-79, SPEC-51, HU-BILL-27 parte 1). Lógica pura: la pantalla
@@ -70,14 +71,13 @@ export function creditoDelMes(credit: Credito | null | undefined): CreditoEnPala
 type Saldo = NonNullable<Credito["balance"]>;
 type Recarga = PlanResponse["recargas"][number];
 
-const MESES_CORTOS = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."];
 
 /** «19 de dic.» (con el año si no es el de `ahora`); vacío si la fecha no sirve. */
 function diaCorto(valor: string | null | undefined, ahora: Date): string {
   if (!valor) return "";
   const d = new Date(valor);
   if (Number.isNaN(d.getTime())) return "";
-  const base = t("{MESES_CORTOS} {date}", { date: d.getDate(), MESES_CORTOS: MESES_CORTOS[d.getMonth()] });
+  const base = t("{MESES_CORTOS} {date}", { date: d.getDate(), MESES_CORTOS: mesCorto(d.getMonth()) });
   return d.getFullYear() === ahora.getFullYear() ? base : `${base} ${d.getFullYear()}`;
 }
 
@@ -243,12 +243,12 @@ export function beneficiosDelPlan(plan: Plan): string[] {
   if (Array.isArray(f.canales) && f.canales.length > 0) {
     lista.push(f.canales.map((c) => CANAL[String(c)] ?? String(c)).join(", "));
   }
-  if (f.nivel_ia === "avanzado") lista.push("IA avanzada");
+  if (f.nivel_ia === "avanzado") lista.push(t("Advanced AI"));
   if (typeof f.acumulable_meses === "number" && f.acumulable_meses > 0) {
     lista.push(f.acumulable_meses === 1 ? t("Unused credit rolls over 1 month") : t("Unused credit rolls over {acumulable_meses} months", { acumulable_meses: f.acumulable_meses }));
   }
   if (typeof f.descuento_recarga === "number" && f.descuento_recarga > 0) {
-    lista.push(`${f.descuento_recarga} % de descuento en recargas`);
+    lista.push(t("{descuento}% off credit top-ups", { descuento: f.descuento_recarga }));
   } else if (f.descuento_recarga === 0) {
     // Basic compra créditos sin descuento (HU-BILL-23).
     lista.push(t("You can buy extra credits"));

@@ -46,7 +46,7 @@ import {
   type ModuloPanel,
 } from "./menu-panel";
 import { MenuPanelProvider, useMenuPanel, type DestinoPanel } from "./menu-panel-context";
-import { localized, t } from "@/core/i18n";
+import { t } from "@/core/i18n";
 
 export { catalogoDisponible, seccionesDeMenu } from "./menu-panel";
 

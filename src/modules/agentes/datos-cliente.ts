@@ -9,7 +9,7 @@
  * nivel `recomendado` de un dato es otra cosa («lo pide, pero puede seguir sin él»).
  */
 import type { components } from "@core/api/schema";
-import { localized, localizedList, t } from "@/core/i18n";
+import { quoted, localized, localizedList, t } from "@/core/i18n";
 
 export type AgenteDatos = components["schemas"]["AgenteDatosOut"];
 export type PoliticaDatos = AgenteDatos;
@@ -27,7 +27,7 @@ export const METODOS_ENTREGA: {
 }[] = localizedList(() => [
   {
     id: "domicilio",
-    etiqueta: "A domicilio",
+    etiqueta: t("Home delivery"),
     ayuda: t("The agent asks for the address and handles delivery."),
   },
   {
@@ -328,7 +328,7 @@ export function pistaDePiso(accion: Pick<AccionPolitica, "etiqueta">): string {
 export function resumenDeDatosCliente(politica: PoliticaDatos | null, estado: EstadoDatos): string {
   if (!politica) return t("Not loaded");
   const preset = cuantoPreguntaActual(politica, estado);
-  return preset ? `«${CUANTO_PREGUNTA.find((c) => c.id === preset)?.titulo ?? preset}»` : t("Tailored to you");
+  return preset ? quoted(CUANTO_PREGUNTA.find((c) => c.id === preset)?.titulo ?? preset) : t("Tailored to you");
 }
 
 /** Mensaje claro para un error del backend al guardar (el del panel, con «vuelve a abrir» en vez de «recarga»). */

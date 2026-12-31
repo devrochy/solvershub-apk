@@ -123,7 +123,7 @@ export function PasoDatos({
     setTrabajando(true);
     try {
       const lote = await generarDatosDePrueba(api, agenteId);
-      onCargado({ registros: [], resumen: `Listo: ${conteoLegible(lote.conteos)}.` });
+      onCargado({ registros: [], resumen: t("Done: {conteo}.", { conteo: conteoLegible(lote.conteos) }) });
     } catch (e) {
       setError(
         e instanceof AdminApiError && e.code === "descripcion_requerida"

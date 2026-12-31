@@ -39,7 +39,7 @@ export function BurbujaMensaje({ mensaje }: { mensaje: MessageItem }) {
         ]}
       >
         <Text style={[shType.body, { color: entrante ? c.text : relleno.sobrePrimario }]}>
-          {mensaje.content || `(${t("no text)")}`}
+          {mensaje.content || `(${t("no text")})`}
         </Text>
       </View>
 

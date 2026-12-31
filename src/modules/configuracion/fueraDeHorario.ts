@@ -1,4 +1,4 @@
-import { t } from "@/core/i18n";
+import { quoted, t } from "@/core/i18n";
 
 /**
  * Ayuda del campo «Mensaje fuera de horario»: qué recibe el cliente si escribe fuera del
@@ -11,6 +11,6 @@ export function ayudaFueraDeHorario(mensaje: string, porDefecto: string, hayHora
   if (mensaje.trim()) {
     return t("Outside business hours, the customer gets this message every time they write, without going through the AI. {assistant_name} is replaced with the assistant's name.");
   }
-  const aviso = porDefecto.trim() ? `: «${porDefecto.trim()}»` : "";
+  const aviso = porDefecto.trim() ? `: ${quoted(porDefecto.trim())}` : "";
   return t("Empty: outside business hours, the customer gets the default message once per conversation every 12 hours{aviso}", { aviso });
 }

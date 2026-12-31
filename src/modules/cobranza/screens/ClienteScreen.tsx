@@ -2150,7 +2150,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                         <TextField
                           testID="fecha-prometida"
                           accessibilityLabel={i18nT("Promised date")}
-                          placeholder="AAAA-MM-DD"
+                          placeholder={i18nT("YYYY-MM-DD")}
                           autoCapitalize="none"
                           value={fechaPrometida}
                           onChangeText={setFechaPrometida}

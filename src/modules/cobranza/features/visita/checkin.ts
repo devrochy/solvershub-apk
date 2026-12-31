@@ -39,6 +39,6 @@ export function avisoDeZona(visita: Pick<VisitaPublic, "zonaEstado" | "distancia
   if (visita?.zonaEstado !== "fuera_de_zona") {
     return null;
   }
-  const metros = visita.distanciaM != null ? ` (${t("{round} m from the customer)", { round: Math.round(visita.distanciaM) })}` : "";
+  const metros = visita.distanciaM != null ? ` (${t("{round} m from the customer", { round: Math.round(visita.distanciaM) })})` : "";
   return t("Recorded, but you're far from the customer{metros}. The owner will see the notice.", { metros });
 }

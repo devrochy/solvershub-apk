@@ -79,7 +79,7 @@ export function t(llave: string, valores?: Record<string, Valor>): string {
 export function tr(
   llave: string,
   valores: Record<string, ReactNode> = {},
-  envoltorios: ReadonlyArray<(contenido: ReactNode) => ReactNode> = [],
+  envoltorios: readonly ((contenido: ReactNode) => ReactNode)[] = [],
 ): ReactNode {
   const partes = (texto: string): ReactNode[] => {
     const nodos: ReactNode[] = [];
@@ -147,3 +147,6 @@ export function joinList(partes: readonly string[]): string {
   if (locale() === "es") return `${partes.slice(0, -1).join(", ")} y ${ultima}`;
   return `${partes.slice(0, -1).join(", ")}${partes.length > 2 ? "," : ""} and ${ultima}`;
 }
+
+/** Un nombre entre comillas: «Ventas» / “Sales”. */
+export const quoted = (texto: string): string => (locale() === "es" ? `«${texto}»` : `“${texto}”`);

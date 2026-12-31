@@ -41,7 +41,7 @@ const METODO: Record<string, string> = localized(() => ({
   efectivo: t("Cash"),
   datafono: t("Card terminal"),
 }));
-const ENTREGA: Record<string, string> = localized(() => ({ domicilio: "A domicilio", recoger_en_tienda: t("Store pickup") }));
+const ENTREGA: Record<string, string> = localized(() => ({ domicilio: t("Home delivery"), recoger_en_tienda: t("Store pickup") }));
 const ORIGEN: Record<string, string> = localized(() => ({ tienda: t("Store"), agente: t("Assistant"), mostrador: t("Counter") }));
 
 export const metodoDePago = (metodo: string): string => METODO[metodo] ?? t("Other payment method");

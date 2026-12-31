@@ -84,7 +84,7 @@ export function ColaboradorDetalleScreen({
   const [negocio, setNegocio] = useState("");
   const [negocioAbierto, setNegocioAbierto] = useState(false);
   const [cargandoPermisos, setCargandoPermisos] = useState(true);
-  const [errorPermisos, setErrorPermisos] = useState<string | null>(null);
+  const [errorPermisos, setErrorPermisos] = useState(false);
   const [guardandoPermisos, setGuardandoPermisos] = useState(false);
 
   const [passwordAbierto, setPasswordAbierto] = useState(false);
@@ -99,7 +99,7 @@ export function ColaboradorDetalleScreen({
 
   const cargarPermisos = useCallback(async () => {
     setCargandoPermisos(true);
-    setErrorPermisos(null);
+    setErrorPermisos(false);
     try {
       const items: PermissionState[] = await cargarPermisosColaborador(
         api,
@@ -117,11 +117,11 @@ export function ColaboradorDetalleScreen({
           : seccionesOtorgables(sesion?.permissions, false),
       );
     } catch {
-      setErrorPermisos(i18nT("We couldn't load the permissions. Check your connection."));
+      setErrorPermisos(true);
     } finally {
       setCargandoPermisos(false);
     }
-  }, [api, colaborador.id, esMaster, negocio, sesion]);
+  }, [api, colaborador.id, esMaster, negocio, sesion, setPermisos]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial y al cambiar de negocio
@@ -460,7 +460,7 @@ export function ColaboradorDetalleScreen({
                 accessibilityLiveRegion="polite"
                 style={[shType.dense, { color: tonos.danger.fg }]}
               >
-                {errorPermisos}
+                {i18nT("We couldn't load the permissions. Check your connection.")}
               </Text>
               <Button variant="secondary" onPress={() => void cargarPermisos()}>
                 {i18nT("Retry")}

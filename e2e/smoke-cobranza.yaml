@@ -4,6 +4,7 @@
 appId: com.solvershub.apk
 ---
 - launchApp
+- runFlow: _idioma-espanol.yaml
 - assertVisible: "SolversHub"
 # 1. Login unificado (panel → exchange de campo)
 - tapOn:

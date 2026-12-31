@@ -293,7 +293,7 @@ export function PedidoDetalleSheet({
           {pedido.line_items.map((l, i) => (
             <View key={`${l.name}-${i}`} style={styles.linea}>
               <Text style={[texto, styles.crece]}>
-                {`${l.quantity} × ${l.name}${l.quantity > 1 ? ` (${formatearCop(l.unit_price)} c/u)` : ""}`}
+                {`${l.quantity} × ${l.name}${l.quantity > 1 ? ` (${t("{precio} each", { precio: formatearCop(l.unit_price) })})` : ""}`}
               </Text>
               <Text style={texto}>{formatearCop(l.quantity * l.unit_price)}</Text>
             </View>

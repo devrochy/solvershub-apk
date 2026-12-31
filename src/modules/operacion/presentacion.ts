@@ -1,5 +1,6 @@
 import type { IconName, Tono } from "@shared/ui";
 import { localeTag, localized, t } from "@/core/i18n";
+import { deLaApi } from "@/core/i18n/de-la-api";
 
 /** Etiquetas y tonos compartidos por la bandeja y el chat (mismos nombres que el panel). */
 
@@ -88,7 +89,7 @@ export function tonoDelMotivo(codigo: string): Tono {
 export function etiquetaDelMotivo(
   esc: { reason_code?: string | null; reason_label?: string | null; reason?: string | null },
 ): string {
-  return esc.reason_label || (esc.reason_code ? MOTIVO[esc.reason_code] : undefined) || esc.reason || t("Other");
+  return (esc.reason_label && deLaApi(esc.reason_label)) || (esc.reason_code ? MOTIVO[esc.reason_code] : undefined) || esc.reason || t("Other");
 }
 
 export const CANAL: Record<string, string> = localized(() => ({

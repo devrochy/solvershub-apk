@@ -25,7 +25,7 @@ function estadoDelAvatar(chat: ConversationSummary): AvatarStatus | undefined {
 function vistaPrevia(chat: ConversationSummary): string {
   if (chat.last_message == null) return t("No messages");
   const prefijo = PREFIJO_REMITENTE[chat.last_message_sender ?? ""] ?? "";
-  return `${prefijo}${chat.last_message || `(${t("no text)")}`}`;
+  return `${prefijo}${chat.last_message || `(${t("no text")})`}`;
 }
 
 /**

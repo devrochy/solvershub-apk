@@ -10,6 +10,7 @@ env:
   NEGOCIO: ${NEGOCIO || "Cobranza Demo"}
 ---
 - launchApp
+- runFlow: _idioma-espanol.yaml
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:

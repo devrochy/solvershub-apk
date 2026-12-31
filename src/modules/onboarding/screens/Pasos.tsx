@@ -156,7 +156,7 @@ export function PasoNegocio({
         <Text style={[shType.caption, { color: c.textMuted }]}>
           {fraseRecomendada
             ? i18nT("Suggested for your type of business; adjust it to your area and hours. {nombre} uses it to introduce itself.", { nombre: nombre || i18nT("Your agent") })
-            : `${estado.descripcion.length}/${DESCRIPCION_MAX}. ${nombre || i18nT("Your agent")} la usa para presentarse.`}
+            : i18nT("{usados}/{maximo}. {nombre} uses it to introduce itself.", { usados: estado.descripcion.length, maximo: DESCRIPCION_MAX, nombre: nombre || i18nT("Your agent") })}
         </Text>
       </View>
       <Mensaje texto={error} />

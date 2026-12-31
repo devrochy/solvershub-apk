@@ -49,6 +49,7 @@ import { ClienteFormSheet } from "../components/ClienteFormSheet";
 import { TarjetaDatosDePrueba } from "@shared/datos-prueba";
 import { GestoresTab } from "./GestoresTab";
 import { t } from "@/core/i18n";
+import { deLaApi } from "@/core/i18n/de-la-api";
 
 type Nav = NativeStackNavigationProp<CobranzaAdminStackParamList>;
 type Pestana = "resumen" | "carteras" | "clientes" | "pagos" | "promesas" | "reportes" | "monitoreo" | "reglas" | "auditoria" | "gestores";
@@ -351,7 +352,7 @@ export function CobranzaAdminScreen({
             {kpis.map((k) => (
               <View key={k.label} style={[styles.kpi, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
                 <Text style={[styles.kpiValor, { color: colores.texto }]}>{k.value}</Text>
-                <Text style={{ color: colores.textoSuave, fontSize: 12 }}>{k.label}</Text>
+                <Text style={{ color: colores.textoSuave, fontSize: 12 }}>{deLaApi(k.label)}</Text>
               </View>
             ))}
           </View>

@@ -1,5 +1,6 @@
 import type { AgenteResumen, KpiResumen, ModuloResumen, ResumenPorAgente } from "./api";
 import { valorDeKpi } from "./kpi";
+import { deLaApi } from "@/core/i18n/de-la-api";
 
 /**
  * Qué cifras salen bajo el título de la tarjeta de un agente cuando está plegada: las dos que mejor
@@ -40,7 +41,7 @@ export function modulosSinAgente(datos: ResumenPorAgente): ModuloResumen[] {
 }
 
 function aCifra(k: KpiResumen): CifraDelTitulo {
-  return { id: k.id, label: k.label, valor: valorDeKpi(k) };
+  return { id: k.id, label: deLaApi(k.label), valor: valorDeKpi(k) };
 }
 
 /** Dos cifras (a lo sumo) para el título plegado: las del módulo del agente o, sin módulo, su actividad. */

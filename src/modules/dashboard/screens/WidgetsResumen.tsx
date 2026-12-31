@@ -8,6 +8,7 @@ import { alertasDe, antiguedad, consumoDe } from "../datos";
 import type { EstadoCarga } from "../use-carga";
 import type { components } from "@core/api/schema";
 import { t } from "@/core/i18n";
+import { deLaApi } from "@/core/i18n/de-la-api";
 
 export type EscalacionResumen = components["schemas"]["EscalationItem"];
 
@@ -159,7 +160,7 @@ export function WidgetEscalaciones({
               key={e.conversation_id}
               testID={`escalacion-${e.conversation_id}`}
               title={e.customer_name ?? e.external_id ?? t("Customer")}
-              subtitle={e.reason_label}
+              subtitle={deLaApi(e.reason_label)}
               meta={antiguedad(e.created_at)}
               onPress={() => emitirNavegacion({ tab: "conversaciones", pestana: "escalaciones" })}
             />

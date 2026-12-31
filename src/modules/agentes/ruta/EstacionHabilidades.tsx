@@ -51,7 +51,7 @@ import {
   type CuentaDeLaRuta,
   type EstadoDeHabilidades,
 } from "./habilidades";
-import { localized, t as texto, tr } from "@/core/i18n";
+import { quoted, localized, t as texto, tr } from "@/core/i18n";
 
 const NOMBRE_DEL_TIPO: Record<string, string> = localized(() => ({
   ventas: texto("Sales"),
@@ -408,7 +408,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
                   </Text>
                   {propias.map((f) => (
                     <Text key={f} style={[shType.dense, { color: c.text }]}>
-                      «{f}»
+                      {quoted(f)}
                     </Text>
                   ))}
                   <TextField

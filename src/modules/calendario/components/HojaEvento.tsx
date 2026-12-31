@@ -537,7 +537,7 @@ export function HojaEvento({
                 icon="event-note"
               />
               <Text style={[shType.caption, { color: c.textMuted }]}>
-                {actividad.actor === "panel" ? "panel" : texto("assistant")}
+                {actividad.actor === "panel" ? texto("panel") : texto("assistant")}
               </Text>
             </View>
           ))}
