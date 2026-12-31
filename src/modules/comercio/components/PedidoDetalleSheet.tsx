@@ -245,7 +245,7 @@ export function PedidoDetalleSheet({
   if (formulario) {
     const comun = { enviando, alVolver: () => abrir(null) };
     return (
-      <Sheet visible testID="pedido-detalle" onClose={alCerrar} title={t("Order {numero}||pedido", { numero })} footer={avisoDeError ?? undefined}>
+      <Sheet visible testID="pedido-detalle" onClose={alCerrar} title={t("Order {numero}||pedido", { numero })} seccion={formulario} footer={avisoDeError ?? undefined}>
         {formulario === "cobrar" ? (
           <RegistrarPago {...comun} pedido={pedido} alEnviar={(c) => registrar(registrarCobro, c)} />
         ) : formulario === "cancelar" ? (

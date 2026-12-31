@@ -28,6 +28,8 @@ export interface SheetProps {
   /** Acciones fijas al pie (la CTA queda en la zona del pulgar). */
   footer?: ReactNode;
   closeLabel?: string;
+  /** Qué se ve dentro: al cambiar, el contenido vuelve a empezar desde arriba. */
+  seccion?: string;
   testID?: string;
 }
 
@@ -51,6 +53,7 @@ export function Sheet({
   children,
   footer,
   closeLabel = t("Close"),
+  seccion,
   testID,
 }: SheetProps) {
   const { c } = useKit();
@@ -164,6 +167,7 @@ export function Sheet({
             </View>
           </View>
           <ScrollView
+            key={seccion}
             style={styles.cuerpoScroll}
             contentContainerStyle={styles.cuerpo}
             keyboardShouldPersistTaps="handled"
