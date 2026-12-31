@@ -43,11 +43,28 @@ export async function cargarComprobantes(api: ClienteAdmin, id: string): Promise
   return api.get<ComprobantesOut>(`/pack/commerce/orders/${id}/payment-proofs`);
 }
 
+const conClave = (clave: string) => ({ "Idempotency-Key": clave });
+
+/** HU-MOS-02: cómo pagó el cliente. La misma clave no cobra dos veces. */
+export async function registrarCobro(api: ClienteAdmin, id: string, cuerpo: components["schemas"]["EstadoDePagoIn"], clave: string): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/payment-status`, cuerpo, conClave(clave));
+}
+
+/** HU-MOS-03: cancelar con motivo un pedido sin entregar; sus productos vuelven al inventario. */
+export async function cancelarPedido(api: ClienteAdmin, id: string, cuerpo: components["schemas"]["CancelarPedidoIn"], clave: string): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/cancel`, cuerpo, conClave(clave));
+}
+
+/** HU-MOS-03: devolver parte de un pedido ya cobrado. */
+export async function devolverProductos(api: ClienteAdmin, id: string, cuerpo: components["schemas"]["DevolucionIn"], clave: string): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/returns`, cuerpo, conClave(clave));
+}
+
 /** Decisión de una persona sobre el pago (HU-COM-22, HU-TDA-06): el servidor guarda quién, cuándo y la nota. */
 export async function resolverPago(
   api: ClienteAdmin,
   id: string,
-  cuerpo: components["schemas"]["EstadoDePagoIn"],
+  cuerpo: Pick<components["schemas"]["EstadoDePagoIn"], "accion" | "nota" | "proof_id">,
 ): Promise<void> {
   await api.post(`/pack/commerce/orders/${id}/payment-status`, cuerpo);
 }

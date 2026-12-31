@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import type { ClienteAdmin } from "@core/api/admin";
 import { useTheme } from "@core/theme/theme-context";
 import { formatearCop } from "@shared/domain/formato-clientes";
@@ -130,16 +130,6 @@ export function ComprobanteDelPedido({
         />
       );
     }
-    const confirmarPago = () =>
-      Alert.alert(
-        t("Mark the order as paid?"),
-        t("Use it if you verified the transfer in your bank. The agent will be able to tell the customer their payment is confirmed."),
-        [
-          { text: t("Back"), style: "cancel" },
-          { text: t("Mark as paid"), onPress: () => resolver("marcar_pagado") },
-        ],
-        { cancelable: true },
-      );
     return (
       <View style={{ gap: 8 }}>
         <Text style={suave}>
@@ -149,11 +139,9 @@ export function ComprobanteDelPedido({
               ? t("The payment was marked by hand, without a receipt.")
               : t("No receipt yet. The agent asks for it when the customer says they've transferred.")}
         </Text>
-        {puedeDecidir ? (
-          <Button testID="comprobante-marcar-pagado" variant="secondary" loading={enviando}
-            // Con el pago en revisión el servidor exige el motivo.
-            onPress={datos.payment_status === "en_revision" ? () => setMarcando(true) : confirmarPago}
-          >
+        {/* Si está pendiente se cobra con «Registrar pago», que guarda la referencia. En revisión, el servidor exige el motivo. */}
+        {puedeDecidir && datos.payment_status === "en_revision" ? (
+          <Button testID="comprobante-marcar-pagado" variant="secondary" loading={enviando} onPress={() => setMarcando(true)}>
             {t("Mark as paid")}
           </Button>
         ) : null}
