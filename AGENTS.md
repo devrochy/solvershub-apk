@@ -68,7 +68,7 @@ El backend NestJS debe estar corriendo en `http://localhost:3000` (o la IP de tu
 
 ## 9. Idioma: inglés por defecto
 
-El inglés es el idioma principal de la interfaz y el español se elige en el selector.
+El inglés es el idioma principal de la interfaz. La app abre en español o en inglés según el lugar del teléfono (`src/core/i18n/lugar.ts`); lo que la persona elige en el selector manda.
 
 - **Textos.** Se escriben en inglés dentro de `t("…")` (o `tr` si llevan etiquetas) y su español va en `src/core/i18n/es.json`. `src/core/i18n/catalogo.test.ts` falla si falta una traducción, si sobra o si hay español escrito a mano en el JSX. No ve los demás textos (`setError("…")`, `Alert.alert`, objetos): esos dependen de quien escribe y revisa.
 - **Constantes de módulo con textos.** Van en `localized(() => …)`: si se resuelven al importar, quedan en un solo idioma.
