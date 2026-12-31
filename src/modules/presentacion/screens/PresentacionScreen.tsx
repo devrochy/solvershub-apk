@@ -5,6 +5,7 @@ import { useEventListener } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Icono, kitDeTema } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 const VIDEO = require("../../../../assets/video/presentacion.mp4");
 const LOGO = require("../../../../assets/logo-transparente.png");
@@ -74,7 +75,7 @@ export function PresentacionScreen({ onTerminar }: PresentacionScreenProps) {
   return (
     <View style={[styles.pantalla, { backgroundColor: kit.c.bgDeep }]}>
       <VideoView
-        accessibilityLabel="Presentación de SolversHub"
+        accessibilityLabel={t("SolversHub intro")}
         style={StyleSheet.absoluteFill}
         player={player}
         contentFit="contain"
@@ -105,7 +106,7 @@ export function PresentacionScreen({ onTerminar }: PresentacionScreenProps) {
       <Pressable
         testID="presentacion-saltar"
         accessibilityRole="button"
-        accessibilityLabel="Saltar presentación"
+        accessibilityLabel={t("Skip intro")}
         onPress={terminar}
         android_ripple={{ color: kit.ripple.superficie }}
         style={[
@@ -117,14 +118,14 @@ export function PresentacionScreen({ onTerminar }: PresentacionScreenProps) {
           },
         ]}
       >
-        <Text style={[shType.label, { color: kit.c.text }]}>Saltar</Text>
+        <Text style={[shType.label, { color: kit.c.text }]}>{t("Skip")}</Text>
       </Pressable>
 
       <Pressable
         testID="presentacion-sonido"
         accessibilityRole="button"
         accessibilityLabel={
-          conSonido ? "Silenciar presentación" : "Activar sonido de la presentación"
+          conSonido ? t("Mute intro") : t("Turn on intro sound")
         }
         onPress={alternarSonido}
         android_ripple={{ color: kit.ripple.superficie }}

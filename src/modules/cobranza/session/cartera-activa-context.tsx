@@ -6,6 +6,7 @@ import type {
   CarteraConfigPublic,
   CarteraApkPublic,
 } from "@shared/types/gestor";
+import { t } from "@/core/i18n";
 
 export interface CarteraActiva {
   carteraId: string;
@@ -83,7 +84,7 @@ export function CarteraActivaProvider({ children }: { children: ReactNode }) {
 export function useCarteraActiva(): CarteraActivaContextValue {
   const ctx = useContext(CarteraActivaContext);
   if (!ctx) {
-    throw new Error("useCarteraActiva debe usarse dentro de CarteraActivaProvider");
+    throw new Error(t("useCarteraActiva must be used inside CarteraActivaProvider"));
   }
   return ctx;
 }

@@ -51,13 +51,14 @@ import {
   type CuentaDeLaRuta,
   type EstadoDeHabilidades,
 } from "./habilidades";
+import { localized, t as texto, tr } from "@/core/i18n";
 
-const NOMBRE_DEL_TIPO: Record<string, string> = {
-  ventas: "Ventas",
-  agenda: "Agenda",
-  cobranza: "Cobranza",
-  suscripciones: "Suscripciones",
-};
+const NOMBRE_DEL_TIPO: Record<string, string> = localized(() => ({
+  ventas: texto("Sales"),
+  agenda: texto("Scheduling"),
+  cobranza: texto("Collections"),
+  suscripciones: texto("Subscriptions"),
+}));
 
 type Cargado = {
   catalogo: Superpoder[];
@@ -121,7 +122,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
         setCuenta(cuentaDeLaRuta(items));
         setCuentaWompi(elegida);
       } catch {
-        if (vivo) setErrorDeCarga("No pudimos cargar sus habilidades. Revisa tu conexión e inténtalo de nuevo.");
+        if (vivo) setErrorDeCarga(texto("Couldn't load its skills. Check your connection and try again."));
       }
     })();
     return () => {
@@ -168,7 +169,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
   const guardar = useCallback(async (): Promise<boolean> => {
     const { datos: d, estado: e, cuenta: cu, cuentaWompi: wompi, qr: qrActual, sesion: ses } = actual.current;
     if (!d) {
-      setError("Espera a que carguen sus habilidades.");
+      setError(texto("Wait for its skills to load."));
       return false;
     }
     const problema = errorDeHabilidades(e, d.catalogo, d.minFrases) ?? (d.tipos ? errorDeLaCuenta(cu) : null);
@@ -209,7 +210,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
       // avisa, el archivo sigue pendiente y «Guardar y seguir» lo reintenta sin crear nada dos veces.
       const destino = transferenciaDeLaRuta(tipos);
       if (qrActual.pendiente && !destino) {
-        setError("Para subir el QR completa la entidad y el número de cuenta, o quita el QR para seguir sin él.");
+        setError(texto("To upload the QR, fill in the bank and account number, or remove the QR to continue without it."));
         return false;
       }
       if (qrActual.pendiente && destino && ses) {
@@ -218,9 +219,9 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
           setDatos((x) => (x ? { ...x, tipos: (x.tipos ?? []).map((t) => (t.id === subido.id ? subido : t)) } : x));
           setQr((q) => ({ ...q, pendiente: null, error: null }));
         } catch (errQr) {
-          const msg = mensajeDeErrorDeQr(errQr instanceof AdminApiError ? errQr.code : undefined, "No pudimos subir el QR. Revisa tu conexión e inténtalo de nuevo.");
+          const msg = mensajeDeErrorDeQr(errQr instanceof AdminApiError ? errQr.code : undefined, texto("We couldn't upload the QR code. Check your connection and try again."));
           setQr((q) => ({ ...q, error: msg }));
-          setError(`La cuenta quedó guardada, pero el QR no se subió. ${msg} También puedes quitarlo para seguir sin él.`);
+          setError(texto("The account was saved, but the QR code didn't upload. {msg} You can also remove it to continue without it.", { msg }));
           return false;
         }
       }
@@ -228,10 +229,10 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
     } catch (err) {
       setError(
         err instanceof AdminApiError && err.code === "stale_lock_version"
-          ? "Otra persona guardó este agente mientras lo editabas. Cierra y vuelve a abrirlo para ver sus cambios."
+          ? texto("Someone else saved this agent while you were editing it. Close it and open it again to see their changes.")
           : err instanceof AdminApiError
             ? err.message
-            : "Se cortó la conexión. Lo que elegiste sigue aquí: vuelve a intentarlo.",
+            : texto("Connection lost. Your choices are still here: try again."),
       );
       return false;
     }
@@ -280,7 +281,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
       setDatos((x) => (x ? { ...x, tipos: (x.tipos ?? []).map((t) => (t.id === subido.id ? subido : t)) } : x));
       setQr({ uri: archivo.uri, pendiente: null, ocupado: false, error: null });
     } catch (err) {
-      setQr((q) => ({ ...q, ocupado: false, error: mensajeDeErrorDeQr(err instanceof AdminApiError ? err.code : undefined, err instanceof AdminApiError ? err.message : "No pudimos subir el QR. Revisa tu conexión e inténtalo de nuevo.") }));
+      setQr((q) => ({ ...q, ocupado: false, error: mensajeDeErrorDeQr(err instanceof AdminApiError ? err.code : undefined, err instanceof AdminApiError ? err.message : texto("We couldn't upload the QR code. Check your connection and try again.")) }));
     }
   }
 
@@ -296,7 +297,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
       setDatos((x) => (x ? { ...x, tipos: (x.tipos ?? []).map((t) => (t.id === transferencia.id ? { ...t, tiene_qr: false } : t)) } : x));
       setQr({ uri: null, pendiente: null, ocupado: false, error: null });
     } catch (err) {
-      setQr((q) => ({ ...q, ocupado: false, error: err instanceof AdminApiError ? err.message : "No pudimos quitar el QR. Inténtalo de nuevo." }));
+      setQr((q) => ({ ...q, ocupado: false, error: err instanceof AdminApiError ? err.message : texto("We couldn't remove the QR code. Try again.") }));
     }
   }
 
@@ -310,8 +311,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
       <View style={styles.linea}>
         <Icono name="check" size={18} color={tonos.success.fg} />
         <Text style={[shType.dense, styles.flex, { color: c.text }]}>
-          <Text style={shType.label}>Solver para {NOMBRE_DEL_TIPO[tipo ?? ""] ?? "tu negocio"}</Text> · activada por el
-          tipo, en el paso 1
+          {tr("<0>Solver for {NOMBRE_DEL_TIPO}</0> · turned on by the type, in step 1", { NOMBRE_DEL_TIPO: NOMBRE_DEL_TIPO[tipo ?? ""] ?? texto("your business") }, [(dentro) => <Text style={shType.label}>{dentro}</Text>])}
         </Text>
       </View>
       <BarraRecomendado
@@ -321,7 +321,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
       />
       {catalogo.length === 0 ? (
         <Text style={[shType.body, { color: c.textMuted }]}>
-          Tu negocio no tiene habilidades con superpoderes activas todavía.
+          {texto("Your business doesn't have any skills with active superpowers yet.")}
         </Text>
       ) : null}
       {agruparPorDominio(catalogo).map((dominio) => (
@@ -355,13 +355,13 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
       {datos.tipos ? (
         <View style={styles.grupo} testID="habilidades-al-cobrar">
           <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
-            Al cobrar
+            {texto("When collecting")}
           </Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            La cuenta a la que {nombre} pide las transferencias. Los demás tipos de pago se ajustan en Configuración › Pagos del panel web.
+            {texto("The account {nombre} asks for transfers to. Other payment types are set in Settings › Payments on the web panel.", { nombre })}
           </Text>
           <SelectorDeEntidad value={cuenta.entidad} onChange={(entidad) => setCuenta((x) => ({ ...x, entidad }))} opciones={sugerencias} />
-          <Field label="Número de cuenta">
+          <Field label={texto("Account number")}>
             <TextField
               testID="habilidades-numero"
               value={cuenta.numero}
@@ -373,11 +373,11 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
           <CampoQr uri={qr.uri} pendiente={Boolean(qr.pendiente)} ocupado={qr.ocupado} error={qr.error} puedeEditar={puedeQr} onElegir={adjuntarQr} onQuitar={sacarQr} />
           {pagosEnLinea(datos.tipos).length > 0 ? (
             <RadioGroup
-              label="Pago en línea"
+              label={texto("Online payment")}
               testID="habilidades-wompi"
               value={cuentaWompi ?? undefined}
               onValueChange={setCuentaWompi}
-              options={pagosEnLinea(datos.tipos).map((t) => ({ value: t.id, label: t.nombre, description: t.is_default ? "Predeterminado" : undefined }))}
+              options={pagosEnLinea(datos.tipos).map((t) => ({ value: t.id, label: t.nombre, description: t.is_default ? texto("Default") : undefined }))}
             />
           ) : null}
         </View>
@@ -391,7 +391,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
         testID="habilidades-avanzadas"
       >
         <Icono name={avanzadas ? "expand-less" : "expand-more"} size={20} color={c.link} />
-        <Text style={[shType.label, { color: c.link }]}>Opciones avanzadas</Text>
+        <Text style={[shType.label, { color: c.link }]}>{texto("Advanced options")}</Text>
       </Pressable>
       {avanzadas
         ? catalogo
@@ -404,7 +404,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
                 <View key={poder.id} style={[styles.frases, { borderColor: c.border }]}>
                   <Text style={[shType.label, { color: c.text }]}>{poder.title}</Text>
                   <Text style={[shType.caption, { color: total >= datos.minFrases ? tonos.success.fg : tonos.warning.fg }]}>
-                    {total} frases (mínimo {datos.minFrases})
+                    {texto("{total} phrases (minimum {minFrases})", { total, minFrases: datos.minFrases })}
                   </Text>
                   {propias.map((f) => (
                     <Text key={f} style={[shType.dense, { color: c.text }]}>
@@ -413,8 +413,8 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
                   ))}
                   <TextField
                     testID={`habilidad-frase-${poder.id}`}
-                    accessibilityLabel={`Otra frase para ${poder.title}`}
-                    placeholder="Cómo lo pide un cliente tuyo"
+                    accessibilityLabel={texto("Another phrase for {title}", { title: poder.title })}
+                    placeholder={texto("How one of your customers asks for it")}
                     value={escrita}
                     onChangeText={(t) => setEscritas((x) => ({ ...x, [poder.id]: t }))}
                   />
@@ -427,7 +427,7 @@ export function EstacionHabilidades({ agenteId, tipo, nombre, registrarGuardar, 
                       setEscritas((x) => ({ ...x, [poder.id]: "" }));
                     }}
                   >
-                    Agregar frase
+                    {texto("Add phrase")}
                   </Button>
                 </View>
               );

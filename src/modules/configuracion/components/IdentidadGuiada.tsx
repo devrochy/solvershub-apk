@@ -21,6 +21,7 @@ import { usePendientes, type Pendiente } from "../frases";
 import type { Franja } from "../horarioAtencion";
 import { Campo, Chips, InputCampo, ListaDeFrases } from "./campos";
 import { HorarioSemanal } from "./HorarioSemanal";
+import { t } from "@/core/i18n";
 
 const MUCHAS_OPCIONES = 6;
 /** Tope de frases por lista de Identidad, igual al del panel. */
@@ -55,7 +56,7 @@ function CampoGuiado({
   const dep = dependencia(opcion, valores);
   const bloqueado = opcion.solo_lectura || !dep.activa;
   const ayuda = dep.activa ? (ayudaExtra ?? ayudaDeOpcion(opcion)) : dep.motivo;
-  const enlace = !dep.activa && dep.de ? ` Completa primero «${etiquetaDe(dep.de) ?? dep.de}».` : "";
+  const enlace = !dep.activa && dep.de ? ` ${t("Complete “{etiquetaDe}” first.", { etiquetaDe: etiquetaDe(dep.de) ?? dep.de })}` : "";
 
   if (opcion.tipo === "booleano") {
     return (
@@ -189,7 +190,7 @@ export function IdentidadGuiada({
   if (!catalogo) {
     return (
       <Text testID="ajustes-sin-catalogo" style={{ color: colores.peligro, marginTop: 12 }}>
-        No pudimos cargar las opciones de la identidad. Revisa tu conexión y vuelve a abrir Configuración.
+        {t("We couldn't load the identity options. Check your connection and open Settings again.")}
       </Text>
     );
   }
@@ -264,26 +265,26 @@ function BajasSeccion({ catalogo }: { catalogo: CatalogoConfig }) {
     setGuardando(true);
     try {
       await guardarBajas(api, completas);
-      setMensaje("Palabras de baja guardadas.");
+      setMensaje(t("Opt-out words saved."));
     } catch (e) {
       setError(
-        e instanceof AdminApiError ? (e.fields?.palabras ?? e.message) : "No se pudieron guardar las palabras de baja.",
+        e instanceof AdminApiError ? (e.fields?.palabras ?? e.message) : t("Couldn't save the opt-out words."),
       );
     } finally {
       setGuardando(false);
     }
   };
 
-  const porDefecto = bajas.por_defecto.length > 0 ? ` Por defecto: ${bajas.por_defecto.join(", ")}.` : "";
+  const porDefecto = bajas.por_defecto.length > 0 ? ` ${t("Default: {por_defecto}.", { por_defecto: bajas.por_defecto.join(", ") })}` : "";
   return (
     <View testID="ajustes-bajas" style={{ marginTop: 8 }}>
-      <Text style={{ color: colores.texto, fontSize: 14, fontWeight: "700", marginBottom: 8 }}>Darse de baja</Text>
+      <Text style={{ color: colores.texto, fontSize: 14, fontWeight: "700", marginBottom: 8 }}>{t("Opt out")}</Text>
       <Campo id={ID_BAJAS} label={opcion.etiqueta} ayuda={`${ayudaDeOpcion(opcion)}${porDefecto}`} error={error}>
         <ListaDeFrases
           id={ID_BAJAS}
           frases={palabras}
           onChange={setPalabras}
-          placeholder="Por ejemplo: baja"
+          placeholder={t("For example: baja")}
           minLargo={2}
           max={MAX_PALABRAS_BAJA}
           onPendiente={pendientes.registrar(ID_BAJAS)}
@@ -297,7 +298,7 @@ function BajasSeccion({ catalogo }: { catalogo: CatalogoConfig }) {
         style={{ alignSelf: "flex-start", paddingHorizontal: 18, paddingVertical: 9, borderRadius: 8, backgroundColor: colores.primario }}
       >
         <Text style={{ color: colores.sobrePrimario, fontWeight: "700", fontSize: 12 }}>
-          {guardando ? "Guardando…" : "Guardar palabras de baja"}
+          {guardando ? t("Saving…") : t("Save opt-out words")}
         </Text>
       </Pressable>
     </View>

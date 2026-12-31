@@ -12,6 +12,7 @@ import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Drawer, useKit } from "@shared/ui";
 import type { RootStackParamList } from "../modules/cobranza/navigation/types";
 import { ALTO_WORDMARK, ANCHO_WORDMARK, LOGO_PANEL } from "./marca-panel";
+import { t } from "@/core/i18n";
 
 type Icono = keyof typeof MaterialIcons.glyphMap;
 
@@ -136,7 +137,7 @@ export function MenuLateral() {
     accion?.();
   }
 
-  const nombre = `${gestor?.nombre ?? ""} ${gestor?.apellido ?? ""}`.trim() || "Usuario";
+  const nombre = `${gestor?.nombre ?? ""} ${gestor?.apellido ?? ""}`.trim() || t("Username");
 
   return (
     <Drawer
@@ -201,7 +202,7 @@ export function MenuLateral() {
                   onPress={() => ejecutar(() => navigation.navigate("Perfil"))}
                 >
                   <MaterialIcons name="person" size={20} color={c.text} />
-                  <Text style={[styles.itemTexto, { color: c.text }]}>Perfil</Text>
+                  <Text style={[styles.itemTexto, { color: c.text }]}>{t("Profile")}</Text>
                 </Pressable>
                 <Pressable
                   testID="menu-item-configuracion"
@@ -211,7 +212,7 @@ export function MenuLateral() {
                   onPress={() => ejecutar(() => navigation.navigate("Configuracion"))}
                 >
                   <MaterialIcons name="settings" size={20} color={c.text} />
-                  <Text style={[styles.itemTexto, { color: c.text }]}>Configuración</Text>
+                  <Text style={[styles.itemTexto, { color: c.text }]}>{t("Settings")}</Text>
                 </Pressable>
                 <Pressable
                   testID="menu-item-modo"
@@ -226,7 +227,7 @@ export function MenuLateral() {
                     color={c.text}
                   />
                   <Text style={[styles.itemTexto, { color: c.text }]}>
-                    {tema === "oscuro" ? "Modo claro" : "Modo oscuro"}
+                    {tema === "oscuro" ? t("Light mode") : t("Dark mode")}
                   </Text>
                 </Pressable>
                 <View style={[styles.submenuSeparador, { backgroundColor: c.border }]} />
@@ -241,7 +242,7 @@ export function MenuLateral() {
                   })}
                 >
                   <MaterialIcons name="logout" size={20} color={c.statusDangerFg} />
-                  <Text style={[styles.itemTexto, { color: c.statusDangerFg }]}>Cerrar sesión</Text>
+                  <Text style={[styles.itemTexto, { color: c.statusDangerFg }]}>{t("Sign out")}</Text>
                 </Pressable>
               </Animated.View>
             ) : null}
@@ -249,7 +250,7 @@ export function MenuLateral() {
             <Pressable
               testID="menu-usuario"
               accessibilityRole="button"
-              accessibilityLabel={`Cuenta de ${nombre}`}
+              accessibilityLabel={t("{nombre}'s account", { nombre })}
               accessibilityState={{ expanded: usuarioAbierto }}
               android_ripple={{ color: ripple.relleno }}
               style={[styles.usuarioCard, { backgroundColor: banda.fondo, boxShadow: c.elev2 }]}

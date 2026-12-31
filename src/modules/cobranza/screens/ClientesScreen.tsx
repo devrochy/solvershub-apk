@@ -56,6 +56,7 @@ import {
 import { bordeDeEstado, colorDeEstado } from "../components/ColorBadge";
 
 import type { ClienteGestorPublic } from "@shared/types/gestor";
+import { localized, localizedList, t } from "@/core/i18n";
 
 const COORD_DEFAULT = { lat: -17.78, lng: -63.18 };
 
@@ -64,12 +65,12 @@ export interface ClientesScreenProps {
   onFiltroChange?(filtro: FiltroClientes): void;
 }
 
-const FILTROS: { key: FiltroClientes; label: string }[] = [
-  { key: "todos", label: "Todos" },
-  { key: "al_dia", label: "Al día" },
-  { key: "en_mora", label: "En mora" },
-  { key: "sin_prestamos", label: "Sin préstamos" },
-];
+const FILTROS: { key: FiltroClientes; label: string }[] = localizedList(() => [
+  { key: "todos", label: t("All") },
+  { key: "al_dia", label: t("Up to date") },
+  { key: "en_mora", label: t("Past due") },
+  { key: "sin_prestamos", label: t("No loans") },
+]);
 
 /**
  * Estado del cliente en el kit (HU-DS-10): clave de color de `ColorBadge`
@@ -79,11 +80,11 @@ const FILTROS: { key: FiltroClientes; label: string }[] = [
 const ESTADO_CLIENTE: Record<
   Exclude<FiltroClientes, "todos">,
   { color: string; etiqueta: string; tono: TonoEstado | "neutral"; icono: IconName }
-> = {
-  al_dia: { color: "verde", etiqueta: "Al día", tono: "success", icono: "check-circle" },
-  en_mora: { color: "rojo", etiqueta: "En mora", tono: "danger", icono: "warning" },
-  sin_prestamos: { color: "blanco", etiqueta: "Sin préstamos", tono: "neutral", icono: "money-off" },
-};
+> = localized(() => ({
+  al_dia: { color: "verde", etiqueta: t("Up to date"), tono: "success", icono: "check-circle" },
+  en_mora: { color: "rojo", etiqueta: t("Past due"), tono: "danger", icono: "warning" },
+  sin_prestamos: { color: "blanco", etiqueta: t("No loans"), tono: "neutral", icono: "money-off" },
+}));
 
 export function ClientesScreen({
   filtro = "todos",
@@ -162,7 +163,7 @@ export function ClientesScreen({
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else {
-        setError("No se pudieron cargar los clientes.");
+        setError(t("Couldn't load the customers."));
       }
     }
   }, [api, logout, carteraActiva]);
@@ -251,7 +252,7 @@ export function ClientesScreen({
 
   async function buscarDireccion() {
     if (!direccion.trim()) {
-      setMensaje("Escribe una dirección para buscar.");
+      setMensaje(t("Enter an address to search."));
       return;
     }
     setBuscandoDireccion(true);
@@ -259,14 +260,14 @@ export function ClientesScreen({
     try {
       const resultados = await Location.geocodeAsync(direccion.trim());
       if (resultados.length === 0) {
-        setMensaje("No se encontró la dirección.");
+        setMensaje(t("Address not found."));
         return;
       }
       const mejor = resultados[0];
       setLatActual(String(mejor.latitude));
       setLngActual(String(mejor.longitude));
     } catch {
-      setMensaje("No se pudo buscar la dirección.");
+      setMensaje(t("Couldn't search for the address."));
     } finally {
       setBuscandoDireccion(false);
     }
@@ -285,7 +286,7 @@ export function ClientesScreen({
         apellido: apellido.trim(),
         digitosTelefono: digitosTelefono.length,
       });
-      setMensaje("Nombre, apellido y un teléfono válido son obligatorios.");
+      setMensaje(t("First name, last name, and a valid phone number are required."));
       return;
     }
     if (
@@ -297,7 +298,7 @@ export function ClientesScreen({
       lng === 0
     ) {
       console.log("[crear-cliente] bloqueado: coordenadas inválidas", { latitud, longitud });
-      setMensaje("Las coordenadas no son válidas.");
+      setMensaje(t("The coordinates aren't valid."));
       return;
     }
     const latD = Number(latitudDomicilio);
@@ -313,12 +314,12 @@ export function ClientesScreen({
         latD === 0 ||
         lngD === 0)
     ) {
-      setMensaje("La ubicación del domicilio no es válida.");
+      setMensaje(t("The home location isn't valid."));
       return;
     }
     if (tope.trim() !== "" && (!Number.isFinite(Number(tope)) || Number(tope) < 0)) {
       console.log("[crear-cliente] bloqueado: tope inválido", { tope });
-      setMensaje("El tope de deuda debe ser un número válido.");
+      setMensaje(t("The debt cap must be a valid number."));
       return;
     }
     if (!validarNumeroDocumento(tipoDocumento, numeroDocumento)) {
@@ -326,7 +327,7 @@ export function ClientesScreen({
         tipoDocumento,
         numeroDocumento,
       });
-      setMensaje("El número de documento no es válido para el tipo seleccionado.");
+      setMensaje(t("The ID number isn't valid for the selected type."));
       return;
     }
     const camposEvidencia = new Set(
@@ -337,7 +338,7 @@ export function ClientesScreen({
       !camposEvidencia.has("foto_facial")
     ) {
       console.log("[crear-cliente] bloqueado: falta foto_facial");
-      setMensaje("Esta cartera exige la foto del cliente (foto facial).");
+      setMensaje(t("This portfolio requires the customer's photo (face photo)."));
       return;
     }
     if (
@@ -345,7 +346,7 @@ export function ClientesScreen({
       !camposEvidencia.has("documento_frente")
     ) {
       console.log("[crear-cliente] bloqueado: falta documento_frente");
-      setMensaje("Esta cartera exige el documento (frente).");
+      setMensaje(t("This portfolio requires the ID document (front)."));
       return;
     }
     const input = {
@@ -407,7 +408,7 @@ export function ClientesScreen({
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else if (apiErrorStatus(err) === 413) {
-        setMensaje("Las fotos son demasiado grandes (máx. 15MB cada una).");
+        setMensaje(t("The photos are too large (max. 15MB each)."));
       } else if (err instanceof Error && err.message && err.message.startsWith("{")) {
         try {
           const cuerpo = JSON.parse(err.message) as {
@@ -416,13 +417,13 @@ export function ClientesScreen({
           if (Array.isArray(cuerpo.message)) {
             setMensaje(cuerpo.message.join(", "));
           } else {
-            setMensaje(cuerpo.message ?? "No se pudo crear el cliente.");
+            setMensaje(cuerpo.message ?? t("Couldn't create the customer."));
           }
         } catch {
-          setMensaje("No se pudo crear el cliente.");
+          setMensaje(t("Couldn't create the customer."));
         }
       } else {
-        setMensaje("No se pudo crear el cliente.");
+        setMensaje(t("Couldn't create the customer."));
       }
     } finally {
       setCreando(false);
@@ -432,7 +433,7 @@ export function ClientesScreen({
   if (!carteraActiva) {
     return (
       <View style={styles.contenedor}>
-        <Text style={styles.vacio}>Selecciona una cartera para ver sus clientes.</Text>
+        <Text style={styles.vacio}>{t("Select a portfolio to see its customers.")}</Text>
       </View>
     );
   }
@@ -473,18 +474,18 @@ export function ClientesScreen({
     <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
       <HeaderApp
         titulo={carteraActiva.carteraNombre}
-        subtitulo={`${clientesFiltrados.length} clientes`}
+        subtitulo={t("{length} customers", { length: clientesFiltrados.length })}
       />
 
-      <Breadcrumb seccion="Clientes" />
+      <Breadcrumb seccion={t("Customers")} />
 
       <View style={styles.busqueda}>
         <MaterialIcons name="search" size={20} color={c.textMuted} />
         <TextInput
           testID="busqueda-clientes"
-          accessibilityLabel="Buscar cliente"
+          accessibilityLabel={t("Search customer")}
           style={styles.busquedaInput}
-          placeholder="Buscar cliente"
+          placeholder={t("Search customer")}
           placeholderTextColor={c.textSoft}
           value={busqueda}
           onChangeText={setBusqueda}
@@ -495,7 +496,7 @@ export function ClientesScreen({
           <IconButton
             testID="busqueda-limpiar"
             icon="close"
-            label="Limpiar búsqueda"
+            label={t("Clear search")}
             size="sm"
             onPress={() => setBusqueda("")}
           />
@@ -547,23 +548,23 @@ export function ClientesScreen({
           busqueda ? (
             <EmptyState
               icon="search-off"
-              title="Esta cartera no tiene clientes."
-              description={`No hay clientes que coincidan con «${busqueda}».`}
-              action={{ label: "Limpiar búsqueda", onPress: () => setBusqueda("") }}
+              title={t("This portfolio has no customers.")}
+              description={t("No customers match “{busqueda}”.", { busqueda })}
+              action={{ label: t("Clear search"), onPress: () => setBusqueda("") }}
             />
           ) : (
             puedeCrearCliente ? (
               <EmptyState
                 icon="people-outline"
-                title="Esta cartera no tiene clientes."
-                action={{ label: "Registrar cliente", onPress: () => void abrirNuevoCliente() }}
+                title={t("This portfolio has no customers.")}
+                action={{ label: t("Record customer"), onPress: () => void abrirNuevoCliente() }}
               />
             ) : (
               <EmptyState
                 icon="people-outline"
-                title="Esta cartera no tiene clientes."
-                description="No tienes permiso para registrar clientes."
-                secondaryAction={{ label: "Actualizar", onPress: () => void refrescar() }}
+                title={t("This portfolio has no customers.")}
+                description={t("You don't have permission to add customers.")}
+                secondaryAction={{ label: t("Refresh"), onPress: () => void refrescar() }}
               />
             )
           )
@@ -584,7 +585,7 @@ export function ClientesScreen({
             accessibilityLabel={[nombreCompleto(item), item.negocio, estadoDe(item).etiqueta]
               .filter(Boolean)
               .join(", ")}
-            accessibilityHint="Abre la ficha del cliente"
+            accessibilityHint={t("Opens the customer's record")}
             showChevron={false}
             leading={<Avatar nombre={nombreCompleto(item)} fotoUrl={item.fotoUrl} />}
             badge={badgeEstado(item)}
@@ -593,7 +594,7 @@ export function ClientesScreen({
                 <IconButton
                   testID={`cliente-llamar-${item.id}`}
                   icon="call"
-                  label={`Llamar a ${nombreCompleto(item)}`}
+                  label={t("Call {nombreCompleto}", { nombreCompleto: nombreCompleto(item) })}
                   tone="accent"
                   size="sm"
                   onPress={() => llamarCliente(item.telefonoWhatsapp)}
@@ -601,7 +602,7 @@ export function ClientesScreen({
                 <IconButton
                   testID={`cliente-mensaje-${item.id}`}
                   icon="chat"
-                  label={`Mensaje a ${nombreCompleto(item)}`}
+                  label={t("Message {nombreCompleto}", { nombreCompleto: nombreCompleto(item) })}
                   tone="accent"
                   size="sm"
                   onPress={() => mensajearCliente(nombreCompleto(item), item.telefonoWhatsapp)}
@@ -635,7 +636,7 @@ export function ClientesScreen({
         <Pressable
           testID="btn-nuevo-cliente"
           accessibilityRole="button"
-          accessibilityLabel="Nuevo cliente"
+          accessibilityLabel={t("New customer")}
           style={[
             styles.fab,
             { backgroundColor: kit.relleno.primario, bottom: insets.bottom + shSpace[4], boxShadow: c.elev2 },
@@ -648,7 +649,7 @@ export function ClientesScreen({
 
       <ModalConFooter
         visible={nuevoAbierto}
-        titulo="Nuevo cliente"
+        titulo={t("New customer")}
         onCerrar={() => setNuevoAbierto(false)}
         onCancelar={() => setNuevoAbierto(false)}
         onConfirmar={guardarNuevoCliente}
@@ -659,7 +660,7 @@ export function ClientesScreen({
         {creadoOk ? (
           <View style={styles.exito} testID="cliente-creado-ok">
             <MaterialIcons name="check-circle" size={48} color={c.statusSuccessFg} />
-            <Text style={styles.exitoTexto}>Cliente registrado correctamente</Text>
+            <Text style={styles.exitoTexto}>{t("Customer added successfully")}</Text>
           </View>
         ) : (
           <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
@@ -691,13 +692,13 @@ export function ClientesScreen({
                 </Pressable>
                 <Text style={styles.avatarEtiqueta}>
                   {evidenciasCliente.evidencias.find((e) => e.campo === "foto_facial")
-                    ? "Foto ✓"
-                    : "Foto"}
+                    ? t("Photo ✓")
+                    : t("Photo")}
                 </Text>
               </View>
 
               <View style={styles.documentoNuevo}>
-                <Text style={styles.documentoNuevoTitulo}>Documento</Text>
+                <Text style={styles.documentoNuevoTitulo}>{t("Document")}</Text>
                 <View style={styles.documentoNuevoFilas}>
                   <Button
                     testID="cliente-doc-frente"
@@ -709,8 +710,8 @@ export function ClientesScreen({
                     onPress={() => abrirFuente("documento_frente")}
                   >
                     {evidenciasCliente.evidencias.find((e) => e.campo === "documento_frente")
-                      ? "Frente ✓"
-                      : "Frente"}
+                      ? t("Front ✓")
+                      : t("Front")}
                   </Button>
                   <Button
                     testID="cliente-doc-reverso"
@@ -722,8 +723,8 @@ export function ClientesScreen({
                     onPress={() => abrirFuente("documento_reverso")}
                   >
                     {evidenciasCliente.evidencias.find((e) => e.campo === "documento_reverso")
-                      ? "Reverso ✓"
-                      : "Reverso"}
+                      ? t("Back ✓")
+                      : t("Back||reverso")}
                   </Button>
                 </View>
               </View>
@@ -734,34 +735,34 @@ export function ClientesScreen({
 
             <CampoModal
               testID="cliente-nombre"
-              label="Nombre"
-              placeholder="Nombre"
+              label={t("Name")}
+              placeholder={t("Name")}
               value={nombre}
               onChangeText={setNombre}
             />
             <CampoModal
               testID="cliente-apellido"
-              label="Apellido"
-              placeholder="Apellido"
+              label={t("Last name")}
+              placeholder={t("Last name")}
               value={apellido}
               onChangeText={setApellido}
             />
             <CampoModal
               testID="cliente-negocio"
-              label="Negocio (opcional)"
-              placeholder="Negocio"
+              label={t("Business (optional)")}
+              placeholder={t("Business")}
               value={negocio}
               onChangeText={setNegocio}
             />
-            <Text style={styles.label}>Teléfono WhatsApp</Text>
+            <Text style={styles.label}>{t("WhatsApp phone")}</Text>
             <CampoTelefono
               valor={telefono}
               onChange={setTelefono}
               testID="cliente-telefono"
-              placeholder="Número de WhatsApp"
+              placeholder={t("WhatsApp number")}
             />
 
-            <Text style={styles.label}>Tipo de documento</Text>
+            <Text style={styles.label}>{t("ID type")}</Text>
             <View style={styles.chips}>
               {TIPOS_DOCUMENTO.map((tipo) => (
                 <Pressable
@@ -787,14 +788,14 @@ export function ClientesScreen({
             </View>
             <CampoModal
               testID="cliente-doc-numero"
-              label="Número de documento"
-              placeholder="Número de documento"
+              label={t("Document number")}
+              placeholder={t("Document number")}
               autoCapitalize="characters"
               value={numeroDocumento}
               onChangeText={setNumeroDocumento}
             />
 
-            <Text style={styles.label}>Ubicación</Text>
+            <Text style={styles.label}>{t("Location")}</Text>
             <View style={styles.chips}>
               <Pressable
                 testID="cliente-ubicacion-negocio"
@@ -807,7 +808,7 @@ export function ClientesScreen({
                 <Text
                   style={!esDomicilio ? styles.chipTextoActivo : styles.chipTexto}
                 >
-                  Negocio
+                  {t("Business")}
                 </Text>
               </Pressable>
               <Pressable
@@ -821,23 +822,23 @@ export function ClientesScreen({
                 <Text
                   style={esDomicilio ? styles.chipTextoActivo : styles.chipTexto}
                 >
-                  Domicilio (opcional)
+                  {t("Home address (optional)")}
                 </Text>
               </Pressable>
             </View>
             <View style={styles.filaBusqueda}>
               <TextField
                 testID="cliente-direccion"
-                accessibilityLabel="Buscar por dirección"
+                accessibilityLabel={t("Search by address")}
                 style={styles.inputBusqueda}
-                placeholder="Buscar por dirección"
+                placeholder={t("Search by address")}
                 value={direccion}
                 onChangeText={setDireccion}
               />
               <Pressable
                 testID="cliente-buscar"
                 accessibilityRole="button"
-                accessibilityLabel="Buscar dirección"
+                accessibilityLabel={t("Search address")}
                 accessibilityState={{ disabled: buscandoDireccion, busy: buscandoDireccion }}
                 android_ripple={{ color: kit.ripple.relleno }}
                 style={styles.botonBuscar}
@@ -853,7 +854,7 @@ export function ClientesScreen({
             </View>
             {ubicandoGps ? (
               <Text style={styles.gpsTexto}>
-                <ActivityIndicator size="small" color={c.link} /> Ubicando por GPS…
+                <ActivityIndicator size="small" color={c.link} /> {t("Getting GPS location…")}
               </Text>
             ) : null}
             <MapaPin
@@ -868,18 +869,18 @@ export function ClientesScreen({
             <View style={styles.filaCoordenadas}>
               <TextField
                 testID="cliente-latitud"
-                accessibilityLabel="Latitud"
+                accessibilityLabel={t("Latitude")}
                 style={styles.inputCoordenada}
-                placeholder="Latitud"
+                placeholder={t("Latitude")}
                 keyboardType="decimal-pad"
                 value={latActual}
                 onChangeText={setLatActual}
               />
               <TextField
                 testID="cliente-longitud"
-                accessibilityLabel="Longitud"
+                accessibilityLabel={t("Longitude")}
                 style={styles.inputCoordenada}
-                placeholder="Longitud"
+                placeholder={t("Longitude")}
                 keyboardType="decimal-pad"
                 value={lngActual}
                 onChangeText={setLngActual}
@@ -887,8 +888,8 @@ export function ClientesScreen({
             </View>
             <CampoModal
               testID="cliente-tope"
-              label="Tope máximo de deuda (opcional)"
-              placeholder="Tope de deuda"
+              label={t("Maximum debt cap (optional)")}
+              placeholder={t("Debt limit")}
               keyboardType="decimal-pad"
               value={tope}
               onChangeText={setTope}
@@ -906,10 +907,10 @@ export function ClientesScreen({
         visible={fuenteAbierta}
         titulo={
           fuenteCampo === "foto_facial"
-            ? "Foto del cliente"
+            ? t("Customer photo")
             : fuenteCampo === "documento_frente"
-              ? "Documento — frente"
-              : "Documento — reverso"
+              ? t("ID document — front")
+              : t("ID document — back")
         }
         onCerrar={() => setFuenteAbierta(false)}
         onCancelar={() => setFuenteAbierta(false)}
@@ -924,7 +925,7 @@ export function ClientesScreen({
           disabled={evidenciasCliente.cargando}
           onPress={() => elegirEvidencia(fuenteCampo, "libreria")}
         >
-          Elegir de la galería
+          {t("Choose from gallery")}
         </Button>
         <Button
           testID="fuente-camara"
@@ -935,7 +936,7 @@ export function ClientesScreen({
           disabled={evidenciasCliente.cargando}
           onPress={() => elegirEvidencia(fuenteCampo, "camara")}
         >
-          Tomar foto
+          {t("Take photo")}
         </Button>
         {evidenciasCliente.cargando ? <ActivityIndicator color={c.link} /> : null}
         {evidenciasCliente.error ? (

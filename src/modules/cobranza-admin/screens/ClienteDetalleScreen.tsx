@@ -46,6 +46,7 @@ import {
 import type { CobranzaAdminStackParamList } from "../navigation";
 import { ClienteFormSheet } from "../components/ClienteFormSheet";
 import { CuotaSheet, MovimientoSheet, PrestamoSheet } from "../components/PrestamoSheets";
+import { t } from "@/core/i18n";
 
 type Props = NativeStackScreenProps<CobranzaAdminStackParamList, "ClienteDetalle">;
 
@@ -80,7 +81,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
       setDetalle(await cargarDetalleCliente(api, id));
       setError(null);
     } catch {
-      setError("No pudimos cargar la ficha del cliente.");
+      setError(t("We couldn't load the customer's record."));
     }
   }, [api, id]);
 
@@ -109,21 +110,21 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
 
   const decidir = (cambio: ClientChange, decision: "aprobar" | "rechazar") => {
     Alert.alert(
-      `${decision === "aprobar" ? "Aprobar" : "Rechazar"} cambio`,
+      decision === "aprobar" ? t("Approve change") : t("Reject change"),
       decision === "aprobar"
-        ? "Los datos propuestos se aplicarán al cliente."
-        : "El cambio propuesto quedará rechazado.",
+        ? t("The proposed details will be applied to the customer.")
+        : t("The proposed change will be rejected."),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: t("Cancel"), style: "cancel" },
         {
-          text: "Confirmar",
+          text: t("Confirm"),
           onPress: () => {
             void decidirCambioCliente(api, cambio.id, decision, motivoRechazo[cambio.id] ?? "")
               .then(() => {
-                toast.success(decision === "aprobar" ? "Cambio aprobado." : "Cambio rechazado.");
+                toast.success(decision === "aprobar" ? t("Change approved.") : t("Change rejected."));
                 return cargar();
               })
-              .catch(() => setError("No se pudo decidir el cambio."));
+              .catch(() => setError(t("Couldn't decide on the change.")));
           },
         },
       ],
@@ -132,37 +133,37 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
 
   const eliminarClienteActual = () => {
     if (!detalle) return;
-    const nombre = `${detalle.cliente.nombre} ${detalle.cliente.apellido ?? ""}`.trim() || "este cliente";
-    Alert.alert("Eliminar cliente", `¿Eliminar a ${nombre}? Esta acción no se puede deshacer.`, [
-      { text: "Cancelar", style: "cancel" },
+    const nombre = `${detalle.cliente.nombre} ${detalle.cliente.apellido ?? ""}`.trim() || t("this customer");
+    Alert.alert(t("Delete customer"), t("Delete {nombre}? This action can't be undone.", { nombre }), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Eliminar",
+        text: t("Delete"),
         style: "destructive",
         onPress: () => {
           void eliminarCliente(api, detalle.cliente.id)
             .then(() => {
-              toast.success(`${nombre} quedó eliminado.`);
+              toast.success(t("{nombre} was deleted.", { nombre }));
               navigation.goBack();
             })
-            .catch(() => setError("No se pudo eliminar el cliente."));
+            .catch(() => setError(t("Couldn't delete the customer.")));
         },
       },
     ]);
   };
 
   const eliminarUnAbono = (abonoId: string) => {
-    Alert.alert("Eliminar abono", "¿Eliminar este abono del estado de cuenta?", [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(t("Delete partial payment"), t("Delete this payment from the account statement?"), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Eliminar",
+        text: t("Delete"),
         style: "destructive",
         onPress: () => {
           void eliminarAbono(api, abonoId)
             .then(() => {
-              toast.success("Abono eliminado.");
+              toast.success(t("Payment deleted."));
               return cargar();
             })
-            .catch(() => setError("No se pudo eliminar el abono."));
+            .catch(() => setError(t("Couldn't delete the partial payment.")));
         },
       },
     ]);
@@ -181,16 +182,16 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
       <View style={[styles.centro, { backgroundColor: c.bg }]}>
         <EmptyState
           icon="person-off"
-          title="No pudimos abrir el cliente"
-          description={error ?? "Intenta de nuevo."}
-          action={{ label: "Reintentar", onPress: () => void cargar() }}
+          title={t("We couldn't open the customer")}
+          description={error ?? t("Try again.")}
+          action={{ label: t("Retry"), onPress: () => void cargar() }}
         />
       </View>
     );
   }
 
   const cliente = detalle.cliente;
-  const nombre = `${cliente.nombre} ${cliente.apellido ?? ""}`.trim() || "Cliente";
+  const nombre = `${cliente.nombre} ${cliente.apellido ?? ""}`.trim() || t("Customer");
   const telefono = cliente.telefono ?? "—";
   const whatsapp = enlaceWhatsApp(telefono, nombre);
   const llamar = enlaceTelefono(telefono);
@@ -213,7 +214,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
             <Text style={[styles.nombre, { color: c.text }]}>{nombre}</Text>
             <BadgeDeRiesgo tone={riesgo} icon={riesgoIcono} label={etiquetaRiesgo(cliente.color_riesgo)} />
             <Text style={[styles.subtitulo, { color: c.textMuted }]}>
-              {cliente.cartera || "Sin cartera"} · {etiquetaTipoDocumento(cliente.tipo_documento)}{" "}
+              {cliente.cartera || t("No portfolio")} · {etiquetaTipoDocumento(cliente.tipo_documento)}{" "}
               {cliente.numero_documento || "—"}
             </Text>
             <Text style={[styles.subtitulo, { color: c.textMuted }]}>{telefono}</Text>
@@ -222,7 +223,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
             ) : null}
             {Number(cliente.tope_maximo_deuda ?? 0) > 0 ? (
               <Text style={[styles.subtitulo, { color: c.textMuted }]}>
-                Tope de deuda: {formatearCop(cliente.tope_maximo_deuda)}
+                {t("Debt cap: {formatearCop}", { formatearCop: formatearCop(cliente.tope_maximo_deuda) })}
               </Text>
             ) : null}
           </View>
@@ -248,27 +249,27 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
               iconLeft="call"
               onPress={() => void Linking.openURL(llamar).catch(() => undefined)}
             >
-              Llamar
+              {t("Call")}
             </Button>
           ) : null}
           {puedeEscribir ? (
             <Button testID="detalle-editar" variant="secondary" size="sm" iconLeft="edit" onPress={() => setFormAbierto(true)}>
-              Editar
+              {t("Edit")}
             </Button>
           ) : null}
           {puedeEscribir ? (
             <Button testID="detalle-eliminar" variant="danger" size="sm" iconLeft="delete-outline" onPress={eliminarClienteActual}>
-              Eliminar
+              {t("Delete")}
             </Button>
           ) : null}
         </View>
       </Card>
 
       <View style={styles.stats}>
-        <StatCard titulo="Préstamos" valor={String(resumen.prestamos)} />
-        <StatCard titulo="Saldo total" valor={formatearCop(resumen.saldoTotal)} />
+        <StatCard titulo={t("Loans")} valor={String(resumen.prestamos)} />
+        <StatCard titulo={t("Total balance")} valor={formatearCop(resumen.saldoTotal)} />
         <StatCard
-          titulo="Cuotas por pagar"
+          titulo={t("Installments due")}
           valor={String(resumen.cuotas)}
           tono={resumen.cuotas > 0 ? "warning" : "success"}
         />
@@ -276,19 +277,19 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
 
       {puedeEscribir ? (
         <Button testID="detalle-nuevo-prestamo" iconLeft="add" onPress={() => setPrestamoAbierto(true)}>
-          Nuevo préstamo
+          {t("New loan")}
         </Button>
       ) : null}
 
       {detalle.cambios.filter((cambio) => cambio.estado === "pendiente").length > 0 ? (
         <View style={styles.seccion}>
-          <Text style={[styles.tituloSeccion, { color: c.text }]}>Cambios propuestos</Text>
+          <Text style={[styles.tituloSeccion, { color: c.text }]}>{t("Proposed changes")}</Text>
           {detalle.cambios
             .filter((cambio) => cambio.estado === "pendiente")
             .map((cambio) => (
               <Card key={cambio.id} testID={`cambio-${cambio.id}`} accentColor={c.statusWarningFg}>
                 <View style={styles.filaEntre}>
-                  <Badge size="sm" tone="warning" icon="schedule" label="Pendiente" />
+                  <Badge size="sm" tone="warning" icon="schedule" label={t("Pending")} />
                   <Text style={[styles.caption, { color: c.textMuted }]}>
                     {formatearFecha(cambio.fecha)} · {cambio.solicitado_por ?? "—"}
                   </Text>
@@ -301,8 +302,8 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
                 ))}
                 <TextField
                   testID={`motivo-rechazo-${cambio.id}`}
-                  accessibilityLabel="Motivo del rechazo"
-                  placeholder="Motivo (para rechazar)"
+                  accessibilityLabel={t("Rejection reason")}
+                  placeholder={t("Reason (to reject)")}
                   value={motivoRechazo[cambio.id] ?? ""}
                   onChangeText={(texto) =>
                     setMotivoRechazo((previos) => ({ ...previos, [cambio.id]: texto }))
@@ -311,7 +312,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
                 />
                 <View style={styles.accionesCambio}>
                   <Button testID={`aprobar-${cambio.id}`} size="sm" onPress={() => decidir(cambio, "aprobar")}>
-                    Aprobar
+                    {t("Approve")}
                   </Button>
                   <Button
                     testID={`rechazar-${cambio.id}`}
@@ -319,7 +320,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
                     size="sm"
                     onPress={() => decidir(cambio, "rechazar")}
                   >
-                    Rechazar
+                    {t("Decline")}
                   </Button>
                 </View>
               </Card>
@@ -328,17 +329,17 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
       ) : null}
 
       <View style={styles.seccion}>
-        <Text style={[styles.tituloSeccion, { color: c.text }]}>Préstamos ({detalle.prestamos.length})</Text>
+        <Text style={[styles.tituloSeccion, { color: c.text }]}>{t("Loans ({length})", { length: detalle.prestamos.length })}</Text>
         {detalle.prestamos.length === 0 ? (
           <Text style={[styles.vacio, { color: c.textMuted }]}>
-            Sin préstamos. Crea el primero con «Nuevo préstamo».
+            {t("No loans. Create the first one with “New loan”.")}
           </Text>
         ) : (
           detalle.prestamos.map((prestamo) => (
             <Card key={prestamo.id} testID={`detalle-prestamo-${prestamo.id}`}>
               <View style={styles.filaEntre}>
                 <Text style={[styles.tituloPrestamo, { color: c.text }]}>
-                  {formatearCop(prestamo.valor)} · {prestamo.num_cuotas} cuotas
+                  {t("{formatearCop} · {num_cuotas} installments", { formatearCop: formatearCop(prestamo.valor), num_cuotas: prestamo.num_cuotas })}
                 </Text>
                 <Badge
                   size="sm"
@@ -348,9 +349,9 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
                 />
               </View>
               <Text style={[styles.dense, { color: c.textMuted }]}>
-                Otorgado {formatearFecha(prestamo.fecha_otorgado)} · interés {prestamo.tipo_interes}%
+                {t("Granted {formatearFecha} · interest {tipo_interes}%", { formatearFecha: formatearFecha(prestamo.fecha_otorgado), tipo_interes: prestamo.tipo_interes })}
               </Text>
-              <Text style={[styles.saldo, { color: c.text }]}>Saldo {formatearCop(prestamo.saldo)}</Text>
+              <Text style={[styles.saldo, { color: c.text }]}>{t("Balance {formatearCop}", { formatearCop: formatearCop(prestamo.saldo) })}</Text>
 
               {prestamo.cuotas.length > 0 ? (
                 <View style={styles.cuotas}>
@@ -367,13 +368,12 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
                   ))}
                 </View>
               ) : (
-                <Text style={[styles.caption, { color: c.textMuted }]}>Sin plan de cuotas.</Text>
+                <Text style={[styles.caption, { color: c.textMuted }]}>{t("No installment plan.")}</Text>
               )}
 
               {prestamo.cuotas.length > 0 ? (
                 <Text style={[styles.caption, { color: c.textMuted }]}>
-                  {prestamo.cuotas.filter((item) => (item.estatus ?? item.estado) === "pagada").length} de{" "}
-                  {prestamo.num_cuotas} cuotas pagadas
+                  {t("{length} of {num_cuotas} installments paid", { length: prestamo.cuotas.filter((item) => (item.estatus ?? item.estado) === "pagada").length, num_cuotas: prestamo.num_cuotas })}
                 </Text>
               ) : null}
 
@@ -385,7 +385,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
                     size="sm"
                     onPress={() => setMovimiento({ prestamo, tipo: "pago" })}
                   >
-                    Pago
+                    {t("Payment")}
                   </Button>
                   <Button
                     testID={`detalle-abono-${prestamo.id}`}
@@ -393,7 +393,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
                     size="sm"
                     onPress={() => setMovimiento({ prestamo, tipo: "abono" })}
                   >
-                    Abono
+                    {t("Payment||abono")}
                   </Button>
                 </View>
               ) : null}
@@ -403,10 +403,10 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
       </View>
 
       <View style={styles.seccion}>
-        <Text style={[styles.tituloSeccion, { color: c.text }]}>Movimientos</Text>
+        <Text style={[styles.tituloSeccion, { color: c.text }]}>{t("Transactions")}</Text>
         {detalle.movimientos.length === 0 ? (
           <Text style={[styles.vacio, { color: c.textMuted }]}>
-            Los pagos y abonos registrados aparecerán aquí.
+            {t("Recorded payments and partial payments will appear here.")}
           </Text>
         ) : (
           detalle.movimientos.map((movimiento) => (
@@ -440,7 +440,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
                     size="sm"
                     onPress={() => eliminarUnAbono(movimiento.id)}
                   >
-                    Eliminar
+                    {t("Delete")}
                   </Button>
                 ) : null}
               </View>
@@ -455,7 +455,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
         carteras={carteras}
         cliente={cliente}
         onGuardado={() => {
-          toast.success("Cliente actualizado.");
+          toast.success(t("Customer updated."));
           void cargar();
         }}
       />
@@ -464,7 +464,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
         onClose={() => setPrestamoAbierto(false)}
         clienteId={cliente.id}
         onCreado={() => {
-          toast.success("Préstamo creado.");
+          toast.success(t("Loan created."));
           void cargar();
         }}
       />
@@ -475,7 +475,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
           prestamo={movimiento.prestamo}
           tipo={movimiento.tipo}
           onGuardado={() => {
-            toast.success(movimiento.tipo === "pago" ? "Pago registrado." : "Abono registrado.");
+            toast.success(movimiento.tipo === "pago" ? t("Payment recorded.") : t("Payment recorded.||abono"));
             void cargar();
           }}
         />
@@ -486,7 +486,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
           onClose={() => setCuota(null)}
           cuota={cuota}
           onGuardado={() => {
-            toast.success("Cuota actualizada.");
+            toast.success(t("Installment updated."));
             void cargar();
           }}
         />

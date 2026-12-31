@@ -1,4 +1,5 @@
 import { Alert, Linking } from "react-native";
+import { t } from "@/core/i18n";
 
 export interface PermisoLike {
   granted: boolean;
@@ -14,10 +15,10 @@ export function ofrecerAbrirAjustes(permiso: PermisoLike, mensaje: string): void
   if (permiso.granted || permiso.canAskAgain !== false) {
     return;
   }
-  Alert.alert("Permiso bloqueado", mensaje, [
-    { text: "Cancelar", style: "cancel" },
+  Alert.alert(t("Permission blocked"), mensaje, [
+    { text: t("Cancel"), style: "cancel" },
     {
-      text: "Abrir Ajustes",
+      text: t("Open Settings"),
       onPress: () => {
         void Linking.openSettings();
       },

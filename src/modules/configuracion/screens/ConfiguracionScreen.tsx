@@ -40,6 +40,7 @@ import {
 import { puedeAdministrarAcceso, tieneAcceso, tipoDeAcceso } from "../acceso";
 import { EquipoTab } from "../equipo/EquipoTab";
 import { emitirNavegacion } from "@shared/navegacion-evento";
+import { t, tr } from "@/core/i18n";
 
 type Pestana =
   | "colaboradores"
@@ -93,7 +94,7 @@ export function ConfiguracionScreen({
       setConexiones(cx.items);
       setConCoordinador(coordinador);
     } catch {
-      setError("No pudimos cargar la configuración. Revisa tu conexión.");
+      setError(t("We couldn't load the settings. Check your connection."));
     }
   }, [api]);
 
@@ -121,7 +122,7 @@ export function ConfiguracionScreen({
     setPlantillasCargando(true);
     cargarPlantillas(api, c.id)
       .then((r) => setPlantillas(r.templates))
-      .catch(() => setError("No pudimos cargar las plantillas."))
+      .catch(() => setError(t("We couldn't load the templates.")))
       .finally(() => setPlantillasCargando(false));
   };
 
@@ -129,7 +130,7 @@ export function ConfiguracionScreen({
   const reintentar = (h: PluginSummary) => {
     void reintentarHabilidad(api, h.id)
       .then(cargar)
-      .catch(() => setError("No se pudo reintentar la habilidad."));
+      .catch(() => setError(t("Couldn't retry the skill.")));
   };
 
   return (
@@ -154,13 +155,13 @@ export function ConfiguracionScreen({
                 }}
               >
                 {p === "colaboradores"
-                  ? "Equipo"
+                  ? t("Team")
                   : p === "habilidades"
-                    ? "Habil."
+                    ? t("Skills||habil")
                     : p === "conexiones"
-                      ? "Conex."
+                      ? t("Conn.")
                       : p === "ajustes"
-                        ? "Ajustes"
+                        ? t("Settings||ajustes")
                         : "Push"}
               </Text>
             </Pressable>
@@ -197,7 +198,7 @@ export function ConfiguracionScreen({
           keyExtractor={(h) => h.id}
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin habilidades.
+              {t("No skills.")}
             </Text>
           }
           renderItem={({ item }) => (
@@ -218,20 +219,17 @@ export function ConfiguracionScreen({
                 ) : null}
                 {item.enabled_for_tenant ? null : (
                   <Text testID={`habilidad-${item.id}-ayuda`} style={{ color: colores.textoSuave, fontSize: 12 }}>
-                    {"Se instala en el agente que la usa. "}
-                    <Text
+                    {tr("It's installed in the agent that uses it. <0>Go to Agents</0>", {}, [(dentro) => <Text
                       testID={`habilidad-${item.id}-agentes`}
                       onPress={() => emitirNavegacion({ tab: "agentes" })}
                       style={{ color: colores.acento, fontWeight: "600" }}
-                    >
-                      Ir a Agentes
-                    </Text>
+                    >{dentro}</Text>])}
                   </Text>
                 )}
               </View>
               {item.tenant_health_error ? (
                 <Pressable testID={`habilidad-${item.id}-reintentar`} onPress={() => reintentar(item)}>
-                  <Text style={{ color: colores.acento, fontSize: 12, fontWeight: "600" }}>Reintentar</Text>
+                  <Text style={{ color: colores.acento, fontSize: 12, fontWeight: "600" }}>{t("Retry")}</Text>
                 </Pressable>
               ) : (
                 <Text
@@ -240,7 +238,7 @@ export function ConfiguracionScreen({
                     fontSize: 12,
                   }}
                 >
-                  {item.enabled_for_tenant ? "en uso" : "sin instalar"}
+                  {item.enabled_for_tenant ? t("in use") : t("not installed")}
                 </Text>
               )}
             </View>
@@ -266,7 +264,7 @@ export function ConfiguracionScreen({
                     fontWeight: "600",
                   }}
                 >
-                  {sc === "canales" ? "Canales" : "Meta"}
+                  {sc === "canales" ? t("Channels") : "Meta"}
                 </Text>
               </Pressable>
             ))}
@@ -287,7 +285,7 @@ export function ConfiguracionScreen({
               }
               ListEmptyComponent={
                 <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-                  Sin otros canales.
+                  {t("No other channels.")}
                 </Text>
               }
               renderItem={({ item }) => {
@@ -300,8 +298,7 @@ export function ConfiguracionScreen({
                   >
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: colores.texto, fontWeight: "600" }}>
-                        {item.label}
-                        {item.is_primary ? " · principal" : ""}
+                        {item.is_primary ? t("{label} · main", { label: item.label }) : item.label}
                       </Text>
                       <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
                         {item.channel}
@@ -310,7 +307,7 @@ export function ConfiguracionScreen({
                       {conCoordinador.has(item.id) ? (
                         <>
                           <Text testID={`conexion-${item.id}-coordinador`} style={{ color: colores.textoSuave, fontSize: 12 }}>
-                            Atendiendo con el Coordinador (recepción y captura de leads)
+                            {t("Replying with the Coordinator (reception and lead capture)")}
                           </Text>
                           {puedeEditarConexiones ? (
                             <Text
@@ -318,7 +315,7 @@ export function ConfiguracionScreen({
                               onPress={() => emitirNavegacion({ tab: "agentes" })}
                               style={{ color: colores.acento, fontWeight: "600", fontSize: 12 }}
                             >
-                              Crear agente especialista
+                              {t("Create specialist agent")}
                             </Text>
                           ) : null}
                         </>
@@ -330,12 +327,12 @@ export function ConfiguracionScreen({
                           onPress={() => setConexionAcceso(item)}
                           style={{ color: colores.acento, fontWeight: "600", fontSize: 12 }}
                         >
-                          Acceso
+                          {t("Access")}
                         </Text>
                       ) : null}
                     </View>
                     <Text style={{ color: item.active ? colores.acento : colores.peligro, fontSize: 12 }}>
-                      {item.active ? "activa" : "inactiva"}
+                      {item.active ? t("active") : t("inactive")}
                     </Text>
                   </Pressable>
                 );
@@ -349,9 +346,9 @@ export function ConfiguracionScreen({
         <View style={{ padding: 4 }}>
           <View style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colores.texto, fontWeight: "600" }}>Notificaciones push</Text>
+              <Text style={{ color: colores.texto, fontWeight: "600" }}>{t("Push notifications")}</Text>
               <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                Avisos de conversaciones, promesas y actividad del negocio.
+                {t("Notices about conversations, promises, and business activity.")}
               </Text>
             </View>
             <Switch
@@ -379,7 +376,7 @@ export function ConfiguracionScreen({
         <View style={styles.modalFondo}>
           <View style={[styles.modalCaja, { backgroundColor: colores.tarjeta }]}>
             <Text style={[styles.modalTitulo, { color: colores.texto }]}>
-              Plantillas · {conexionPlantillas?.label ?? ""}
+              {t("Templates · {label}", { label: conexionPlantillas?.label ?? "" })}
             </Text>
             <Pressable
               testID="plantillas-sync"
@@ -389,17 +386,17 @@ export function ConfiguracionScreen({
                 }
                 void sincronizarPlantillas(api, conexionPlantillas.id)
                   .then(() => abrirPlantillas(conexionPlantillas))
-                  .catch(() => setError("No se pudo sincronizar con Meta."));
+                  .catch(() => setError(t("Couldn't sync with Meta.")));
               }}
               style={[styles.modalBoton, { backgroundColor: colores.primario, alignSelf: "flex-start" }]}
             >
-              <Text style={{ color: "#ffffff", fontWeight: "700", fontSize: 12 }}>Sincronizar</Text>
+              <Text style={{ color: "#ffffff", fontWeight: "700", fontSize: 12 }}>{t("Sync")}</Text>
             </Pressable>
             {plantillasCargando ? (
               <ActivityIndicator style={{ marginTop: 16 }} />
             ) : plantillas.length === 0 ? (
               <Text style={{ color: colores.textoSuave, marginTop: 12 }}>
-                Sin plantillas. Las plantillas se crean en Meta Business y se sincronizan aquí.
+                {t("No templates. Templates are created in Meta Business and synced here.")}
               </Text>
             ) : (
               plantillas.map((plantilla) => (
@@ -410,8 +407,7 @@ export function ConfiguracionScreen({
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: colores.texto, fontWeight: "600" }}>{plantilla.name}</Text>
                     <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                      {plantilla.language} · {plantilla.status}
-                      {plantilla.quality_score ? ` · calidad ${plantilla.quality_score}` : ""}
+                      {plantilla.quality_score ? t("{language} · {status} · quality {quality_score}", { language: plantilla.language, status: plantilla.status, quality_score: plantilla.quality_score }) : `${plantilla.language} · ${plantilla.status}`}
                     </Text>
                   </View>
                   <Pressable
@@ -421,17 +417,17 @@ export function ConfiguracionScreen({
                         return;
                       }
                       Alert.alert(
-                        "Borrar plantilla",
-                        "Se borran todas las versiones de idioma.",
+                        t("Delete template"),
+                        t("All language versions are deleted."),
                         [
-                          { text: "Cancelar", style: "cancel" },
+                          { text: t("Cancel"), style: "cancel" },
                           {
-                            text: "Borrar",
+                            text: t("Delete||borrar"),
                             style: "destructive",
                             onPress: () => {
                               void borrarPlantilla(api, conexionPlantillas.id, plantilla.id)
                                 .then(() => abrirPlantillas(conexionPlantillas))
-                                .catch(() => setError("No se pudo borrar la plantilla."));
+                                .catch(() => setError(t("Couldn't delete the template.")));
                             },
                           },
                         ],
@@ -439,7 +435,7 @@ export function ConfiguracionScreen({
                     }}
                     style={{ padding: 6 }}
                   >
-                    <Text style={{ color: colores.peligro, fontSize: 12 }}>Borrar</Text>
+                    <Text style={{ color: colores.peligro, fontSize: 12 }}>{t("Delete||borrar")}</Text>
                   </Pressable>
                 </View>
               ))
@@ -449,7 +445,7 @@ export function ConfiguracionScreen({
               onPress={() => setConexionPlantillas(null)}
               style={[styles.modalBoton, { backgroundColor: colores.borde, alignSelf: "flex-end" }]}
             >
-              <Text style={{ color: colores.texto, fontWeight: "700" }}>Cerrar</Text>
+              <Text style={{ color: colores.texto, fontWeight: "700" }}>{t("Close")}</Text>
             </Pressable>
           </View>
         </View>

@@ -11,6 +11,7 @@ import {
   type MessageItem,
 } from "./api";
 import { ordenarPorLlegada } from "./presentacion";
+import { t } from "@/core/i18n";
 
 /** Bandeja en vivo (como el panel): solo con la pantalla enfocada y la app en primer plano. */
 export const INTERVALO_HILO_MS = 4_000;
@@ -177,7 +178,7 @@ export function useConversacionesEnVivo(
         hayMasRef.current = paginaNueva.has_more;
       } catch {
         if (montado.current && claveAlPedir === claveDeFiltros(filtrosRef.current)) {
-          setError("No pudimos cargar las conversaciones. Revisa tu conexión.");
+          setError(t("We couldn't load the conversations. Check your connection."));
         }
       } finally {
         const vigente = montado.current && claveAlPedir === claveDeFiltros(filtrosRef.current);

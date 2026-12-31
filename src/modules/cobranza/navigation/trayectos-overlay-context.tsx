@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useContext, useMemo, useState } from "react";
 import type { ClienteTrayectoDiarioPublic, TrayectoPublic } from "@shared/types/gestor";
+import { t } from "@/core/i18n";
 
 /** Datos que necesita el overlay de trayectos (capa sobre la pestaña Trayecto diario). */
 export interface ContenidoTrayectosOverlay {
@@ -48,7 +49,7 @@ export function useTrayectosOverlay(): TrayectosOverlayValue {
   const ctx = useContext(TrayectosOverlayContext);
   if (!ctx) {
     throw new Error(
-      "useTrayectosOverlay debe usarse dentro de TrayectosOverlayProvider",
+      t("useTrayectosOverlay must be used inside TrayectosOverlayProvider"),
     );
   }
   return ctx;

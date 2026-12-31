@@ -62,7 +62,7 @@ describe("SeguimientoDelLead (HU-CRM-21)", () => {
     });
     expect(getByTestId("seguimiento-nota").props.children).toBe("Llamar para confirmar");
     expect(getByText("Vencido")).toBeTruthy();
-    expect(getByTestId("seguimiento-fecha").props.children.join("")).toMatch(/9:00.*hora del negocio/);
+    expect(String(getByTestId("seguimiento-fecha").props.children)).toMatch(/9:00.*hora del negocio/);
   });
 
   it("quitar manda la fecha vacía", async () => {

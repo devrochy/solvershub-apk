@@ -4,6 +4,7 @@ import { encolarEscritura, registrarDespachador } from "@data/escrituras";
 import { eliminarEvento, listarEventos } from "@data/repos/cola";
 import { registrarAccionCritica } from "@data/auditoria-sync";
 import { cambiarEstadoPedido, type EstadoPedido } from "./api";
+import { t } from "@/core/i18n";
 
 /**
  * Cambio de estado de pedido con soporte offline (ADR-0097, HU-APP-15):
@@ -51,8 +52,8 @@ export async function cambiosRechazados(db: SqlExecutor | null): Promise<CambioR
   const eventos = (await listarEventos(db, MODULO)).filter((e) => e.estado === "error" && e.tipo === TIPO_PEDIDO_ESTADO);
   return eventos.map((e) => {
     const p = JSON.parse(e.payload) as { status: string; numero?: string; rechazo?: string };
-    const pedido = p.numero ? `El pedido ${p.numero}` : "Un pedido";
-    return { id: e.id, texto: `${pedido} no pasó a «${p.status}»: ${p.rechazo ?? "el servidor no lo aceptó."}` };
+    const pedido = p.numero ? t("Order {numero}", { numero: p.numero }) : t("An order");
+    return { id: e.id, texto: t("{pedido} didn't move to “{status}”: {rechazo}", { pedido, status: p.status, rechazo: p.rechazo ?? t("the server didn't accept it.") }) };
   });
 }
 

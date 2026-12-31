@@ -7,6 +7,7 @@ import type { DashboardResponse } from "../api";
 import { alertasDe, antiguedad, consumoDe } from "../datos";
 import type { EstadoCarga } from "../use-carga";
 import type { components } from "@core/api/schema";
+import { t } from "@/core/i18n";
 
 export type EscalacionResumen = components["schemas"]["EscalationItem"];
 
@@ -31,11 +32,11 @@ export function WidgetConError({ clave, titulo, alReintentar }: { clave: string;
       <View style={styles.errorFila}>
         <Icono name="error-outline" size={20} color={tonos.danger.fg} />
         <Text accessibilityRole="alert" style={[shType.dense, styles.flex, { color: tonos.danger.fg }]}>
-          No pudimos cargar «{titulo}».
+          {t("We couldn't load “{titulo}”.", { titulo })}
         </Text>
       </View>
       <Button variant="secondary" size="sm" onPress={alReintentar} testID={`widget-${clave}-reintentar`}>
-        Reintentar
+        {t("Retry")}
       </Button>
     </Card>
   );
@@ -55,7 +56,7 @@ export function WidgetAlertas({ dashboard }: { dashboard: DashboardResponse | nu
   const alertas = alertasDe(dashboard);
   if (alertas.length === 0) return null;
   return (
-    <CajaWidget clave="lista.alertas" titulo="Alertas">
+    <CajaWidget clave="lista.alertas" titulo={t("Alerts")}>
       {alertas.map((a) => (
         <Card
           key={a.id}
@@ -89,31 +90,31 @@ export function WidgetConsumo({ dashboard }: { dashboard: DashboardResponse | nu
 }
 
 export function WidgetActividad({ dashboard, estado, alReintentar }: { dashboard: DashboardResponse | null; estado: EstadoCarga; alReintentar: () => void }) {
-  if (estado === "error") return <WidgetConError clave="lista.actividad" titulo="Actividad reciente" alReintentar={alReintentar} />;
+  if (estado === "error") return <WidgetConError clave="lista.actividad" titulo={t("Recent activity")} alReintentar={alReintentar} />;
   if (estado === "cargando") {
     return (
-      <CajaWidget clave="lista.actividad" titulo="Actividad reciente">
+      <CajaWidget clave="lista.actividad" titulo={t("Recent activity")}>
         <EsqueletoLista />
       </CajaWidget>
     );
   }
   const recientes = dashboard?.recent ?? [];
   return (
-    <CajaWidget clave="lista.actividad" titulo="Actividad reciente">
+    <CajaWidget clave="lista.actividad" titulo={t("Recent activity")}>
       {recientes.length === 0 ? (
         <EmptyState
           testID="actividad-vacia"
           icon="chat-bubble-outline"
-          title="Aún no hay conversaciones"
-          description="Conecta WhatsApp para empezar a ver conversaciones."
-          action={{ label: "Ir a Conexiones", onPress: () => emitirNavegacion({ tab: "configuracion", pestana: "conexiones" }) }}
+          title={t("No conversations yet")}
+          description={t("Connect WhatsApp to start seeing conversations.")}
+          action={{ label: t("Go to Connections"), onPress: () => emitirNavegacion({ tab: "configuracion", pestana: "conexiones" }) }}
         />
       ) : (
         <View style={styles.lista}>
           {recientes.slice(0, 5).map((conv) => (
             <ListItem
               key={conv.id}
-              title={conv.customer_name ?? conv.external_id ?? "Cliente"}
+              title={conv.customer_name ?? conv.external_id ?? t("Customer")}
               badge={<Badge label={conv.status} />}
               onPress={() => emitirNavegacion({ tab: "conversaciones", pestana: "conversaciones" })}
             />
@@ -133,23 +134,23 @@ export function WidgetEscalaciones({
   estado: EstadoCarga;
   alReintentar: () => void;
 }) {
-  if (estado === "error") return <WidgetConError clave="lista.escalaciones" titulo="Cola de escalaciones" alReintentar={alReintentar} />;
+  if (estado === "error") return <WidgetConError clave="lista.escalaciones" titulo={t("Escalation queue")} alReintentar={alReintentar} />;
   if (estado === "cargando") {
     return (
-      <CajaWidget clave="lista.escalaciones" titulo="Cola de escalaciones">
+      <CajaWidget clave="lista.escalaciones" titulo={t("Escalation queue")}>
         <EsqueletoLista />
       </CajaWidget>
     );
   }
   return (
-    <CajaWidget clave="lista.escalaciones" titulo="Cola de escalaciones">
+    <CajaWidget clave="lista.escalaciones" titulo={t("Escalation queue")}>
       {items.length === 0 ? (
         <EmptyState
           testID="escalaciones-vacia"
           icon="check-circle-outline"
-          title="Nada por atender"
-          description="Cuando una conversación necesite a una persona, aparece aquí."
-          action={{ label: "Ver conversaciones", onPress: () => emitirNavegacion({ tab: "conversaciones", pestana: "conversaciones" }) }}
+          title={t("Nothing needs attention")}
+          description={t("When a conversation needs a person, it shows up here.")}
+          action={{ label: t("View conversations"), onPress: () => emitirNavegacion({ tab: "conversaciones", pestana: "conversaciones" }) }}
         />
       ) : (
         <View style={styles.lista}>
@@ -157,7 +158,7 @@ export function WidgetEscalaciones({
             <ListItem
               key={e.conversation_id}
               testID={`escalacion-${e.conversation_id}`}
-              title={e.customer_name ?? e.external_id ?? "Cliente"}
+              title={e.customer_name ?? e.external_id ?? t("Customer")}
               subtitle={e.reason_label}
               meta={antiguedad(e.created_at)}
               onPress={() => emitirNavegacion({ tab: "conversaciones", pestana: "escalaciones" })}
@@ -174,23 +175,23 @@ export function WidgetEstado({ dashboard }: { dashboard: DashboardResponse | nul
   if (!dashboard) return null;
   const filas: [string, ReactNode][] = [
     [
-      "Asistente",
+      t("Assistant"),
       dashboard.bot_paused ? (
-        <Badge tone="danger" icon="pause-circle-filled" label="Pausado" />
+        <Badge tone="danger" icon="pause-circle-filled" label={t("Paused")} />
       ) : (
-        <Badge tone="success" icon="check-circle" label="Activo" />
+        <Badge tone="success" icon="check-circle" label={t("Active||activo")} />
       ),
     ],
-    ["Modelo", <Text key="m" style={[shType.dense, { color: c.text }]}>{dashboard.llm_label}</Text>],
+    [t("Model"), <Text key="m" style={[shType.dense, { color: c.text }]}>{dashboard.llm_label}</Text>],
     [
-      "Habilidades activas",
+      t("Active skills"),
       <Text key="h" style={[shType.dense, { color: c.text }]}>
         {dashboard.kpi.active_plugins}
       </Text>,
     ],
   ];
   return (
-    <CajaWidget clave="estado.sistema" titulo="Estado del sistema">
+    <CajaWidget clave="estado.sistema" titulo={t("System status")}>
       <Card>
         {filas.map(([etiqueta, valor]) => (
           <View key={etiqueta} style={styles.filaEstado}>
@@ -214,7 +215,7 @@ export interface AccionesProps {
 export function WidgetAcciones({ botPausado, puedePausar, puedeVerEscalaciones, guardando, alAlternarBot }: AccionesProps) {
   if (!puedePausar && !puedeVerEscalaciones) return null;
   return (
-    <CajaWidget clave="acciones.rapidas" titulo="Acciones rápidas">
+    <CajaWidget clave="acciones.rapidas" titulo={t("Quick actions")}>
       <View style={styles.lista}>
         {puedePausar ? (
           <Button
@@ -225,7 +226,7 @@ export function WidgetAcciones({ botPausado, puedePausar, puedeVerEscalaciones, 
             fullWidth
             onPress={alAlternarBot}
           >
-            {botPausado ? "Reanudar asistente" : "Pausar asistente"}
+            {botPausado ? t("Resume assistant") : t("Pause assistant")}
           </Button>
         ) : null}
         {puedeVerEscalaciones ? (
@@ -236,7 +237,7 @@ export function WidgetAcciones({ botPausado, puedePausar, puedeVerEscalaciones, 
             fullWidth
             onPress={() => emitirNavegacion({ tab: "conversaciones", pestana: "escalaciones" })}
           >
-            Ver escalaciones
+            {t("View escalations")}
           </Button>
         ) : null}
       </View>

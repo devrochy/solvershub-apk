@@ -20,6 +20,7 @@ import { ApiAuthError, apiGestorToken } from "@core/api/auth-admin";
 import { biometriaDisponible, biometriaHabilitada, deshabilitarBiometria, habilitarBiometria } from "../biometria";
 import { fuenteLogo, PROPORCION_LOGO } from "../marca";
 import { decidirModo } from "@core/session/modo-panel";
+import { t } from "@/core/i18n";
 
 export interface LoginUnificadoProps {
   /** Sesión de campo lista (exchange OK): el compositor la aplica. */
@@ -67,7 +68,7 @@ export function LoginUnificadoScreen({
 
   const entrar = async () => {
     if (!usuario.trim() || !password) {
-      setError("Escribe tu usuario y contraseña.");
+      setError(t("Enter your username and password."));
       return;
     }
     setCargando(true);
@@ -100,9 +101,9 @@ export function LoginUnificadoScreen({
       alSeleccionarNegocios();
     } catch (err) {
       if (err instanceof ApiAuthError && err.status === 401) {
-        setError("Correo o contraseña incorrectos.");
+        setError(t("Wrong email or password."));
       } else {
-        setError("Sin conexión con el servidor. Intenta de nuevo.");
+        setError(t("Can't reach the server. Try again."));
       }
     } finally {
       setCargando(false);
@@ -149,8 +150,8 @@ export function LoginUnificadoScreen({
                 testID="login-usuario"
                 value={usuario}
                 onChangeText={setUsuario}
-                placeholder="Correo o usuario"
-                accessibilityLabel="Correo o usuario"
+                placeholder={t("Email or username")}
+                accessibilityLabel={t("Email or username")}
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="next"
@@ -160,8 +161,8 @@ export function LoginUnificadoScreen({
                 testID="login-password"
                 value={password}
                 onChangeText={setPassword}
-                placeholder="Contraseña"
-                accessibilityLabel="Contraseña"
+                placeholder={t("Password||contrasena")}
+                accessibilityLabel={t("Password||contrasena")}
                 returnKeyType="go"
                 onSubmitEditing={() => void entrar()}
                 style={styles.campo}
@@ -188,7 +189,7 @@ export function LoginUnificadoScreen({
                 loading={cargando}
                 onPress={() => void entrar()}
               >
-                Entrar
+                {t("Sign in")}
               </Button>
 
               <Button
@@ -197,7 +198,7 @@ export function LoginUnificadoScreen({
                 onPress={irARecuperarContrasena}
                 style={styles.recuperar}
               >
-                ¿Olvidaste tu contraseña?
+                {t("Forgot your password?")}
               </Button>
             </View>
 
@@ -205,7 +206,7 @@ export function LoginUnificadoScreen({
               <View
                 style={[styles.biometria, { backgroundColor: c.surface, borderColor: c.border }]}
               >
-                <Text style={[shType.body, { color: c.text }]}>Desbloquear con biometría</Text>
+                <Text style={[shType.body, { color: c.text }]}>{t("Unlock with biometrics")}</Text>
                 <Switch
                   testID="login-biometria"
                   value={biometriaOn}

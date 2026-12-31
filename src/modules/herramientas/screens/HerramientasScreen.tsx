@@ -44,6 +44,7 @@ import {
   type PlatformTenant,
 } from "../api";
 import { estadoDelPlan, formatearFechaCorta, formatearPrecio } from "../presentacion";
+import { t as texto } from "@/core/i18n";
 
 type Pestana = "fallos" | "negocios";
 
@@ -126,7 +127,7 @@ export function HerramientasScreen({
         if (planesRes) setPlanes(planesRes);
       }
     } catch {
-      setError("No pudimos cargar las herramientas. Revisa tu conexión.");
+      setError(texto("We couldn't load the tools. Check your connection."));
     }
   }, [api, esMaster]);
 
@@ -147,9 +148,9 @@ export function HerramientasScreen({
     try {
       const lista = await cargarPlanes(api);
       setPlanes(lista);
-      if (lista.length === 0) setPlanError("No hay planes disponibles.");
+      if (lista.length === 0) setPlanError(texto("No plans available."));
     } catch {
-      setPlanError("No pudimos cargar los planes. Revisa tu conexión.");
+      setPlanError(texto("We couldn't load the plans. Check your connection."));
     } finally {
       setCargandoPlanes(false);
     }
@@ -163,7 +164,7 @@ export function HerramientasScreen({
   const reintentar = (entrada: DlqEntry) => {
     void reintentarDlq(api, entrada.entry_id)
       .then(cargar)
-      .catch(() => setError("No se pudo reintentar el evento."));
+      .catch(() => setError(texto("Couldn't retry the event.")));
   };
 
   const cambiarEstado = (t: PlatformTenant, suspender: boolean) => {
@@ -184,21 +185,21 @@ export function HerramientasScreen({
           prev.map((x) => (x.id === t.id ? { ...x, status: suspender ? "suspended" : "active" } : x)),
         ),
       )
-      .catch(() => setError("No se pudo cambiar el estado del negocio."))
+      .catch(() => setError(texto("Couldn't change the business status.")))
       .finally(() => setCambiandoEstado(null));
   };
 
   const confirmarEstado = (t: PlatformTenant) => {
     const suspender = t.status === "active";
     Alert.alert(
-      suspender ? "Suspender negocio" : "Activar negocio",
+      suspender ? texto("Suspend business") : texto("Activate business"),
       suspender
-        ? `${t.name} dejará de operar hasta que lo reactives. Sus datos y conversaciones se conservan.`
-        : `${t.name} volverá a operar de inmediato con el plan actual.`,
+        ? texto("{name} will stop operating until you reactivate it. Its data and conversations are kept.", { name: t.name })
+        : texto("{name} will start operating again right away on the current plan.", { name: t.name }),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: texto("Cancel"), style: "cancel" },
         {
-          text: suspender ? "Suspender" : "Activar",
+          text: suspender ? texto("Suspend") : texto("Activate"),
           style: suspender ? "destructive" : "default",
           onPress: () => cambiarEstado(t, suspender),
         },
@@ -217,7 +218,7 @@ export function HerramientasScreen({
   const aplicarPlan = (t: PlatformTenant) => {
     const plan = planes.find((p) => p.id === planSeleccionado);
     if (!plan) {
-      setErrorPlan("Elige un plan.");
+      setErrorPlan(texto("Choose a plan."));
       return;
     }
     setAplicandoPlan(true);
@@ -241,10 +242,10 @@ export function HerramientasScreen({
         );
         setPorCambiarPlan(null);
         void refrescarNegocios();
-        Alert.alert("Plan actualizado", `${t.name} ahora usa ${plan.name}.`);
+        Alert.alert(texto("Plan updated"), texto("{name} is now on {name2}.", { name: t.name, name2: plan.name }));
       })
       .catch((e: unknown) =>
-        setErrorPlan(e instanceof AdminApiError ? e.message : "No se pudo cambiar el plan."),
+        setErrorPlan(e instanceof AdminApiError ? e.message : texto("Couldn't change the plan.")),
       )
       .finally(() => setAplicandoPlan(false));
   };
@@ -281,10 +282,10 @@ export function HerramientasScreen({
       .catch((e: unknown) => {
         setErrorEliminar(
           e instanceof AdminApiError && e.code === "tenant_not_suspended"
-            ? MENSAJE_NO_SUSPENDIDO
+            ? MENSAJE_NO_SUSPENDIDO()
             : e instanceof AdminApiError
               ? e.message
-              : "No se pudo eliminar el negocio.",
+              : texto("Couldn't delete the business."),
         );
       })
       .finally(() => setEliminando(false));
@@ -313,7 +314,7 @@ export function HerramientasScreen({
                   fontWeight: "600",
                 }}
               >
-                {p === "fallos" ? "Bandeja de fallos" : "Negocios"}
+                {p === "fallos" ? texto("Failure inbox") : texto("Businesses")}
               </Text>
             </Pressable>
           ))}
@@ -356,7 +357,7 @@ export function HerramientasScreen({
           keyExtractor={(e) => e.entry_id}
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin eventos fallidos. 🎉
+              {texto("No failed events. 🎉")}
             </Text>
           }
           renderItem={({ item }) => (
@@ -373,7 +374,7 @@ export function HerramientasScreen({
                   {item.external_message_id ?? item.entry_id}
                 </Text>
               </View>
-              <Text style={{ color: colores.acento, fontSize: 12 }}>Reintentar</Text>
+              <Text style={{ color: colores.acento, fontSize: 12 }}>{texto("Retry")}</Text>
             </Pressable>
           )}
         />
@@ -386,9 +387,9 @@ export function HerramientasScreen({
           ListEmptyComponent={
             <EmptyState
               icon="business"
-              title="Sin negocios"
-              description="No hay negocios para mostrar."
-              action={{ label: "Actualizar", onPress: () => void cargar() }}
+              title={texto("No businesses")}
+              description={texto("No businesses to show.")}
+              action={{ label: texto("Refresh"), onPress: () => void cargar() }}
             />
           }
           renderItem={({ item }) => (
@@ -408,7 +409,7 @@ export function HerramientasScreen({
                   en una misma fila se queda con todo el ancho y el nombre desaparece (apk#219). */}
               <Switch
                 testID={`negocio-estado-${item.slug}`}
-                label={item.status === "active" ? "Activo" : "Suspendido"}
+                label={item.status === "active" ? texto("Active||activo") : texto("Suspended")}
                 value={item.status === "active"}
                 onValueChange={() => confirmarEstado(item)}
                 disabled={cambiandoEstado === item.id}
@@ -418,7 +419,7 @@ export function HerramientasScreen({
                 <Pressable
                   testID={`negocio-plan-${item.slug}`}
                   accessibilityRole="button"
-                  accessibilityLabel={`Cambiar plan de ${item.name}. Plan actual: ${estadoDelPlan(item).label}.`}
+                  accessibilityLabel={texto("Change {name}'s plan. Current plan: {label}.", { name: item.name, label: estadoDelPlan(item).label })}
                   onPress={() => abrirPlan(item)}
                   android_ripple={{ color: ripple.superficie }}
                   style={({ pressed }) => [styles.planBoton, pressed && styles.presionado]}
@@ -433,14 +434,14 @@ export function HerramientasScreen({
                   <IconButton
                     testID={`negocio-detalle-${item.slug}`}
                     icon="visibility"
-                    label={`Ver detalle de ${item.name}`}
+                    label={texto("View {name} details", { name: item.name })}
                     onPress={() => abrirDetalle(item)}
                   />
                   <IconButton
                     testID={`negocio-eliminar-${item.slug}`}
                     icon="delete-outline"
                     tone="danger"
-                    label={`Eliminar ${item.name}`}
+                    label={texto("Delete {name}", { name: item.name })}
                     onPress={() => abrirEliminar(item)}
                   />
                 </View>
@@ -456,10 +457,10 @@ export function HerramientasScreen({
         onClose={() => {
           if (!aplicandoPlan) setPorCambiarPlan(null);
         }}
-        title="Cambiar plan"
+        title={texto("Change plan")}
         description={
           porCambiarPlan
-            ? `${porCambiarPlan.name} · plan actual: ${estadoDelPlan(porCambiarPlan).label}`
+            ? texto("{name} · current plan: {label}", { name: porCambiarPlan.name, label: estadoDelPlan(porCambiarPlan).label })
             : undefined
         }
         footer={
@@ -471,7 +472,7 @@ export function HerramientasScreen({
               disabled={!planSeleccionado || cargandoPlanes}
               onPress={() => aplicarPlan(porCambiarPlan)}
             >
-              Aplicar plan
+              {texto("Apply plan")}
             </Button>
           ) : null
         }
@@ -491,7 +492,7 @@ export function HerramientasScreen({
               {planError}
             </Text>
             <Button variant="secondary" onPress={() => void asegurarPlanes()}>
-              Reintentar
+              {texto("Retry")}
             </Button>
           </View>
         ) : (
@@ -502,12 +503,12 @@ export function HerramientasScreen({
               options={planes.map((plan) => ({
                 value: plan.id,
                 label: plan.name,
-                description: plan.is_free ? "Gratis" : `${formatearPrecio(plan.price_cop)} / mes`,
+                description: plan.is_free ? texto("Free") : `${formatearPrecio(plan.price_cop)} / mes`,
               }))}
               value={planSeleccionado}
               onValueChange={setPlanElegido}
             />
-            <Field label="Días extra" hint="0 = sin extensión.">
+            <Field label={texto("Extra days")} hint={texto("0 = no extension.")}>
               <TextField
                 testID="plan-dias-extra"
                 value={diasExtra}
@@ -517,7 +518,7 @@ export function HerramientasScreen({
               />
             </Field>
             <Text style={[shType.caption, { color: c.textMuted }]}>
-              El cambio aplica de inmediato y activa la suscripción. Los días extra se suman al período actual.
+              {texto("The change applies immediately and activates the subscription. Extra days are added to the current period.")}
             </Text>
             {errorPlan ? (
               <Text
@@ -536,29 +537,29 @@ export function HerramientasScreen({
         testID="detalle-negocio"
         visible={detalle !== null}
         onClose={() => setDetalle(null)}
-        title="Detalle del negocio"
+        title={texto("Business details")}
         description={detalle ? `${detalle.name} · ${detalle.slug}` : undefined}
       >
         {detalle && (
           <View style={styles.detalle}>
-            <FilaDetalle etiqueta="Estado">
+            <FilaDetalle etiqueta={texto("Status")}>
               <Badge
                 tone={detalle.status === "active" ? "success" : "warning"}
                 icon={detalle.status === "active" ? "check-circle" : "pause-circle-outline"}
-                label={detalle.status === "active" ? "Activo" : "Suspendido"}
+                label={detalle.status === "active" ? texto("Active||activo") : texto("Suspended")}
               />
             </FilaDetalle>
             <FilaDetalle etiqueta="Plan">
               <BadgeDePlan tenant={detalle} />
             </FilaDetalle>
-            <FilaDetalle etiqueta="Operativo">
+            <FilaDetalle etiqueta={texto("Operational")}>
               <Text
                 style={[shType.label, { color: detalle.operational ? c.statusSuccessFg : c.statusDangerFg }]}
               >
-                {detalle.operational ? "Sí" : "No"}
+                {detalle.operational ? texto("Yes") : "No"}
               </Text>
             </FilaDetalle>
-            <FilaDetalle etiqueta="Creado">
+            <FilaDetalle etiqueta={texto("Created")}>
               <Text style={[shType.label, { color: c.text }]}>{formatearFechaCorta(detalle.created_at)}</Text>
             </FilaDetalle>
           </View>
@@ -569,8 +570,8 @@ export function HerramientasScreen({
         testID="eliminar-negocio"
         visible={porEliminar !== null}
         onClose={cerrarEliminar}
-        title="Eliminar negocio"
-        description={porEliminar ? `${porEliminar.name} · ${porEliminar.slug}. Borra todos sus datos y no se puede deshacer.` : undefined}
+        title={texto("Delete business")}
+        description={porEliminar ? texto("{name} · {slug}. Deletes all its data and can't be undone.", { name: porEliminar.name, slug: porEliminar.slug }) : undefined}
         footer={
           eliminable ? (
             <Button
@@ -581,13 +582,13 @@ export function HerramientasScreen({
               disabled={frase.trim() !== fraseEsperada}
               onPress={() => porEliminar && eliminar(porEliminar)}
             >
-              Eliminar definitivamente
+              {texto("Delete permanently")}
             </Button>
           ) : null
         }
       >
         {eliminable ? (
-          <Field label="Frase de confirmación" hint={`Escribe exactamente: ${fraseEsperada}`} error={errorEliminar} required>
+          <Field label={texto("Confirmation phrase")} hint={texto("Type exactly: {fraseEsperada}", { fraseEsperada })} error={errorEliminar} required>
             <TextField
               testID="eliminar-negocio-frase"
               value={frase}
@@ -599,7 +600,7 @@ export function HerramientasScreen({
           </Field>
         ) : (
           <Text testID="eliminar-negocio-aviso" style={{ color: colores.textoSuave }}>
-            {AVISO_DESACTIVAR_PRIMERO}
+            {AVISO_DESACTIVAR_PRIMERO()}
           </Text>
         )}
       </Sheet>

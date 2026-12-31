@@ -1,5 +1,6 @@
 import * as Location from "expo-location";
 import type { UbicacionCheckin, VisitaPublic } from "../../../../shared/types/gestor";
+import { t } from "@/core/i18n";
 
 /** Tope de espera por el GPS: registrar el cobro nunca depende de él (HU-COB-03, D-84). */
 const ESPERA_GPS_MS = 8000;
@@ -38,6 +39,6 @@ export function avisoDeZona(visita: Pick<VisitaPublic, "zonaEstado" | "distancia
   if (visita?.zonaEstado !== "fuera_de_zona") {
     return null;
   }
-  const metros = visita.distanciaM != null ? ` (a ${Math.round(visita.distanciaM)} m del cliente)` : "";
-  return `Registrado, pero estás lejos del cliente${metros}. El propietario verá el aviso.`;
+  const metros = visita.distanciaM != null ? ` (${t("{round} m from the customer)", { round: Math.round(visita.distanciaM) })}` : "";
+  return t("Recorded, but you're far from the customer{metros}. The owner will see the notice.", { metros });
 }

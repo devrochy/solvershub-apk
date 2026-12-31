@@ -12,9 +12,10 @@ import {
   type ClientRow,
   type PortfolioRow,
 } from "../api";
+import { localizedList, t } from "@/core/i18n";
 
-const TIPOS = Object.entries(TIPO_DOCUMENTO_LABEL);
-const RIESGOS = Object.entries(RIESGO_LABEL);
+const TIPOS = localizedList(() => Object.entries(TIPO_DOCUMENTO_LABEL));
+const RIESGOS = localizedList(() => Object.entries(RIESGO_LABEL));
 
 /** Alta y edición de un cliente de cartera (mismos campos que el panel). */
 export function ClienteFormSheet({
@@ -66,16 +67,16 @@ export function ClienteFormSheet({
 
   const guardar = async () => {
     if (!nombre.trim()) {
-      setError("Escribe el nombre del cliente.");
+      setError(t("Enter the customer's name."));
       return;
     }
     if (!carteraId) {
-      setError("Elige la cartera del cliente.");
+      setError(t("Choose the customer's portfolio."));
       return;
     }
     const topeNumero = Number(tope);
     if (!Number.isFinite(topeNumero) || topeNumero < 0) {
-      setError("El tope de deuda debe ser un número mayor o igual a cero.");
+      setError(t("The debt cap must be a number greater than or equal to zero."));
       return;
     }
     const datos: ClientIn = {
@@ -98,7 +99,7 @@ export function ClienteFormSheet({
       onGuardado(resultado);
       onClose();
     } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : "No se pudo guardar el cliente.");
+      setError(err instanceof AdminApiError ? err.message : t("Couldn't save the customer."));
     } finally {
       setGuardando(false);
     }
@@ -108,28 +109,28 @@ export function ClienteFormSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={editando ? "Editar cliente" : "Nuevo cliente"}
-      description="El cliente pertenece a una cartera; los préstamos se registran desde su ficha."
+      title={editando ? t("Edit customer") : t("New customer")}
+      description={t("The customer belongs to a portfolio; loans are recorded from their profile.")}
       testID="cliente-form"
       footer={
         <View style={styles.pie}>
           <Button variant="secondary" onPress={onClose} disabled={guardando} style={styles.flex}>
-            Cancelar
+            {t("Cancel")}
           </Button>
           <Button testID="cliente-form-guardar" loading={guardando} onPress={() => void guardar()} style={styles.flex}>
-            {editando ? "Guardar cambios" : "Crear cliente"}
+            {editando ? t("Save changes") : t("Create customer")}
           </Button>
         </View>
       }
     >
       <View style={styles.contenido}>
-        <Field label="Nombre" required>
+        <Field label={t("Name")} required>
           <TextField testID="cliente-form-nombre" value={nombre} onChangeText={setNombre} maxLength={120} />
         </Field>
-        <Field label="Apellido">
+        <Field label={t("Last name")}>
           <TextField testID="cliente-form-apellido" value={apellido} onChangeText={setApellido} maxLength={120} />
         </Field>
-        <Field label="Teléfono (WhatsApp)">
+        <Field label={t("Phone (WhatsApp)")}>
           <TextField
             testID="cliente-form-telefono"
             value={telefono}
@@ -138,11 +139,11 @@ export function ClienteFormSheet({
             maxLength={30}
           />
         </Field>
-        <Field label="Negocio">
+        <Field label={t("Business")}>
           <TextField testID="cliente-form-negocio" value={negocio} onChangeText={setNegocio} maxLength={120} />
         </Field>
 
-        <Campo titulo="Cartera">
+        <Campo titulo={t("Portfolio")}>
           <View style={styles.chips}>
             {listaCarteras.map((cartera) => (
               <Opcion
@@ -156,7 +157,7 @@ export function ClienteFormSheet({
           </View>
         </Campo>
 
-        <Campo titulo="Tipo de documento">
+        <Campo titulo={t("ID type")}>
           <View style={styles.chips}>
             {TIPOS.map(([valor, label]) => (
               <Opcion
@@ -169,7 +170,7 @@ export function ClienteFormSheet({
             ))}
           </View>
         </Campo>
-        <Field label="Número de documento">
+        <Field label={t("Document number")}>
           <TextField
             testID="cliente-form-documento"
             value={numeroDocumento}
@@ -178,7 +179,7 @@ export function ClienteFormSheet({
           />
         </Field>
 
-        <Field label="Tope de deuda">
+        <Field label={t("Debt limit")}>
           <TextField
             testID="cliente-form-tope"
             value={tope}
@@ -187,7 +188,7 @@ export function ClienteFormSheet({
           />
         </Field>
 
-        <Campo titulo="Color de riesgo">
+        <Campo titulo={t("Risk color")}>
           <View style={styles.chips}>
             {RIESGOS.map(([valor, label]) => (
               <Opcion

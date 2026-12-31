@@ -4,12 +4,13 @@ import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Icono, useKit } from "@shared/ui";
 import type { MessageItem } from "../api";
 import { formatearFechaHora } from "../presentacion";
+import { localized, t } from "@/core/i18n";
 
-const REMITENTE: Record<string, string> = {
-  customer: "Cliente",
-  agent: "Agente",
-  human: "Equipo",
-};
+const REMITENTE: Record<string, string> = localized(() => ({
+  customer: t("Customer"),
+  agent: t("Agent"),
+  human: t("Team"),
+}));
 
 /** Una burbuja del hilo: entrante a la izquierda, saliente a la derecha. */
 export function BurbujaMensaje({ mensaje }: { mensaje: MessageItem }) {
@@ -38,7 +39,7 @@ export function BurbujaMensaje({ mensaje }: { mensaje: MessageItem }) {
         ]}
       >
         <Text style={[shType.body, { color: entrante ? c.text : relleno.sobrePrimario }]}>
-          {mensaje.content || "(sin texto)"}
+          {mensaje.content || `(${t("no text)")}`}
         </Text>
       </View>
 
@@ -48,7 +49,7 @@ export function BurbujaMensaje({ mensaje }: { mensaje: MessageItem }) {
             accessibilityRole="button"
             accessibilityState={{ expanded: herramientasAbiertas }}
             accessibilityLabel={
-              herramientas.length === 1 ? "Usó 1 herramienta" : `Usó ${herramientas.length} herramientas`
+              herramientas.length === 1 ? t("Used 1 tool") : t("Used {length} tools", { length: herramientas.length })
             }
             onPress={() => setHerramientasAbiertas((abiertas) => !abiertas)}
             style={styles.botonHerramientas}
@@ -56,7 +57,7 @@ export function BurbujaMensaje({ mensaje }: { mensaje: MessageItem }) {
           >
             <Icono name="build" size={13} color={c.textSoft} />
             <Text style={[shType.caption, { color: c.textSoft }]}>
-              {herramientas.length === 1 ? "Usó 1 herramienta" : `Usó ${herramientas.length} herramientas`}
+              {herramientas.length === 1 ? t("Used 1 tool") : t("Used {length} tools", { length: herramientas.length })}
             </Text>
             <Icono
               name={herramientasAbiertas ? "expand-less" : "expand-more"}
@@ -77,14 +78,14 @@ export function BurbujaMensaje({ mensaje }: { mensaje: MessageItem }) {
       ) : null}
 
       {mensaje.template_name ? (
-        <Text style={[shType.caption, { color: c.textSoft }]}>Plantilla: {mensaje.template_name}</Text>
+        <Text style={[shType.caption, { color: c.textSoft }]}>{t("Template: {template_name}", { template_name: mensaje.template_name })}</Text>
       ) : null}
 
       {fallida ? (
         <Text style={[shType.caption, { color: c.statusDangerFg }]}>
           {mensaje.error_reason === "sin_plantilla"
-            ? "No enviado: el cliente llevaba más de 24 h sin escribir y el aviso no tiene plantilla."
-            : "No enviado."}
+            ? t("Not sent: the customer hadn't written in over 24 h and the notice has no template.")
+            : t("Not sent.")}
         </Text>
       ) : null}
     </View>

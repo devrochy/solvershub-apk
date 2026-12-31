@@ -1,4 +1,5 @@
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { t } from "@/core/i18n";
 
 export type PantallaActiva =
   | { tipo: "cliente"; carteraId: string; clienteId: string; nombre: string; latitud?: number; longitud?: number; latitudDomicilio?: number; longitudDomicilio?: number; prestamoAutoSeleccionado?: boolean }
@@ -46,7 +47,7 @@ export function PantallaActivaProvider({ children, resetKey }: PantallaActivaPro
 export function usePantallaActiva(): PantallaActivaValue {
   const ctx = useContext(PantallaActivaContext);
   if (!ctx) {
-    throw new Error("usePantallaActiva debe usarse dentro de PantallaActivaProvider");
+    throw new Error(t("usePantallaActiva must be used inside PantallaActivaProvider"));
   }
   return ctx;
 }

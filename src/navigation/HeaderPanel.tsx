@@ -7,6 +7,7 @@ import { AvisoDeOnboarding } from "../modules/onboarding";
 import { AvisoDePlanFree } from "@shared/plan/AvisoDePlanFree";
 import { avisoDePlanFree, puedeMejorarPlan } from "@shared/plan/plan-free";
 import { useMenuPanel } from "./menu-panel-context";
+import { t } from "@/core/i18n";
 
 /**
  * Header del panel en la app (HU-DS-11, D-34): hamburguesa que abre el cajón,
@@ -33,7 +34,7 @@ export function HeaderPanel({ titulo, conBusqueda = true }: { titulo: string; co
         style={[styles.banda, { backgroundColor: c.surface, borderBottomColor: c.border, paddingTop: insets.top }]}
       >
         <View style={styles.fila}>
-          <IconButton testID="panel-menu" icon="menu" label="Abrir menú" onPress={abrir} />
+          <IconButton testID="panel-menu" icon="menu" label={t("Open menu")} onPress={abrir} />
           <View style={styles.titulos}>
             <Text testID="panel-titulo" accessibilityRole="header" style={[styles.titulo, { color: c.text }]} numberOfLines={1}>
               {titulo}
@@ -45,7 +46,7 @@ export function HeaderPanel({ titulo, conBusqueda = true }: { titulo: string; co
             ) : null}
           </View>
           {conBusqueda ? (
-            <IconButton testID="panel-buscar" icon="search" label="Buscar" onPress={() => irA({ modulo: "busqueda" })} />
+            <IconButton testID="panel-buscar" icon="search" label={t("Search")} onPress={() => irA({ modulo: "busqueda" })} />
           ) : null}
           {/* Siempre al extremo derecho (ADR-0167). */}
           <CampanaDelPanel avisoPlan={avisoPlan} />

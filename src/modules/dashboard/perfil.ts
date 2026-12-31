@@ -1,4 +1,5 @@
 import type { PermisosSeccion } from "@core/permisos";
+import { localized, t } from "@/core/i18n";
 
 /**
  * Perfil del Resumen derivado de los permisos (D-SPEC-29-7, ADR-0047). Sin roles nuevos en el
@@ -7,11 +8,11 @@ import type { PermisosSeccion } from "@core/permisos";
  */
 export type PerfilResumen = "dueno" | "supervisor" | "operador";
 
-export const ETIQUETA_PERFIL: Record<PerfilResumen, string> = {
-  dueno: "Perfil Dueño",
-  supervisor: "Perfil Supervisor",
-  operador: "Perfil Operador",
-};
+export const ETIQUETA_PERFIL: Record<PerfilResumen, string> = localized(() => ({
+  dueno: t("Owner profile"),
+  supervisor: t("Supervisor profile"),
+  operador: t("Operator profile"),
+}));
 
 /** Packs con sección propia en el catálogo de permisos (`pack_cobranza`, `pack_cobranza:reportes`…). */
 export const PACKS_DEL_RESUMEN = ["pack_cobranza", "pack_commerce", "pack_calendar", "pack_subscriptions"] as const;

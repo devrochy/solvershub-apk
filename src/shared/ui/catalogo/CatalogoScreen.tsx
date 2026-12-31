@@ -38,6 +38,7 @@ import {
   useKit,
   useToast,
 } from "../index";
+import { localizedList, t } from "@/core/i18n";
 
 /**
  * Catálogo del kit (HU-DS-09): cada componente con sus variantes y estados en
@@ -76,12 +77,12 @@ function Catalogo() {
       contentContainerStyle={[styles.contenido, { paddingBottom: insets.bottom + shSpace[16] }]}
     >
       <PageHeader
-        title="Catálogo del kit"
-        description={`Tema ${tema} · solo en desarrollo`}
+        title={t("Kit catalog")}
+        description={t("{tema} theme · development only", { tema })}
         actions={
           <IconButton
             icon={tema === "claro" ? "dark-mode" : "light-mode"}
-            label={tema === "claro" ? "Cambiar a tema oscuro" : "Cambiar a tema claro"}
+            label={tema === "claro" ? t("Switch to dark theme") : t("Switch to light theme")}
             onPress={alternarTema}
             testID="catalogo-tema"
           />
@@ -90,31 +91,31 @@ function Catalogo() {
 
       <Seccion titulo="Button">
         <Fila>
-          <Button onPress={noop}>Primario</Button>
+          <Button onPress={noop}>{t("Primary")}</Button>
           <Button variant="secondary" onPress={noop}>
-            Secundario
+            {t("Secondary")}
           </Button>
           <Button variant="ghost" onPress={noop}>
-            Fantasma
+            {t("Ghost")}
           </Button>
         </Fila>
         <Fila>
           <Button variant="danger" iconLeft="delete-outline" onPress={noop}>
-            Eliminar
+            {t("Delete")}
           </Button>
           <Button variant="link" onPress={noop}>
-            Enlace
+            {t("Link")}
           </Button>
         </Fila>
         <Fila>
           <Button size="sm" onPress={noop}>
-            Pequeño
+            {t("Small")}
           </Button>
           <Button size="md" onPress={noop}>
-            Mediano
+            {t("Medium")}
           </Button>
           <Button size="lg" iconRight="arrow-forward" onPress={noop}>
-            Grande
+            {t("Large")}
           </Button>
         </Fila>
         <Fila>
@@ -125,100 +126,100 @@ function Catalogo() {
               setTimeout(() => setCargando(false), 1500);
             }}
           >
-            Guardar
+            {t("Save")}
           </Button>
-          <Button disabled>Deshabilitado</Button>
+          <Button disabled>{t("Disabled")}</Button>
           <Button variant="secondary" disabled>
-            Deshabilitado
+            {t("Disabled")}
           </Button>
         </Fila>
         <Button fullWidth size="lg" iconLeft="receipt-long" onPress={noop}>
-          Generar liquidación
+          {t("Generate settlement")}
         </Button>
       </Seccion>
 
       <Seccion titulo="IconButton">
         <Fila>
-          <IconButton icon="search" label="Buscar" onPress={noop} />
-          <IconButton icon="edit" label="Editar" tone="accent" onPress={noop} />
-          <IconButton icon="delete-outline" label="Eliminar" tone="danger" onPress={noop} />
-          <IconButton icon="star" label="Favorito" selected onPress={noop} />
-          <IconButton icon="share" label="Compartir" disabled />
+          <IconButton icon="search" label={t("Search")} onPress={noop} />
+          <IconButton icon="edit" label={t("Edit")} tone="accent" onPress={noop} />
+          <IconButton icon="delete-outline" label={t("Delete")} tone="danger" onPress={noop} />
+          <IconButton icon="star" label={t("Favorite")} selected onPress={noop} />
+          <IconButton icon="share" label={t("Share")} disabled />
         </Fila>
       </Seccion>
 
       <Seccion titulo="Field + TextField">
-        <Field label="Nombre del cliente" hint="Como aparece en el documento" required>
+        <Field label={t("Customer name")} hint={t("As it appears on the ID document")} required>
           <TextField value={nombre} onChangeText={setNombre} placeholder="Laura Martínez" />
         </Field>
-        <Field label="Monto" error="Escribe un monto mayor a cero">
+        <Field label={t("Amount")} error={t("Enter an amount greater than zero")}>
           <TextField value="0" keyboardType="numeric" />
         </Field>
-        <Field label="Cartera">
-          <TextField value="Norte" disabled />
+        <Field label={t("Portfolio")}>
+          <TextField value={t("North")} disabled />
         </Field>
       </Seccion>
 
       <Seccion titulo="Badge">
         <Fila>
-          <Badge label="Borrador" />
-          <Badge tone="accent" icon="auto-awesome" label="Nuevo" />
-          <Badge tone="info" icon="info-outline" label="Programado" />
+          <Badge label={t("Draft")} />
+          <Badge tone="accent" icon="auto-awesome" label={t("New")} />
+          <Badge tone="info" icon="info-outline" label={t("Scheduled")} />
         </Fila>
         <Fila>
-          <Badge tone="success" icon="check-circle" label="Al día" />
-          <Badge tone="warning" icon="schedule" label="Pendiente" />
-          <Badge tone="danger" icon="error-outline" label="En mora" size="md" />
+          <Badge tone="success" icon="check-circle" label={t("Up to date")} />
+          <Badge tone="warning" icon="schedule" label={t("Pending")} />
+          <Badge tone="danger" icon="error-outline" label={t("Past due")} size="md" />
         </Fila>
       </Seccion>
 
-      <Seccion titulo="Stepper y controles">
+      <Seccion titulo={t("Stepper and controls")}>
         <Stepper
-          label="Crear agente"
+          label={t("Create agent")}
           steps={[
-            { id: "negocio", title: "Tu negocio", state: "complete" },
-            { id: "canal", title: "Canal", state: "error" },
-            { id: "horario", title: "Horario", state: "current" },
-            { id: "tono", title: "Tono", state: "upcoming" },
+            { id: "negocio", title: t("Your business"), state: "complete" },
+            { id: "canal", title: t("Channel"), state: "error" },
+            { id: "horario", title: t("Business hours||horario"), state: "current" },
+            { id: "tono", title: t("Tone"), state: "upcoming" },
           ]}
         />
-        <Checkbox label="Acepto los términos" checked={acepta} onCheckedChange={setAcepta} />
-        <Switch label="Avisos por WhatsApp" description="Te escribimos un día antes" value={avisos} onValueChange={setAvisos} />
+        <Checkbox label={t("I accept the terms")} checked={acepta} onCheckedChange={setAcepta} />
+        <Switch label={t("WhatsApp notifications")} description={t("We message you one day before")} value={avisos} onValueChange={setAvisos} />
         <RadioGroup
-          label="¿Para qué lo usarás?"
+          label={t("What will you use it for?")}
           value={tipo}
           onValueChange={setTipo}
           options={[
-            { value: "ventas", label: "Ventas" },
-            { value: "soporte", label: "Soporte", description: "Atiende dudas de clientes" },
-            { value: "cobranza", label: "Cobranza", disabled: true },
+            { value: "ventas", label: t("Sales") },
+            { value: "soporte", label: t("Support"), description: t("Handles customer questions") },
+            { value: "cobranza", label: t("Collections"), disabled: true },
           ]}
         />
       </Seccion>
 
-      <Seccion titulo="Ruta de lanzamiento">
-        <EncabezadoEscenario onCerrar={() => undefined} titulo="Nuevo agente · 2 de 5" estaciones={ESTACIONES_DEMO} actual={1}>
-          <PildoraDelAgente siglas="TO" nombre="Tomás" detalle="Agenda · Borrador" />
+      <Seccion titulo={t("Launch path")}>
+        <EncabezadoEscenario onCerrar={() => undefined} titulo={t("New agent · 2 of 5")} estaciones={ESTACIONES_DEMO} actual={1}>
+          <PildoraDelAgente siglas="TO" nombre="Tomás" detalle={t("Schedule · Draft")} />
         </EncabezadoEscenario>
         <RutaDeEstaciones estaciones={ESTACIONES_DEMO} actual={3} />
         <BarraRecomendado cambios={2} onUsar={() => undefined} />
-        <Elegible titulo="Agenda" ayuda="Agenda citas y entregas" icono="event" etiqueta="Recomendado" elegido onPress={() => undefined} />
+        <Elegible titulo={t("Scheduling")} ayuda={t("Books appointments and deliveries")} icono="event" etiqueta={t("Recommended")} elegido onPress={() => undefined} />
         <Elegible
-          titulo="Ventas"
+          titulo={t("Sales")}
           icono="storefront"
           elegido={false}
           deshabilitado
-          nota="Ya tienes un agente «Ventas»: edítalo en vez de crear otro."
+          nota={t("You already have a “Sales” agent: edit it instead of creating another.")}
           onPress={() => undefined}
         />
         <View style={styles.fila}>
           <Chip titulo="Tomás" inicial="T" rol="radio" elegido onPress={() => undefined} />
           <Chip titulo="Sofía" inicial="S" rol="radio" elegido={false} onPress={() => undefined} />
         </View>
-        <ResumenDeEstaciones estaciones={[{ id: "1", titulo: "Tipo", resumen: "Agenda" }]} onEditar={() => undefined} />
+        <ResumenDeEstaciones estaciones={[{ id: "1", titulo: t("Type"), resumen: t("Scheduling") }]} onEditar={() => undefined} />
       </Seccion>
 
-      <Seccion titulo="Canales">
+      <Seccion titulo={t("Channels")}>
         <Fila>
           <CanalIcono canal="whatsapp" />
           <CanalIcono canal="instagram" />
@@ -233,8 +234,8 @@ function Catalogo() {
         <Fila>
           <Avatar name="Laura Martínez" size="xs" />
           <Avatar name="Laura Martínez" size="sm" />
-          <Avatar name="Laura Martínez" size="md" status={{ tone: "success", label: "En ruta" }} />
-          <Avatar name="Pedro Gómez" size="lg" status={{ tone: "danger", label: "Sin señal" }} />
+          <Avatar name="Laura Martínez" size="md" status={{ tone: "success", label: t("On route||ruta") }} />
+          <Avatar name="Pedro Gómez" size="lg" status={{ tone: "danger", label: t("No signal") }} />
         </Fila>
       </Seccion>
 
@@ -251,19 +252,19 @@ function Catalogo() {
       <Seccion titulo="KpiTile">
         <View style={styles.grilla}>
           <View style={styles.celda}>
-            <KpiTile label="Recaudo" value="$ 1.250.000" delta={12} period="frente a los 7 días anteriores" />
+            <KpiTile label={t("Amount collected")} value="$ 1.250.000" delta={12} period={t("vs. the previous 7 days")} />
           </View>
           <View style={styles.celda}>
-            <KpiTile label="En mora" value="14" delta={8} polarity="up-bad" period="frente a ayer" onPress={noop} />
+            <KpiTile label={t("Past due")} value="14" delta={8} polarity="up-bad" period={t("vs. yesterday")} onPress={noop} />
           </View>
           <View style={styles.celda}>
-            <KpiTile label="Clientes" value="128" delta={0} period="frente a ayer" />
+            <KpiTile label={t("Customers")} value="128" delta={0} period={t("vs. yesterday")} />
           </View>
           <View style={styles.celda}>
-            <KpiTile label="Cobrado hoy" value="" loading />
+            <KpiTile label={t("Collected today")} value="" loading />
           </View>
         </View>
-        <KpiTile label="Visitas" value="" error="No se pudo cargar. Desliza para reintentar." />
+        <KpiTile label={t("Visits")} value="" error={t("Couldn't load. Swipe to retry.")} />
       </Seccion>
 
       <Seccion titulo="ListItem / RecordRow">
@@ -272,31 +273,31 @@ function Catalogo() {
             leading={<Avatar name="Laura Martínez" />}
             title="Laura Martínez"
             subtitle="Calle 10 # 4-21"
-            meta="Visita 9:30"
-            badge={<Badge tone="danger" icon="error-outline" label="En mora" />}
+            meta={t("Visit 9:30")}
+            badge={<Badge tone="danger" icon="error-outline" label={t("Past due")} />}
             onPress={noop}
           />
-          <ListItem title="Cartera Norte" subtitle="42 clientes" selected onPress={noop} />
+          <ListItem title={t("North portfolio")} subtitle={t("42 customers")} selected onPress={noop} />
           <RecordRow
-            title="Pago cuota 3"
+            title={t("Installment 3 payment")}
             subtitle="Laura Martínez"
             value="$ 120.000"
             valueTone="success"
-            badge={<Badge tone="warning" icon="cloud-upload" label="Pendiente" />}
+            badge={<Badge tone="warning" icon="cloud-upload" label={t("Pending")} />}
             onPress={noop}
           />
-          <ListItem title="Solo lectura" subtitle="Sin acción" />
+          <ListItem title={t("Read only")} subtitle={t("No action")} />
         </View>
       </Seccion>
 
       <Seccion titulo="Card">
-        <Card accentColor={c.statusSuccessFg} accessibilityLabel="Cliente Laura" onPress={noop}>
+        <Card accentColor={c.statusSuccessFg} accessibilityLabel={t("Customer Laura")} onPress={noop}>
           <Text style={[shType.block, { color: c.text }]}>Laura Martínez</Text>
-          <Text style={[shType.dense, { color: c.textMuted }]}>WhatsApp · $ 120.000</Text>
-          <Badge tone="success" icon="check-circle" label="Al día" />
+          <Text style={[shType.dense, { color: c.textMuted }]}>{t("WhatsApp · $120,000")}</Text>
+          <Badge tone="success" icon="check-circle" label={t("Up to date")} />
         </Card>
         <Card>
-          <Text style={[shType.body, { color: c.text }]}>Tarjeta sin acción</Text>
+          <Text style={[shType.body, { color: c.text }]}>{t("Card with no action")}</Text>
         </Card>
       </Seccion>
 
@@ -311,54 +312,54 @@ function Catalogo() {
         <View style={[styles.lista, { borderColor: c.border }]}>
           <EmptyState
             icon="people-outline"
-            title="Aún no hay clientes"
-            description="Registra el primero para empezar a cobrar."
-            action={{ label: "Nuevo cliente", onPress: noop }}
-            secondaryAction={{ label: "Importar", onPress: noop }}
+            title={t("No customers yet")}
+            description={t("Add the first one to start collecting.")}
+            action={{ label: t("New customer"), onPress: noop }}
+            secondaryAction={{ label: t("Import"), onPress: noop }}
           />
         </View>
       </Seccion>
 
       <Seccion titulo="Drawer / NavGroup">
-        <NavGroup label="Cobranza" icon="payments" abierto={grupoAbierto} onToggle={() => setGrupoAbierto((v) => !v)}>
-          <ListItem title="Gestores" leading={<Icono name="manage-accounts" size={20} color={c.textMuted} />} selected showChevron={false} onPress={() => undefined} />
-          <ListItem title="Carteras" leading={<Icono name="account-balance-wallet" size={20} color={c.textMuted} />} showChevron={false} onPress={() => undefined} />
+        <NavGroup label={t("Collections")} icon="payments" abierto={grupoAbierto} onToggle={() => setGrupoAbierto((v) => !v)}>
+          <ListItem title={t("Collectors")} leading={<Icono name="manage-accounts" size={20} color={c.textMuted} />} selected showChevron={false} onPress={() => undefined} />
+          <ListItem title={t("Portfolios")} leading={<Icono name="account-balance-wallet" size={20} color={c.textMuted} />} showChevron={false} onPress={() => undefined} />
         </NavGroup>
-        <NavGroup label="Comercio (pack apagado)" icon="storefront" abierto bloqueado onToggle={() => undefined} />
+        <NavGroup label={t("Store (pack off)")} icon="storefront" abierto bloqueado onToggle={() => undefined} />
         <Button variant="secondary" onPress={() => setCajonAbierto(true)}>
-          Abrir Drawer
+          {t("Open Drawer")}
         </Button>
         <Drawer abierto={cajonAbierto} onCerrar={() => setCajonAbierto(false)} testID="catalogo-drawer" cerrarConBack>
           <Text accessibilityRole="header" style={[shType.h1, { color: c.text }]}>
-            Cajón de ejemplo
+            {t("Sample drawer")}
           </Text>
-          <ListItem title="Cerrar" showChevron={false} onPress={() => setCajonAbierto(false)} />
+          <ListItem title={t("Close")} showChevron={false} onPress={() => setCajonAbierto(false)} />
         </Drawer>
       </Seccion>
-      <Seccion titulo="Toast y Sheet">
+      <Seccion titulo={t("Toast and Sheet")}>
         <Fila>
-          <Button variant="secondary" onPress={() => toast.success("Pago registrado")}>
-            Toast de éxito
+          <Button variant="secondary" onPress={() => toast.success(t("Payment recorded"))}>
+            {t("Success toast")}
           </Button>
-          <Button variant="secondary" onPress={() => toast.error("No se pudo guardar. Revisa la conexión.")}>
-            Toast de error
+          <Button variant="secondary" onPress={() => toast.error(t("Couldn't save. Check the connection."))}>
+            {t("Error toast")}
           </Button>
         </Fila>
         <Button variant="secondary" iconLeft="vertical-align-top" onPress={() => setHojaAbierta(true)}>
-          Abrir Sheet
+          {t("Open Sheet")}
         </Button>
       </Seccion>
 
       <Sheet
         visible={hojaAbierta}
         onClose={() => setHojaAbierta(false)}
-        title="Registrar pago"
-        description="Cuota 3 de 12 · Laura Martínez"
+        title={t("Record payment")}
+        description={t("Installment 3 of 12 · Laura Martínez")}
         footer={
           <>
             <View style={styles.flex}>
               <Button variant="secondary" fullWidth onPress={() => setHojaAbierta(false)}>
-                Cancelar
+                {t("Cancel")}
               </Button>
             </View>
             <View style={styles.flex}>
@@ -366,19 +367,19 @@ function Catalogo() {
                 fullWidth
                 onPress={() => {
                   setHojaAbierta(false);
-                  toast.success("Pago registrado");
+                  toast.success(t("Payment recorded"));
                 }}
               >
-                Registrar
+                {t("Register")}
               </Button>
             </View>
           </>
         }
       >
-        <Field label="Monto" required>
+        <Field label={t("Amount")} required>
           <TextField keyboardType="numeric" placeholder="$ 0" />
         </Field>
-        <Field label="Nota" hint="Opcional">
+        <Field label={t("Note")} hint={t("Optional")}>
           <TextField multiline />
         </Field>
       </Sheet>
@@ -386,13 +387,13 @@ function Catalogo() {
   );
 }
 
-const ESTACIONES_DEMO = [
-  { id: "tipo", titulo: "Tipo" },
-  { id: "habilidades", titulo: "Habilidades" },
-  { id: "datos-cliente", titulo: "Datos del cliente" },
-  { id: "datos-probar", titulo: "Datos para probar" },
-  { id: "revisar", titulo: "Revisar y publicar" },
-];
+const ESTACIONES_DEMO = localizedList(() => [
+  { id: "tipo", titulo: t("Type") },
+  { id: "habilidades", titulo: t("Skills") },
+  { id: "datos-cliente", titulo: t("Customer details") },
+  { id: "datos-probar", titulo: t("Test data") },
+  { id: "revisar", titulo: t("Review and publish") },
+]);
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   const { c } = useKit();

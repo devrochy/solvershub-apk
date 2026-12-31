@@ -38,6 +38,7 @@ import {
   type ProductOut,
   type PromotionOut,
 } from "../api";
+import { t } from "@/core/i18n";
 
 type Pestana = "resumen" | "pedidos" | "productos" | "promociones" | "categorias";
 const PESTANAS: readonly Pestana[] = ["resumen", "pedidos", "productos", "promociones", "categorias"];
@@ -99,7 +100,7 @@ export function ComercioScreen({
       setPromos(pm);
       setCategorias(c);
     } catch {
-      setError("No pudimos cargar el comercio. Revisa tu conexión.");
+      setError(t("We couldn't load the store. Check your connection."));
     }
   }, [api]);
 
@@ -139,11 +140,11 @@ export function ComercioScreen({
 
   const crearNuevo = async () => {
     if (modalNuevo === "producto" && !campoNuevo.trim()) {
-      setError("Escribe el nombre del producto.");
+      setError(t("Enter the product name."));
       return;
     }
     if (modalNuevo === "producto" && !conFotoSubida && fotoInvalida) {
-      setError("La foto tiene que ser un link https://");
+      setError(t("The photo has to be an https:// link"));
       return;
     }
     setEnviando(true);
@@ -169,7 +170,7 @@ export function ComercioScreen({
       setError(null);
       await cargar();
     } catch {
-      setError("No se pudo crear. Revisa los datos.");
+      setError(t("Couldn't create it. Check the details."));
     } finally {
       setEnviando(false);
     }
@@ -178,7 +179,7 @@ export function ComercioScreen({
   const alternarPromo = (promo: PromotionOut) => {
     void alternarPromocion(api, promo.id)
       .then(cargar)
-      .catch(() => setError("No se pudo cambiar la promoción."));
+      .catch(() => setError(t("Couldn't change the promotion.")));
   };
 
   return (
@@ -202,14 +203,14 @@ export function ComercioScreen({
               }}
             >
               {p === "resumen"
-                ? "Resumen"
+                ? t("Overview")
                 : p === "pedidos"
-                  ? "Pedidos"
+                  ? t("Orders")
                   : p === "productos"
-                    ? "Productos"
+                    ? t("Products")
                     : p === "promociones"
                       ? "Promos"
-                      : "Categorías"}
+                      : t("Categories")}
             </Text>
           </Pressable>
         ))}
@@ -227,7 +228,7 @@ export function ComercioScreen({
           onPress={() => setVentaAbierta(true)}
           style={[styles.fab, { backgroundColor: colores.primario }]}
         >
-          <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>+ Nuevo pedido</Text>
+          <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>{`+ ${t("New order")}`}</Text>
         </Pressable>
       ) : null}
 
@@ -238,7 +239,7 @@ export function ComercioScreen({
         alCerrar={() => setVentaAbierta(false)}
         alCrear={(pedido) => {
           setVentaAbierta(false);
-          Alert.alert(`Pedido ${pedido.public_order_number} creado`, "Falta registrar el pago.");
+          Alert.alert(t("Order {public_order_number} created", { public_order_number: pedido.public_order_number }), t("The payment still needs to be recorded."));
           void cargar();
         }}
       />
@@ -251,7 +252,7 @@ export function ComercioScreen({
           }}
           style={[styles.fab, { backgroundColor: colores.primario }]}
         >
-          <Text style={{ color: "#ffffff", fontWeight: "700" }}>+ Nuevo</Text>
+          <Text style={{ color: "#ffffff", fontWeight: "700" }}>{`+ ${t("New")}`}</Text>
         </Pressable>
       ) : null}
 
@@ -259,7 +260,7 @@ export function ComercioScreen({
         <View style={styles.modalFondo}>
           <View style={[styles.modalCaja, { backgroundColor: colores.tarjeta }]}>
             <Text style={[styles.modalTitulo, { color: colores.texto }]}>
-              {modalNuevo === "producto" ? (editando ? "Editar producto" : "Nuevo producto") : modalNuevo === "categoria" ? "Nueva categoría" : "Nueva promoción"}
+              {modalNuevo === "producto" ? (editando ? t("Edit product") : t("New product")) : modalNuevo === "categoria" ? t("New category") : t("New promotion")}
             </Text>
             {modalNuevo === "promocion" ? (
               <View style={styles.chips}>
@@ -272,17 +273,17 @@ export function ComercioScreen({
             ) : (
               <>
                 <TextInput testID="modal-nombre" value={campoNuevo} onChangeText={setCampoNuevo}
-                  placeholder="Nombre" placeholderTextColor={colores.textoSuave}
+                  placeholder={t("Name")} placeholderTextColor={colores.textoSuave}
                   style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]} />
                 {modalNuevo === "producto" ? (
                   <TextInput testID="modal-precio" value={campoPrecio} onChangeText={setCampoPrecio}
-                    placeholder="Precio (opcional)" placeholderTextColor={colores.textoSuave} keyboardType="numeric"
+                    placeholder={t("Price (optional)")} placeholderTextColor={colores.textoSuave} keyboardType="numeric"
                     style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]} />
                 ) : null}
                 {modalNuevo === "producto" && editando && conFotoSubida ? (
                   <View style={styles.filaFoto}>
                     <Text testID="modal-foto-subida" style={{ flex: 1, color: colores.textoSuave, fontSize: 12 }}>
-                      Este producto tiene una foto subida. Para cambiarla o quitarla, usa el panel web.
+                      {t("This product has an uploaded photo. To change or remove it, use the web panel.")}
                     </Text>
                     <FotoProducto url={fotoMini(editando)} nombre={editando.name} grande />
                   </View>
@@ -290,28 +291,28 @@ export function ComercioScreen({
                   <View style={styles.filaFoto}>
                     <View style={{ flex: 1, gap: 4 }}>
                       <TextInput testID="modal-foto" value={campoFoto} onChangeText={setCampoFoto}
-                        placeholder="Foto (link https, opcional)" placeholderTextColor={colores.textoSuave}
+                        placeholder={t("Photo (https link, optional)")} placeholderTextColor={colores.textoSuave}
                         keyboardType="url" autoCapitalize="none" autoCorrect={false} maxLength={FOTO_URL_MAX}
-                        accessibilityLabel="Foto del producto (URL)"
+                        accessibilityLabel={t("Product photo (URL)")}
                         style={[styles.campo, { borderColor: fotoInvalida ? colores.peligro : colores.borde, color: colores.texto }]} />
                       {fotoInvalida ? (
                         <Text testID="modal-foto-error" style={{ color: colores.peligro, fontSize: 12 }}>
-                          Tiene que ser un link https://
+                          {t("It has to be an https:// link")}
                         </Text>
                       ) : null}
                     </View>
-                    <FotoProducto url={campoFoto} nombre={campoNuevo || "el producto"} grande />
+                    <FotoProducto url={campoFoto} nombre={campoNuevo || t("the product")} grande />
                   </View>
                 ) : null}
               </>
             )}
             <View style={styles.modalBotones}>
               <Pressable onPress={cerrarModal} style={{ padding: 10 }}>
-                <Text style={{ color: colores.textoSuave }}>Cancelar</Text>
+                <Text style={{ color: colores.textoSuave }}>{t("Cancel")}</Text>
               </Pressable>
               <Pressable testID="modal-crear" disabled={enviando} onPress={() => void crearNuevo()}
                 style={[styles.modalBoton, { backgroundColor: colores.primario }]}>
-                <Text style={{ color: "#ffffff", fontWeight: "700" }}>{editando ? "Guardar" : "Crear"}</Text>
+                <Text style={{ color: "#ffffff", fontWeight: "700" }}>{editando ? t("Save") : t("Create")}</Text>
               </Pressable>
             </View>
           </View>
@@ -371,7 +372,7 @@ export function ComercioScreen({
                     }}
                     style={{ minHeight: 44, justifyContent: "center" }}
                   >
-                    <Text style={{ color: colores.acento }}>Entendido</Text>
+                    <Text style={{ color: colores.acento }}>{t("Got it")}</Text>
                   </Pressable>
                 </View>
               ))}
@@ -379,18 +380,18 @@ export function ComercioScreen({
           }
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin pedidos por ahora.
+              {t("No orders for now.")}
             </Text>
           }
           renderItem={({ item }) => {
             const pago = etiquetaDelPago(item.payment_status).label;
             const estado = etiquetaDelPedido(item).label;
-            const origen = item.origin === "tienda" ? " · Tienda" : "";
+            const origen = item.origin === "tienda" ? ` · ${t("Store")}` : "";
             return (
               <Pressable
                 testID={`pedido-${item.public_order_number}`}
                 accessibilityRole="button"
-                accessibilityHint="Ver el pedido"
+                accessibilityHint={t("View the order")}
                 onPress={() => setAbierto(item.id)}
                 style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta, gap: 10 }]}
               >
@@ -415,7 +416,7 @@ export function ComercioScreen({
           }
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin productos.
+              {t("No products.")}
             </Text>
           }
           renderItem={({ item }) => (
@@ -423,15 +424,14 @@ export function ComercioScreen({
               testID={`producto-${item.id}`}
               onPress={() => abrirEdicion(item)}
               accessibilityRole="button"
-              accessibilityHint="Editar el producto"
+              accessibilityHint={t("Edit the product")}
               style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta, gap: 10 }]}
             >
               <FotoProducto url={fotoMini(item)} nombre={item.name} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colores.texto, fontWeight: "600" }}>{item.name}</Text>
                 <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  {item.category ?? "Sin categoría"}
-                  {item.variants?.length ? ` · ${item.variants.length} variantes` : ""}
+                  {item.variants?.length ? t("{category} · {length} variants", { category: item.category ?? t("No category"), length: item.variants.length }) : item.category ?? t("No category")}
                 </Text>
               </View>
               {item.price != null ? (
@@ -447,7 +447,7 @@ export function ComercioScreen({
           keyExtractor={(p) => p.id}
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin promociones.
+              {t("No promotions.")}
             </Text>
           }
           renderItem={({ item }) => (
@@ -458,11 +458,11 @@ export function ComercioScreen({
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colores.texto, fontWeight: "600" }}>{item.type}</Text>
                 <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  {item.valid_from ?? "sin inicio"} → {item.valid_to ?? "sin fin"}
+                  {item.valid_from ?? t("no start")} → {item.valid_to ?? t("no end")}
                 </Text>
               </View>
               <Text style={{ color: item.active ? colores.acento : colores.textoSuave, fontSize: 12 }}>
-                {item.active ? "activa" : "inactiva"}
+                {item.active ? t("active") : t("inactive")}
               </Text>
             </Pressable>
           )}
@@ -474,14 +474,14 @@ export function ComercioScreen({
           keyExtractor={(c) => c.id}
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin categorías.
+              {t("No categories.")}
             </Text>
           }
           renderItem={({ item }) => (
             <View style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
               <Text style={{ color: colores.texto, flex: 1 }}>{item.name}</Text>
               <Text style={{ color: item.active ? colores.acento : colores.textoSuave, fontSize: 12 }}>
-                {item.active ? "activa" : "inactiva"}
+                {item.active ? t("active") : t("inactive")}
               </Text>
             </View>
           )}
@@ -500,7 +500,7 @@ function FotoProducto({ url, nombre, grande = false }: { url: string | null | un
   const limpia = (url ?? "").trim();
   if (!esFotoValida(limpia) || rota === limpia) {
     return (
-      <View testID="foto-producto-vacia" style={marco} accessibilityLabel={`${nombre} sin foto`}>
+      <View testID="foto-producto-vacia" style={marco} accessibilityLabel={t("{nombre} without a photo", { nombre })}>
         <Text style={{ color: colores.textoSuave, fontWeight: "700" }}>{(nombre.trim()[0] ?? "?").toUpperCase()}</Text>
       </View>
     );
@@ -510,7 +510,7 @@ function FotoProducto({ url, nombre, grande = false }: { url: string | null | un
       <Image
         testID="foto-producto"
         source={{ uri: limpia }}
-        accessibilityLabel={`Foto de ${nombre}`}
+        accessibilityLabel={t("Photo of {nombre}", { nombre })}
         style={{ width: lado, height: lado }}
         resizeMode="cover"
         onError={() => setRota(limpia)}

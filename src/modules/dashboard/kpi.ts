@@ -4,12 +4,13 @@ import type { KpiPolarity } from "@shared/ui";
 import type { KpiResumen } from "./api";
 import { destinoDeResumen, urlDeResumen } from "./destinos";
 import { versusDeDias } from "./periodos";
+import { localeTag, localized, t } from "@/core/i18n";
 
 const SIN_DATO = "—";
 
-const numero = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 });
-const pesos = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
-const dolares = new Intl.NumberFormat("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const numero = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 1 }));
+const pesos = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 0 }));
+const dolares = localized(() => new Intl.NumberFormat(localeTag(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
 /** El valor listo para mostrar: «—» cuando el backend no tiene datos suficientes. */
 export function valorDeKpi(k: Pick<KpiResumen, "valor" | "unidad">): string {
@@ -30,7 +31,7 @@ export function valorDeKpi(k: Pick<KpiResumen, "valor" | "unidad">): string {
 
 /** «frente a los 7 días anteriores», pero «frente al mes anterior» (nunca «a el»). */
 function frenteA(versus: string): string {
-  return versus.startsWith("el ") ? `frente al ${versus.slice(3)}` : `frente a ${versus}`;
+  return versus.startsWith("el ") ? t("vs. the {versus}", { versus: versus.slice(3) }) : t("vs. {versus}", { versus });
 }
 
 export interface PropsDeKpi {

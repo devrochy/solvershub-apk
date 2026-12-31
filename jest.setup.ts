@@ -152,3 +152,21 @@ jest.mock("@react-navigation/native", () => {
     useIsFocused: () => true,
   };
 });
+
+// Las pruebas corren en español: así cada texto que comprueban también valida su entrada en `src/core/i18n/es.json`.
+// Mientras se importan los módulos, `t()` falla: una constante resuelta ahí se quedaría en un solo idioma.
+jest.mock("expo-sqlite/kv-store", () => {
+  const datos = new Map<string, string>([["sh_locale", "es"]]);
+  return {
+    __esModule: true,
+    default: {
+      getItemSync: (clave: string) => datos.get(clave) ?? null,
+      setItemSync: (clave: string, valor: string) => void datos.set(clave, valor),
+    },
+  };
+});
+const i18n = globalThis as unknown as { __i18nImportando?: boolean };
+i18n.__i18nImportando = true;
+beforeAll(() => {
+  i18n.__i18nImportando = false;
+});

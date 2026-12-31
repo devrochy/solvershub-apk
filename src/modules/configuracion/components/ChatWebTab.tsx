@@ -14,6 +14,7 @@ import { useAdminApi } from "@core/session/use-admin-api";
 import { AdminApiError } from "@core/api/admin";
 import { cargarChatWeb, guardarChatWeb, type WebChatSettings } from "../api";
 import { PasswordField } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 /** Dominios separados por línea o coma, sin vacíos (mismo criterio que el panel). */
 function aOrigenes(texto: string): string[] {
@@ -44,7 +45,7 @@ export function ChatWebTab() {
         setActivo(wc.enabled);
         setOrigenes(wc.allowed_origins.join("\n"));
       })
-      .catch(() => setError("No pudimos cargar el chat web."))
+      .catch(() => setError(t("We couldn't load the web chat.")))
       .finally(() => setCargando(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- carga inicial de la pestaña
   }, []);
@@ -65,10 +66,10 @@ export function ChatWebTab() {
       setOrigenes(wc.allowed_origins.join("\n"));
       setTurnstile("");
       setRotar(false);
-      setMensaje("Chat web guardado.");
+      setMensaje(t("Web chat saved."));
     } catch (err) {
       // El 409 de plan (`plan_limit_conexiones`, `plan_channel_not_included`) trae el mensaje del tope.
-      setError(err instanceof AdminApiError ? err.message : "No se pudo guardar el chat web.");
+      setError(err instanceof AdminApiError ? err.message : t("Couldn't save the web chat."));
     } finally {
       setGuardando(false);
     }
@@ -80,7 +81,7 @@ export function ChatWebTab() {
   if (!actual) {
     return (
       <Text testID="chatweb-error" style={{ color: colores.peligro, marginTop: 12 }}>
-        {error ?? "Sin datos del chat web."}
+        {error ?? t("No web chat data.")}
       </Text>
     );
   }
@@ -91,15 +92,15 @@ export function ChatWebTab() {
     <View testID="chatweb-tab">
       <View style={styles.fila}>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.titulo, { color: colores.texto }]}>Chat web embebible</Text>
+          <Text style={[styles.titulo, { color: colores.texto }]}>{t("Embeddable web chat")}</Text>
           <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-            Pega un fragmento en tu sitio y tus visitantes hablan con el mismo agente.
+            {t("Paste a snippet on your site and your visitors talk to the same agent.")}
           </Text>
         </View>
         <Switch testID="chatweb-activo" value={activo} onValueChange={setActivo} />
       </View>
 
-      <Text style={[styles.label, { color: colores.texto }]}>Dominios permitidos</Text>
+      <Text style={[styles.label, { color: colores.texto }]}>{t("Allowed domains")}</Text>
       <TextInput
         testID="chatweb-origenes"
         value={origenes}
@@ -112,12 +113,12 @@ export function ChatWebTab() {
         style={[estiloInput, { minHeight: 80, textAlignVertical: "top" }]}
       />
       <Text style={[styles.ayuda, { color: colores.textoSuave }]}>
-        Uno por línea, con esquema. Solo estos dominios pueden incrustar el chat.
+        {t("One per line, with scheme. Only these domains can embed the chat.")}
       </Text>
 
-      <Text style={[styles.label, { color: colores.texto }]}>Secreto de Turnstile (opcional)</Text>
+      <Text style={[styles.label, { color: colores.texto }]}>{t("Turnstile secret (optional)")}</Text>
       <PasswordField
-        etiqueta="secreto"
+        etiqueta={t("secret")}
         testID="chatweb-turnstile"
         value={turnstile}
         onChangeText={setTurnstile}
@@ -126,20 +127,19 @@ export function ChatWebTab() {
         style={estiloInput}
       />
       <Text style={[styles.ayuda, { color: colores.textoSuave }]}>
-        {actual.turnstile_configured ? "Turnstile configurado. " : ""}
-        Deja vacío para no cambiarlo.
+        {actual.turnstile_configured ? t("Turnstile configured. Leave blank to keep it unchanged.") : t("Leave blank to keep it unchanged.")}
       </Text>
 
       <View style={styles.fila}>
         <Text style={{ flex: 1, color: colores.texto, fontSize: 13 }}>
-          Rotar la clave pública (el fragmento actual deja de funcionar)
+          {t("Rotate the public key (the current snippet stops working)")}
         </Text>
         <Switch testID="chatweb-rotar" value={rotar} onValueChange={setRotar} />
       </View>
 
       {actual.snippet ? (
         <View style={{ marginTop: 8 }}>
-          <Text style={[styles.label, { color: colores.texto }]}>Fragmento para tu sitio</Text>
+          <Text style={[styles.label, { color: colores.texto }]}>{t("Snippet for your site")}</Text>
           <Text
             testID="chatweb-fragmento"
             selectable
@@ -152,7 +152,7 @@ export function ChatWebTab() {
             onPress={() => void Share.share({ message: actual.snippet }).catch(() => undefined)}
             style={[styles.secundario, { borderColor: colores.borde }]}
           >
-            <Text style={{ color: colores.texto, fontWeight: "600" }}>Compartir fragmento</Text>
+            <Text style={{ color: colores.texto, fontWeight: "600" }}>{t("Share snippet")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -174,7 +174,7 @@ export function ChatWebTab() {
         style={[styles.guardar, { backgroundColor: colores.primario }]}
       >
         <Text style={{ color: "#ffffff", fontWeight: "700" }}>
-          {guardando ? "Guardando…" : "Guardar chat web"}
+          {guardando ? t("Saving…") : t("Save web chat")}
         </Text>
       </Pressable>
     </View>

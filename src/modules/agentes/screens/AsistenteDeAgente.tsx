@@ -88,8 +88,9 @@ import {
   TEXTO_SIN_CONEXION_RESTRINGIDA,
 } from "../personal";
 import { EstacionDelAgente } from "../ruta/EstacionDelAgente";
+import { localized, t } from "@/core/i18n";
 
-const MENSAJE_DE_RED = "Se cortó la conexión. Lo que elegiste sigue aquí: vuelve a intentarlo.";
+const MENSAJE_DE_RED = () => t("Connection lost. Your choices are still here: try again.");
 
 const ICONO_DEL_TIPO: Record<string, IconName> = {
   ventas: "storefront",
@@ -100,26 +101,26 @@ const ICONO_DEL_TIPO: Record<string, IconName> = {
 
 const ESTACION_DEL_NUMERO: Record<number, EstacionDelAgenteId> = { 2: "habilidades", 3: "datos-cliente", 4: "datos-probar" };
 
-const PREGUNTA: Record<number, string> = {
-  1: "¿Qué quieres que haga tu agente?",
-  2: "¿Qué sabe hacer {nombre}?",
-  3: "¿Qué datos pide {nombre}?",
-  4: "¿Con qué datos probamos a {nombre}?",
-  5: "Revisa y publica a {nombre}",
-};
+const PREGUNTA: Record<number, string> = localized(() => ({
+  1: t("What do you want your agent to do?"),
+  2: t("What can {nombre} do?"),
+  3: t("What details does {nombre} ask for?"),
+  4: t("What data should we test {nombre} with?"),
+  5: t("Review and publish {nombre}"),
+}));
 
-const BAJADA: Record<number, string> = {
-  1: "Viene con lo recomendado por SolversHub: revisa y sigue, o cambia lo que quieras.",
-  2: "Viene con lo recomendado para su tipo. Cambia lo que quieras.",
-  3: "Lo que le pregunta a cada cliente para atenderlo. Viene con lo justo.",
-  4: "Datos de ejemplo para probar cómo responde en el chat. Puedes seguir sin cargar nada.",
-  5: "Pruébalo una vez como cliente, elige dónde atiende y publícalo.",
-};
+const BAJADA: Record<number, string> = localized(() => ({
+  1: t("It comes with SolversHub's recommendations: review and continue, or change anything you want."),
+  2: t("It comes with the recommendations for its type. Change anything you want."),
+  3: t("What it asks each customer in order to help them. It comes with just what's needed."),
+  4: t("Sample data to test how it replies in the chat. You can continue without loading anything."),
+  5: t("Try it once as a customer, choose where it replies, and publish it."),
+}));
 
 /** El título de la estación con el nombre; «Datos para probar» va por tipo (tablero `rn4`). */
 function preguntaDe(numero: number, nombre: string, key: string | null): string {
-  if (numero === 4 && key === "ventas") return `Dale a ${nombre} algo que vender`;
-  if (numero === 4 && key === "agenda") return `¿Qué citas agenda ${nombre}?`;
+  if (numero === 4 && key === "ventas") return t("Give {nombre} something to sell", { nombre });
+  if (numero === 4 && key === "agenda") return t("What appointments does {nombre} book?", { nombre });
   return (PREGUNTA[numero] ?? "").replace("{nombre}", nombre);
 }
 
@@ -203,7 +204,7 @@ export function AsistenteDeAgente({
         }
         setPlantillas(lista);
       } catch {
-        if (vivo) setErrorDeCarga("No pudimos cargar los tipos de agente. Revisa tu conexión.");
+        if (vivo) setErrorDeCarga(t("We couldn't load the agent types. Check your connection."));
       }
     })();
     return () => {
@@ -225,7 +226,7 @@ export function AsistenteDeAgente({
   const personal = esAsistentePersonal(key);
   const tipo = tipoDeLaPlantilla(key);
   const nombre = actual?.nombre.trim() ?? "";
-  const quien = nombre || "tu agente";
+  const quien = nombre || t("your agent");
 
   const recordar = useCallback(
     (id: string, estacion: number) => {
@@ -322,7 +323,7 @@ export function AsistenteDeAgente({
       } else if (e instanceof AdminApiError) {
         setError(Object.entries(e.fields ?? {}).find(([k]) => k !== "agent_id")?.[1] ?? e.message);
       } else {
-        setError(MENSAJE_DE_RED);
+        setError(MENSAJE_DE_RED());
       }
     } finally {
       setOcupadoEnCurso(false);
@@ -349,7 +350,7 @@ export function AsistenteDeAgente({
   async function publicar() {
     if (!agenteId) return;
     if (elegidas.length === 0) {
-      setError("Elige al menos una conexión donde atienda.");
+      setError(t("Choose at least one connection for it to reply on."));
       return;
     }
     setOcupadoEnCurso(true);
@@ -364,34 +365,34 @@ export function AsistenteDeAgente({
           await activarVersion(api, x.connection_id, x.release_id as string);
         } catch {
           const d = destinos?.find((y) => y.connection_id === x.connection_id);
-          fallidas.push(d?.label || d?.channel || "una conexión");
+          fallidas.push(d?.label || d?.channel || t("a connection"));
         }
       }
       void secureSet(claveDeNuevoAgente(negocioId), "").catch(() => undefined);
-      const n = nombre || "Tu agente";
+      const n = nombre || t("Your agent");
       setPublicado(
         listas.length === 0
-          ? `${n} quedó publicado, pero ninguna conexión quedó lista para activarlo: revísalo en el panel web.`
+          ? t("{n} was published, but no connection was ready to activate it: check it in the web panel.", { n })
           : fallidas.length > 0
-            ? `${n} quedó publicado, pero no se activó en ${fallidas.join(", ")}: actívalo desde Conexiones.`
-            : `${n} quedó publicado y ya atiende.`,
+            ? t("{n} was published, but wasn't activated on {fallidas}: activate it from Connections.", { n, fallidas: fallidas.join(", ") })
+            : t("{n} was published and is now replying.", { n }),
       );
     } catch (e) {
-      setError(e instanceof AdminApiError ? e.message : MENSAJE_DE_RED);
+      setError(e instanceof AdminApiError ? e.message : MENSAJE_DE_RED());
     } finally {
       setOcupadoEnCurso(false);
     }
   }
 
   function desarchivar(ocupado: Ocupado) {
-    Alert.alert(`¿Desarchivar a ${ocupado.nombre}?`, "Vuelve a poder editarse y publicarse. Para que atienda, agrégalo a una conexión.", [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(t("Unarchive {nombre}?", { nombre: ocupado.nombre }), t("It can be edited and published again. To have it serve customers, add it to a connection."), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Desarchivar",
+        text: t("Unarchive"),
         onPress: () => {
           void desarchivarAgente(api, ocupado.id)
             .then(() => (onAbrirAgente ? onAbrirAgente(ocupado.id) : onTerminar(ocupado.id)))
-            .catch((e: unknown) => setError(e instanceof AdminApiError ? e.message : "No se pudo desarchivar el agente."));
+            .catch((e: unknown) => setError(e instanceof AdminApiError ? e.message : t("Couldn't unarchive the agent.")));
         },
       },
     ]);
@@ -400,7 +401,7 @@ export function AsistenteDeAgente({
   function accionDeOcupado(ocupado: Ocupado, testID: string) {
     return ocupado.archivado ? (
       <Button variant="link" size="sm" onPress={() => desarchivar(ocupado)} testID={`${testID}-desarchivar`}>
-        Desarchívalo
+        {t("Unarchive it")}
       </Button>
     ) : (
       <Button
@@ -409,7 +410,7 @@ export function AsistenteDeAgente({
         onPress={() => (onAbrirAgente ? onAbrirAgente(ocupado.id) : onTerminar(ocupado.id))}
         testID={`${testID}-editar`}
       >
-        {`Editar a ${ocupado.nombre}`}
+        {t("Edit {nombre}", { nombre: ocupado.nombre })}
       </Button>
     );
   }
@@ -442,7 +443,7 @@ export function AsistenteDeAgente({
           {errorDeCarga}
         </Text>
         <Button variant="secondary" onPress={() => onTerminar()}>
-          Volver
+          {t("Back")}
         </Button>
       </View>
     );
@@ -456,14 +457,14 @@ export function AsistenteDeAgente({
     cuerpo = (
       <View style={[styles.centro, { paddingTop: insets.top, paddingBottom: insets.bottom }]} testID="asistente-publicado">
         <Text style={[shType.h1, { color: c.text }]} accessibilityRole="header">
-          {nombre || "Tu agente"} ya está publicado
+          {t("{nombre} is now published", { nombre: nombre || t("Your agent") })}
         </Text>
         <Text style={[shType.body, { color: c.textMuted }]}>{publicado}</Text>
         <Button onPress={() => (onAbrirAgente ? onAbrirAgente(agenteId) : onTerminar(agenteId))} fullWidth>
-          {`Ver a ${nombre || "tu agente"}`}
+          {t("View {nombre}", { nombre: nombre || t("your agent") })}
         </Button>
         <Button variant="secondary" onPress={() => onTerminar(agenteId)} fullWidth>
-          Listo
+          {t("Done")}
         </Button>
       </View>
     );
@@ -477,12 +478,12 @@ export function AsistenteDeAgente({
     const textoPrincipal =
       numero === 1
         ? agenteId
-          ? "Guardar y seguir"
+          ? t("Save and continue")
           : nombre
-            ? `Crear a ${nombre} y seguir`
-            : "Crear y seguir"
+            ? t("Create {nombre} and continue", { nombre })
+            : t("Create and continue")
         : numero === 5
-          ? `Publicar a ${nombre || "tu agente"}`
+          ? t("Publish {nombre}", { nombre: nombre || t("your agent") })
           : textoDeGuardarYSeguir(estacion);
     cuerpo = (
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -490,14 +491,14 @@ export function AsistenteDeAgente({
           testID="asistente-escenario"
           insetSuperior={insets.top}
           onCerrar={cerrar}
-          titulo={`Nuevo agente · ${numero} de 5`}
+          titulo={t("New agent · {numero} of 5", { numero })}
           estaciones={ESTACIONES}
           actual={numero - 1}
         >
           <PildoraDelAgente
             siglas={siglasDe(nombre || "?")}
-            nombre={nombre || "Sin nombre"}
-            detalle={[plantilla?.name ?? "Elige un tipo", "Borrador"].join(" · ")}
+            nombre={nombre || t("Unnamed")}
+            detalle={[plantilla?.name ?? t("Choose a type"), t("Draft")].join(" · ")}
           />
         </EncabezadoEscenario>
 
@@ -510,7 +511,7 @@ export function AsistenteDeAgente({
           {numero === 1 ? (
             <View style={styles.estacion}>
               <BarraRecomendado testID="asistente-recomendado" cambios={cambios} onUsar={() => recomendado && setEstado(recomendado)} />
-              <View style={styles.grupo} accessibilityRole="radiogroup" accessibilityLabel="Tipo de agente">
+              <View style={styles.grupo} accessibilityRole="radiogroup" accessibilityLabel={t("Agent type")}>
                 {plantillas.map((p) => {
                   const ocupado = ocupadoDe(p.key, agentes, agenteId);
                   const otroTipo = Boolean(agenteId) && p.key !== actual.plantilla;
@@ -519,7 +520,7 @@ export function AsistenteDeAgente({
                     : !p.available
                       ? ayudaDeLaPlantilla(p)
                       : otroTipo
-                        ? "Tu agente ya está creado con otro tipo."
+                        ? t("Your agent was already created with another type.")
                         : undefined;
                   return (
                     <Elegible
@@ -529,7 +530,7 @@ export function AsistenteDeAgente({
                       ayuda={p.available ? p.description : undefined}
                       icono={ICONO_DEL_TIPO[p.key] ?? "smart-toy"}
                       elegido={actual.plantilla === p.key}
-                      etiqueta={p.key === recomendado?.plantilla ? "Recomendado" : undefined}
+                      etiqueta={p.key === recomendado?.plantilla ? t("Recommended") : undefined}
                       deshabilitado={Boolean(nota)}
                       nota={nota}
                       accion={ocupado ? accionDeOcupado(ocupado, `asistente-tipo-${p.key}`) : undefined}
@@ -541,17 +542,17 @@ export function AsistenteDeAgente({
               {plantilla ? (
                 <View style={styles.grupo}>
                   <View style={styles.fila}>
-                    <Text style={[shType.label, { color: c.text }]}>Nombre del agente</Text>
-                    {nombre === sugerido ? <Marca texto="Sugerido" /> : null}
+                    <Text style={[shType.label, { color: c.text }]}>{t("Agent name")}</Text>
+                    {nombre === sugerido ? <Marca texto={t("Suggested")} /> : null}
                   </View>
                   <TextField
                     testID="asistente-nombre"
-                    accessibilityLabel="Nombre del agente"
+                    accessibilityLabel={t("Agent name")}
                     value={actual.nombre}
                     maxLength={NOMBRE_MAX}
                     onChangeText={(n) => cambiar({ nombre: n })}
                   />
-                  <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Ideas de nombre">
+                  <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t("Name ideas")}>
                     {ideasDeNombre(sugerido, tipo, 3).map((n) => (
                       <Chip
                         key={n}
@@ -569,12 +570,12 @@ export function AsistenteDeAgente({
               {preguntas.length > 0 ? (
                 <View style={[styles.guion, { borderColor: c.border, backgroundColor: c.surface }]} testID="asistente-guion">
                   <View style={styles.fila}>
-                    <Text style={[shType.label, { color: c.text }]}>Su guion</Text>
-                    {preguntas.every((q) => actual.respuestas[q.id] === q.default) ? <Marca texto="Recomendado" /> : null}
+                    <Text style={[shType.label, { color: c.text }]}>{t("Its script")}</Text>
+                    {preguntas.every((q) => actual.respuestas[q.id] === q.default) ? <Marca texto={t("Recommended")} /> : null}
                   </View>
                   {agenteId ? (
                     <Text style={[shType.caption, { color: c.textMuted }]} testID="asistente-guion-fijo">
-                      Su guion quedó guardado con el borrador; se ajusta en el panel web.
+                      {t("Its script was saved with the draft; you can adjust it in the web panel.")}
                     </Text>
                   ) : null}
                   {preguntas.map((q) => (
@@ -586,7 +587,7 @@ export function AsistenteDeAgente({
                           testID={`asistente-${q.id}-${o.id}`}
                           titulo={o.text}
                           ayuda={o.help || undefined}
-                          etiqueta={o.id === q.default ? "Recomendado" : undefined}
+                          etiqueta={o.id === q.default ? t("Recommended") : undefined}
                           elegido={actual.respuestas[q.id] === o.id}
                           deshabilitado={Boolean(agenteId)}
                           onPress={() => cambiar({ respuestas: { ...actual.respuestas, [q.id]: o.id } })}
@@ -629,20 +630,20 @@ export function AsistenteDeAgente({
                 estaciones={[
                   {
                     id: "1",
-                    titulo: "Tipo",
+                    titulo: t("Type"),
                     resumen: [plantilla?.name, ...preguntas.map((q) => textoDeRespuesta(q, actual))].filter(Boolean).join(" · "),
                   },
-                  { id: "2", titulo: "Habilidades", resumen: resumenes.habilidades ?? "" },
-                  { id: "3", titulo: "Datos del cliente", resumen: resumenes["datos-cliente"] ?? "" },
-                  { id: "4", titulo: "Datos para probar", resumen: resumenes["datos-probar"] ?? "Sin datos de prueba" },
+                  { id: "2", titulo: t("Skills"), resumen: resumenes.habilidades ?? "" },
+                  { id: "3", titulo: t("Customer details"), resumen: resumenes["datos-cliente"] ?? "" },
+                  { id: "4", titulo: t("Test data"), resumen: resumenes["datos-probar"] ?? t("No test data") },
                 ]}
                 onEditar={(id) => ir(Number(id))}
               />
               <View style={styles.fila}>
                 <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
-                  Última prueba
+                  {t("Last test")}
                 </Text>
-                <Marca texto="Recomendado" />
+                <Marca texto={t("Recommended")} />
               </View>
               {personal && elegidas.length === 0 ? (
                 <Text
@@ -650,34 +651,33 @@ export function AsistenteDeAgente({
                   accessibilityRole="alert"
                   style={[shType.dense, { color: c.statusWarningFg }]}
                 >
-                  {AVISO_SIN_CANAL}
+                  {AVISO_SIN_CANAL()}
                 </Text>
               ) : null}
               <PasoProbar
                 destino={{ agent_id: agenteId }}
                 nombre={quien}
-                prefijo="asistente"
+                prefijo={t("assistant")}
                 sugerencias={sugerenciasDePrueba(cargados)}
               />
               <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
-                Dónde atiende
+                {t("Where it serves")}
               </Text>
               {destinos === null ? (
                 <ActivityIndicator />
               ) : destinos.length === 0 ? (
                 <Text style={[shType.body, { color: c.textMuted }]} testID="asistente-sin-conexiones">
-                  No tienes conexiones listas para agentes. Conecta un canal en Conexiones; mientras tanto, guárdalo como
-                  borrador.
+                  {t("You have no connections ready for agents. Connect a channel in Connections; meanwhile, save it as a draft.")}
                 </Text>
               ) : (
-                <View style={styles.grupo} accessibilityLabel="Conexiones donde atiende">
+                <View style={styles.grupo} accessibilityLabel={t("Connections where it serves")}>
                   {sinConexionRestringida(destinos, personal) ? (
                     <Text
                       testID="asistente-sin-restringida"
                       accessibilityRole="alert"
                       style={[shType.dense, { color: c.statusWarningFg }]}
                     >
-                      {TEXTO_SIN_CONEXION_RESTRINGIDA}
+                      {TEXTO_SIN_CONEXION_RESTRINGIDA()}
                     </Text>
                   ) : null}
                   {destinos.map((d, i) => (
@@ -690,9 +690,9 @@ export function AsistenteDeAgente({
                       ayuda={
                         d.covers_skills
                           ? (motivoNoElegible(d, personal) ?? undefined)
-                          : "Le faltan habilidades para este agente."
+                          : t("It's missing skills for this agent.")
                       }
-                      etiqueta={i === destinos.findIndex((x) => destinoElegible(x, personal)) ? "Recomendado" : undefined}
+                      etiqueta={i === destinos.findIndex((x) => destinoElegible(x, personal)) ? t("Recommended") : undefined}
                       deshabilitado={!destinoElegible(d, personal)}
                       elegido={elegidas.includes(d.connection_id)}
                       onPress={() =>
@@ -706,13 +706,13 @@ export function AsistenteDeAgente({
               )}
               <TextField
                 testID="asistente-notas"
-                accessibilityLabel="Nota de versión"
-                placeholder="Nota de versión (opcional)"
+                accessibilityLabel={t("Version note")}
+                placeholder={t("Version note (optional)")}
                 value={notas}
                 maxLength={500}
                 onChangeText={setNotas}
               />
-              <Text style={[shType.caption, { color: c.textMuted }]}>Tus clientes la ven cuando la actives.</Text>
+              <Text style={[shType.caption, { color: c.textMuted }]}>{t("Your customers see it once you activate it.")}</Text>
             </View>
           ) : null}
 
@@ -745,7 +745,7 @@ export function AsistenteDeAgente({
           <View style={styles.acciones}>
             {numero > 1 ? (
               <Button variant="secondary" onPress={atras} disabled={ocupadoEnCurso} testID="asistente-atras" style={styles.alto}>
-                Atrás
+                {t("Back||atras")}
               </Button>
             ) : null}
             <Button
@@ -761,7 +761,7 @@ export function AsistenteDeAgente({
           </View>
           {numero === 5 ? (
             <Button variant="ghost" onPress={() => onTerminar(agenteId ?? undefined)} disabled={ocupadoEnCurso} testID="asistente-borrador">
-              Guardar como borrador
+              {t("Save as draft")}
             </Button>
           ) : null}
         </View>

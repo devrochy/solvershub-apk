@@ -1,3 +1,5 @@
+import { localizedList, t } from "@/core/i18n";
+
 /**
  * Lógica pura de la Agenda (HU-CAL-08 sobre HU-UX-08): colores y códigos de los
  * tipos de cita, agendas visibles y forma de los eventos que devuelve
@@ -6,12 +8,12 @@
  */
 
 /** Paleta categórica del sistema de diseño (SPEC-29), en orden fijo. */
-export const COLORES_TIPO = [
-  { valor: "cat-1", nombre: "Azul" },
-  { valor: "cat-2", nombre: "Dorado" },
-  { valor: "cat-3", nombre: "Turquesa" },
-  { valor: "cat-4", nombre: "Violeta" },
-] as const;
+export const COLORES_TIPO = localizedList(() => [
+  { valor: "cat-1", nombre: t("Blue") },
+  { valor: "cat-2", nombre: t("Gold") },
+  { valor: "cat-3", nombre: t("Turquoise") },
+  { valor: "cat-4", nombre: t("Violet") },
+] as const);
 
 export type ColorTipo = (typeof COLORES_TIPO)[number]["valor"];
 
@@ -108,7 +110,7 @@ export function serieDeEvento(e: EventoAgenda, colorPor: ColorPor): 1 | 2 | 3 | 
 
 /** Título visible de una cita: código del tipo delante, si lo tiene. */
 export function tituloDeEvento(e: EventoAgenda): string {
-  const titulo = e.title || "Cita";
+  const titulo = e.title || t("Appointment");
   return e.kind === "appointment" && e.tipo_codigo ? `${e.tipo_codigo} · ${titulo}` : titulo;
 }
 

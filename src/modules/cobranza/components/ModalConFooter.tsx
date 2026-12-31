@@ -12,6 +12,7 @@ import {
 import { MaterialIcons } from "@expo/vector-icons";
 import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button, useKit, type KitTema } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 export interface ModalConFooterProps {
   visible: boolean;
@@ -58,8 +59,8 @@ export function ModalConFooter({
   onCancelar,
   onConfirmar,
   confirmando = false,
-  labelCancelar = "Cancelar",
-  labelConfirmar = "Guardar",
+  labelCancelar = t("Cancel"),
+  labelConfirmar = t("Save"),
   aviso,
   testID,
   cerrarTestID = "modal-cerrar",
@@ -89,7 +90,7 @@ export function ModalConFooter({
             <Pressable
               testID={cerrarTestID}
               accessibilityRole="button"
-              accessibilityLabel="Cerrar"
+              accessibilityLabel={t("Close")}
               style={styles.botonCerrar}
               hitSlop={10}
               onPress={onCerrar}
@@ -130,7 +131,7 @@ export function ModalConFooter({
                   disabled={confirmando}
                   onPress={onConfirmar}
                 >
-                  {confirmando ? "Guardando…" : labelConfirmar}
+                  {confirmando ? t("Saving…") : labelConfirmar}
                 </Button>
               ) : (
                 <View style={styles.boton} />

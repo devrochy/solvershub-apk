@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { shSpace } from "@core/theme/tokens";
 import { Button, Field, RadioGroup, Sheet, TextField } from "@shared/ui";
 import { NOTA_PERDIDA_MAX } from "../etapas";
+import { t } from "@/core/i18n";
 
 export interface MotivoDePerdidaSheetProps {
   visible: boolean;
@@ -33,7 +34,7 @@ export function MotivoDePerdidaSheet({ visible, nombre, motivos, onConfirmar, on
   };
   const confirmar = () => {
     if (!motivo) {
-      setError("Elige el motivo de la pérdida.");
+      setError(t("Choose the reason for the loss."));
       return;
     }
     const notaLimpia = nota.trim();
@@ -45,24 +46,24 @@ export function MotivoDePerdidaSheet({ visible, nombre, motivos, onConfirmar, on
     <Sheet
       visible={visible}
       onClose={cerrar}
-      title="¿Por qué se perdió?"
-      description={`Elige el motivo para marcar a ${nombre} como perdido. Queda en su historia.`}
+      title={t("Why was it lost?")}
+      description={t("Choose the reason to mark {nombre} as lost. It stays in their history.", { nombre })}
       testID="motivo-sheet"
       footer={
         <>
           <Button testID="motivo-cancelar" variant="secondary" onPress={cerrar} style={styles.flex}>
-            Cancelar
+            {t("Cancel")}
           </Button>
           <Button testID="motivo-confirmar" onPress={confirmar} style={styles.flex}>
-            Marcar como perdido
+            {t("Mark as lost")}
           </Button>
         </>
       }
     >
       <View style={styles.cuerpo}>
-        <Field label="Motivo de la pérdida" required error={error} testID="motivo-campo">
+        <Field label={t("Reason for loss")} required error={error} testID="motivo-campo">
           <RadioGroup
-            label="Motivo de la pérdida"
+            label={t("Reason for loss")}
             testID="motivo"
             value={motivo}
             options={motivos.map((m) => ({ value: m.value, label: m.label }))}
@@ -72,7 +73,7 @@ export function MotivoDePerdidaSheet({ visible, nombre, motivos, onConfirmar, on
             }}
           />
         </Field>
-        <Field label="Nota (opcional)" hint={`Hasta ${NOTA_PERDIDA_MAX} caracteres.`}>
+        <Field label={t("Note (optional)")} hint={t("Up to {NOTA_PERDIDA_MAX} characters.", { NOTA_PERDIDA_MAX })}>
           <TextField
             testID="motivo-nota"
             value={nota}

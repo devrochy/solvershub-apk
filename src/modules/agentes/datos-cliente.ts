@@ -9,6 +9,7 @@
  * nivel `recomendado` de un dato es otra cosa («lo pide, pero puede seguir sin él»).
  */
 import type { components } from "@core/api/schema";
+import { localized, localizedList, t } from "@/core/i18n";
 
 export type AgenteDatos = components["schemas"]["AgenteDatosOut"];
 export type PoliticaDatos = AgenteDatos;
@@ -23,53 +24,53 @@ export const METODOS_ENTREGA: {
   id: MetodoEntrega;
   etiqueta: string;
   ayuda: string;
-}[] = [
+}[] = localizedList(() => [
   {
     id: "domicilio",
     etiqueta: "A domicilio",
-    ayuda: "El agente pide la dirección y lleva el pedido.",
+    ayuda: t("The agent asks for the address and handles delivery."),
   },
   {
     id: "recoger_en_tienda",
-    etiqueta: "Recoger en tienda",
-    ayuda: "El cliente recoge el pedido en el negocio.",
+    etiqueta: t("Pick up in store"),
+    ayuda: t("The customer picks up the order at the business."),
   },
-];
+]);
 
 /** Niveles que ve el dueño, en el orden en que se ofrecen. */
-export const NIVELES: { id: NivelDato; etiqueta: string; ayuda: string }[] = [
+export const NIVELES: { id: NivelDato; etiqueta: string; ayuda: string }[] = localizedList(() => [
   {
     id: "requerido",
-    etiqueta: "Requerido",
-    ayuda: "El agente no sigue sin este dato.",
+    etiqueta: t("Required"),
+    ayuda: t("The agent doesn't continue without this detail."),
   },
   {
     id: "recomendado",
-    etiqueta: "Recomendado",
-    ayuda: "El agente lo pide, pero puede seguir sin él.",
+    etiqueta: t("Recommended"),
+    ayuda: t("The agent asks for it, but can continue without it."),
   },
-  { id: "no_pedir", etiqueta: "No pedir", ayuda: "El agente no lo pide." },
-];
+  { id: "no_pedir", etiqueta: t("Don't ask"), ayuda: t("The agent doesn't ask for it.") },
+]);
 
-const ETIQUETA_NIVEL = new Map(NIVELES.map((n) => [n.id, n.etiqueta]));
+const ETIQUETA_NIVEL = localized(() => new Map(NIVELES.map((n) => [n.id, n.etiqueta])));
 
 export function etiquetaNivel(nivel: NivelDato): string {
   return ETIQUETA_NIVEL.get(nivel) ?? nivel;
 }
 
-const NOMBRE_MODULO: Record<string, string> = {
-  ventas: "Ventas",
-  agenda: "Agenda",
-  suscripciones: "Suscripciones",
-  cobranza: "Cobranza",
-};
+const NOMBRE_MODULO: Record<string, string> = localized(() => ({
+  ventas: t("Sales"),
+  agenda: t("Scheduling"),
+  suscripciones: t("Subscriptions"),
+  cobranza: t("Collections"),
+}));
 
 /** Nombre legible del módulo; si llega uno nuevo, se muestra con la primera letra en mayúscula. */
 export function nombreModulo(modulo: string): string {
   const conocido = NOMBRE_MODULO[modulo];
   if (conocido) return conocido;
   const limpio = modulo.replace(/[_-]+/g, " ").trim();
-  return limpio ? limpio.charAt(0).toUpperCase() + limpio.slice(1) : "Otros";
+  return limpio ? limpio.charAt(0).toUpperCase() + limpio.slice(1) : t("Others");
 }
 
 /** Niveles elegidos: `{ acción: { dato: nivel } }`. */
@@ -172,14 +173,14 @@ export function tieneVentas(politica: PoliticaDatos): boolean {
 
 /** Pista bajo un dato: solo cuando lo elegido difiere del valor por defecto. */
 export function pistaDePorDefecto(campo: CampoPolitica, nivelActual: NivelDato): string | null {
-  return nivelActual === campo.por_defecto ? null : `Por defecto: ${etiquetaNivel(campo.por_defecto)}.`;
+  return nivelActual === campo.por_defecto ? null : t("By default: {etiquetaNivel}.", { etiquetaNivel: etiquetaNivel(campo.por_defecto) });
 }
 
 /** «3 requeridos», el resumen de una operación plegada (tablero `rn3`). */
 export function resumenDeAccion(accion: AccionPolitica, estado: EstadoDatos): string {
   const requeridos = accion.campos.filter((c) => (estado[accion.id]?.[c.clave] ?? c.nivel) === "requerido").length;
-  if (requeridos === 0) return "Ningún dato requerido";
-  return requeridos === 1 ? "1 requerido" : `${requeridos} requeridos`;
+  if (requeridos === 0) return t("No required details");
+  return requeridos === 1 ? t("1 required") : t("{requeridos} required", { requeridos });
 }
 
 // ------------------------------------------------------------------ «Tipos de pedido»
@@ -204,7 +205,7 @@ export function esUltimoMetodo(actual: readonly MetodoEntrega[], metodo: MetodoE
   return actual.length === 1 && actual[0] === metodo;
 }
 
-export const TEXTO_SIN_METODOS = "Deja al menos un tipo de pedido para que pueda cerrar pedidos.";
+export const TEXTO_SIN_METODOS = () => t("Keep at least one order type so it can close orders.");
 
 // ------------------------------------------------------------------ «Cuánto pregunta» (HU-AOS-85)
 
@@ -216,11 +217,11 @@ export const TEXTO_SIN_METODOS = "Deja al menos un tipo de pedido para que pueda
  */
 export type CuantoPregunta = "minimo" | "justo" | "completo";
 
-export const CUANTO_PREGUNTA: { id: CuantoPregunta; titulo: string }[] = [
-  { id: "minimo", titulo: "Lo mínimo" },
-  { id: "justo", titulo: "Lo justo" },
-  { id: "completo", titulo: "Completo" },
-];
+export const CUANTO_PREGUNTA: { id: CuantoPregunta; titulo: string }[] = localizedList(() => [
+  { id: "minimo", titulo: t("The minimum") },
+  { id: "justo", titulo: t("Just enough") },
+  { id: "completo", titulo: t("Complete") },
+]);
 
 /** El nivel de «Cuánto pregunta» que se recomienda (el `por_defecto`). */
 export const CUANTO_PREGUNTA_RECOMENDADO: CuantoPregunta = "justo";
@@ -304,12 +305,12 @@ export function resumenDeCuantoPregunta(politica: PoliticaDatos, preset: CuantoP
       }
     }
   }
-  if (etiquetas.length === 0) return "No pide datos.";
+  if (etiquetas.length === 0) return t("Doesn't ask for details.");
   const nombres = etiquetas.slice(0, 3).map(enMinuscula);
   const resto = etiquetas.length - nombres.length;
-  if (resto > 0) return `Pide ${nombres.join(", ")} y ${resto} más.`;
-  if (nombres.length === 1) return `Pide ${nombres[0]}.`;
-  return `Pide ${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}.`;
+  if (resto > 0) return t("Asks for {nombres} and {resto} more.", { nombres: nombres.join(", "), resto });
+  if (nombres.length === 1) return t("Asks for {nombres}.", { nombres: nombres[0] });
+  return t("Asks for {nombres} and {nombres2}.", { nombres: nombres.slice(0, -1).join(", "), nombres2: nombres[nombres.length - 1] });
 }
 
 function enMinuscula(texto: string): string {
@@ -319,24 +320,24 @@ function enMinuscula(texto: string): string {
 /** La pista de un dato que el sistema exige: «Necesario para agendar una cita». */
 export function pistaDePiso(accion: Pick<AccionPolitica, "etiqueta">): string {
   const etiqueta = accion.etiqueta.trim();
-  if (!etiqueta) return "Necesario para esta operación.";
-  return `Necesario para ${enMinuscula(etiqueta)}.`;
+  if (!etiqueta) return t("Required for this operation.");
+  return t("Required for {enMinuscula}.", { enMinuscula: enMinuscula(etiqueta) });
 }
 
 /** Lo que quedó en la estación, para «Revisar y publicar» (mismo texto que el panel). */
 export function resumenDeDatosCliente(politica: PoliticaDatos | null, estado: EstadoDatos): string {
-  if (!politica) return "Sin cargar";
+  if (!politica) return t("Not loaded");
   const preset = cuantoPreguntaActual(politica, estado);
-  return preset ? `«${CUANTO_PREGUNTA.find((c) => c.id === preset)?.titulo ?? preset}»` : "A tu medida";
+  return preset ? `«${CUANTO_PREGUNTA.find((c) => c.id === preset)?.titulo ?? preset}»` : t("Tailored to you");
 }
 
 /** Mensaje claro para un error del backend al guardar (el del panel, con «vuelve a abrir» en vez de «recarga»). */
 export function mensajeDeErrorAlGuardar(status: number | undefined, error?: string): string {
-  if (status === 403) return "No tienes permiso para cambiar esto. Pídele acceso a quien administra el negocio.";
+  if (status === 403) return t("You don't have permission to change this. Ask whoever manages the business for access.");
   if (status === 422) {
     return error && error.trim()
       ? error
-      : "Alguno de esos datos ya no se puede ajustar. Cierra y vuelve a abrir esta pantalla e inténtalo de nuevo.";
+      : t("One of those details can no longer be changed. Close this screen, reopen it and try again.");
   }
-  return error && error.trim() ? error : "No se pudieron guardar los datos del cliente.";
+  return error && error.trim() ? error : t("Couldn't save the customer details.");
 }

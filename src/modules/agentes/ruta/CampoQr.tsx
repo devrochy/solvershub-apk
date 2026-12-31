@@ -1,6 +1,7 @@
 import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
 import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button, useKit } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 export interface CampoQrProps {
   /** Vista previa: la URL firmada del QR guardado o la imagen local elegida. */
@@ -21,23 +22,23 @@ export function CampoQr({ uri, pendiente, ocupado, error, puedeEditar, onElegir,
   if (!uri && !puedeEditar) return null;
   return (
     <View style={styles.contenedor} testID="habilidades-qr">
-      <Text style={[shType.label, { color: c.text }]}>QR de la cuenta (opcional)</Text>
+      <Text style={[shType.label, { color: c.text }]}>{t("Account QR (optional)")}</Text>
       <Text style={[shType.dense, { color: c.textMuted }]}>
         {pendiente
-          ? "Se sube al guardar. Imagen PNG, JPG o WEBP de hasta 2 MB."
-          : "Tu cliente lo recibe junto a los datos de la cuenta. Imagen PNG, JPG o WEBP de hasta 2 MB."}
+          ? t("Uploads when you save. PNG, JPG or WEBP image up to 2 MB.")
+          : t("Your customer gets it with the account details. PNG, JPG or WEBP image up to 2 MB.")}
       </Text>
       {uri ? (
-        <Image testID="habilidades-qr-vista" source={{ uri }} style={[styles.vista, { borderColor: c.border }]} accessibilityLabel="QR de la cuenta" />
+        <Image testID="habilidades-qr-vista" source={{ uri }} style={[styles.vista, { borderColor: c.border }]} accessibilityLabel={t("Account QR code")} />
       ) : null}
       {puedeEditar ? (
         <View style={styles.botones}>
           <Button testID="habilidades-qr-elegir" variant="secondary" size="sm" iconLeft="photo-library" disabled={ocupado} onPress={onElegir}>
-            {uri ? "Reemplazar QR" : "Adjuntar QR"}
+            {uri ? t("Replace QR") : t("Attach QR")}
           </Button>
           {uri ? (
             <Button testID="habilidades-qr-quitar" variant="secondary" size="sm" disabled={ocupado} onPress={onQuitar}>
-              Quitar QR
+              {t("Remove QR")}
             </Button>
           ) : null}
           {ocupado ? <ActivityIndicator testID="habilidades-qr-ocupado" /> : null}

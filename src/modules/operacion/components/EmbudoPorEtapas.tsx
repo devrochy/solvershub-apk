@@ -2,6 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Icono, useKit } from "@shared/ui";
 import { textoDeValor, type OpcionDeEtapa, type ResumenDeEtapa } from "../etapas";
+import { t } from "@/core/i18n";
 
 export interface EmbudoPorEtapasProps {
   opciones: OpcionDeEtapa[];
@@ -27,7 +28,7 @@ export function EmbudoPorEtapas({ opciones, resumenes, actual, onElegir }: Embud
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist"
-        accessibilityLabel="Etapas del embudo"
+        accessibilityLabel={t("Funnel stages")}
         contentContainerStyle={styles.pestanas}
       >
         {opciones.map((o) => {
@@ -41,7 +42,7 @@ export function EmbudoPorEtapas({ opciones, resumenes, actual, onElegir }: Embud
               accessibilityState={{ selected: activa }}
               accessibilityLabel={
                 typeof cantidad === "number"
-                  ? `${o.label}, ${cantidad} ${cantidad === 1 ? "cliente" : "clientes"}`
+                  ? (cantidad === 1 ? t("{label}, {cantidad} customer", { label: o.label, cantidad }) : t("{label}, {cantidad} customers", { label: o.label, cantidad }))
                   : o.label
               }
               onPress={() => onElegir(o.value)}
@@ -67,7 +68,7 @@ export function EmbudoPorEtapas({ opciones, resumenes, actual, onElegir }: Embud
       </ScrollView>
       {suma > 0 ? (
         <Text testID="embudo-suma" style={[shType.caption, { color: c.textMuted }]}>
-          {textoDeValor(suma)} en {elegida?.label}
+          {t("{textoDeValor} in {label}", { textoDeValor: textoDeValor(suma), label: elegida?.label })}
         </Text>
       ) : null}
     </View>

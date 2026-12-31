@@ -3,6 +3,7 @@ import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button, IconButton, useKit } from "@shared/ui";
 
 import { mesYAnio, nombreDiaCorto, type DiaDeSemana } from "../domain/zona";
+import { t } from "@/core/i18n";
 
 /** Tira de la semana: 7 días, el seleccionado y cuántos eventos tiene cada uno. */
 export function TiraSemana({
@@ -30,13 +31,13 @@ export function TiraSemana({
   return (
     <View testID={testID} style={styles.contenedor}>
       <View style={styles.encabezado}>
-        <IconButton icon="chevron-left" label="Semana anterior" onPress={onAnterior} />
+        <IconButton icon="chevron-left" label={t("Previous week")} onPress={onAnterior} />
         <Text accessibilityRole="header" style={[shType.block, styles.titulo, { color: c.text }]}>
           {titulo}
         </Text>
-        <IconButton icon="chevron-right" label="Semana siguiente" onPress={onSiguiente} />
+        <IconButton icon="chevron-right" label={t("Next week")} onPress={onSiguiente} />
         <Button variant="ghost" size="sm" onPress={onHoy}>
-          Hoy
+          {t("Today")}
         </Button>
       </View>
 
@@ -50,7 +51,7 @@ export function TiraSemana({
               testID={`${testID}-dia-${dia.clave}`}
               accessibilityRole="button"
               accessibilityState={{ selected: activo }}
-              accessibilityLabel={`${nombreDiaCorto(dia.diaSemana)} ${dia.dia}${cuantos ? `, ${cuantos} eventos` : ""}`}
+              accessibilityLabel={cuantos ? t("{nombreDiaCorto} {dia}, {cuantos} events", { nombreDiaCorto: nombreDiaCorto(dia.diaSemana), dia: dia.dia, cuantos }) : `${nombreDiaCorto(dia.diaSemana)} ${dia.dia}`}
               onPress={() => onSeleccionar(dia.clave)}
               style={[
                 styles.dia,

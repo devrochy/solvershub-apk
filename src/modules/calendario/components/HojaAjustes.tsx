@@ -9,6 +9,7 @@ import type { CalendarListOut, CollaboratorItem, TypeOut } from "../api";
 import { SeccionAgendas } from "./secciones/SeccionAgendas";
 import { SeccionHorario } from "./secciones/SeccionHorario";
 import { SeccionTipos } from "./secciones/SeccionTipos";
+import { t } from "@/core/i18n";
 
 export type SeccionAjustes = "tipos" | "horario" | "agendas";
 const SECCIONES: SeccionAjustes[] = ["tipos", "horario", "agendas"];
@@ -61,31 +62,31 @@ export function HojaAjustes({
   if (tipos) {
     disponibles.push({
       id: "tipos",
-      titulo: "Tipos de cita",
-      resumen: `${tipos.filter((tipo) => tipo.active !== false).length} servicios que el asistente puede agendar`,
+      titulo: t("Appointment types"),
+      resumen: t("{length} services the assistant can book", { length: tipos.filter((tipo) => tipo.active !== false).length }),
       icono: "category",
     });
   }
   if (horario !== null) {
     disponibles.push({
       id: "horario",
-      titulo: "Horario de atención",
-      resumen: "Días y horas en que se puede agendar",
+      titulo: t("Business hours"),
+      resumen: t("Days and times open for booking"),
       icono: "schedule",
     });
   }
   if (agendaList) {
     disponibles.push({
       id: "agendas",
-      titulo: "Agendas",
-      resumen: `${agendaList.calendars.length} ${agendaList.calendars.length === 1 ? "agenda" : "agendas"} · Google y elección del cliente`,
+      titulo: t("Calendars"),
+      resumen: agendaList.calendars.length === 1 ? t("{length} calendar · Google and customer's choice", { length: agendaList.calendars.length }) : t("{length} calendars · Google and customer's choice", { length: agendaList.calendars.length }),
       icono: "event",
     });
   }
 
   const actual = disponibles.find((item) => item.id === seccion) ?? null;
-  const titulo = actual ? actual.titulo : "Ajustes de Agenda";
-  const descripcion = actual ? undefined : "Todo lo que configura la agenda, sin salir del calendario.";
+  const titulo = actual ? actual.titulo : t("Schedule settings");
+  const descripcion = actual ? undefined : t("Everything that sets up the schedule, without leaving the calendar.");
 
   return (
     <Sheet visible={visible} onClose={onCerrar} title={titulo} description={descripcion} testID="hoja-ajustes">
@@ -93,7 +94,7 @@ export function HojaAjustes({
       {actual ? (
         <View style={styles.contenedor}>
           <Button variant="ghost" size="sm" onPress={() => setSeccion(null)} testID="ajustes-volver">
-            ← Todos los ajustes
+            {t("← All settings")}
           </Button>
           {actual.id === "tipos" && tipos ? (
             <SeccionTipos
@@ -126,9 +127,9 @@ export function HojaAjustes({
       ) : disponibles.length === 0 ? (
         <View style={styles.vacio}>
           <Icono name="lock-outline" size={28} color={c.textMuted} />
-          <Text style={[shType.block, { color: c.text }]}>No tienes permisos para cambiar la agenda</Text>
+          <Text style={[shType.block, { color: c.text }]}>{t("You don't have permission to change the calendar")}</Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            Pídele a un propietario del negocio acceso a Tipos de cita, Horario o Agendas.
+            {t("Ask a business owner for access to Appointment types, Business hours, or Calendars.")}
           </Text>
         </View>
       ) : (

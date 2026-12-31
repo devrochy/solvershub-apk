@@ -46,6 +46,7 @@ import {
   type ModuloPanel,
 } from "./menu-panel";
 import { MenuPanelProvider, useMenuPanel, type DestinoPanel } from "./menu-panel-context";
+import { localized, t } from "@/core/i18n";
 
 export { catalogoDisponible, seccionesDeMenu } from "./menu-panel";
 
@@ -205,9 +206,9 @@ function SinSecciones() {
       <EmptyState
         testID="panel-sin-secciones"
         icon="lock-outline"
-        title="Sin secciones asignadas"
-        description="Pide al dueño del negocio que te dé acceso a alguna sección."
-        secondaryAction={{ label: "Entendido", onPress: () => undefined }}
+        title={t("No sections assigned")}
+        description={t("Ask the business owner to give you access to a section.")}
+        secondaryAction={{ label: t("Got it"), onPress: () => undefined }}
       />
     </View>
   );

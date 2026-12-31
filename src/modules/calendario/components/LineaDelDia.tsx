@@ -7,6 +7,7 @@ import { serieDeEvento, type Borrador, type ColorPor, type EventoAgenda, type Le
 import { ALTO_HORA, rangoDelDia, snapMinutos, vistaDelDia } from "../domain/layout";
 import { aUtcDesdeZona, claveDia, hoyEnZona, minutosAHora, minutosDelDia } from "../domain/zona";
 import { EventoArrastrable } from "./EventoArrastrable";
+import { t } from "@/core/i18n";
 
 const ANCHO_HORAS = 50;
 const DURACION_NUEVA = 30;
@@ -109,8 +110,8 @@ export function LineaDelDia({
         <View style={styles.pista}>
           <Pressable
             testID="agenda-hueco"
-            accessibilityLabel="Hueco de la agenda"
-            accessibilityHint="Toca un hueco para crear una cita o un bloqueo."
+            accessibilityLabel={t("Open calendar slot")}
+            accessibilityHint={t("Tap an open slot to create an appointment or a block.")}
             onPress={(evento) => {
               if (!gesto) crearEn(evento.nativeEvent.locationY);
             }}

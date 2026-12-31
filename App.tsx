@@ -63,6 +63,7 @@ import {
   usePresentacion,
   type Presentacion,
 } from "./src/modules/presentacion";
+import { t } from "@/core/i18n";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const KIT_OSCURO = kitDeTema("oscuro");
@@ -84,7 +85,7 @@ function PushRoot({ children }: { children: React.ReactNode }) {
     if (typeof datos?.category !== "string") return;
     setAviso({
       id: String(datos.notificationId ?? `${Date.now()}`),
-      titulo: contenido?.title ?? "Nueva notificación",
+      titulo: contenido?.title ?? t("New notification"),
       cuerpo: contenido?.body,
       categoria: datos.category,
       severidad: typeof datos.severity === "string" ? datos.severity : "info",

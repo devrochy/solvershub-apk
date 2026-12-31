@@ -1,6 +1,7 @@
 import type { components } from "@core/api/schema";
 import { textoARangos, type Franja } from "./horarioAtencion";
 import { leerNumero } from "./numeros";
+import { localizedList, t } from "@/core/i18n";
 
 /**
  * Catálogo de opciones de Configuración (SPEC-37, ADR-0166): etiquetas, ayudas, valores y rangos
@@ -16,14 +17,14 @@ export type EstadoCampo = string | boolean | string[] | Franja[];
 export type EstadoIdentidad = Record<string, EstadoCampo>;
 
 /** Secciones de Identidad, en el orden en que se muestran. */
-export const GRUPOS_IDENTIDAD: { id: OpcionConfig["grupo"]; titulo: string }[] = [
-  { id: "identidad", titulo: "El negocio" },
-  { id: "voz", titulo: "Cómo habla" },
-  { id: "respuesta", titulo: "Cómo responde" },
-  { id: "calidad", titulo: "Calidad de las respuestas" },
-  { id: "escalamiento", titulo: "Pasar con una persona" },
-  { id: "horario", titulo: "Horario de atención" },
-];
+export const GRUPOS_IDENTIDAD: { id: OpcionConfig["grupo"]; titulo: string }[] = localizedList(() => [
+  { id: "identidad", titulo: t("The business") },
+  { id: "voz", titulo: t("How it talks") },
+  { id: "respuesta", titulo: t("How it replies") },
+  { id: "calidad", titulo: t("Reply quality") },
+  { id: "escalamiento", titulo: t("Hand off to a person") },
+  { id: "horario", titulo: t("Business hours") },
+]);
 
 /** Tienen su propia pantalla o se unifican: no se pintan con el control genérico. */
 const SIN_CONTROL_GENERICO = new Set(["palabras_de_baja", "business_tz"]);
@@ -46,14 +47,14 @@ export const etiquetaDeValor = (v: ValorPosibleConfig): string =>
 export function valoresConActual(opcion: OpcionConfig, actual: string): ValorPosibleConfig[] {
   const valores = opcion.valores ?? [];
   if (!actual || valores.some((v) => v.valor === actual)) return valores;
-  return [...valores, { valor: actual, etiqueta: actual, nota: "valor actual" }];
+  return [...valores, { valor: actual, etiqueta: actual, nota: t("current value") }];
 }
 
 /** «Entre 1 y 10 puntos.», o vacío si la opción no es numérica. */
 export function rangoTexto(opcion: OpcionConfig): string {
   if (opcion.minimo == null || opcion.maximo == null) return "";
   const unidad = opcion.unidad ? ` ${opcion.unidad}` : "";
-  return `Entre ${opcion.minimo} y ${opcion.maximo}${unidad}.`;
+  return t("Between {minimo} and {maximo}{unidad}.", { minimo: opcion.minimo, maximo: opcion.maximo, unidad });
 }
 
 /** Ayuda de un campo: qué cambia, el ejemplo si lo hay y el rango si es numérico. */
@@ -69,7 +70,7 @@ export function ayudaDeOpcion(opcion: OpcionConfig): string {
 export function errorDeRango(opcion: OpcionConfig, valor: number): string | null {
   if (opcion.minimo == null || opcion.maximo == null) return null;
   if (!Number.isFinite(valor) || valor < opcion.minimo || valor > opcion.maximo) {
-    return `«${opcion.etiqueta}» debe estar entre ${opcion.minimo} y ${opcion.maximo}.`;
+    return t("“{etiqueta}” must be between {minimo} and {maximo}.", { etiqueta: opcion.etiqueta, minimo: opcion.minimo, maximo: opcion.maximo });
   }
   return null;
 }
@@ -150,7 +151,7 @@ export function erroresDeRango(catalogo: CatalogoConfig, estado: EstadoIdentidad
   for (const opcion of catalogo.opciones) {
     if ((opcion.tipo !== "entero" && opcion.tipo !== "decimal") || !(opcion.clave in estado)) continue;
     const valor = deEstado(opcion, estado[opcion.clave]) as number;
-    const error = Number.isNaN(valor) ? `«${opcion.etiqueta}» necesita un número.` : errorDeRango(opcion, valor);
+    const error = Number.isNaN(valor) ? t("“{etiqueta}” needs a number.", { etiqueta: opcion.etiqueta }) : errorDeRango(opcion, valor);
     if (error) errores[opcion.clave] = error;
   }
   return errores;

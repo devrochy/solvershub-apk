@@ -25,6 +25,7 @@ import { useCarteraActiva, aCarteraActiva } from "../session/cartera-activa-cont
 import { useMenuLateral, type MenuItem } from "../navigation/menu-lateral-context";
 
 import type { CarteraApkPublic } from "@shared/types/gestor";
+import { t } from "@/core/i18n";
 
 interface CarteraKpi {
   totalClientes: number;
@@ -90,7 +91,7 @@ export function SeleccionCarteraScreen({
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else {
-        setError("No se pudieron cargar tus carteras.");
+        setError(t("Couldn't load your portfolios."));
       }
     }
   }, [api, logout]);
@@ -150,7 +151,7 @@ export function SeleccionCarteraScreen({
     const items: MenuItem[] = [
       {
         key: "seccion-inicio",
-        label: "Inicio",
+        label: t("Home"),
         icon: "home",
         activo: true,
         onPress: () => navigationRef.current.navigate("Main"),
@@ -159,7 +160,7 @@ export function SeleccionCarteraScreen({
     if (carteras && carteras.length > 1) {
       items.push({
         key: "carteras-lista",
-        label: "Carteras",
+        label: t("Portfolios"),
         icon: "map",
         subItems: carteras.map((c) => ({
           key: `car-${c.id}`,
@@ -179,8 +180,8 @@ export function SeleccionCarteraScreen({
       // Carga inicial: esqueleto con la forma de las tarjetas (HU-DS-10).
       return (
         <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
-          <HeaderApp titulo={`Hola, ${gestor?.nombre ?? "gestor"}`} subtitulo="Selecciona una cartera" />
-          <View testID="carteras-cargando" accessibilityState={{ busy: true }} accessibilityLabel="Cargando carteras" style={styles.lista}>
+          <HeaderApp titulo={t("Hi, {nombre}", { nombre: gestor?.nombre ?? t("collector") })} subtitulo={t("Select a portfolio")} />
+          <View testID="carteras-cargando" accessibilityState={{ busy: true }} accessibilityLabel={t("Loading portfolios")} style={styles.lista}>
             {[0, 1].map((i) => (
               <View key={i} style={[styles.tarjeta, styles.tarjetaEsqueleto]}>
                 <Skeleton shape="text" width="50%" height={16} />
@@ -207,12 +208,12 @@ export function SeleccionCarteraScreen({
   return (
     <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
       <HeaderApp
-        titulo={`Hola, ${gestor?.nombre ?? "gestor"}`}
-        subtitulo="Selecciona una cartera"
+        titulo={t("Hi, {nombre}", { nombre: gestor?.nombre ?? t("collector") })}
+        subtitulo={t("Select a portfolio")}
         acciones={
           offline.sinSubir > 0 ? (
             <View testID="badge-sin-subir" style={styles.badge}>
-              <Badge tone="warning" icon="cloud-upload" label={`${offline.sinSubir} sin subir`} />
+              <Badge tone="warning" icon="cloud-upload" label={t("{sinSubir} not uploaded", { sinSubir: offline.sinSubir })} />
             </View>
           ) : null
         }
@@ -236,7 +237,7 @@ export function SeleccionCarteraScreen({
               onPress={() => setFiltroEstatus(est)}
             >
               <Text style={elegido ? styles.tabTextoActivo : styles.tabTexto}>
-                {est === "activo" ? "Activas" : "Inactivas"}
+                {est === "activo" ? t("Active||activas") : t("Inactive||inactivas")}
               </Text>
             </Pressable>
           );
@@ -258,7 +259,7 @@ export function SeleccionCarteraScreen({
             style={styles.reintentar}
             onPress={() => void reintentarSync()}
           >
-            {reintentandoSync ? "Reintentando…" : "Reintentar"}
+            {reintentandoSync ? t("Retrying…") : t("Retry")}
           </Button>
         </View>
       ) : null}
@@ -283,9 +284,9 @@ export function SeleccionCarteraScreen({
         ListEmptyComponent={
           <EmptyState
             icon="account-balance-wallet"
-            title="No tienes carteras asignadas."
-            description="Cuando el administrador te asigne una cartera, aparecerá aquí."
-            action={{ label: "Actualizar", onPress: () => void refrescar() }}
+            title={t("You have no assigned portfolios.")}
+            description={t("When the administrator assigns you a portfolio, it'll appear here.")}
+            action={{ label: t("Refresh"), onPress: () => void refrescar() }}
           />
         }
         renderItem={({ item }) => {
@@ -300,8 +301,8 @@ export function SeleccionCarteraScreen({
             <Pressable
               testID={`cartera-${item.id}`}
               accessibilityRole="button"
-              accessibilityLabel={`${item.nombre}, ${activa ? "activa" : "inactiva"}`}
-              accessibilityHint="Abre la cartera"
+              accessibilityLabel={activa ? t("{nombre}, active", { nombre: item.nombre }) : t("{nombre}, inactive", { nombre: item.nombre })}
+              accessibilityHint={t("Opens the portfolio")}
               android_ripple={{ color: kit.ripple.superficie }}
               style={[
                 styles.tarjeta,
@@ -323,13 +324,13 @@ export function SeleccionCarteraScreen({
               </View>
               <View style={styles.kpis}>
                 <View style={styles.kpi}>
-                  <KpiTile testID={`kpi-clientes-${item.id}`} label="Clientes" value={String(kpi.totalClientes)} />
+                  <KpiTile testID={`kpi-clientes-${item.id}`} label={t("Customers")} value={String(kpi.totalClientes)} />
                 </View>
                 <View style={styles.kpi}>
-                  <KpiTile testID={`kpi-trayectoDiario-${item.id}`} label="Del día" value={String(kpi.clientesDia)} />
+                  <KpiTile testID={`kpi-trayectoDiario-${item.id}`} label={t("Today's")} value={String(kpi.clientesDia)} />
                 </View>
                 <View style={styles.kpi}>
-                  <KpiTile testID={`kpi-mora-${item.id}`} label="En mora" value={String(kpi.enMora)} />
+                  <KpiTile testID={`kpi-mora-${item.id}`} label={t("Past due")} value={String(kpi.enMora)} />
                 </View>
               </View>
             </Pressable>

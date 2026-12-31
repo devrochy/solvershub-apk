@@ -20,6 +20,7 @@ import { useSession } from "../session/session-context";
 import { useTheme } from "@core/theme/theme-context";
 import type { ColoresTema } from "@core/theme/theme";
 import { useKit, type KitTema } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 /**
  * HU-39/43: vincula este equipo al gestor. El equipo queda **pendiente** de
@@ -44,7 +45,7 @@ export function VincularDispositivoScreen() {
 
   async function vincular() {
     if (!whatsapp.trim()) {
-      setError("Ingresa tu WhatsApp.");
+      setError(t("Enter your WhatsApp number."));
       return;
     }
     setError(null);
@@ -58,7 +59,7 @@ export function VincularDispositivoScreen() {
         await logout();
         return;
       }
-      setError("No se pudo enviar la solicitud. Intenta de nuevo.");
+      setError(t("Couldn't send the request. Try again."));
       setEstado("form");
     }
   }
@@ -70,31 +71,29 @@ export function VincularDispositivoScreen() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <View style={styles.cuerpo}>
-          <Text style={styles.titulo}>Vincular este dispositivo</Text>
+          <Text style={styles.titulo}>{t("Link this device")}</Text>
           <Text style={styles.subtitulo}>
-            {gestor ? `Hola ${gestor.nombre}. ` : ""}
-            Por seguridad, el administrador debe aprobar este equipo.
+            {gestor ? t("Hi {nombre}. For security, the administrator must approve this device.", { nombre: gestor.nombre }) : t("For security, the administrator must approve this device.")}
           </Text>
 
           {estado === "pendiente" ? (
             <>
               <Text testID="vincular-pendiente" style={styles.ok}>
-                Solicitud enviada. Un administrador debe aprobar este equipo.
-                Puedes seguir operando mientras tanto.
+                {t("Request sent. An administrator must approve this device. You can keep working in the meantime.")}
               </Text>
               <Pressable
                 testID="vincular-continuar"
                 style={styles.boton}
                 onPress={marcarDispositivoVinculado}
               >
-                <Text style={styles.botonTexto}>Continuar</Text>
+                <Text style={styles.botonTexto}>{t("Continue")}</Text>
               </Pressable>
             </>
           ) : (
             <>
-              <Text style={styles.label}>Identificador del equipo</Text>
+              <Text style={styles.label}>{t("Device identifier")}</Text>
               <Text testID="vincular-imei" style={styles.valor}>
-                {imei || "no disponible"}
+                {imei || t("not available")}
               </Text>
 
               <Text style={styles.label}>WhatsApp</Text>
@@ -123,14 +122,14 @@ export function VincularDispositivoScreen() {
                 {estado === "enviando" ? (
                   <ActivityIndicator color={relleno.sobrePrimario} />
                 ) : (
-                  <Text style={styles.botonTexto}>Enviar solicitud</Text>
+                  <Text style={styles.botonTexto}>{t("Send request")}</Text>
                 )}
               </Pressable>
             </>
           )}
 
           <Pressable testID="vincular-salir" onPress={() => void logout()}>
-            <Text style={styles.salir}>Cerrar sesión</Text>
+            <Text style={styles.salir}>{t("Sign out")}</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

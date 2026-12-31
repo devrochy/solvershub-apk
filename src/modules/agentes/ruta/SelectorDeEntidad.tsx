@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { shSpace } from "@core/theme/tokens";
 import { Chip, Field, TextField } from "@shared/ui";
 import { filtrarEntidades } from "./habilidades";
+import { t } from "@/core/i18n";
 
 export interface SelectorDeEntidadProps {
   value: string;
@@ -15,7 +16,7 @@ export interface SelectorDeEntidadProps {
 export function SelectorDeEntidad({ value, onChange, opciones, testID = "habilidades-entidad" }: SelectorDeEntidadProps) {
   const visibles = filtrarEntidades(opciones, value);
   return (
-    <Field label="Entidad" hint="Elige una sugerencia o escribe la tuya.">
+    <Field label={t("Bank")} hint={t("Choose a suggestion or write your own.")}>
       <TextField testID={testID} value={value} placeholder="Bancolombia, Nequi…" maxLength={80} onChangeText={onChange} />
       {visibles.length > 0 ? (
         <View style={styles.chips} testID={`${testID}-sugerencias`}>

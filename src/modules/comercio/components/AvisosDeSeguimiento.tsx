@@ -12,6 +12,7 @@ import {
   textoDeHora,
   type AvisosDeSeguimiento as Avisos,
 } from "../api";
+import { t } from "@/core/i18n";
 
 /**
  * Avisos de seguimiento de Ventas (HU-CRM-22): apagar los recordatorios, apagar el resumen diario y
@@ -35,7 +36,7 @@ export function AvisosDeSeguimiento({ puedeEscribir }: { puedeEscribir: boolean 
         setAvisos(avisosDeConfig(values));
       })
       .catch(() => {
-        if (vigente) setError("No pudimos leer los avisos de seguimiento.");
+        if (vigente) setError(t("We couldn't read the follow-up notices."));
       });
     return () => {
       vigente = false;
@@ -53,7 +54,7 @@ export function AvisosDeSeguimiento({ puedeEscribir }: { puedeEscribir: boolean 
         setConfig(await guardarAvisosDeSeguimiento(api, config, cambio));
       } catch (fallo) {
         setAvisos(previos);
-        setError(fallo instanceof Error ? fallo.message : "No se pudo guardar el cambio.");
+        setError(fallo instanceof Error ? fallo.message : t("Couldn't save the change."));
       } finally {
         setGuardando(false);
       }
@@ -73,33 +74,33 @@ export function AvisosDeSeguimiento({ puedeEscribir }: { puedeEscribir: boolean 
   return (
     <Card testID="avisos-seguimiento">
       <View style={styles.contenido}>
-        <Text style={[shType.label, { color: c.text }]}>Avisos de seguimiento</Text>
+        <Text style={[shType.label, { color: c.text }]}>{t("Follow-up notices")}</Text>
         <Text style={[shType.caption, { color: c.textMuted }]}>
-          Llegan a tu centro de notificaciones y no escriben al cliente.
+          {t("They go to your notification center and don't message the customer.")}
         </Text>
         <Switch
           testID="avisos-recordatorios"
-          label="Avisarme cuando llega la hora de un seguimiento"
+          label={t("Notify me when a follow-up is due")}
           value={avisos.seguimiento_recordatorios}
           disabled={!editable}
           onValueChange={(valor) => void cambiar({ seguimiento_recordatorios: valor })}
         />
         <Switch
           testID="avisos-resumen"
-          label="Resumen diario «Tu día de ventas»"
-          description="Cuántos seguimientos tienes hoy, cuántos vencidos y cuántos leads nuevos."
+          label={t("“Your sales day” daily summary")}
+          description={t("How many follow-ups you have today, how many are overdue, and how many new leads.")}
           value={avisos.seguimiento_resumen_diario}
           disabled={!editable}
           onValueChange={(valor) => void cambiar({ seguimiento_resumen_diario: valor })}
         />
         {avisos.seguimiento_resumen_diario ? (
           <View style={styles.hora}>
-            <Text style={[shType.body, { color: c.text }]}>Hora del resumen</Text>
+            <Text style={[shType.body, { color: c.text }]}>{t("Summary time")}</Text>
             <View style={styles.paso}>
               <IconButton
                 testID="avisos-hora-menos"
                 icon="remove"
-                label="Una hora antes"
+                label={t("One hour earlier")}
                 disabled={!editable || avisos.seguimiento_resumen_hora <= 0}
                 onPress={() => void cambiar({ seguimiento_resumen_hora: avisos.seguimiento_resumen_hora - 1 })}
               />
@@ -109,7 +110,7 @@ export function AvisosDeSeguimiento({ puedeEscribir }: { puedeEscribir: boolean 
               <IconButton
                 testID="avisos-hora-mas"
                 icon="add"
-                label="Una hora después"
+                label={t("One hour later")}
                 disabled={!editable || avisos.seguimiento_resumen_hora >= HORA_DEL_RESUMEN_MAX}
                 onPress={() => void cambiar({ seguimiento_resumen_hora: avisos.seguimiento_resumen_hora + 1 })}
               />
@@ -117,7 +118,7 @@ export function AvisosDeSeguimiento({ puedeEscribir }: { puedeEscribir: boolean 
           </View>
         ) : null}
         {!puedeEscribir ? (
-          <Text style={[shType.caption, { color: c.textMuted }]}>Solo el dueño puede cambiar estos avisos.</Text>
+          <Text style={[shType.caption, { color: c.textMuted }]}>{t("Only the owner can change these notices.")}</Text>
         ) : null}
         {error ? (
           <Text accessibilityRole="alert" style={[shType.caption, { color: c.statusDangerFg }]}>

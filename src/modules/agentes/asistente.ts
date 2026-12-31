@@ -5,6 +5,7 @@ import {
   tipoDeLaPlantilla,
   type EstacionDeLaRuta,
 } from "@shared/ruta-de-lanzamiento";
+import { localized, localizedList, t } from "@/core/i18n";
 
 /**
  * Lógica pura de Nuevo agente en 5 estaciones (HU-APP-23, SPEC-49; la misma ruta que el panel, HU-AOS-86):
@@ -21,19 +22,19 @@ export type PreguntaDeAgente = components["schemas"]["Question"];
 export type AgenteDelNegocio = Pick<components["schemas"]["AgentOverviewItem"], "id" | "key" | "name" | "status" | "virtual">;
 
 /** Nombre visible de las habilidades que una plantilla activa al crear el agente (el mismo del panel). */
-const HABILIDADES: Record<string, string> = {
-  pack_calendar: "Calendario",
-  pack_cobranza: "Cobranza",
-  pack_commerce: "Comercio",
-  pack_subscriptions: "Suscripciones",
-};
+const HABILIDADES: Record<string, string> = localized(() => ({
+  pack_calendar: t("Calendar"),
+  pack_cobranza: t("Collections"),
+  pack_commerce: t("Commerce"),
+  pack_subscriptions: t("Subscriptions"),
+}));
 
 export function nombreDeHabilidad(id: string): string {
   return HABILIDADES[id] ?? id.replace(/^pack_/, "");
 }
 
 /** Las 5 estaciones fijas de Nuevo agente. */
-export const ESTACIONES = ESTACIONES_DE_NUEVO_AGENTE;
+export const ESTACIONES = localizedList(() => ESTACIONES_DE_NUEVO_AGENTE);
 export type IdDeEstacion = Extract<EstacionDeLaRuta, "tipo" | "habilidades" | "datos-cliente" | "datos-probar" | "revisar">;
 
 export const NOMBRE_MAX = 120;
@@ -106,8 +107,8 @@ export function ocupadoDe(plantillaKey: string, agentes: readonly AgenteDelNegoc
 /** El texto de la tarjeta ocupada (el mismo del 409 `key_taken` del backend). */
 export function textoDeOcupado(nombreDelTipo: string, archivado: boolean): string {
   return archivado
-    ? `Ya tienes un agente «${nombreDelTipo}», pero está archivado.`
-    : `Ya tienes un agente «${nombreDelTipo}»: edítalo en vez de crear otro.`;
+    ? t("You already have a “{nombreDelTipo}” agent, but it's archived.", { nombreDelTipo })
+    : t("You already have a “{nombreDelTipo}” agent: edit it instead of creating another.", { nombreDelTipo });
 }
 
 /** Una plantilla se puede elegir si está en el servicio y nadie más ocupa su tipo. */
@@ -144,19 +145,19 @@ export function valoresDeLaEstacion1(estado: EstadoDelAsistente): Record<string,
  * que el servicio no trae (`available` falso).
  */
 export function ayudaDeLaPlantilla(plantilla: PlantillaAgente): string {
-  if (!plantilla.available) return "No está en tu servicio por ahora. Pídelo a SolversHub.";
+  if (!plantilla.available) return t("It's not on your service right now. Ask SolversHub for it.");
   return plantilla.description;
 }
 
 /** Mensaje de error de la estación 1, o `undefined` si se puede crear. */
 export function errorDeLaEstacion1(estado: EstadoDelAsistente, plantilla: PlantillaAgente | null | undefined): string | undefined {
-  if (!plantilla) return "Elige qué quieres que haga tu agente.";
-  if (!plantilla.available) return "Este tipo de agente no está disponible en tu servicio por ahora.";
+  if (!plantilla) return t("Choose what you want your agent to do.");
+  if (!plantilla.available) return t("This agent type isn't available on your service right now.");
   const nombre = estado.nombre.trim();
-  if (!nombre) return "Ponle un nombre para seguir";
-  if (nombre.length > NOMBRE_MAX) return `Usa máximo ${NOMBRE_MAX} caracteres.`;
+  if (!nombre) return t("Give it a name to continue");
+  if (nombre.length > NOMBRE_MAX) return t("Use at most {NOMBRE_MAX} characters.", { NOMBRE_MAX });
   const sinRespuesta = preguntasDelGuion(plantilla).find((q) => !q.options.some((o) => o.id === estado.respuestas[q.id]));
-  return sinRespuesta ? `Elige una opción en «${sinRespuesta.text}».` : undefined;
+  return sinRespuesta ? t("Choose an option under “{text}”.", { text: sinRespuesta.text }) : undefined;
 }
 
 /** Cuerpo de `POST /admin/agents/from-script`: solo respuestas de preguntas que el guion tiene. */
@@ -200,8 +201,8 @@ export type TipoDeAgente = "coordinator" | "specialist" | "core" | string;
 
 /** «Coordinador» o «Especialista» para la lista (por la key y el tipo del agente; ya no hay General, ADR-0192). */
 export function etiquetaDeAgente(a: { key: string; kind: string }): string {
-  if (a.key === "coordinador" || a.kind === "core") return "Coordinador";
-  return "Especialista";
+  if (a.key === "coordinador" || a.kind === "core") return t("Coordinator");
+  return t("Specialist");
 }
 
 /** Con permiso de escritura en Ajustes (o master): quien puede crear agentes. Todo negocio corre en el Agent OS (ADR-0191). */
@@ -217,6 +218,6 @@ type CuotaDeAgentes = { used: number; limit: number | null; allowed: boolean } |
  */
 export function avisoDeTopeDeAgentes(cuota: CuotaDeAgentes): string | null {
   if (!cuota || cuota.allowed || cuota.limit === null) return null;
-  const permitidos = cuota.limit === 1 ? "1 agente publicado" : `${cuota.limit} agentes publicados`;
-  return `Tu plan permite ${permitidos} y ya tienes ${cuota.used}. Mejora tu plan para crear otro agente.`;
+  const permitidos = cuota.limit === 1 ? t("1 published agent") : t("{limit} published agents", { limit: cuota.limit });
+  return t("Your plan allows {permitidos} and you already have {used}. Upgrade your plan to create another agent.", { permitidos, used: cuota.used });
 }

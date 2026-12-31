@@ -1,15 +1,16 @@
 import { AdminApiError } from "@core/api/admin";
 import type { AdminSesion } from "@core/session/types";
 import type { Consentimiento } from "./api";
+import { t } from "@/core/i18n";
 
 /** Orígenes de baja que deja el propio cliente (o Meta): no se deshacen desde la ficha (D-SPEC-33-9). */
 const ORIGENES_DE_BAJA_DEL_CLIENTE = new Set(["palabra_de_baja", "meta_131050"]);
 
 export const AVISO_SOLO_PROPIETARIO =
-  "Solo el propietario del negocio puede registrar que un cliente aceptó recibir promociones.";
+  () => t("Only the business owner can record that a customer agreed to receive promotions.");
 
 export const AVISO_BAJA_DEL_CLIENTE =
-  "El cliente pidió dejar de recibir promociones (o WhatsApp ya no le entrega marketing). Solo él puede volver a aceptarlas, no se puede marcar desde la ficha.";
+  () => t("The customer asked to stop receiving promotions (or WhatsApp no longer delivers marketing to them). Only they can accept them again; it can't be marked from their profile.");
 
 /**
  * ¿Propietario del negocio activo o admin de plataforma (master, o tester en su negocio de pruebas)?
@@ -28,8 +29,8 @@ export function esBajaDelCliente(datos: Pick<Consentimiento, "estado" | "histori
 /** Mensaje legible para un error al guardar el consentimiento (403 solo propietario; 409 baja del cliente). */
 export function mensajeDeErrorAlGuardarConsentimiento(error: unknown): string {
   if (error instanceof AdminApiError) {
-    if (error.status === 403) return AVISO_SOLO_PROPIETARIO;
-    if (error.status === 409 && error.code === "baja_del_cliente") return AVISO_BAJA_DEL_CLIENTE;
+    if (error.status === 403) return AVISO_SOLO_PROPIETARIO();
+    if (error.status === 409 && error.code === "baja_del_cliente") return AVISO_BAJA_DEL_CLIENTE();
   }
-  return "No se pudo guardar el consentimiento.";
+  return t("Couldn't save the consent.");
 }

@@ -6,6 +6,7 @@ import type { components } from "@core/api/schema";
 import { apiV1 } from "@core/config";
 import type { AdminSesion } from "@core/session/types";
 import type { ArchivoDeFoto } from "@shared/media/preparar-foto-producto";
+import { joinList, t } from "@/core/i18n";
 
 /**
  * Carga de datos al crear un agente en la app (SPEC-45, HU-AOS-73): el mismo contrato que el panel. Generar datos
@@ -73,15 +74,15 @@ export function erroresDeLaFila(v: Pick<VistaPrevia, "errores"> | null, fila: nu
 }
 
 function creditos(n: number): string {
-  return `${n} ${n === 1 ? "crédito" : "créditos"}`;
+  return n === 1 ? t("{n} credit", { n }) : t("{n} credits", { n });
 }
 
 export function textoDeCotizacion(c: CotizacionFotos): string {
-  const que = `Reconocer ${c.fotos} ${c.fotos === 1 ? "foto" : "fotos"} cuesta ${creditos(c.creditos)}`;
-  const llave = c.llave_propia ? " (usas tu propia llave de visión: solo se cobra el uso de la plataforma)" : "";
+  const que = c.fotos === 1 ? t("Recognizing {fotos} photo costs {creditos}", { fotos: c.fotos, creditos: creditos(c.creditos) }) : t("Recognizing {fotos} photos costs {creditos}", { fotos: c.fotos, creditos: creditos(c.creditos) });
+  const llave = c.llave_propia ? ` (${t("you use your own vision key: only platform usage is charged)")}` : "";
   if (c.limite === null || c.limite === undefined) return `${que}${llave}.`;
   const disponible = c.disponible ?? Math.max(0, c.limite - c.usado);
-  return `${que}${llave}. Te quedan ${creditos(disponible)} este mes.`;
+  return t("{que}{llave}. You have {creditos} left this month.", { que, llave, creditos: creditos(disponible) });
 }
 
 /** Lo cargado en producción (sin la API de registros, que es solo de test): sale de las filas confirmadas. */
@@ -101,15 +102,15 @@ export function sugerenciasDePrueba(registros: Pick<RegistroDePrueba, "tipo" | "
   const frases: string[] = [];
   const de = (tipo: string) => registros.filter((r) => r.tipo === tipo).map((r) => r.nombre);
   const [p1, p2] = de("producto");
-  if (p1) frases.push(`¿Tienen ${p1}?`);
-  if (p2) frases.push(`¿Cuánto cuesta ${p2}?`);
-  if (p1 && !p2) frases.push(`¿Cuánto cuesta ${p1}?`);
+  if (p1) frases.push(t("Do you have {p1}?", { p1 }));
+  if (p2) frases.push(t("How much is {p2}?", { p2 }));
+  if (p1 && !p2) frases.push(t("How much is {p1}?", { p1 }));
   const [t1] = de("tipo");
-  if (t1) frases.push(`Quiero agendar ${t1} para mañana`);
+  if (t1) frases.push(t("I want to book {t1} for tomorrow", { t1 }));
   const [c1] = de("cliente");
-  if (c1) frases.push(`Hola, soy ${c1}. ¿Cuánto debo?`);
+  if (c1) frases.push(t("Hi, I'm {c1}. How much do I owe?", { c1 }));
   const [pl] = de("plan");
-  if (pl) frases.push(`¿Qué incluye el plan ${pl}?`);
+  if (pl) frases.push(t("What does the {pl} plan include?", { pl }));
   return [...new Set(frases)].slice(0, 4);
 }
 
@@ -117,18 +118,18 @@ export function sugerenciasDePrueba(registros: Pick<RegistroDePrueba, "tipo" | "
 export function conteoLegible(conteos: Record<string, number>): string {
   const tipos: [string, string, string][] = [
     ["producto", "producto", "productos"],
-    ["categoria", "categoría", "categorías"],
-    ["tipo", "tipo de cita", "tipos de cita"],
+    ["categoria", t("category"), t("categories")],
+    ["tipo", t("appointment type"), t("appointment types")],
     ["cita", "cita", "citas"],
     ["cartera", "cartera", "carteras"],
     ["cliente", "cliente", "clientes"],
-    ["prestamo", "préstamo", "préstamos"],
+    ["prestamo", t("loan"), t("loans")],
   ];
   const partes = tipos
     .filter(([k]) => (conteos[k] ?? 0) > 0)
     .map(([k, uno, varios]) => `${conteos[k]} ${conteos[k] === 1 ? uno : varios}`);
-  if (partes.length === 0) return "sin registros nuevos";
-  return partes.length === 1 ? partes[0] : `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}`;
+  if (partes.length === 0) return t("no new records");
+  return joinList(partes);
 }
 
 /** Lo que una opción no existe aquí (404 fuera de test) se trata como «no disponible», no como error. */

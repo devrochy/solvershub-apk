@@ -87,7 +87,7 @@ describe("asistente personal en el asistente de creación (HU-PERS-09)", () => {
   });
 
   it("el aviso dice que se puede probar y que aún no atiende por ningún canal", () => {
-    expect(AVISO_SIN_CANAL).toMatch(/aún no atiende por ningún canal/);
-    expect(AVISO_SIN_CANAL).toMatch(/puedes probarlo/i);
+    expect(AVISO_SIN_CANAL()).toMatch(/aún no atiende por ningún canal/);
+    expect(AVISO_SIN_CANAL()).toMatch(/puedes probarlo/i);
   });
 });

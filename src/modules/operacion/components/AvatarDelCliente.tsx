@@ -11,6 +11,7 @@ import {
   subirAvatarDelCliente,
   type FichaDelCliente,
 } from "../api";
+import { t } from "@/core/i18n";
 
 /**
  * Avatar central de la ficha con cambio de foto: elige una imagen, la reduce a
@@ -44,7 +45,7 @@ export function AvatarDelCliente({
     try {
       const permiso = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permiso.granted) {
-        setError("Se necesita permiso para acceder a tus fotos.");
+        setError(t("Permission is needed to access your photos."));
         return;
       }
       const resultado = await ImagePicker.launchImageLibraryAsync({
@@ -63,7 +64,7 @@ export function AvatarDelCliente({
       onCambio(ficha);
     } catch {
       setPreview(null);
-      setError("No pudimos subir la foto. Intenta de nuevo.");
+      setError(t("We couldn't upload the photo. Try again."));
     } finally {
       setSubiendo(false);
     }
@@ -78,7 +79,7 @@ export function AvatarDelCliente({
       setPreview(null);
       onQuitado();
     } catch {
-      setError("No pudimos quitar la foto.");
+      setError(t("We couldn't remove the photo."));
     } finally {
       setSubiendo(false);
     }
@@ -104,7 +105,7 @@ export function AvatarDelCliente({
               <IconButton
                 testID="cliente-avatar-cambiar"
                 icon="photo-camera"
-                label={`Cambiar la foto de ${nombre}`}
+                label={t("Change {nombre}'s photo", { nombre })}
                 size="sm"
                 tone="accent"
                 disabled={subiendo}
@@ -116,7 +117,7 @@ export function AvatarDelCliente({
                 <IconButton
                   testID="cliente-avatar-quitar"
                   icon="delete-outline"
-                  label={`Quitar la foto de ${nombre}`}
+                  label={t("Remove {nombre}'s photo", { nombre })}
                   size="sm"
                   tone="danger"
                   disabled={subiendo}

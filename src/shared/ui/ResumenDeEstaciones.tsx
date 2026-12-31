@@ -3,6 +3,7 @@ import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button } from "./Button";
 import { Icono } from "./icono";
 import { useKit } from "./tema";
+import { t } from "@/core/i18n";
 
 export type EstacionResumida = { id: string; titulo: string; resumen: string };
 
@@ -21,7 +22,7 @@ export function ResumenDeEstaciones({
 }) {
   const { c, escenario } = useKit();
   return (
-    <View style={styles.lista} accessibilityLabel="Lo que ya está listo" testID={testID}>
+    <View style={styles.lista} accessibilityLabel={t("What's already done")} testID={testID}>
       {estaciones.map((e) => (
         <View key={e.id} style={[styles.fila, { borderColor: c.border, backgroundColor: c.surface }]}>
           <View style={[styles.check, { backgroundColor: escenario.acento }]} importantForAccessibility="no-hide-descendants">
@@ -31,8 +32,8 @@ export function ResumenDeEstaciones({
             <Text style={[shType.label, { color: c.text }]}>{e.titulo}</Text>
             {e.resumen ? <Text style={[shType.caption, { color: c.textMuted }]}>{e.resumen}</Text> : null}
           </View>
-          <Button variant="ghost" size="sm" onPress={() => onEditar(e.id)} testID={`${testID}-editar-${e.id}`} accessibilityHint={`Editar ${e.titulo}`}>
-            Editar
+          <Button variant="ghost" size="sm" onPress={() => onEditar(e.id)} testID={`${testID}-editar-${e.id}`} accessibilityHint={t("Edit {titulo}", { titulo: e.titulo })}>
+            {t("Edit")}
           </Button>
         </View>
       ))}

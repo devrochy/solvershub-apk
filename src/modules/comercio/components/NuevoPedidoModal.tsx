@@ -13,6 +13,7 @@ import {
   type LineaDeVenta,
   type VarianteVendible,
 } from "../pedido-de-mostrador";
+import { localeTag, t as i18nT } from "@/core/i18n";
 
 /** Clave de idempotencia por intento de venta (RFC 4122 v4 con Math.random: solo debe ser única por intento). */
 function nuevaClave(): string {
@@ -22,7 +23,7 @@ function nuevaClave(): string {
   });
 }
 
-const dinero = (n: number) => `$${Math.round(n).toLocaleString("es-CO")}`;
+const dinero = (n: number) => `$${Math.round(n).toLocaleString(localeTag())}`;
 
 /**
  * «Nuevo pedido» de mostrador (HU-MOS-01): venta presencial a mano. Productos y cantidades, descuento,
@@ -78,10 +79,10 @@ export function NuevoPedidoModal({
       if (e instanceof AdminApiError && e.code === "sin_stock") {
         // Con otro contenido la misma clave daría 409: «vender igual» lleva una clave nueva.
         clave.current = nuevaClave();
-        setEstado({ sinStock: true, error: "No hay stock suficiente de algún producto." });
+        setEstado({ sinStock: true, error: i18nT("Not enough stock of some product.") });
         return;
       }
-      setEstado({ error: e instanceof AdminApiError ? e.message : "No se pudo crear el pedido. Vuelve a intentarlo." });
+      setEstado({ error: e instanceof AdminApiError ? e.message : i18nT("Couldn't create the order. Try again.") });
     }
   }
 
@@ -99,12 +100,12 @@ export function NuevoPedidoModal({
     <Sheet
       visible={visible}
       onClose={alCerrar}
-      title="Nuevo pedido"
-      description="Una venta en el mostrador. El pedido queda abierto y el stock baja al crearlo."
+      title={i18nT("New order")}
+      description={i18nT("A sale at the counter. The order stays open and stock goes down when you create it.")}
       footer={
         <View style={styles.botones}>
           <Pressable onPress={alCerrar} style={{ padding: 10 }}>
-            <Text style={{ color: colores.textoSuave }}>Cancelar</Text>
+            <Text style={{ color: colores.textoSuave }}>{i18nT("Cancel")}</Text>
           </Pressable>
           <Pressable
             testID="nuevo-pedido-crear"
@@ -112,13 +113,13 @@ export function NuevoPedidoModal({
             onPress={enviar}
             style={[styles.boton, { backgroundColor: colores.primario, opacity: estado.enviando || pendiente ? 0.5 : 1 }]}
           >
-            {estado.enviando ? <ActivityIndicator color={colores.sobrePrimario} /> : <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>Crear pedido</Text>}
+            {estado.enviando ? <ActivityIndicator color={colores.sobrePrimario} /> : <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>{i18nT("Create order")}</Text>}
           </Pressable>
         </View>
       }
     >
       <View style={{ gap: 10 }}>
-            <Text style={[styles.seccion, { color: colores.texto }]}>Productos</Text>
+            <Text style={[styles.seccion, { color: colores.texto }]}>{i18nT("Products")}</Text>
             {lineas.map((l) => {
               const v = catalogo.find((x) => x.variantId === l.variantId);
               if (!v) return null;
@@ -127,19 +128,19 @@ export function NuevoPedidoModal({
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: colores.texto }}>{v.nombre}</Text>
                     <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                      {dinero(v.precio)} · {v.stock > 0 ? `${v.stock} en stock` : "Sin stock"}
+                      {v.stock > 0 ? i18nT("{dinero} · {stock} in stock", { dinero: dinero(v.precio), stock: v.stock }) : i18nT("{dinero} · Out of stock", { dinero: dinero(v.precio) })}
                     </Text>
                   </View>
                   <TextInput
                     testID={`cantidad-${l.variantId}`}
-                    accessibilityLabel={`Cantidad de ${v.nombre}`}
+                    accessibilityLabel={i18nT("Quantity of {nombre}", { nombre: v.nombre })}
                     value={String(l.cantidad)}
                     onChangeText={(t) => cambiarCantidad(l.variantId, t)}
                     keyboardType="numeric"
                     style={[...campo, { width: 56, textAlign: "center" }]}
                   />
                   <Pressable
-                    accessibilityLabel={`Quitar ${v.nombre}`}
+                    accessibilityLabel={i18nT("Remove {nombre}", { nombre: v.nombre })}
                     onPress={() => setLineas((ls) => ls.filter((x) => x.variantId !== l.variantId))}
                     style={{ padding: 8 }}
                   >
@@ -149,7 +150,7 @@ export function NuevoPedidoModal({
               );
             })}
             <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-              {disponibles.length ? "Toca un producto para agregarlo:" : "No hay más productos para agregar."}
+              {disponibles.length ? i18nT("Tap a product to add it:") : i18nT("There are no more products to add.")}
             </Text>
             <View style={styles.chips}>
               {disponibles.map((v) => (
@@ -166,18 +167,18 @@ export function NuevoPedidoModal({
               ))}
             </View>
 
-            <Text style={[styles.seccion, { color: colores.texto }]}>Descuento del pedido</Text>
+            <Text style={[styles.seccion, { color: colores.texto }]}>{i18nT("Order discount")}</Text>
             <TextInput
               testID="nuevo-pedido-descuento"
               value={descuento}
               onChangeText={setDescuento}
-              placeholder="0 (opcional)"
+              placeholder={i18nT("0 (optional)")}
               placeholderTextColor={colores.textoSuave}
               keyboardType="numeric"
               style={campo}
             />
 
-            <Text style={[styles.seccion, { color: colores.texto }]}>Cómo paga</Text>
+            <Text style={[styles.seccion, { color: colores.texto }]}>{i18nT("How they pay")}</Text>
             <View style={styles.chips}>
               {METODOS_DE_MOSTRADOR.map((m) => (
                 <Pressable
@@ -191,7 +192,7 @@ export function NuevoPedidoModal({
               ))}
             </View>
 
-            <Text style={[styles.seccion, { color: colores.texto }]}>Cliente</Text>
+            <Text style={[styles.seccion, { color: colores.texto }]}>{i18nT("Customer")}</Text>
             <View style={styles.chips}>
               {(["generico", "nuevo"] as const).map((modo) => (
                 <Pressable
@@ -201,7 +202,7 @@ export function NuevoPedidoModal({
                   style={[styles.chip, { borderColor: cliente.modo === modo ? colores.acento : colores.borde }]}
                 >
                   <Text style={{ color: cliente.modo === modo ? colores.acento : colores.textoSuave, fontSize: 12 }}>
-                    {modo === "generico" ? "Mostrador / sin datos" : "Cliente nuevo"}
+                    {modo === "generico" ? i18nT("Counter / no details") : i18nT("New customer||cliente-nuevo")}
                   </Text>
                 </Pressable>
               ))}
@@ -212,7 +213,7 @@ export function NuevoPedidoModal({
                   testID="nuevo-pedido-nombre"
                   value={cliente.nombre}
                   onChangeText={(t) => setCliente((c) => ({ ...c, nombre: t }))}
-                  placeholder="Nombre"
+                  placeholder={i18nT("Name")}
                   placeholderTextColor={colores.textoSuave}
                   maxLength={120}
                   style={campo}
@@ -221,7 +222,7 @@ export function NuevoPedidoModal({
                   testID="nuevo-pedido-telefono"
                   value={cliente.telefono}
                   onChangeText={(t) => setCliente((c) => ({ ...c, telefono: t }))}
-                  placeholder="Teléfono (o correo)"
+                  placeholder={i18nT("Phone (or email)")}
                   placeholderTextColor={colores.textoSuave}
                   keyboardType="phone-pad"
                   maxLength={40}
@@ -231,7 +232,7 @@ export function NuevoPedidoModal({
                   testID="nuevo-pedido-correo"
                   value={cliente.correo}
                   onChangeText={(t) => setCliente((c) => ({ ...c, correo: t }))}
-                  placeholder="Correo (o teléfono)"
+                  placeholder={i18nT("Email (or phone)")}
                   placeholderTextColor={colores.textoSuave}
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -243,7 +244,7 @@ export function NuevoPedidoModal({
 
             <View style={[styles.totales, { borderColor: colores.borde }]}>
               <Text style={{ color: colores.textoSuave }}>Subtotal: {dinero(subtotal)}</Text>
-              {valorDescuento > 0 ? <Text style={{ color: colores.textoSuave }}>Descuento: −{dinero(valorDescuento)}</Text> : null}
+              {valorDescuento > 0 ? <Text style={{ color: colores.textoSuave }}>{i18nT("Discount: −{dinero}", { dinero: dinero(valorDescuento) })}</Text> : null}
               <Text testID="nuevo-pedido-total" style={{ color: colores.texto, fontWeight: "700" }}>
                 Total: {dinero(total)}
               </Text>
@@ -252,8 +253,7 @@ export function NuevoPedidoModal({
             {estado.sinStock ? (
               <View style={[styles.totales, { borderColor: colores.borde }]}>
                 <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  Si el negocio permite vender sin stock, puedes vender igual: el stock queda en 0, nunca en negativo. Si no lo permite, el
-                  pedido se rechaza.
+                  {i18nT("If the business allows selling without stock, you can sell anyway: stock stays at 0, never negative. If it doesn't, the order is rejected.")}
                 </Text>
                 <Pressable
                   testID="nuevo-pedido-vender-igual"
@@ -261,7 +261,7 @@ export function NuevoPedidoModal({
                   onPress={() => void vender(true)}
                   style={[styles.chip, { borderColor: colores.acento, alignSelf: "flex-start" }]}
                 >
-                  <Text style={{ color: colores.acento, fontSize: 12 }}>Vender igual</Text>
+                  <Text style={{ color: colores.acento, fontSize: 12 }}>{i18nT("Sell anyway")}</Text>
                 </Pressable>
               </View>
             ) : null}

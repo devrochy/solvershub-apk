@@ -4,6 +4,7 @@ import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Icono } from "./icono";
 import { Skeleton } from "./Skeleton";
 import { useKit } from "./tema";
+import { localeTag, localized, t } from "@/core/i18n";
 
 export type KpiPolarity = "up-good" | "up-bad";
 
@@ -30,20 +31,20 @@ export interface KpiTileProps {
   testID?: string;
 }
 
-const formato = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 });
+const formato = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 1 }));
 
 /** Delta escrito: "+12 % frente a …", "−3,5 %", "Sin cambio frente a …". */
 export function formatearDelta(delta: number, periodo?: string): string {
   const cola = periodo ? ` ${periodo}` : "";
-  if (delta === 0) return `Sin cambio${cola}`;
+  if (delta === 0) return t("No change{cola}", { cola });
   const signo = delta > 0 ? "+" : "−";
   return `${signo}${formato.format(Math.abs(delta))} %${cola}`;
 }
 
 function deltaHablado(delta: number, periodo?: string): string {
   const cola = periodo ? ` ${periodo}` : "";
-  if (delta === 0) return `Sin cambio${cola}`;
-  return `${delta > 0 ? "Sube" : "Baja"} ${formato.format(Math.abs(delta))} %${cola}`;
+  if (delta === 0) return t("No change{cola}", { cola });
+  return delta > 0 ? t("Up {abs}%{cola}", { abs: formato.format(Math.abs(delta)), cola }) : t("Down {abs}%{cola}", { abs: formato.format(Math.abs(delta)), cola });
 }
 
 /**
@@ -72,7 +73,7 @@ export function KpiTile({
   const flecha = !hayDelta ? null : delta > 0 ? "arrow-upward" : delta < 0 ? "arrow-downward" : "remove";
 
   const nombre = loading
-    ? `${label}: cargando`
+    ? t("{label}: loading", { label })
     : error
       ? `${label}: ${error}`
       : [`${label}: ${value}`, hayDelta ? deltaHablado(delta, period) : null, hint ?? null]

@@ -14,17 +14,18 @@ import { useSession } from "../session/session-context";
 import type { FiltroClientes } from "@shared/domain/filtro-clientes";
 import type { CarteraApkPublic } from "@shared/types/gestor";
 import type { RootStackParamList } from "./types";
+import { localizedList, t } from "@/core/i18n";
 
 type Seccion = "Cartera" | "TrayectoDiario" | "Clientes";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Cartera">;
 
-const FILTROS: { key: FiltroClientes; label: string; icon: string }[] = [
-  { key: "todos", label: "Todos", icon: "list" },
-  { key: "al_dia", label: "Al día", icon: "check-circle" },
-  { key: "en_mora", label: "En mora", icon: "warning" },
-  { key: "sin_prestamos", label: "Sin préstamos", icon: "money-off" },
-];
+const FILTROS: { key: FiltroClientes; label: string; icon: string }[] = localizedList(() => [
+  { key: "todos", label: t("All"), icon: "list" },
+  { key: "al_dia", label: t("Up to date"), icon: "check-circle" },
+  { key: "en_mora", label: t("Past due"), icon: "warning" },
+  { key: "sin_prestamos", label: t("No loans"), icon: "money-off" },
+]);
 
 /**
  * Flujo de cartera a pantalla completa. Las secciones se eligen desde el menú
@@ -62,7 +63,7 @@ export function CarteraFlujo({ route, navigation }: Props) {
     const items: MenuItem[] = [
       {
         key: "seccion-inicio",
-        label: "Inicio",
+        label: t("Home"),
         icon: "home",
         activo: !hayVariasCarteras && seccion === "Cartera",
         onPress: () => {
@@ -79,7 +80,7 @@ export function CarteraFlujo({ route, navigation }: Props) {
     if (hayVariasCarteras) {
       items.push({
         key: "carteras-lista",
-        label: "Carteras",
+        label: t("Portfolios"),
         icon: "map",
         subItems: carteras.map((c) => ({
           key: `car-${c.id}`,
@@ -97,7 +98,7 @@ export function CarteraFlujo({ route, navigation }: Props) {
 
     const clientesItem: MenuItem = {
       key: "seccion-clientes",
-      label: "Clientes",
+      label: t("Customers"),
       icon: "people",
       activo: seccion === "Clientes",
       subItems: FILTROS.map((f) => ({
@@ -114,7 +115,7 @@ export function CarteraFlujo({ route, navigation }: Props) {
 
     const diarioItem: MenuItem = {
       key: "seccion-diario",
-      label: "Diario",
+      label: t("Daily"),
       icon: "route",
       activo: seccion === "TrayectoDiario",
       onPress: () => setSeccion("TrayectoDiario"),
@@ -122,7 +123,7 @@ export function CarteraFlujo({ route, navigation }: Props) {
 
     items.push({
       key: "cartera",
-      label: carteraActiva?.carteraNombre ?? "Cartera",
+      label: carteraActiva?.carteraNombre ?? t("Portfolio"),
       icon: "account-balance-wallet",
       grupo: true,
       subItems: [clientesItem, diarioItem],

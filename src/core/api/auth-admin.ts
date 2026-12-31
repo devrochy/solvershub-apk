@@ -3,6 +3,7 @@ import type { LoginResult } from "@shared/types/auth";
 import type { MeAdmin, TenantAdmin } from "../session/types";
 import { imeiDelEquipo, leerWhatsappVinculacion } from "@shared/dispositivo";
 import { fetchApi } from "./http";
+import { t } from "@/core/i18n";
 
 /**
  * Cliente de la identidad admin (ADR-0094, HU-APP-02).
@@ -32,7 +33,7 @@ export class ApiAuthError extends Error {
 
 export async function parseError(res: Response): Promise<ApiAuthError> {
   let code = "error";
-  let message = "Ocurrió un error. Intenta de nuevo.";
+  let message = t("Something went wrong. Try again.");
   try {
     // Dos formatos (ADR-0174): `{error: {code, message}}` del core y `{error: "texto", code}` del pack.
     const body = (await res.json()) as {

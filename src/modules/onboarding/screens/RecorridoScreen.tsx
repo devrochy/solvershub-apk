@@ -82,8 +82,9 @@ import {
   type TipoDeNegocio,
 } from "../logica";
 import { PasoNegocio } from "./Pasos";
+import { joinList, t as texto } from "@/core/i18n";
 
-const MENSAJE_DE_RED = "Se cortó la conexión. Lo que elegiste sigue aquí: vuelve a intentarlo.";
+const MENSAJE_DE_RED = () => texto("Connection lost. Your choices are still here: try again.");
 
 /** Borrador local: lo de la estación 1 que todavía no está en el servidor (el tipo vive solo aquí hasta crear el agente). */
 type Borrador = Partial<Pick<EstadoDelAsistente, "tipo" | "negocio" | "descripcion" | "nombreDelAgente">>;
@@ -100,7 +101,7 @@ function estacionDe(paso: number): EstacionDeLaRuta {
 
 /** «a», «a y b», «a, b y c». */
 function enLista(partes: string[]): string {
-  return partes.length < 2 ? partes.join("") : `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}`;
+  return joinList(partes);
 }
 
 /**
@@ -197,7 +198,7 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
           }
         }
       } catch {
-        if (vivo) setError("No pudimos cargar tu progreso. Revisa tu conexión e inténtalo de nuevo.");
+        if (vivo) setError(texto("We couldn't load your progress. Check your connection and try again."));
       } finally {
         if (vivo) setCargando(false);
       }
@@ -237,10 +238,10 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
     } catch (e) {
       if (e instanceof AdminApiError) {
         return e.code === "canal_en_vivo"
-          ? "Ya tienes un chat web en vivo. Para no tocarlo, termina estos pasos más tarde o pausa ese chat."
+          ? texto("You already have a live web chat. To leave it untouched, finish these steps later or pause that chat.")
           : e.message;
       }
-      return MENSAJE_DE_RED;
+      return MENSAJE_DE_RED();
     }
   }
 
@@ -281,7 +282,7 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
       // Sigue en «Habilidades», o donde iba si volvió desde una estación posterior.
       await irAlPaso(Math.max(2, recorrido ? pasoDeCinco(recorrido) : 2), true);
     } catch (e) {
-      setError(e instanceof AdminApiError ? e.message : MENSAJE_DE_RED);
+      setError(e instanceof AdminApiError ? e.message : MENSAJE_DE_RED());
     } finally {
       setOcupado(false);
     }
@@ -330,7 +331,7 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
         // El 409 no trae el detalle en la APK: lo que suele faltar es la prueba por la conexión.
         setError(FALTA_PARA_TERMINAR.prueba);
       } else {
-        setError(e instanceof AdminApiError ? e.message : MENSAJE_DE_RED);
+        setError(e instanceof AdminApiError ? e.message : MENSAJE_DE_RED());
       }
     } finally {
       setOcupado(false);
@@ -340,9 +341,9 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
   const pedirOmitir = useCallback(() => {
     const textos = textosDeSeguirDespues(estado.nombreDelAgente);
     Alert.alert(textos.titulo, textos.detalle, [
-      { text: "Seguir ahora", style: "cancel" },
+      { text: texto("Continue now"), style: "cancel" },
       {
-        text: "Seguir después",
+        text: texto("Continue later"),
         onPress: () => {
           void omitir(api)
             .then((r) => actualizar(r))
@@ -392,7 +393,7 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
   }
 
   const nombre = estado.nombreDelAgente.trim();
-  const quien = nombre || "Tu agente";
+  const quien = nombre || texto("Your agent");
 
   if (terminado) {
     return (
@@ -403,11 +404,10 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
         <View style={styles.final}>
           <LogoHorizontal ancho={260} />
           <Text accessibilityRole="header" style={[shType.h1, { color: c.text }]}>
-            {quien} ya puede atender
+            {texto("{quien} is ready to help", { quien })}
           </Text>
           <Text style={[shType.body, { color: c.textMuted }]}>
-            Responde las 24 horas y sabe cuándo atiende tu equipo. Ya puedes conectar tu WhatsApp para atender a tus
-            clientes.
+            {texto("It replies 24 hours a day and knows when your team is available. You can now connect your WhatsApp to serve your customers.")}
           </Text>
           <Button
             testID="onb-final-whatsapp"
@@ -417,10 +417,10 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
               cerrar();
             }}
           >
-            Conectar mi WhatsApp
+            {texto("Connect my WhatsApp")}
           </Button>
           <Button testID="onb-final-resumen" variant="secondary" fullWidth onPress={cerrar}>
-            Ir al Resumen
+            {texto("Go to Overview")}
           </Button>
         </View>
       </View>
@@ -440,22 +440,22 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
   // El escenario de la estación 1: lo que el agente ya sabe del negocio (n/4).
   const sabe = [Boolean(nombre), Boolean(estado.negocio.trim()), Boolean(tipoDelNegocio), tieneFrase].filter(Boolean).length;
   const faltan = [
-    !nombre && "su nombre",
-    !estado.negocio.trim() && "el nombre del negocio",
-    !tipoDelNegocio && "a qué se dedica",
-    !tieneFrase && "cómo presentarse",
+    !nombre && texto("its name"),
+    !estado.negocio.trim() && texto("the business name"),
+    !tipoDelNegocio && texto("what it does"),
+    !tieneFrase && texto("how to introduce itself"),
   ].filter((x): x is string => Boolean(x));
   const tituloDelEscenario =
     paso === 1
       ? faltan.length === 0
-        ? `${quien} ya puede saludar`
-        : `${quien} ya sabe ${sabe} de 4 cosas`
+        ? texto("{quien} can now say hello", { quien })
+        : texto("{quien} now knows {sabe} of 4 things", { quien, sabe })
       : quien;
   const detalleDelEscenario =
     paso === 1
       ? faltan.length === 0
-        ? "Sabe quién es y cómo presentarse."
-        : `Falta ${enLista(faltan)}.`
+        ? texto("It knows who it is and how to introduce itself.")
+        : texto("Still missing: {enLista}.", { enLista: enLista(faltan) })
       : `${tipoDelNegocio?.titulo ?? ""}${negocio ? ` · ${negocio}` : ""}`;
 
   const estacionDelPaso = ESTACION_DEL_PASO[paso];
@@ -463,12 +463,12 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
   const textoPrincipal =
     paso === 1
       ? agenteId
-        ? "Guardar y seguir"
+        ? texto("Save and continue")
         : nombre
-          ? `Crear a ${nombre} y seguir`
-          : "Crear mi agente y seguir"
+          ? texto("Create {nombre} and continue", { nombre })
+          : texto("Create my agent and continue")
       : paso === TOTAL_PASOS
-        ? `Publicar a ${quien}`
+        ? texto("Publish {quien}", { quien })
         : textoDeGuardarYSeguir(estacion);
 
   return (
@@ -488,8 +488,8 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
         <PildoraDelAgente siglas={siglasDe(quien)} nombre={tituloDelEscenario} detalle={detalleDelEscenario} />
         {paso === 1 ? (
           <View style={styles.tarjetas}>
-            <TarjetaDelEscenario etiqueta="Negocio" valor={estado.negocio.trim() || "Falta"} hecha={Boolean(estado.negocio.trim())} />
-            <TarjetaDelEscenario etiqueta="Se dedica a" valor={tipoDelNegocio?.titulo ?? "Elige"} hecha={Boolean(tipoDelNegocio)} />
+            <TarjetaDelEscenario etiqueta={texto("Business")} valor={estado.negocio.trim() || texto("Missing")} hecha={Boolean(estado.negocio.trim())} />
+            <TarjetaDelEscenario etiqueta={texto("Line of business")} valor={tipoDelNegocio?.titulo ?? texto("Choose")} hecha={Boolean(tipoDelNegocio)} />
           </View>
         ) : null}
       </EncabezadoEscenario>
@@ -554,30 +554,29 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
               estaciones={[
                 {
                   id: "1",
-                  titulo: "Tu negocio",
-                  resumen: [negocio, tipoDelNegocio?.titulo, nombre ? `Atiende como ${nombre}` : ""].filter(Boolean).join(" · "),
+                  titulo: texto("Your business"),
+                  resumen: [negocio, tipoDelNegocio?.titulo, nombre ? texto("Serves as {nombre}", { nombre }) : ""].filter(Boolean).join(" · "),
                 },
-                { id: "2", titulo: "Habilidades", resumen: resumenes.habilidades ?? "" },
-                { id: "3", titulo: "Datos del cliente", resumen: resumenes["datos-cliente"] ?? "" },
+                { id: "2", titulo: texto("Skills"), resumen: resumenes.habilidades ?? "" },
+                { id: "3", titulo: texto("Customer details"), resumen: resumenes["datos-cliente"] ?? "" },
                 {
                   id: "4",
-                  titulo: "Datos para probar",
+                  titulo: texto("Test data"),
                   resumen:
                     resumenes["datos-probar"] ??
                     (cargados.length > 0
-                      ? `${cargados.length} ${cargados.length === 1 ? "registro cargado" : "registros cargados"}`
-                      : "Sin datos de prueba"),
+                      ? (cargados.length === 1 ? texto("{length} record loaded", { length: cargados.length }) : texto("{length} records loaded", { length: cargados.length }))
+                      : texto("No test data")),
                 },
               ]}
               onEditar={(id) => void irAlPaso(Number(id), false)}
             />
             <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
-              Última prueba: qué le escribes
+              {texto("Last test: what you message it")}
             </Text>
             {revision ? (
               <Text style={[shType.body, { color: tonos.warning.fg }]} accessibilityRole="alert">
-                Tu agente quedó creado, pero una persona de SolversHub debe revisarlo antes de que puedas probarlo. Te
-                avisamos cuando esté listo.
+                {texto("Your agent was created, but someone at SolversHub has to review it before you can test it. We'll let you know when it's ready.")}
               </Text>
             ) : conexionId ? (
               <PasoProbar
@@ -590,12 +589,11 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
             ) : null}
             {!probado && !recorrido?.probado_en ? (
               <Text style={[shType.body, { color: tonos.warning.fg }]} accessibilityLiveRegion="polite" testID="onb-falta-prueba">
-                Para publicar a {quien}, envíale al menos una frase aquí.
+                {texto("To publish {quien}, send it at least one phrase here.", { quien })}
               </Text>
             ) : null}
             <Text style={[shType.caption, { color: c.textMuted }]}>
-              Queda listo en tu chat de pruebas, cerrado al público. Cómo habla, su horario y su flujo los ajustas después
-              en Personalizar; cuando conectes tu WhatsApp, lo activas desde Conexiones.
+              {texto("It's ready in your test chat, closed to the public. You can adjust how it talks, its hours, and its flow later in Customize; when you connect your WhatsApp, activate it from Connections.")}
             </Text>
           </View>
         ) : null}
@@ -626,12 +624,12 @@ export function RecorridoScreen({ estacionDelAgente }: { estacionDelAgente?: Est
 
       <View style={[styles.pie, { borderTopColor: c.border, backgroundColor: c.surface, paddingBottom: insets.bottom + shSpace[2] }]}>
         {paso === 1 && !error ? (
-          <Text style={[shType.caption, styles.queSigue, { color: c.textMuted }]}>Sigue: {PASOS[1].corto}.</Text>
+          <Text style={[shType.caption, styles.queSigue, { color: c.textMuted }]}>{texto("Next: {corto}.", { corto: PASOS[1].corto })}</Text>
         ) : null}
         <View style={styles.acciones}>
           {paso > 1 ? (
             <Button variant="secondary" onPress={() => void irAlPaso(paso - 1, false)} disabled={ocupado} testID="onb-atras" style={styles.alto}>
-              Atrás
+              {texto("Back||atras")}
             </Button>
           ) : null}
           <Button
@@ -661,7 +659,7 @@ function SeguirDespues({ onPress, deshabilitado }: { onPress: () => void; deshab
       disabled={deshabilitado}
       style={styles.seguirDespues}
     >
-      <Text style={[shType.label, { color: escenario.acento }]}>Seguir después</Text>
+      <Text style={[shType.label, { color: escenario.acento }]}>{texto("Continue later")}</Text>
     </Pressable>
   );
 }
