@@ -196,7 +196,8 @@ export function PedidoDetalleSheet({
   const reabrir = Boolean(pedido.can_reopen_and_confirm);
   const porConfirmar = puedeEscribir && esperaConfirmacion(pedido);
   const paso = puedeEscribir ? siguientePaso(pedido) : null;
-  const cambios = puedeActuar ? otrosCambios(pedido) : [];
+  // Cancelar avisa de la factura y del dinero por devolver: sin el detalle al día no se ofrece.
+  const cambios = puedeActuar ? otrosCambios(pedido).filter((c) => cargado || c.estado !== "cancelado") : [];
   const necesitaRed = t("You need a connection to confirm or reject an order. Try again.");
 
   const abrir = (f: typeof formulario) => {

@@ -195,6 +195,16 @@ it("cancelar uno pagado y con factura avisa antes, y el motivo queda a la vista"
   expect(motivoDelCierre({ cancel_reason: null, status_reason: "Vencido" })).toBe("Vencido");
 });
 
+it("si el detalle no cargó no deja cobrar, cancelar ni devolver: podría faltar el aviso de la factura", async () => {
+  get.mockRejectedValueOnce(new TypeError("Network request failed"));
+  const p = await montar(pedido());
+  await fireEvent.press(await p.findByTestId("pedido-mas-acciones"));
+  expect(p.getByTestId("pedido-a-expirado")).toBeTruthy();
+  for (const id of ["pedido-a-cancelado", "pedido-cobrar", "pedido-devolver"]) expect(p.queryByTestId(id)).toBeNull();
+  await fireEvent.press(p.getByTestId("pedido-reintentar"));
+  await waitFor(() => expect(p.getByTestId("pedido-a-cancelado")).toBeTruthy());
+});
+
 it("con solo lectura no se cobra ni se devuelve", async () => {
   const p = await montar(pedido(pagado), false);
   expect(p.queryByTestId("pedido-devolver")).toBeNull();
