@@ -13,16 +13,18 @@
 import { createElement, Fragment, useSyncExternalStore, type ReactNode } from "react";
 
 import es from "./es.json";
+import { idiomaDelLugar } from "./lugar";
 import { guardarIdioma, leerIdioma } from "./preferencia";
 
 export type Locale = "en" | "es";
 
-/** Inglés por defecto; el español lo elige cada persona en el menú o en el login. */
+/** El idioma cuando no se sabe dónde está el teléfono. */
 export const DEFAULT_LOCALE: Locale = "en";
 
 const CATALOGO: Record<string, string> = es;
 
-let actual: Locale = leerIdioma() ?? DEFAULT_LOCALE;
+/** Manda lo que eligió la persona (login o menú); si no eligió, el lugar donde está el teléfono. */
+let actual: Locale = leerIdioma() ?? idiomaDelLugar();
 const oyentes = new Set<() => void>();
 const pruebas = globalThis as unknown as { __i18nImportando?: boolean };
 
@@ -32,9 +34,10 @@ export function locale(): Locale {
 
 /** Cambia el idioma y lo recuerda. `App` vuelve a montar el árbol con `useLocale` como `key`. */
 export function setLocale(idioma: Locale): void {
+  // También si es el actual: pudo venir del lugar, y así deja de cambiar al viajar.
+  guardarIdioma(idioma);
   if (idioma === actual) return;
   actual = idioma;
-  guardarIdioma(idioma);
   oyentes.forEach((avisar) => avisar());
 }
 
