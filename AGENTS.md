@@ -70,10 +70,10 @@ El backend NestJS debe estar corriendo en `http://localhost:3000` (o la IP de tu
 
 El inglés es el idioma principal de la interfaz y el español se elige en el selector.
 
-- **Textos.** Se escriben en inglés dentro de `t("…")` (o `tr` si llevan etiquetas) y su español va en `src/core/i18n/es.json`. `src/core/i18n/catalogo.test.ts` falla si falta una traducción, si sobra o si queda un texto en español escrito a mano.
+- **Textos.** Se escriben en inglés dentro de `t("…")` (o `tr` si llevan etiquetas) y su español va en `src/core/i18n/es.json`. `src/core/i18n/catalogo.test.ts` falla si falta una traducción, si sobra o si hay español escrito a mano en el JSX. No ve los demás textos (`setError("…")`, `Alert.alert`, objetos): esos dependen de quien escribe y revisa.
 - **Constantes de módulo con textos.** Van en `localized(() => …)`: si se resuelven al importar, quedan en un solo idioma.
 - **Un mismo inglés con dos sentidos.** Se distingue con `||`: `t("Active||agent")`.
 - **No se traducen** los datos del negocio ni lo que lee o dice el agente: nombres, frases, palabras de escalamiento y plantillas de mensajes. Tampoco las claves que se comparan con la API.
 - **Textos de la API.** El backend escribe sus errores y catálogos en español; `src/core/i18n/api.json` tiene su inglés. Un error o un rótulo nuevo del backend necesita su fila ahí, y el archivo es el mismo en el panel y en la app.
 - **Enlaces al panel y a la landing.** Usan las direcciones en inglés (`/settings`, `/plan`, `/terms`).
-- **Flujos de Maestro.** Llaman a `e2e/_idioma-espanol.yaml` justo después de `launchApp`, porque comprueban textos en español.
+- **Flujos de Maestro.** Llaman a `e2e/_idioma-espanol.yaml` cuando la primera pantalla ya se ve, porque comprueban textos en español.

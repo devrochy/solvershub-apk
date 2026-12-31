@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/core/i18n/api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -612,7 +613,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         try {
           const cuerpo = JSON.parse(err.message) as { message?: string };
           setBorrarMensaje(
-            typeof cuerpo.message === "string" ? cuerpo.message : i18nT("Couldn't delete."),
+            typeof cuerpo.message === "string" ? textoDeLaApi(cuerpo.message) : i18nT("Couldn't delete."),
           );
         } catch {
           setBorrarMensaje(i18nT("Couldn't delete."));
@@ -1070,9 +1071,9 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         try {
           const cuerpo = JSON.parse(err.message) as { message?: string | string[] };
           if (Array.isArray(cuerpo.message)) {
-            mensajeError(cuerpo.message.join(", "));
+            mensajeError(cuerpo.message.map(textoDeLaApi).join(", "));
           } else {
-            mensajeError(cuerpo.message ?? i18nT("Couldn't save the evidence."));
+            mensajeError(textoDeLaApi(cuerpo.message ?? i18nT("Couldn't save the evidence.")));
           }
         } catch {
           mensajeError(i18nT("Couldn't save the evidence."));

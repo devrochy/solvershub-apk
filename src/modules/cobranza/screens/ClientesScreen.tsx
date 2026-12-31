@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/core/i18n/api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -415,9 +416,9 @@ export function ClientesScreen({
             message?: string | string[];
           };
           if (Array.isArray(cuerpo.message)) {
-            setMensaje(cuerpo.message.join(", "));
+            setMensaje(cuerpo.message.map(textoDeLaApi).join(", "));
           } else {
-            setMensaje(cuerpo.message ?? t("Couldn't create the customer."));
+            setMensaje(textoDeLaApi(cuerpo.message ?? t("Couldn't create the customer.")));
           }
         } catch {
           setMensaje(t("Couldn't create the customer."));

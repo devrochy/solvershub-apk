@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/core/i18n/api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -474,7 +475,7 @@ export function TrayectoDiarioScreen() {
           const cuerpo = JSON.parse(err.message) as { message?: string };
           setLiquidacionMensaje(
             typeof cuerpo.message === "string"
-              ? cuerpo.message
+              ? textoDeLaApi(cuerpo.message)
               : texto("Couldn't generate the settlement."),
           );
         } catch {
