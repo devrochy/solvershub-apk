@@ -53,6 +53,7 @@ import {
 } from "./src/modules/notificaciones";
 import { emitirNavegacion } from "@shared/navegacion-evento";
 import { ThemeProvider } from "@core/theme/theme-context";
+import { useLocale } from "@core/i18n";
 import { inicializarBase } from "./src/data/bootstrap";
 import { SincronizadorProvider } from "./src/data/SincronizadorProvider";
 import { kitDeTema, ToastProvider } from "@shared/ui";
@@ -397,6 +398,7 @@ export default function App() {
     Montserrat_600SemiBold,
     Montserrat_700Bold,
   });
+  const idioma = useLocale();
   const presentacion = usePresentacion();
   const listo = (fontsLoaded || Boolean(fontError)) && presentacion.listo;
 
@@ -409,7 +411,7 @@ export default function App() {
   }
 
   return (
-    <GestureHandlerRootView style={styles.raiz}>
+    <GestureHandlerRootView key={idioma} style={styles.raiz}>
       <SafeAreaProvider>
         <ThemeProvider>
           <ToastProvider>
