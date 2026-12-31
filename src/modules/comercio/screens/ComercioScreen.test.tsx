@@ -154,6 +154,29 @@ describe("ComercioScreen (HU-APP-10)", () => {
     );
   });
 
+  it("guarda el precio escrito con puntos de miles", async () => {
+    const { getByTestId } = await render(<ComercioScreen />);
+    await waitFor(() => expect(getByTestId("comercio-productos")).toBeTruthy());
+    await fireEvent.press(getByTestId("comercio-productos"));
+    await fireEvent.press(getByTestId("comercio-nuevo"));
+    await fireEvent.changeText(getByTestId("modal-nombre"), "Termo");
+    await fireEvent.changeText(getByTestId("modal-precio"), "25.000");
+    await fireEvent.press(getByTestId("modal-crear"));
+    await waitFor(() => expect(mockPost).toHaveBeenCalledWith("/pack/commerce/products", { name: "Termo", price: 25000 }));
+  });
+
+  it("con un precio que no se entiende lo dice y no guarda", async () => {
+    const { getByTestId } = await render(<ComercioScreen />);
+    await waitFor(() => expect(getByTestId("comercio-productos")).toBeTruthy());
+    await fireEvent.press(getByTestId("comercio-productos"));
+    await fireEvent.press(getByTestId("comercio-nuevo"));
+    await fireEvent.changeText(getByTestId("modal-nombre"), "Termo");
+    await fireEvent.changeText(getByTestId("modal-precio"), "25 mil");
+    expect(getByTestId("modal-precio-error")).toBeTruthy();
+    await fireEvent.press(getByTestId("modal-crear"));
+    expect(mockPost).not.toHaveBeenCalled();
+  });
+
   it("muestra la miniatura del producto con foto y la inicial sin foto (HU-CRM-01)", async () => {
     const { getByTestId, getAllByTestId } = await render(<ComercioScreen />);
     await waitFor(() => expect(getByTestId("comercio-productos")).toBeTruthy());
