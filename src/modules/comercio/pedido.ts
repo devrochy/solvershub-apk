@@ -79,8 +79,12 @@ export function siguientePaso(p: PedidoPorConfirmar): CambioDeEstado | null {
 export function otrosCambios(p: PedidoPorConfirmar): CambioDeEstado[] {
   const todos = Object.values(PASAR_A).filter((c) => c.estado !== p.status && c.estado !== SIGUIENTE[p.status]);
   if (p.origin !== "tienda") {
-    // Con el pago devuelto no se reabre: el servidor pide un pedido nuevo.
-    return pedidoCerrado(p.status) && p.payment_status === "devuelto" ? todos.filter((c) => pedidoCerrado(c.estado)) : todos;
+    return todos.filter((c) => {
+      // Solo se cierra uno sin entregar: lo entregado se devuelve (HU-MOS-03).
+      if (pedidoCerrado(c.estado)) return p.status === "abierto" || p.status === "despachado";
+      // Con el pago devuelto no se reabre: el servidor pide un pedido nuevo.
+      return !pedidoCerrado(p.status) || p.payment_status !== "devuelto";
+    });
   }
   const permitidos: Record<string, EstadoPedido[]> = {
     // Sin confirmar no se cancela desde aquí: se rechaza con su motivo.
