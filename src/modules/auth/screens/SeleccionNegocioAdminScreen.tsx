@@ -48,7 +48,9 @@ export function SeleccionNegocioAdminScreen({
     apiTenantsAdmin(sesion.token)
       .then((lista) => {
         if (activo) {
-          setNegocios(lista.filter((n) => n.active));
+          // `active` marca el negocio seleccionado ahora, no si está habilitado: el backend ya
+          // excluye los suspendidos (ADR-0136), así que se muestran todos.
+          setNegocios(lista);
         }
       })
       .catch(() => {

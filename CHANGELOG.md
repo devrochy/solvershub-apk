@@ -95,6 +95,7 @@
 
 ### Corregido
 
+- «Elige tu negocio» al iniciar sesión muestra todos los negocios de la cuenta. Antes solo salía el que el servidor marca como seleccionado, y quien tenía varios (también el master) no podía entrar a los demás. Llega por OTA.
 - Ficha del cliente en la app de campo: un cliente con tipo de documento `cc` o `ce` (los que guarda el panel) mostraba «Documento: undefined» y el gestor no podía corregir su número. Llega por OTA.
 - Pantallas del panel sin encabezado propio (Inicio, Comercio, Calendario, Negocio,
   Configuración) y el selector de negocio respetan el área segura: las pestañas ya no quedan
