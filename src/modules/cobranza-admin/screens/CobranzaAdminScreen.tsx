@@ -18,6 +18,7 @@ import { gruposDeMenu, pestanasDeEntrada } from "@shared/menu-panel";
 import { useTheme } from "@core/theme/theme-context";
 import { useAdminSession } from "@core/session/admin-session-context";
 import { useAdminApi } from "@core/session/use-admin-api";
+import { AdminApiError } from "@core/api/admin";
 import { puedeVerSeccion } from "@core/permisos";
 import { Button, EmptyState, TextField, useToast } from "@shared/ui";
 import {
@@ -259,7 +260,9 @@ export function CobranzaAdminScreen({
               toast.success(t("{nombre} was deleted.", { nombre }));
               return cargarListaDeClientes(busqueda, carteraFiltro);
             })
-            .catch(() => setError(t("Couldn't delete the customer.")));
+            .catch((e: unknown) =>
+              setError(e instanceof AdminApiError ? e.message : t("Couldn't delete the customer.")),
+            );
         },
       },
     ]);
