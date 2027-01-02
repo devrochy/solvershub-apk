@@ -248,6 +248,7 @@ describe("ClientesScreen", () => {
     });
 
     await waitFor(() => expect(getByText("Reintentar")).toBeTruthy());
+    expect(getByTestId("btn-menu")).toBeTruthy();
     await fireEvent.press(getByTestId("reintentar"));
 
     await waitFor(() => expect(getByText("Juan Perez")).toBeTruthy());

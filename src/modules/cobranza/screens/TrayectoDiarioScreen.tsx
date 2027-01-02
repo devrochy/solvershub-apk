@@ -405,7 +405,12 @@ export function TrayectoDiarioScreen() {
   }
 
   if (!clientes) {
-    return <CargaError cargando={!error} error={error} onReintentar={cargar} />;
+    return (
+      <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
+        <HeaderApp titulo={texto("Today's collections")} />
+        <CargaError cargando={!error} error={error} onReintentar={cargar} />
+      </SafeAreaView>
+    );
   }
 
   // A12: la lista de cobros solo se habilita con trayecto planificado Y GPS activo.

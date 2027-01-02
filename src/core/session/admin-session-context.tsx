@@ -107,6 +107,7 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
       tenantName: me.tenant?.name ?? null,
       tenantRole: me.tenant?.role ?? null,
       permissions: me.permissions,
+      eleccionPendiente: me.tenant_count > 1,
       plan: me.plan ?? null,
     };
     await secureSet(CLAVE_SESION_ADMIN, JSON.stringify(nueva));
@@ -135,6 +136,7 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
         tenantName: me.tenant?.name ?? actual.tenantName,
         tenantRole: me.tenant?.role ?? actual.tenantRole ?? null,
         permissions: me.permissions,
+        eleccionPendiente: false,
         plan: me.plan ?? actual.plan ?? null,
       };
       await secureSet(CLAVE_SESION_ADMIN, JSON.stringify(actualizada));
