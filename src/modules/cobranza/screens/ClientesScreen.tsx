@@ -440,7 +440,12 @@ export function ClientesScreen({
   }
 
   if (!clientes) {
-    return <CargaError cargando={!error} error={error} onReintentar={cargar} />;
+    return (
+      <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
+        <HeaderApp titulo={t("Customers")} />
+        <CargaError cargando={!error} error={error} onReintentar={cargar} />
+      </SafeAreaView>
+    );
   }
 
   const clientesFiltrados = filtrarPorTexto(

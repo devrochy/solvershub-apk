@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAdminApi } from "@core/session/use-admin-api";
+import { AdminApiError } from "@core/api/admin";
 import { useAdminSession } from "@core/session/admin-session-context";
 import {
   Avatar,
@@ -145,7 +146,9 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
               toast.success(t("{nombre} was deleted.", { nombre }));
               navigation.goBack();
             })
-            .catch(() => setError(t("Couldn't delete the customer.")));
+            .catch((e: unknown) =>
+              setError(e instanceof AdminApiError ? e.message : t("Couldn't delete the customer.")),
+            );
         },
       },
     ]);

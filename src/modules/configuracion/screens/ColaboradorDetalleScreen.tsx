@@ -35,6 +35,7 @@ import {
   puedeActuarSobre,
   rolLabel,
   seccionLabel,
+  fijarAcceso,
   seccionesOtorgables,
   validarPassword,
   type Acceso,
@@ -492,10 +493,7 @@ export function ColaboradorDetalleScreen({
                     label={seccionLabel(seccion)}
                     valor={permisos[seccion]?.access ?? "none"}
                     onChange={(valor) =>
-                      setPermisos((previos) => ({
-                        ...previos,
-                        [seccion]: { access: valor, heredado: false },
-                      }))
+                      setPermisos((previos) => fijarAcceso(previos, seccion, valor))
                     }
                     disabled={!puedeGestionar || guardandoPermisos}
                     testID={`permiso-${seccion}`}

@@ -44,10 +44,12 @@ const ME = {
 };
 
 function Consumidor() {
-  const { sesion, loading, perfil, login, logout, refrescarPerfil, aplicarPerfil } = useAdminSession();
+  const { sesion, loading, perfil, login, logout, seleccionarNegocio, refrescarPerfil, aplicarPerfil } = useAdminSession();
   return (
     <>
       <Text testID="estado">{loading ? "cargando" : sesion?.email ?? "sin-sesion"}</Text>
+      <Text testID="eleccion">{sesion?.eleccionPendiente ? "pendiente" : "no"}</Text>
+      <Pressable testID="accion-elegir" onPress={() => void seleccionarNegocio("t-2")} />
       <Text testID="perfil">{perfil?.nombre ?? "sin-nombre"}</Text>
       <Pressable testID="accion-login" onPress={() => void login("dueña@x.com", "clave")} />
       <Pressable testID="accion-refrescar" onPress={() => void refrescarPerfil()} />
@@ -114,6 +116,50 @@ describe("admin-session-context (HU-APP-02)", () => {
     await waitFor(() => expect(getByTestId("estado").props.children).toBe("sin-sesion"));
     expect(getByTestId("perfil").props.children).toBe("sin-nombre");
     expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith("solvershub_admin_sesion");
+  });
+
+  it("con varios negocios deja la elección pendiente, guardada, hasta elegir uno", async () => {
+    (apiLoginAdmin as jest.Mock).mockResolvedValue({ token: "t", adminId: "a-1", expiresIn: 1 });
+    (apiMeAdmin as jest.Mock).mockResolvedValueOnce({ ...ME, tenant_count: 2 });
+
+    const { getByTestId } = await render(
+      <AdminSessionProvider>
+        <Consumidor />
+      </AdminSessionProvider>,
+    );
+    await waitFor(() => expect(getByTestId("estado").props.children).toBe("sin-sesion"));
+    await fireEvent.press(getByTestId("accion-login"));
+    await waitFor(() => expect(getByTestId("eleccion").props.children).toBe("pendiente"));
+    expect(SecureStore.setItemAsync).toHaveBeenLastCalledWith(
+      "solvershub_admin_sesion",
+      expect.stringContaining('"eleccionPendiente":true'),
+    );
+
+    (apiMeAdmin as jest.Mock).mockResolvedValueOnce({
+      ...ME,
+      tenant_count: 2,
+      tenant: { id: "t-2", name: "Otro", role: "owner", active: true },
+    });
+    await fireEvent.press(getByTestId("accion-elegir"));
+    await waitFor(() => expect(getByTestId("eleccion").props.children).toBe("no"));
+    expect(SecureStore.setItemAsync).toHaveBeenLastCalledWith(
+      "solvershub_admin_sesion",
+      expect.stringContaining('"tenantId":"t-2"'),
+    );
+  });
+
+  it("con un solo negocio no queda ninguna elección pendiente", async () => {
+    (apiLoginAdmin as jest.Mock).mockResolvedValue({ token: "t", adminId: "a-1", expiresIn: 1 });
+    (apiMeAdmin as jest.Mock).mockResolvedValue(ME);
+    const { getByTestId } = await render(
+      <AdminSessionProvider>
+        <Consumidor />
+      </AdminSessionProvider>,
+    );
+    await waitFor(() => expect(getByTestId("estado").props.children).toBe("sin-sesion"));
+    await fireEvent.press(getByTestId("accion-login"));
+    await waitFor(() => expect(getByTestId("estado").props.children).toBe("dueña@x.com"));
+    expect(getByTestId("eleccion").props.children).toBe("no");
   });
 
   it("refrescarPerfil vuelve a leer /admin/me y aplica nombre y avatar", async () => {

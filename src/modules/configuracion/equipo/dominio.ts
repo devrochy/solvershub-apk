@@ -55,7 +55,7 @@ const SUBSECCION: Record<string, string> = localized(() => ({
 }));
 
 /** Secciones que un dueño no puede otorgar: plataforma y gestión de cuentas. */
-const NO_OTORGABLES_POR_EL_DUENO = new Set(["tenants", "qa", "collaborators"]);
+const NO_OTORGABLES_POR_EL_DUENO = new Set(["tenants", "qa", "collaborators", "referidos"]);
 
 /** Roles de plataforma: solo el master actúa sobre esas cuentas. */
 const ROLES_DE_PLATAFORMA = new Set(["master", "tester"]);
@@ -104,6 +104,29 @@ export function puedeActuarSobre(fila: CollaboratorItem, esMaster: boolean): boo
   if (fila.is_self) return true;
   const esDueno = fila.role === "owner" || fila.links.some((link) => link.role === "owner");
   return !esDueno;
+}
+
+/**
+ * Cambia el acceso de una sección. Una de pack arrastra sus subsecciones, igual que en el panel:
+ * «Sin acceso» las cierra todas; «Ver» y «Editar» mueven las que tenían el mismo nivel que el pack y
+ * respetan las que se habían dejado distintas.
+ */
+export function fijarAcceso<T extends { access: Acceso; heredado: boolean }>(
+  permisos: Record<string, T>,
+  seccion: string,
+  access: Acceso,
+): Record<string, T> {
+  const antes = permisos[seccion]?.access;
+  const cambia = (clave: string) =>
+    clave === seccion ||
+    (clave.startsWith(`${seccion}:`) && (access === "none" || permisos[clave].access === antes));
+  const claves = new Set([...Object.keys(permisos), seccion]);
+  return Object.fromEntries(
+    [...claves].map((clave) => [
+      clave,
+      cambia(clave) ? ({ ...permisos[clave], access, heredado: false } as T) : permisos[clave],
+    ]),
+  );
 }
 
 /** Secciones que se pueden otorgar o revocar desde esta sesión, ordenadas. */
