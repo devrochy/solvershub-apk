@@ -102,6 +102,20 @@ describe("ConfiguracionScreen (HU-APP-12)", () => {
           },
         ]);
       }
+      if (path === "/admin/agents/a-core/posibles") {
+        return Promise.resolve({
+          type_key: "core",
+          customer_data: [],
+          transversal: [],
+          specialty: {
+            id: "core:recepcion",
+            kind: "core",
+            name: "Recepción del Coordinador",
+            description: "Atiende cuando no hay especialistas.",
+            tools: [{ name: "crear_lead", group: "crm", description: "", side_effect: "write", scopes: [], requires_confirmation_default: false }],
+          },
+        });
+      }
       // HU-AOS-95: Principal la atiende solo el Coordinador; la de WhatsApp Web ya tiene un especialista.
       if (path.startsWith("/admin/connections/console")) {
         const agente = (rol: string) => ({ instance_id: `i-${rol}`, agent_id: `a-${rol}`, key: rol, name: rol, role: rol, is_default: false, enabled: true, priority: 100, release_version: 1, latest_version: 1 });
@@ -109,6 +123,7 @@ describe("ConfiguracionScreen (HU-APP-12)", () => {
           items: [
             { id: "cx-1", conversational: true, coordinator: agente("core"), agents: [] },
             { id: "waweb-1", conversational: true, coordinator: agente("core"), agents: [agente("specialist")] },
+            { id: "web-1", type_id: "webchat", channel: "web", label: "Chat web", external_id: "clave-widget", active: true, is_primary: false, created_at: null, conversational: true, coordinator: agente("core"), agents: [] },
           ],
         });
       }
@@ -303,6 +318,33 @@ describe("ConfiguracionScreen (HU-APP-12)", () => {
     await fireEvent.press(getByTestId("conexion-cx-1-crear-agente"));
     expect(destinos).toContainEqual({ tab: "agentes" });
     baja();
+  });
+
+  it("el chat web sale en Conexiones con el Coordinador y sus habilidades en solo lectura (HU-AOS-95)", async () => {
+    const { getByTestId, queryByText } = await render(<ConfiguracionScreen />);
+    await waitFor(() => expect(getByTestId("config-conexiones")).toBeTruthy());
+    await fireEvent.press(getByTestId("config-conexiones"));
+
+    await waitFor(() => expect(getByTestId("conexion-web-1")).toHaveTextContent(/Chat web/));
+    expect(queryByText(/clave-widget/)).toBeNull();
+    expect(getByTestId("conexion-web-1-coordinador")).toBeTruthy();
+    expect(getByTestId("conexion-web-1-crear-agente")).toBeTruthy();
+    await waitFor(() => expect(getByTestId("conexion-web-1-habilidades")).toHaveTextContent(/Recepción del Coordinador.*crear_lead/));
+    // No abre las plantillas de WhatsApp.
+    await fireEvent.press(getByTestId("conexion-web-1"));
+    expect(mockGet.mock.calls.some(([ruta]) => String(ruta).includes("web-1/templates"))).toBe(false);
+  });
+
+  it("si no cargan las habilidades del Coordinador, la conexión y la acción siguen", async () => {
+    const base = mockGet.getMockImplementation()!;
+    mockGet.mockImplementation((path: string) =>
+      path.endsWith("/posibles") ? Promise.reject(new Error("403")) : base(path),
+    );
+    const { getByTestId, queryByTestId } = await render(<ConfiguracionScreen />);
+    await waitFor(() => expect(getByTestId("config-conexiones")).toBeTruthy());
+    await fireEvent.press(getByTestId("config-conexiones"));
+    await waitFor(() => expect(getByTestId("conexion-web-1-crear-agente")).toBeTruthy());
+    expect(queryByTestId("conexion-web-1-habilidades")).toBeNull();
   });
 
   it("las conexiones que se pueden restringir llevan «Acceso» y lo abren con su lista (HU-PERS-04)", async () => {
