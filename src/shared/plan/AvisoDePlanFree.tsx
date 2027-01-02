@@ -5,6 +5,7 @@ import { emitirNavegacion } from "@shared/navegacion-evento";
 import { Button, IconButton, Icono, useKit } from "@shared/ui";
 
 import { avisoDePlanFree, puedeMejorarPlan, type AvisoDePlan } from "./plan-free";
+import { t as texto } from "@/core/i18n";
 
 /**
  * Banner fijo de plan Free (HU-BILL-15) bajo el header del panel: aparece en todos los
@@ -54,7 +55,7 @@ export function BannerPlanFree({
         <IconButton
           testID="aviso-plan-cerrar"
           icon="close"
-          label="Cerrar el aviso de plan"
+          label={texto("Close the plan notice")}
           size="sm"
           onPress={onCerrar}
         />

@@ -5,6 +5,7 @@ import { emitirNavegacion } from "@shared/navegacion-evento";
 import { Button, IconButton, Icono, useKit } from "@shared/ui";
 
 import { avisoDePlanFree, puedeMejorarPlan, type AvisoDePlan } from "./plan-free";
+import { t as texto } from "@/core/i18n";
 
 /**
  * Tarjeta fija de plan Free dentro de la campana (HU-BILL-15). No es una notificación
@@ -56,7 +57,7 @@ export function TarjetaPlanFreePresentacional({
         <IconButton
           testID="tarjeta-plan-cerrar"
           icon="close"
-          label="Cerrar el aviso de plan"
+          label={texto("Close the plan notice")}
           size="sm"
           onPress={onCerrar}
         />

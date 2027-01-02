@@ -14,6 +14,7 @@ import { useAdminApi } from "@core/session/use-admin-api";
 import { baseActual } from "@data/bootstrap";
 import { buscarEnCache } from "@data/busqueda-cache";
 import { buscar, type SeccionResultados } from "../api";
+import { t } from "@/core/i18n";
 
 /** Módulo y pestaña interna a los que lleva cada tipo de resultado (HU-APP-21). */
 export const DESTINO_POR_ENTIDAD: Record<string, DestinoNavegacion> = {
@@ -58,7 +59,7 @@ export function BusquedaScreen() {
               setSecciones([
                 {
                   seccion: "local",
-                  label: "Resultados guardados en tu teléfono",
+                  label: t("Results saved on your phone"),
                   items: locales.map((l) => ({
                     id: l.id,
                     tipo: l.entidad,
@@ -74,7 +75,7 @@ export function BusquedaScreen() {
             // cae al mensaje de error
           }
         }
-        setError("No pudimos buscar. Revisa tu conexión.");
+        setError(t("We couldn't search. Check your connection."));
       } finally {
         setBuscando(false);
       }
@@ -97,7 +98,7 @@ export function BusquedaScreen() {
         testID="busqueda-campo"
         value={texto}
         onChangeText={setTexto}
-        placeholder="Buscar clientes, conversaciones, pedidos, citas…"
+        placeholder={t("Search customers, chats, orders, appointments…")}
         placeholderTextColor={colores.textoSuave}
         autoCapitalize="none"
         autoCorrect={false}
@@ -119,7 +120,7 @@ export function BusquedaScreen() {
         ListEmptyComponent={
           !buscando && texto.trim().length >= 2 ? (
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin resultados para “{texto.trim()}”.
+              {t("No results for “{texto}”.", { texto: texto.trim() })}
             </Text>
           ) : undefined
         }
@@ -128,7 +129,8 @@ export function BusquedaScreen() {
             testID={`busqueda-item-${item.item.tipo}-${item.item.id}`}
             onPress={() => {
               // El shell cambia de módulo; Búsqueda es un módulo más, no un stack.
-              emitirNavegacion(DESTINO_POR_ENTIDAD[item.item.tipo] ?? { tab: "inicio" });
+              const destino = DESTINO_POR_ENTIDAD[item.item.tipo] ?? { tab: "inicio" };
+              emitirNavegacion(item.item.tipo === "pedido" ? { ...destino, pedido: item.item.id } : destino);
             }}
             style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}
           >

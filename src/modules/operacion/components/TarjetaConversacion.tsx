@@ -14,17 +14,18 @@ import {
   textoPendientes,
   tipoDelChat,
 } from "../presentacion";
+import { t } from "@/core/i18n";
 
 function estadoDelAvatar(chat: ConversationSummary): AvatarStatus | undefined {
-  if (chat.status === "escalated") return { tone: "danger", label: "Escalada" };
-  if (chat.bot_paused) return { tone: "warning", label: "Agente pausado" };
+  if (chat.status === "escalated") return { tone: "danger", label: t("Escalated") };
+  if (chat.bot_paused) return { tone: "warning", label: t("Agent paused") };
   return undefined;
 }
 
 function vistaPrevia(chat: ConversationSummary): string {
-  if (chat.last_message == null) return "Sin mensajes";
+  if (chat.last_message == null) return t("No messages");
   const prefijo = PREFIJO_REMITENTE[chat.last_message_sender ?? ""] ?? "";
-  return `${prefijo}${chat.last_message || "(sin texto)"}`;
+  return `${prefijo}${chat.last_message || `(${t("no text")})`}`;
 }
 
 /**
@@ -51,7 +52,7 @@ export function TarjetaConversacion({
     nombre,
     esperando ? textoPendientes(pendientes) : null,
     estado.label,
-    chat.bot_paused ? "agente pausado" : null,
+    chat.bot_paused ? t("agent paused") : null,
     vistaPrevia(chat),
   ]
     .filter(Boolean)
@@ -62,7 +63,7 @@ export function TarjetaConversacion({
       testID={`conversacion-${chat.id}`}
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
-      accessibilityHint="Abrir conversación"
+      accessibilityHint={t("Open conversation")}
       onPress={onPress}
       android_ripple={{ color: ripple.superficie }}
       style={({ pressed }) => [
@@ -130,7 +131,7 @@ export function TarjetaConversacion({
           <View style={styles.badges}>
             <BadgeEstado label={estado.label} tone={estado.tone} icon={estado.icon} />
             {chat.bot_paused && (
-              <BadgeEstado label="Agente pausado" tone="warning" icon="pause-circle-outline" />
+              <BadgeEstado label={t("Agent paused")} tone="warning" icon="pause-circle-outline" />
             )}
           </View>
         </View>

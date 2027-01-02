@@ -16,6 +16,7 @@ import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { IconButton } from "./IconButton";
 import { curva, duracion, useReduceMotion } from "./motion";
 import { useKit } from "./tema";
+import { t } from "@/core/i18n";
 
 export interface SheetProps {
   visible: boolean;
@@ -27,6 +28,8 @@ export interface SheetProps {
   /** Acciones fijas al pie (la CTA queda en la zona del pulgar). */
   footer?: ReactNode;
   closeLabel?: string;
+  /** Qué se ve dentro: al cambiar, el contenido vuelve a empezar desde arriba. */
+  seccion?: string;
   testID?: string;
 }
 
@@ -49,7 +52,8 @@ export function Sheet({
   description,
   children,
   footer,
-  closeLabel = "Cerrar",
+  closeLabel = t("Close"),
+  seccion,
   testID,
 }: SheetProps) {
   const { c } = useKit();
@@ -163,6 +167,7 @@ export function Sheet({
             </View>
           </View>
           <ScrollView
+            key={seccion}
             style={styles.cuerpoScroll}
             contentContainerStyle={styles.cuerpo}
             keyboardShouldPersistTaps="handled"

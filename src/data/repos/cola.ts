@@ -55,6 +55,12 @@ export async function marcarEvento(
   await db.runAsync(`UPDATE cola_evento SET estado = ? WHERE id = ?;`, [estado, id]);
 }
 
+/** El servidor rechazó el evento: no se reintenta y queda con su motivo hasta que la persona lo vea. */
+export async function rechazarEvento(db: SqlExecutor, evento: EventoCola, motivo: string): Promise<void> {
+  const payload = JSON.stringify({ ...(JSON.parse(evento.payload) as object), rechazo: motivo });
+  await db.runAsync(`UPDATE cola_evento SET payload = ?, estado = ? WHERE id = ?;`, [payload, "error", evento.id]);
+}
+
 export async function incrementarIntento(db: SqlExecutor, id: string): Promise<void> {
   await db.runAsync(`UPDATE cola_evento SET intentos = intentos + 1 WHERE id = ?;`, [id]);
 }

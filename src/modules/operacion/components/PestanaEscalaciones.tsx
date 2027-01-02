@@ -8,6 +8,7 @@ import { nombreDelChat } from "../presentacion";
 import { FiltrosEscalaciones } from "./FiltrosEscalaciones";
 import { ResumenEscalacionSheet } from "./ResumenEscalacionSheet";
 import { TarjetaEscalacion } from "./TarjetaEscalacion";
+import { t } from "@/core/i18n";
 
 function EsqueletoEscalacion() {
   const { c } = useKit();
@@ -95,7 +96,7 @@ export function PestanaEscalaciones({
         hayMasRef.current = resultado.has_more;
       } catch {
         if (montado.current && motivoAlPedir === motivoRef.current) {
-          setError("No pudimos cargar las escalaciones. Revisa tu conexión.");
+          setError(t("We couldn't load the escalations. Check your connection."));
         }
       } finally {
         const vigente = montado.current && motivoAlPedir === motivoRef.current;
@@ -149,7 +150,7 @@ export function PestanaEscalaciones({
             {error}
           </Text>
           <Button variant="link" size="sm" onPress={() => void cargar(1, "refresco")}>
-            Reintentar
+            {t("Retry")}
           </Button>
         </View>
       ) : null}
@@ -172,24 +173,24 @@ export function PestanaEscalaciones({
           error ? (
             <EmptyState
               icon="wifi-off"
-              title="No pudimos cargar las escalaciones"
+              title={t("We couldn't load the escalations")}
               description={error}
-              action={{ label: "Reintentar", onPress: () => void cargar(1, "refresco") }}
+              action={{ label: t("Retry"), onPress: () => void cargar(1, "refresco") }}
               testID="escalaciones-error"
             />
           ) : (
             <EmptyState
               icon="priority-high"
-              title={motivo ? "No hay escalaciones con este motivo" : "No hay escalaciones"}
+              title={motivo ? t("There are no escalations with this reason") : t("No escalations")}
               description={
                 motivo
-                  ? "Prueba con otro motivo o quita el filtro."
-                  : "Cuando el agente derive una conversación a una persona, aparecerá aquí."
+                  ? t("Try another reason or remove the filter.")
+                  : t("When the agent hands off a conversation to a person, it'll appear here.")
               }
               action={
                 motivo
-                  ? { label: "Limpiar filtro", onPress: () => setMotivo(undefined) }
-                  : { label: "Ver conversaciones", onPress: onVerConversaciones }
+                  ? { label: t("Clear filter"), onPress: () => setMotivo(undefined) }
+                  : { label: t("View conversations"), onPress: onVerConversaciones }
               }
               testID="escalaciones-vacio"
             />
@@ -200,7 +201,7 @@ export function PestanaEscalaciones({
             <ActivityIndicator style={styles.pie} color={c.link} testID="escalaciones-cargando-mas" />
           ) : hayMas ? (
             <Button variant="link" size="sm" onPress={cargarMas} testID="escalaciones-mas">
-              Cargar más
+              {t("Load more")}
             </Button>
           ) : undefined
         }

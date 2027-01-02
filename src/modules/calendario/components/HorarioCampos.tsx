@@ -3,6 +3,7 @@ import { shSpace, shType } from "@core/theme/tokens";
 import { TextField, useKit } from "@shared/ui";
 
 import { DIAS_SEMANA, partirRango, type Horario } from "../domain/horario";
+import { t } from "@/core/i18n";
 
 /** Editor de los 7 días (apertura, cierre y cerrado). No guarda; lo usa quien lo monta. */
 export function HorarioCampos({
@@ -40,7 +41,7 @@ export function HorarioCampos({
                 keyboardType="numbers-and-punctuation"
                 disabled={cerrado || disabled}
                 style={styles.campo}
-                accessibilityLabel={`${dia.label}, abre`}
+                accessibilityLabel={t("{label}, opens", { label: dia.label })}
               />
               <Text style={{ color: c.textMuted }}>–</Text>
               <TextField
@@ -51,11 +52,11 @@ export function HorarioCampos({
                 keyboardType="numbers-and-punctuation"
                 disabled={cerrado || disabled}
                 style={styles.campo}
-                accessibilityLabel={`${dia.label}, cierra`}
+                accessibilityLabel={t("{label}, closes", { label: dia.label })}
               />
             </View>
             <View style={styles.cerrado}>
-              <Text style={[shType.caption, { color: c.textMuted }]}>Cerrado</Text>
+              <Text style={[shType.caption, { color: c.textMuted }]}>{t("Closed")}</Text>
               <Switch
                 testID={`${idBase}-cerrado-${dia.key}`}
                 value={cerrado}

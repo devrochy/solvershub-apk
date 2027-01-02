@@ -1,14 +1,16 @@
+import { localizedList, t } from "@/core/i18n";
+
 /** Días y horas en que el asistente puede agendar (config `business_hours`). */
 
-export const DIAS_SEMANA = [
-  { key: "mon", label: "Lunes" },
-  { key: "tue", label: "Martes" },
-  { key: "wed", label: "Miércoles" },
-  { key: "thu", label: "Jueves" },
-  { key: "fri", label: "Viernes" },
-  { key: "sat", label: "Sábado" },
-  { key: "sun", label: "Domingo" },
-] as const;
+export const DIAS_SEMANA = localizedList(() => [
+  { key: "mon", label: t("Monday") },
+  { key: "tue", label: t("Tuesday") },
+  { key: "wed", label: t("Wednesday") },
+  { key: "thu", label: t("Thursday") },
+  { key: "fri", label: t("Friday") },
+  { key: "sat", label: t("Saturday") },
+  { key: "sun", label: t("Sunday") },
+] as const);
 
 export type Horario = Record<string, string>;
 

@@ -9,6 +9,7 @@ import { Badge, Card, Chip, EmptyState, PageHeader, useKit } from "@shared/ui";
 import { listarReportes, type AlcanceReportes, type EstadoReporte, type FeedbackResumen } from "../api";
 import { etiquetaDeArea, puedeVerDelNegocio, useCatalogoFeedback } from "../catalogo";
 import { ESTADOS, estadoEnPalabras, etiquetaDeTipo } from "../textos";
+import { localizedList, t } from "@/core/i18n";
 
 export interface MisReportesScreenProps {
   onBack(): void;
@@ -16,13 +17,13 @@ export interface MisReportesScreenProps {
   onNuevo(): void;
 }
 
-const FILTROS_ESTADO: { clave: EstadoReporte | null; etiqueta: string }[] = [
-  { clave: null, etiqueta: "Todos" },
+const FILTROS_ESTADO: { clave: EstadoReporte | null; etiqueta: string }[] = localizedList(() => [
+  { clave: null, etiqueta: t("All") },
   { clave: "recibido", etiqueta: ESTADOS.recibido.etiqueta },
   { clave: "en_revision", etiqueta: ESTADOS.en_revision.etiqueta },
   { clave: "aprobado", etiqueta: ESTADOS.aprobado.etiqueta },
   { clave: "rechazado", etiqueta: ESTADOS.rechazado.etiqueta },
-];
+]);
 
 /** «Mis reportes» (HU-FB-07): estado, tipo, fecha y créditos; el owner puede ver los del negocio. */
 export function MisReportesScreen({ onBack, onAbrir, onNuevo }: MisReportesScreenProps) {
@@ -57,7 +58,7 @@ export function MisReportesScreen({ onBack, onAbrir, onNuevo }: MisReportesScree
         setAlcance("mios");
         return;
       }
-      setError(e instanceof AdminApiError ? e.message : "No pudimos cargar tus reportes. Revisa tu conexión.");
+      setError(e instanceof AdminApiError ? e.message : t("We couldn't load your reports. Check your connection."));
     } finally {
       if (n === pedido.current) setCargando(false);
     }
@@ -89,18 +90,18 @@ export function MisReportesScreen({ onBack, onAbrir, onNuevo }: MisReportesScree
   const filtros = (
     <View style={styles.filtros}>
       {verNegocio ? (
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Qué reportes ver">
-          <Chip testID="reportes-alcance-mios" rol="radio" titulo="Míos" elegido={alcance === "mios"} onPress={() => setAlcance("mios")} />
+        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t("Which reports to show")}>
+          <Chip testID="reportes-alcance-mios" rol="radio" titulo={t("Mine")} elegido={alcance === "mios"} onPress={() => setAlcance("mios")} />
           <Chip
             testID="reportes-alcance-negocio"
             rol="radio"
-            titulo="Del negocio"
+            titulo={t("Business||del")}
             elegido={alcance === "negocio"}
             onPress={() => setAlcance("negocio")}
           />
         </View>
       ) : null}
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Filtrar por estado">
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t("Filter by status")}>
         {FILTROS_ESTADO.map((filtro) => (
           <Chip
             key={filtro.clave ?? "todos"}
@@ -119,8 +120,8 @@ export function MisReportesScreen({ onBack, onAbrir, onNuevo }: MisReportesScree
     <View testID="mis-reportes" style={[styles.pantalla, { backgroundColor: c.bg, paddingTop: insets.top }]}>
       <PageHeader
         testID="mis-reportes-header"
-        title="Mis reportes"
-        description="En qué va cada reporte y los créditos de regalo que ganaste."
+        title={t("My reports")}
+        description={t("The status of each report and the gift credits you earned.")}
         onBack={onBack}
       />
       <FlatList
@@ -141,17 +142,17 @@ export function MisReportesScreen({ onBack, onAbrir, onNuevo }: MisReportesScree
             <EmptyState
               testID="mis-reportes-error"
               icon="wifi-off"
-              title="No pudimos cargar tus reportes"
+              title={t("We couldn't load your reports")}
               description={error}
-              action={{ label: "Reintentar", onPress: () => void cargar() }}
+              action={{ label: t("Retry"), onPress: () => void cargar() }}
             />
           ) : (
             <EmptyState
               testID="mis-reportes-vacio"
               icon="feedback"
-              title={estado ? "No hay reportes con este estado" : "Aún no has enviado reportes"}
-              description="Cuéntanos un error, una mejora o una idea. Si lo aprobamos, tu negocio recibe créditos de regalo."
-              action={{ label: "Reportar un problema", onPress: onNuevo }}
+              title={estado ? t("No reports with this status") : t("You haven't sent any reports yet")}
+              description={t("Tell us about a bug, an improvement, or an idea. If we approve it, your business gets gift credits.")}
+              action={{ label: t("Report a problem"), onPress: onNuevo }}
             />
           )
         }
@@ -163,7 +164,7 @@ export function MisReportesScreen({ onBack, onAbrir, onNuevo }: MisReportesScree
               testID={`reporte-${item.id}`}
               onPress={() => onAbrir(item.id)}
               accessibilityLabel={`${item.titulo}. ${estadoEnPalabras(item)}`}
-              accessibilityHint="Abre el detalle del reporte"
+              accessibilityHint={t("Opens the report details")}
             >
               <View style={styles.fila}>
                 <Text style={[shType.label, styles.titulo, { color: c.text }]} numberOfLines={2}>
@@ -180,7 +181,7 @@ export function MisReportesScreen({ onBack, onAbrir, onNuevo }: MisReportesScree
                 </Text>
               ) : null}
               {item.motivo_codigo === "duplicado" ? (
-                <Badge testID={`reporte-${item.id}-duplicado`} label="Duplicado" icon="content-copy" />
+                <Badge testID={`reporte-${item.id}-duplicado`} label={t("Duplicate")} icon="content-copy" />
               ) : null}
             </Card>
           );

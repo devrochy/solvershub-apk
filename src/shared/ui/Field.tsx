@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { shSpace, shType } from "@core/theme/tokens";
 import { Icono } from "./icono";
 import { useKit } from "./tema";
+import { t } from "@/core/i18n";
 
 /** Lo que un control del kit recibe del `Field` que lo envuelve. */
 export interface FieldContexto {
@@ -22,7 +23,7 @@ export function useField(): FieldContexto | null {
 
 /** Nombre accesible de un control dentro de un `Field`. */
 export function nombreDeCampo(ctx: FieldContexto): string {
-  return ctx.required ? `${ctx.label}, obligatorio` : ctx.label;
+  return ctx.required ? t("{label}, required", { label: ctx.label }) : ctx.label;
 }
 
 export interface FieldProps {

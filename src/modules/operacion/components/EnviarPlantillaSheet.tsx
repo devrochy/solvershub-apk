@@ -15,15 +15,16 @@ import {
   type VariableDeEnvio,
   type VistaPreviaEnvio,
 } from "../api";
+import { localized, t } from "@/core/i18n";
 
 type Paso = "armar" | "vista" | "enviado";
 
-const COMO_SE_OBTIENE: Record<string, string> = {
-  en_el_local: "en el local",
-  por_telefono: "por teléfono",
-  por_escrito: "por escrito",
-  otro: "de otra forma",
-};
+const COMO_SE_OBTIENE: Record<string, string> = localized(() => ({
+  en_el_local: t("in store"),
+  por_telefono: t("by phone"),
+  por_escrito: t("in writing"),
+  otro: t("another way"),
+}));
 
 /**
  * Envío de una plantilla de marketing a un cliente (HU-CRM-06, ADR-0150).
@@ -99,7 +100,7 @@ export function EnviarPlantillaSheet({
         elegirConexion(primera, lista);
       }
     } catch {
-      setError("No se pudieron cargar las conexiones de WhatsApp.");
+      setError(t("Couldn't load the WhatsApp connections."));
     } finally {
       setCargando(false);
     }
@@ -114,12 +115,12 @@ export function EnviarPlantillaSheet({
 
   async function verVistaPrevia() {
     if (!conexion || !plantilla) {
-      setError("Elige la conexión y la plantilla.");
+      setError(t("Choose the connection and the template."));
       return;
     }
     const falta = Object.entries(variables).find(([, v]) => v.fuente === "fijo" && !v.valor.trim());
     if (falta) {
-      setError(`Completa la variable {{${falta[0]}}}.`);
+      setError(t("Fill in the variable {{{falta}}}.", { falta: falta[0] }));
       return;
     }
     setCargando(true);
@@ -134,7 +135,7 @@ export function EnviarPlantillaSheet({
       setClave(Crypto.randomUUID());
       setPaso("vista");
     } catch {
-      setError("No se pudo armar la vista previa. Revisa el consentimiento del cliente.");
+      setError(t("Couldn't build the preview. Check the customer's consent."));
     } finally {
       setCargando(false);
     }
@@ -148,7 +149,7 @@ export function EnviarPlantillaSheet({
       setEnvio(await confirmarEnvio(api, vista.envio_id, clave));
       setPaso("enviado");
     } catch {
-      setError("No se pudo confirmar el envío.");
+      setError(t("Couldn't confirm the send."));
     } finally {
       setCargando(false);
     }
@@ -160,7 +161,7 @@ export function EnviarPlantillaSheet({
     try {
       setEnvio(await estadoDeEnvio(api, envio.id));
     } catch {
-      setError("No se pudo actualizar el estado del envío.");
+      setError(t("Couldn't update the send status."));
     } finally {
       setCargando(false);
     }
@@ -170,8 +171,8 @@ export function EnviarPlantillaSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={`Enviar una plantilla a ${nombre}`}
-      description="Solo le llega si es cliente de WhatsApp y aceptó recibir promociones. Primero ves el resumen; después confirmas."
+      title={t("Send a template to {nombre}", { nombre })}
+      description={t("It only reaches them if they're a WhatsApp customer and agreed to receive promotions. First you see the summary; then you confirm.")}
       testID="enviar-plantilla"
       footer={
         paso === "armar" ? (
@@ -182,7 +183,7 @@ export function EnviarPlantillaSheet({
             disabled={!plantilla}
             onPress={() => void verVistaPrevia()}
           >
-            Ver a quién le llega
+            {t("See who gets it")}
           </Button>
         ) : paso === "vista" ? (
           <View style={styles.pieFila}>
@@ -193,7 +194,7 @@ export function EnviarPlantillaSheet({
               disabled={cargando}
               style={styles.flex}
             >
-              Volver
+              {t("Back")}
             </Button>
             <Button
               testID="plantilla-confirmar"
@@ -202,12 +203,12 @@ export function EnviarPlantillaSheet({
               onPress={() => void confirmar()}
               style={styles.flex}
             >
-              Enviar
+              {t("Send")}
             </Button>
           </View>
         ) : (
           <Button testID="plantilla-cerrar" fullWidth onPress={onClose}>
-            Cerrar
+            {t("Close")}
           </Button>
         )
       }
@@ -216,13 +217,13 @@ export function EnviarPlantillaSheet({
         <View style={styles.contenido}>
           {conexiones && conexiones.length === 0 ? (
             <Text style={[shType.dense, { color: c.textMuted }]}>
-              No hay conexiones de WhatsApp con plantillas de marketing aprobadas. Créalas en Conexiones.
+              {t("There are no WhatsApp connections with approved marketing templates. Create them in Connections.")}
             </Text>
           ) : null}
 
           {conexiones && conexiones.length > 0 ? (
             <>
-              <Campo titulo="Conexión">
+              <Campo titulo={t("Connection")}>
                 <View style={styles.chipsWrap}>
                   {conexiones.map((item) => (
                     <Opcion
@@ -236,7 +237,7 @@ export function EnviarPlantillaSheet({
                 </View>
               </Campo>
 
-              <Campo titulo="Plantilla de marketing">
+              <Campo titulo={t("Marketing template")}>
                 <View style={styles.chipsWrap}>
                   {(conexion?.plantillas ?? []).map((item) => (
                     <Opcion
@@ -261,7 +262,7 @@ export function EnviarPlantillaSheet({
                     <View style={styles.chipsWrap}>
                       <Opcion
                         testID={`plantilla-variable-${variable}-nombre`}
-                        label="Nombre del cliente"
+                        label={t("Customer name")}
                         selected={valor.fuente === "cliente.nombre"}
                         onPress={() =>
                           setVariables((previas) => ({
@@ -272,7 +273,7 @@ export function EnviarPlantillaSheet({
                       />
                       <Opcion
                         testID={`plantilla-variable-${variable}-fijo`}
-                        label="Texto fijo"
+                        label={t("Fixed text")}
                         selected={valor.fuente === "fijo"}
                         onPress={() =>
                           setVariables((previas) => ({
@@ -285,7 +286,7 @@ export function EnviarPlantillaSheet({
                     {valor.fuente === "fijo" ? (
                       <TextField
                         testID={`plantilla-variable-${variable}-valor`}
-                        accessibilityLabel={`Texto de la variable ${variable}`}
+                        accessibilityLabel={t("Text for variable {variable}", { variable })}
                         value={valor.valor}
                         onChangeText={(texto) =>
                           setVariables((previas) => ({
@@ -294,14 +295,14 @@ export function EnviarPlantillaSheet({
                           }))
                         }
                         maxLength={1000}
-                        placeholder="Texto que reemplaza la variable"
+                        placeholder={t("Text that replaces the variable")}
                       />
                     ) : null}
                   </Campo>
                 );
               })}
               <Text style={[shType.caption, { color: c.textMuted }]}>
-                Se envía solo a {nombre} y queda en su historia.
+                {t("It's sent only to {nombre} and stays in their history.", { nombre })}
               </Text>
             </>
           ) : null}
@@ -312,8 +313,8 @@ export function EnviarPlantillaSheet({
         <View style={styles.contenido}>
           <Text style={[shType.body, { color: c.text }]}>
             {vista.elegibles > 0
-              ? `${nombre} recibiría la plantilla. Todavía no se envió nada.`
-              : `${nombre} no puede recibirla todavía.`}
+              ? t("{nombre} would receive the template. Nothing has been sent yet.", { nombre })
+              : t("{nombre} can't receive it yet.", { nombre })}
           </Text>
           {vista.excluidos.length > 0 ? (
             <View style={styles.lista}>
@@ -333,10 +334,10 @@ export function EnviarPlantillaSheet({
           {vista.bloqueo ? (
             <Text style={[shType.dense, { color: c.statusWarningFg }]}>
               {vista.bloqueo === "sin_destinatarios"
-                ? "Nadie puede recibirla: revisa el consentimiento y el canal."
+                ? t("No one can receive it: check the consent and the channel.")
                 : vista.bloqueo === "tope"
-                  ? "Se superó el tope del envío."
-                  : "Ya hay un envío en curso por esta conexión."}
+                  ? t("The send limit was exceeded.")
+                  : t("There's already a send in progress on this connection.")}
             </Text>
           ) : null}
         </View>
@@ -345,10 +346,10 @@ export function EnviarPlantillaSheet({
       {paso === "enviado" && envio ? (
         <View style={styles.contenido}>
           <Text style={[shType.body, { color: c.text }]}>
-            {envio.plantilla} · {envio.total} {envio.total === 1 ? "cliente" : "clientes"}
+            {envio.total === 1 ? t("{plantilla} · {total} customer", { plantilla: envio.plantilla, total: envio.total }) : t("{plantilla} · {total} customers", { plantilla: envio.plantilla, total: envio.total })}
           </Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            Sale por tandas de 25, una cada 30 segundos. El cliente lo verá en su historia.
+            {t("It goes out in batches of 25, one every 30 seconds. The customer will see it in their history.")}
           </Text>
           {Object.entries(envio.conteo).length > 0 ? (
             <View style={styles.lista}>
@@ -362,11 +363,11 @@ export function EnviarPlantillaSheet({
           ) : null}
           {envio.fallas.length > 0 ? (
             <Text style={[shType.dense, { color: c.statusDangerFg }]}>
-              {envio.fallas.length} no les llegó.
+              {t("{length} didn't get it.", { length: envio.fallas.length })}
             </Text>
           ) : null}
           <Button variant="secondary" size="sm" loading={cargando} onPress={() => void actualizar()}>
-            Actualizar estado
+            {t("Update status")}
           </Button>
         </View>
       ) : null}

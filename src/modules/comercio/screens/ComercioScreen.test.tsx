@@ -5,7 +5,8 @@ jest.mock("@core/session/admin-session-context", () => ({
 }));
 
 import { Alert } from "react-native";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { emitirNavegacion } from "@shared/navegacion-evento";
 import { useAdminApi } from "@core/session/use-admin-api";
 import { ComercioScreen } from "./ComercioScreen";
 
@@ -51,6 +52,10 @@ describe("ComercioScreen (HU-APP-10)", () => {
             category: "Ropa",
             price: 300,
             image_url: "https://cdn.tienda.com/casco.jpg",
+            image_url_mini: "https://cdn.tienda.com/casco.jpg",
+            image_url_grande: "https://cdn.tienda.com/casco.jpg",
+            image_url_externa: "https://cdn.tienda.com/casco.jpg",
+            image_key: null,
             variants: [{ id: "v-2", sku: "CA-01", attributes: {}, price: 300, stock: 7, active: true }],
           },
         ]);
@@ -67,24 +72,48 @@ describe("ComercioScreen (HU-APP-10)", () => {
     });
   });
 
-  it("lista pedidos y cambia el estado con confirmación", async () => {
-    const alertSpy = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, botones) => {
-      const despachar = botones?.find((b) => b.text === "despachado");
-      despachar?.onPress?.();
+  it("la lista dice cómo va cada pedido y al tocar uno abre su detalle, no el menú de estados", async () => {
+    const base = mockGet.getMockImplementation()!;
+    const [delAsistente] = await base("/pack/commerce/orders");
+    const deLaTienda = { ...delAsistente, id: "o-2", public_order_number: "OC-0002", origin: "tienda", awaiting_confirmation: true, delivery_full_name: "Luis" };
+    mockGet.mockImplementation((path: string) => {
+      if (path === "/pack/commerce/orders") return Promise.resolve([delAsistente, deLaTienda]);
+      if (path === "/pack/commerce/orders/o-1") return Promise.resolve(delAsistente);
+      return base(path);
     });
-
-    const { getByTestId, getByText } = await render(<ComercioScreen />);
+    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    const { getByTestId, getByText, findByTestId } = await render(<ComercioScreen />);
     await waitFor(() => expect(getByTestId("comercio-resumen")).toBeTruthy());
     await fireEvent.press(getByTestId("comercio-pedidos"));
-    await waitFor(() => expect(getByText("OC-0001 · $150")).toBeTruthy());
+    await waitFor(() => expect(getByText("OC-0001 · $ 150")).toBeTruthy());
+    expect(getByText("Juanita · Pago pendiente")).toBeTruthy();
+    expect(getByText("OC-0002 · Tienda · $ 150")).toBeTruthy();
+    expect(getByText("Por confirmar ›")).toBeTruthy();
 
     await fireEvent.press(getByTestId("pedido-OC-0001"));
-    await waitFor(() =>
-      expect(mockPost).toHaveBeenCalledWith("/pack/commerce/orders/o-1/status", {
-        status: "despachado",
-      }),
-    );
-    alertSpy.mockRestore();
+    await fireEvent.press(await findByTestId("pedido-siguiente"));
+    await waitFor(() => expect(mockPost).toHaveBeenCalledWith("/pack/commerce/orders/o-1/status", { status: "despachado" }));
+    expect(alerta).not.toHaveBeenCalled();
+    alerta.mockRestore();
+  });
+
+  it("un aviso abre su pedido aunque no esté en la lista, y otro aviso cambia de pedido", async () => {
+    const base = mockGet.getMockImplementation()!;
+    const [uno] = await base("/pack/commerce/orders");
+    mockGet.mockImplementation((path: string) => {
+      const id = /orders\/(o-\d+)$/.exec(path)?.[1];
+      return id ? Promise.resolve({ ...uno, id, public_order_number: `OC-${id}` }) : base(path);
+    });
+    const pestana = (n: number) => ({ pestana: "pedidos", n });
+    const p = await render(<ComercioScreen pestanaInicial={pestana(1)} pedidoInicial={{ id: "o-80", n: 1 }} />);
+    expect(await p.findByText("Pedido OC-o-80")).toBeTruthy();
+    await p.rerender(<ComercioScreen pestanaInicial={pestana(2)} pedidoInicial={{ id: "o-81", n: 2 }} />);
+    expect(await p.findByText("Pedido OC-o-81")).toBeTruthy();
+    // La lista también se recarga con el segundo aviso.
+    await waitFor(() => expect(mockGet.mock.calls.filter(([r]) => r === "/pack/commerce/orders")).toHaveLength(2));
+    // Un aviso que lleva a otro módulo cierra la hoja.
+    await act(async () => emitirNavegacion({ tab: "calendario" }));
+    await waitFor(() => expect(p.queryByTestId("pedido-detalle")).toBeNull());
   });
 
   it("muestra productos y promociones en sus pestañas", async () => {
@@ -125,6 +154,29 @@ describe("ComercioScreen (HU-APP-10)", () => {
     );
   });
 
+  it("guarda el precio escrito con puntos de miles", async () => {
+    const { getByTestId } = await render(<ComercioScreen />);
+    await waitFor(() => expect(getByTestId("comercio-productos")).toBeTruthy());
+    await fireEvent.press(getByTestId("comercio-productos"));
+    await fireEvent.press(getByTestId("comercio-nuevo"));
+    await fireEvent.changeText(getByTestId("modal-nombre"), "Termo");
+    await fireEvent.changeText(getByTestId("modal-precio"), "25.000");
+    await fireEvent.press(getByTestId("modal-crear"));
+    await waitFor(() => expect(mockPost).toHaveBeenCalledWith("/pack/commerce/products", { name: "Termo", price: 25000 }));
+  });
+
+  it("con un precio que no se entiende lo dice y no guarda", async () => {
+    const { getByTestId } = await render(<ComercioScreen />);
+    await waitFor(() => expect(getByTestId("comercio-productos")).toBeTruthy());
+    await fireEvent.press(getByTestId("comercio-productos"));
+    await fireEvent.press(getByTestId("comercio-nuevo"));
+    await fireEvent.changeText(getByTestId("modal-nombre"), "Termo");
+    await fireEvent.changeText(getByTestId("modal-precio"), "25 mil");
+    expect(getByTestId("modal-precio-error")).toBeTruthy();
+    await fireEvent.press(getByTestId("modal-crear"));
+    expect(mockPost).not.toHaveBeenCalled();
+  });
+
   it("muestra la miniatura del producto con foto y la inicial sin foto (HU-CRM-01)", async () => {
     const { getByTestId, getAllByTestId } = await render(<ComercioScreen />);
     await waitFor(() => expect(getByTestId("comercio-productos")).toBeTruthy());
@@ -153,6 +205,7 @@ describe("ComercioScreen (HU-APP-10)", () => {
         sku: "CA-01",
         price: 300,
         stock: 7,
+        stock_visto: 7,
         image_url: "https://cdn.tienda.com/casco-2.jpg",
       }),
     );
@@ -187,6 +240,87 @@ describe("ComercioScreen (HU-APP-10)", () => {
         image_url: "https://cdn.tienda.com/termo.jpg",
       }),
     );
+  });
+
+  describe("foto subida desde el panel (HU-CRM-30)", () => {
+    const FIRMADA = "https://api.test/api/v1/files/t/productos/abc.jpg";
+    const conFotoSubida = (extra: Record<string, unknown> = {}) => {
+      const base = mockGet.getMockImplementation();
+      mockGet.mockImplementation((path: string) =>
+        path === "/pack/commerce/products"
+          ? Promise.resolve([
+              {
+                id: "p-3",
+                name: "Guantes",
+                description: "De cuero",
+                category_id: "c-1",
+                category: "Ropa",
+                price: 80,
+                image_url: `${FIRMADA}?exp=1&sig=a`,
+                image_url_mini: `${FIRMADA}.v320.webp?exp=2&sig=b`,
+                image_url_grande: `${FIRMADA}.v1080.webp?exp=2&sig=c`,
+                image_url_externa: "https://cdn.tienda.com/guantes.jpg",
+                image_key: "t/productos/abc.jpg",
+                variants: [{ id: "v-3", sku: "GU-01", attributes: {}, price: 80, stock: 4, active: true }],
+                ...extra,
+              },
+            ])
+          : base?.(path),
+      );
+    };
+    const abrirProductos = async () => {
+      const pantalla = await render(<ComercioScreen />);
+      await waitFor(() => expect(pantalla.getByTestId("comercio-resumen")).toBeTruthy());
+      await fireEvent.press(pantalla.getByTestId("comercio-productos"));
+      return pantalla;
+    };
+
+    it("la lista usa la versión mini", async () => {
+      conFotoSubida();
+      const { getByTestId } = await abrirProductos();
+      expect(getByTestId("foto-producto").props.source).toEqual({ uri: `${FIRMADA}.v320.webp?exp=2&sig=b` });
+    });
+
+    it("con un servidor sin versiones livianas la lista usa la original", async () => {
+      conFotoSubida({ image_url_mini: undefined, image_url_grande: undefined });
+      const { getByTestId } = await abrirProductos();
+      expect(getByTestId("foto-producto").props.source).toEqual({ uri: `${FIRMADA}?exp=1&sig=a` });
+    });
+
+    it("al guardar no toca la foto: ni manda la URL firmada ni borra el link", async () => {
+      conFotoSubida();
+      const { getByTestId, queryByTestId } = await abrirProductos();
+      await fireEvent.press(getByTestId("producto-p-3"));
+      expect(queryByTestId("modal-foto")).toBeNull();
+      expect(getByTestId("modal-foto-subida")).toBeTruthy();
+      await fireEvent.changeText(getByTestId("modal-precio"), "90");
+      await fireEvent.press(getByTestId("modal-crear"));
+
+      await waitFor(() => expect(mockPost).toHaveBeenCalled());
+      expect(mockPost.mock.calls[0]).toStrictEqual([
+        "/pack/commerce/products",
+        {
+          product_id: "p-3",
+          name: "Guantes",
+          description: "De cuero",
+          category_id: "c-1",
+          sku: "GU-01",
+          price: 90,
+          stock: 4,
+          stock_visto: 4,
+        },
+      ]);
+    });
+  });
+
+  it("vaciar el link quita la foto de un producto sin foto subida (HU-CRM-01)", async () => {
+    const { getByTestId } = await render(<ComercioScreen />);
+    await waitFor(() => expect(getByTestId("comercio-productos")).toBeTruthy());
+    await fireEvent.press(getByTestId("comercio-productos"));
+    await fireEvent.press(getByTestId("producto-p-2"));
+    await fireEvent.changeText(getByTestId("modal-foto"), "");
+    await fireEvent.press(getByTestId("modal-crear"));
+    await waitFor(() => expect(mockPost.mock.calls[0]?.[1]).toMatchObject({ product_id: "p-2", image_url: "" }));
   });
 
   it("muestra el resumen con los KPIs del comercio (cierre de réplica)", async () => {

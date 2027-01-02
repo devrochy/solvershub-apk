@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Animated, Linking, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import type { Tema } from "@core/theme/theme";
 import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
-import { Avatar, Icono, useKit } from "@shared/ui";
+import { Avatar, Icono, LanguageSwitch, useKit } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 export interface CuentaPanelProps {
   /** El cajón está abierto; el padre remonta la tarjeta al abrir/cerrar para plegar el submenú. */
@@ -24,7 +25,7 @@ export interface CuentaPanelProps {
 
 /**
  * Tarjeta de la cuenta fija al pie del cajón: avatar, nombre y correo. Al
- * tocarla despliega hacia arriba Perfil, Documentación, Referidos, Reportar un problema, Tema oscuro y Cerrar sesión, como la
+ * tocarla despliega hacia arriba Perfil, Documentación, Referidos, Reportar un problema, Tema oscuro, Idioma y Cerrar sesión, como la
  * `UserCard` del sidebar del panel web.
  */
 export function CuentaPanel({
@@ -87,20 +88,20 @@ export function CuentaPanel({
             onPress={() => ejecutar(onPerfil)}
           >
             <Icono name="person" size={20} color={c.text} />
-            <Text style={[styles.itemTexto, { color: c.text }]}>Perfil</Text>
+            <Text style={[styles.itemTexto, { color: c.text }]}>{t("Profile")}</Text>
           </Pressable>
 
           {documentacionUrl ? (
             <Pressable
               testID="cajon-documentacion"
               accessibilityRole="link"
-              accessibilityLabel="Documentación, se abre en el navegador"
+              accessibilityLabel={t("Documentation, opens in the browser")}
               android_ripple={{ color: ripple.superficie }}
               style={styles.submenuItem}
               onPress={() => ejecutar(() => void Linking.openURL(documentacionUrl).catch(() => undefined))}
             >
               <Icono name="menu-book" size={20} color={c.text} />
-              <Text style={[styles.itemTexto, { color: c.text }]}>Documentación</Text>
+              <Text style={[styles.itemTexto, { color: c.text }]}>{t("Documentation")}</Text>
               <Icono name="open-in-new" size={16} color={c.textSoft} />
             </Pressable>
           ) : null}
@@ -114,7 +115,7 @@ export function CuentaPanel({
               onPress={() => ejecutar(onReferidos)}
             >
               <Icono name="card-giftcard" size={20} color={c.text} />
-              <Text style={[styles.itemTexto, { color: c.text }]}>Referidos</Text>
+              <Text style={[styles.itemTexto, { color: c.text }]}>{t("Referrals")}</Text>
             </Pressable>
           ) : null}
 
@@ -127,21 +128,27 @@ export function CuentaPanel({
               onPress={() => ejecutar(onReportar)}
             >
               <Icono name="feedback" size={20} color={c.text} />
-              <Text style={[styles.itemTexto, { color: c.text }]}>Reportar un problema</Text>
+              <Text style={[styles.itemTexto, { color: c.text }]}>{t("Report a problem")}</Text>
             </Pressable>
           ) : null}
 
           <View testID="cajon-tema-fila" style={styles.temaFila}>
             <Icono name="palette" size={20} color={c.textMuted} />
-            <Text style={[styles.itemTexto, { color: c.text }]}>Tema oscuro</Text>
+            <Text style={[styles.itemTexto, { color: c.text }]}>{t("Dark theme")}</Text>
             <Switch
               testID="cajon-tema"
-              accessibilityLabel="Tema oscuro"
+              accessibilityLabel={t("Dark theme")}
               value={oscuro}
               onValueChange={onAlternarTema}
               trackColor={{ false: c.controlBorder, true: c.link }}
               thumbColor={c.surface}
             />
+          </View>
+
+          <View testID="cajon-idioma-fila" style={styles.temaFila}>
+            <Icono name="language" size={20} color={c.textMuted} />
+            <Text style={[styles.itemTexto, { color: c.text }]}>{t("Language")}</Text>
+            <LanguageSwitch />
           </View>
 
           <View style={[styles.separador, { backgroundColor: c.border }]} />
@@ -153,7 +160,7 @@ export function CuentaPanel({
             onPress={() => ejecutar(onCerrarSesion)}
           >
             <Icono name="logout" size={20} color={c.statusDangerFg} />
-            <Text style={[styles.itemTexto, { color: c.statusDangerFg }]}>Cerrar sesión</Text>
+            <Text style={[styles.itemTexto, { color: c.statusDangerFg }]}>{t("Sign out")}</Text>
           </Pressable>
         </Animated.View>
       ) : null}
@@ -161,7 +168,7 @@ export function CuentaPanel({
       <Pressable
         testID="cajon-cuenta"
         accessibilityRole="button"
-        accessibilityLabel={`Cuenta de ${nombre}`}
+        accessibilityLabel={t("{nombre}'s account", { nombre })}
         accessibilityState={{ expanded: mostrarSubmenu }}
         android_ripple={{ color: ripple.superficie }}
         style={[styles.cuenta, { backgroundColor: c.surfaceRaised, borderColor: c.border }]}

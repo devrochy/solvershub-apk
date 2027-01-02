@@ -7,6 +7,7 @@ import { eliminarTipo, type CollaboratorItem, type TypeOut } from "../../api";
 import { useAdminApi } from "@core/session/use-admin-api";
 import { codigoPorDefecto } from "../../domain/agenda";
 import { FormularioTipo } from "./FormularioTipo";
+import { t } from "@/core/i18n";
 
 function Muestra({ color }: { color: string }) {
   const { c } = useKit();
@@ -34,20 +35,20 @@ export function SeccionTipos({
 
   function borrar(tipo: TypeOut) {
     Alert.alert(
-      `Eliminar «${tipo.name}»`,
-      "Se quitará el tipo de cita. Las citas existentes conservan su historial.",
+      t("Delete “{name}”", { name: tipo.name }),
+      t("The appointment type will be removed. Existing appointments keep their history."),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: t("Cancel"), style: "cancel" },
         {
-          text: "Eliminar",
+          text: t("Delete"),
           style: "destructive",
           onPress: () => {
             void eliminarTipo(api, tipo.id)
               .then(onRefrescar)
               .catch((fallo: unknown) =>
                 Alert.alert(
-                  "No se pudo eliminar",
-                  fallo instanceof Error ? fallo.message : "Intenta de nuevo.",
+                  t("Couldn't delete"),
+                  fallo instanceof Error ? fallo.message : t("Try again."),
                 ),
               );
           },
@@ -59,17 +60,17 @@ export function SeccionTipos({
   return (
     <View style={styles.contenedor}>
       <Text style={[shType.dense, { color: c.textMuted }]}>
-        Servicios que el agente puede agendar. El color y el código distinguen sus citas en el calendario.
+        {t("Services the agent can book. The color and code tell their appointments apart on the calendar.")}
       </Text>
 
       {tipos.length === 0 ? (
         <EmptyState
           icon="event"
-          title="Sin tipos de cita"
-          description="Crea el primero (ej. Demo, Asesoría) para que el agente agende."
+          title={t("No appointment types")}
+          description={t("Create the first one (e.g. Demo, Consultation) so the agent can book.")}
           {...(puedeEscribir
-            ? { action: { label: "Nuevo tipo de cita", onPress: () => setEditando("nuevo") } }
-            : { secondaryAction: { label: "Entendido", onPress: () => undefined } })}
+            ? { action: { label: t("New appointment type"), onPress: () => setEditando("nuevo") } }
+            : { secondaryAction: { label: t("Got it"), onPress: () => undefined } })}
         />
       ) : (
         <View style={[styles.lista, { borderColor: c.border }]}>
@@ -81,23 +82,23 @@ export function SeccionTipos({
                   <Text style={[shType.label, { color: c.text }]}>
                     {tipo.codigo || codigoPorDefecto(tipo.name)} · {tipo.name}
                   </Text>
-                  {!tipo.active ? <Badge label="Inactivo" /> : null}
+                  {!tipo.active ? <Badge label={t("Inactive||inactivo")} /> : null}
                 </View>
                 <Text style={[shType.caption, { color: c.textMuted }]}>
-                  {tipo.duration_minutes} min · {emailDe(tipo.responsable_admin_id) ?? "Dueños"}
+                  {tipo.duration_minutes} min · {emailDe(tipo.responsable_admin_id) ?? t("Owners")}
                 </Text>
               </View>
               {puedeEscribir ? (
                 <View style={styles.acciones}>
                   <IconButton
                     icon="edit"
-                    label={`Editar ${tipo.name}`}
+                    label={t("Edit {name}", { name: tipo.name })}
                     onPress={() => setEditando(tipo)}
                     testID={`tipo-editar-${tipo.id}`}
                   />
                   <IconButton
                     icon="delete-outline"
-                    label={`Eliminar ${tipo.name}`}
+                    label={t("Delete {name}", { name: tipo.name })}
                     tone="danger"
                     onPress={() => borrar(tipo)}
                     testID={`tipo-eliminar-${tipo.id}`}
@@ -111,10 +112,10 @@ export function SeccionTipos({
 
       {puedeEscribir ? (
         <Button variant="secondary" size="sm" onPress={() => setEditando("nuevo")} testID="tipo-nuevo">
-          Nuevo tipo de cita
+          {t("New appointment type")}
         </Button>
       ) : (
-        <Text style={[shType.caption, { color: c.textMuted }]}>No tienes permiso para editar los tipos.</Text>
+        <Text style={[shType.caption, { color: c.textMuted }]}>{t("You don't have permission to edit the types.")}</Text>
       )}
 
       {editando ? (

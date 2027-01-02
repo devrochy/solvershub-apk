@@ -1,3 +1,4 @@
+import { t, pct as signoPct } from "@/core/i18n";
 import type { DashboardResponse, KpiResumen, ResumenPorAgente } from "./api";
 import type { DefWidget } from "./widgets";
 
@@ -21,10 +22,10 @@ export function kpiDeRespaldo(def: DefWidget, d: DashboardResponse | null): KpiR
     return {
       ...base,
       id: "conversaciones",
-      label: "Conversaciones",
+      label: t("Conversations"),
       valor: d.kpi.conversations_7d,
       polaridad: "up-good",
-      hint: "Últimos 7 días",
+      hint: t("Last 7 days"),
       destino: { ruta: "conversaciones", params: {} },
     };
   }
@@ -32,7 +33,7 @@ export function kpiDeRespaldo(def: DefWidget, d: DashboardResponse | null): KpiR
     return {
       ...base,
       id: "escalaciones_pendientes",
-      label: "Escalaciones pendientes",
+      label: t("Pending escalations"),
       valor: d.kpi.pending_escalations,
       polaridad: "up-bad",
       destino: { ruta: "escalaciones", params: {} },
@@ -53,19 +54,19 @@ export function alertasDe(d: DashboardResponse | null): AlertaResumen[] {
   if (!d) return [];
   const alertas: AlertaResumen[] = [];
   if (d.bot_paused) {
-    alertas.push({ id: "asistente-pausado", texto: "Tu asistente está pausado" });
+    alertas.push({ id: "asistente-pausado", texto: t("Your assistant is paused") });
   }
   const metrica = d.billing?.alert_metric ?? d.billing?.warning_metric ?? null;
   if (metrica) {
-    const pct = metrica.percent !== null && metrica.percent !== undefined ? `${Math.round(metrica.percent)} %` : null;
+    const pct = metrica.percent !== null && metrica.percent !== undefined ? `${Math.round(metrica.percent)}${signoPct()}` : null;
     alertas.push({
       id: "consumo",
-      texto: pct ? `Consumo al ${pct}: ${metrica.label}` : `Consumo del plan: ${metrica.label}`,
+      texto: pct ? t("Usage at {pct}: {label}", { pct, label: metrica.label }) : t("Plan usage: {label}", { label: metrica.label }),
       destino: { tab: "negocio", pestana: "consumo" },
     });
   }
   if (d.billing && d.billing.has_plan && !d.billing.operational) {
-    alertas.push({ id: "plan-inactivo", texto: `El plan ${d.billing.plan_name} no está operativo` });
+    alertas.push({ id: "plan-inactivo", texto: t("The {plan_name} plan isn't operational", { plan_name: d.billing.plan_name }) });
   }
   return alertas;
 }
@@ -80,10 +81,10 @@ export interface ConsumoResumen {
 export function consumoDe(d: DashboardResponse | null): ConsumoResumen | null {
   const b = d?.billing;
   if (!b || !b.has_plan) return null;
-  const dias = b.days_left !== null && b.days_left !== undefined ? `${b.days_left} días restantes` : undefined;
+  const dias = b.days_left !== null && b.days_left !== undefined ? t("{days_left} days left", { days_left: b.days_left }) : undefined;
   const m = b.alert_metric ?? b.warning_metric ?? null;
   if (m && m.percent !== null && m.percent !== undefined) {
-    return { label: "Consumo del plan", value: `${Math.round(m.percent)} %`, hint: [m.label, dias].filter(Boolean).join(" · ") };
+    return { label: t("Plan usage"), value: `${Math.round(m.percent)}${signoPct()}`, hint: [m.label, dias].filter(Boolean).join(" · ") };
   }
   return { label: "Plan", value: b.plan_name, hint: dias };
 }
@@ -92,9 +93,9 @@ export function consumoDe(d: DashboardResponse | null): ConsumoResumen | null {
 export function antiguedad(iso: string, ahora: Date = new Date()): string {
   const minutos = Math.max(0, Math.floor((ahora.getTime() - new Date(iso).getTime()) / 60000));
   if (Number.isNaN(minutos)) return "";
-  if (minutos < 1) return "ahora";
-  if (minutos < 60) return `hace ${minutos} min`;
+  if (minutos < 1) return t("just now");
+  if (minutos < 60) return t("{minutos} min ago", { minutos });
   const horas = Math.floor(minutos / 60);
-  if (horas < 24) return `hace ${horas} h`;
-  return `hace ${Math.floor(horas / 24)} d`;
+  if (horas < 24) return t("{horas} h ago", { horas });
+  return t("{floor}d ago", { floor: Math.floor(horas / 24) });
 }

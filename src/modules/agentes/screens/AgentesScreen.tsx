@@ -8,6 +8,7 @@ import { cargarAgentes, type VistaDeAgentes } from "../api";
 import { avisoDeTopeDeAgentes, etiquetaDeAgente, puedeCrearAgentes } from "../asistente";
 import { AsistenteDeAgente } from "./AsistenteDeAgente";
 import { FichaDeAgente } from "./FichaDeAgente";
+import { t } from "@/core/i18n";
 
 /**
  * Agentes del negocio (HU-AOS-56): lista mínima —nombre, tipo y si está publicado— y el asistente
@@ -35,7 +36,7 @@ export function AgentesScreen() {
     cargarAgentes(api)
       .then((v) => vivo && setVista(v))
       .catch(
-        () => vivo && setError("No pudimos cargar tus agentes. Revisa tu conexión e inténtalo de nuevo."),
+        () => vivo && setError(t("We couldn't load your agents. Check your connection and try again.")),
       );
     return () => {
       vivo = false;
@@ -53,7 +54,7 @@ export function AgentesScreen() {
       onAbrirAgente={(id) => {
         setCreando(false);
         cargar();
-        setAbierto({ id, nombre: vista?.items.find((a) => a.id === id)?.name ?? "Agente" });
+        setAbierto({ id, nombre: vista?.items.find((a) => a.id === id)?.name ?? t("Agent") });
       }}
     />
   ) : null;
@@ -69,7 +70,7 @@ export function AgentesScreen() {
           {error}
         </Text>
         <Button variant="secondary" onPress={() => void cargar()}>
-          Reintentar
+          {t("Retry")}
         </Button>
       </View>
     );
@@ -86,7 +87,7 @@ export function AgentesScreen() {
   const avisoTope = avisoDeTopeDeAgentes(vista.cuota_agentes);
   const abrirAsistente = () => {
     if (avisoTope) {
-      Alert.alert("Llegaste al tope de agentes", avisoTope, [{ text: "Entendido" }]);
+      Alert.alert(t("You've reached the agent limit"), avisoTope, [{ text: t("Got it") }]);
       return;
     }
     setCreando(true);
@@ -96,23 +97,23 @@ export function AgentesScreen() {
       {asistente}
       {puedeCrear && (
         <Button variant="primary" onPress={abrirAsistente} fullWidth testID="agentes-nuevo">
-          Nuevo agente
+          {t("New agent")}
         </Button>
       )}
       {vista.items.length === 0 ? (
         puedeCrear ? (
           <EmptyState
             icon="smart-toy"
-            title="Todavía no tienes agentes"
-            description="Crea el primero con el asistente: te hace unas preguntas y lo deja listo."
-            action={{ label: "Nuevo agente", onPress: abrirAsistente }}
+            title={t("You don't have any agents yet")}
+            description={t("Create the first one with the assistant: it asks you a few questions and sets it up.")}
+            action={{ label: t("New agent"), onPress: abrirAsistente }}
           />
         ) : (
           <EmptyState
             icon="smart-toy"
-            title="Todavía no tienes agentes"
-            description="Pídele a quien administra tu negocio que cree el primero."
-            secondaryAction={{ label: "Actualizar", onPress: () => void cargar() }}
+            title={t("You don't have any agents yet")}
+            description={t("Ask whoever manages your business to create the first one.")}
+            secondaryAction={{ label: t("Refresh"), onPress: () => void cargar() }}
           />
         )
       ) : (
@@ -126,9 +127,9 @@ export function AgentesScreen() {
             testID={`agente-${a.ref}`}
             badge={
               a.published ? (
-                <Badge tone="success" icon="check-circle" label="Publicado" />
+                <Badge tone="success" icon="check-circle" label={t("Published")} />
               ) : (
-                <Badge tone="warning" icon="edit" label="Borrador" />
+                <Badge tone="warning" icon="edit" label={t("Draft")} />
               )
             }
           />
@@ -136,7 +137,7 @@ export function AgentesScreen() {
       )}
       {!puedeCrear && (
         <Text style={[shType.caption, { color: c.textMuted }]}>
-          Para crear o editar agentes necesitas permiso de edición en Ajustes.
+          {t("To create or edit agents you need edit permission in Settings.")}
         </Text>
       )}
     </ScrollView>

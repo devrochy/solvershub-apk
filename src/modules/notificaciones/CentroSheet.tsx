@@ -13,6 +13,7 @@ import {
   type NotificacionItem,
 } from "./tipos";
 import type { EstadoCentro } from "./use-centro";
+import { localeTag, t } from "@/core/i18n";
 
 /**
  * Centro de notificaciones de la app: hoja inferior animada (el `Sheet` del kit) con
@@ -42,7 +43,7 @@ export function CentroSheet({
     <Sheet
       visible={visible}
       onClose={cerrar}
-      title={verPreferencias ? "Preferencias" : "Notificaciones"}
+      title={verPreferencias ? t("Preferences") : t("Notifications")}
       testID="centro-notificaciones"
     >
       {verPreferencias ? (
@@ -93,7 +94,7 @@ function Lista({
                 style={[styles.pestana, { backgroundColor: activa ? c.surface2 : "transparent", borderColor: activa ? c.controlBorder : "transparent" }]}
               >
                 <Text style={[shType.dense, { color: activa ? c.text : c.textMuted, fontWeight: activa ? "700" : "400" }]}>
-                  {p === "todas" ? "Todas" : `No leídas${n.noLeidas > 0 ? ` (${n.noLeidas > 99 ? "99+" : n.noLeidas})` : ""}`}
+                  {p === "todas" ? t("All||todas") : t("Unread{value}", { value: n.noLeidas > 0 ? ` (${n.noLeidas > 99 ? "99+" : n.noLeidas})` : "" })}
                 </Text>
               </Pressable>
             );
@@ -103,16 +104,16 @@ function Lista({
           <IconButton
             testID="marcar-todas"
             icon="done-all"
-            label="Marcar todas como leídas"
+            label={t("Mark all as read")}
             disabled={n.noLeidas === 0}
             onPress={() => void n.marcarTodas()}
           />
-          <IconButton testID="abrir-preferencias" icon="tune" label="Preferencias de notificaciones" onPress={onPreferencias} />
+          <IconButton testID="abrir-preferencias" icon="tune" label={t("Notification preferences")} onPress={onPreferencias} />
         </View>
       </View>
 
       <View style={styles.chips} accessibilityRole="radiogroup">
-        <Chip activo={n.categoria === null} onPress={() => n.setCategoria(null)} label="Todas" />
+        <Chip activo={n.categoria === null} onPress={() => n.setCategoria(null)} label={t("All||todas")} />
         {n.categorias.map((cat) => (
           <Chip
             key={cat}
@@ -125,7 +126,7 @@ function Lista({
       </View>
 
       {n.cargando && n.items.length === 0 ? (
-        <View style={styles.esqueletos} accessibilityLabel="Cargando notificaciones">
+        <View style={styles.esqueletos} accessibilityLabel={t("Loading notifications")}>
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} shape="rect" height={64} />
           ))}
@@ -133,19 +134,19 @@ function Lista({
       ) : n.fallo && n.items.length === 0 ? (
         <EmptyState
           icon="cloud-off"
-          title="No se pudieron cargar las notificaciones"
-          description="Revisa tu conexión e inténtalo de nuevo."
-          secondaryAction={{ label: "Reintentar", onPress: () => void n.recargar() }}
+          title={t("Couldn't load the notifications")}
+          description={t("Check your connection and try again.")}
+          secondaryAction={{ label: t("Retry"), onPress: () => void n.recargar() }}
         />
       ) : n.items.length === 0 ? (
         <EmptyState
           icon="notifications-none"
-          secondaryAction={{ label: "Actualizar", onPress: () => void n.recargar() }}
-          title={n.pestana === "no_leidas" ? "Estás al día" : "Aún no hay notificaciones"}
+          secondaryAction={{ label: t("Refresh"), onPress: () => void n.recargar() }}
+          title={n.pestana === "no_leidas" ? t("You're all caught up") : t("No notifications yet")}
           description={
             n.pestana === "no_leidas"
-              ? "No tienes notificaciones sin leer."
-              : "Aquí aparecerán las escalaciones, los pedidos, los cobros y los avisos de tu negocio."
+              ? t("You have no unread notifications.")
+              : t("Escalations, orders, payments, and your business's notices will show up here.")
           }
         />
       ) : (
@@ -169,7 +170,7 @@ function Lista({
           ))}
           {n.siguiente ? (
             <Button variant="ghost" size="sm" onPress={() => void n.cargarMas()}>
-              Ver más antiguas
+              {t("View older")}
             </Button>
           ) : null}
         </View>
@@ -203,10 +204,10 @@ function Preferencias({ n, onVolver }: { n: EstadoCentro; onVolver: () => void }
   return (
     <View style={styles.contenido}>
       <Button variant="ghost" size="sm" iconLeft="arrow-back" onPress={onVolver}>
-        Volver
+        {t("Back")}
       </Button>
       <Text style={[shType.body, { color: c.textMuted }]}>
-        Elige qué avisos te llegan al celular (push). La lista de notificaciones siempre muestra todo lo que puedes ver.
+        {t("Choose which notices reach your phone (push). The notification list always shows everything you can see.")}
       </Text>
       {CATEGORIAS.map((cat) => {
         const encendida = !apagadas.includes(cat);
@@ -216,7 +217,7 @@ function Preferencias({ n, onVolver }: { n: EstadoCentro; onVolver: () => void }
             <Text style={[shType.body, { color: c.text, flex: 1 }]}>{CATEGORIA[cat].label}</Text>
             <Switch
               testID={`push-${cat}`}
-              accessibilityLabel={`Avisos push de ${CATEGORIA[cat].label}`}
+              accessibilityLabel={t("{label} push notifications", { label: CATEGORIA[cat].label })}
               value={encendida}
               disabled={n.preferencias === null}
               onValueChange={(v) => void n.apagarPush(v ? apagadas.filter((x) => x !== cat) : [...new Set([...apagadas, cat])])}
@@ -227,14 +228,14 @@ function Preferencias({ n, onVolver }: { n: EstadoCentro; onVolver: () => void }
       })}
       <View style={[styles.silencio, { borderTopColor: c.borderSoft }]}>
         <Text accessibilityRole="header" style={[shType.body, { color: c.text, fontWeight: "700" }]}>
-          Silenciar avisos push
+          {t("Mute push notifications")}
         </Text>
         <Text style={[shType.dense, { color: c.textMuted }]}>
           {silenciado && hasta
-            ? `Silenciados hasta ${hasta
-                .toLocaleString("es-CO", { weekday: "short", hour: "numeric", minute: "2-digit" })
-                .replace(/\.$/, "")}.`
-            : "Pausa los avisos al celular por un tiempo. Las notificaciones siguen apareciendo aquí."}
+            ? t("Muted until {replace}.", { replace: hasta
+                .toLocaleString(localeTag(), { weekday: "short", hour: "numeric", minute: "2-digit" })
+                .replace(/\.$/, "") })
+            : t("Pause phone notifications for a while. Notifications still show up here.")}
         </Text>
         <View style={styles.opciones}>
           {OPCIONES_SILENCIO.map((o) => (
@@ -249,7 +250,7 @@ function Preferencias({ n, onVolver }: { n: EstadoCentro; onVolver: () => void }
           ))}
           {silenciado ? (
             <Button variant="ghost" size="sm" onPress={() => void n.silenciar(0)}>
-              Reactivar
+              {t("Resume")}
             </Button>
           ) : null}
         </View>

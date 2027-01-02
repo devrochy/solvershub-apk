@@ -1,5 +1,4 @@
 import type { ClienteTarjetaPublic } from "@shared/types/gestor";
-import type { TipoDocumento } from "@shared/domain/tipo-documento";
 
 export interface CambioClienteInput {
   nombre?: string;
@@ -10,7 +9,7 @@ export interface CambioClienteInput {
   longitud?: number;
   latitudDomicilio?: number | null;
   longitudDomicilio?: number | null;
-  tipoDocumento?: TipoDocumento;
+  tipoDocumento?: string;
   numeroDocumento?: string;
 }
 

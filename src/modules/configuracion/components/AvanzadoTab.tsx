@@ -4,6 +4,7 @@ import { useTheme } from "@core/theme/theme-context";
 import { useAdminApi } from "@core/session/use-admin-api";
 import { cargarAvanzado, guardarLlm, type AdvancedResponse } from "../api";
 import { PasswordField } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   const { colores } = useTheme();
@@ -63,7 +64,7 @@ export function AvanzadoTab() {
       setProveedor(d.llm.llm_provider);
       setModelo(d.llm.llm_model);
     } catch {
-      setError("No pudimos cargar la configuración avanzada.");
+      setError(t("We couldn't load the advanced settings."));
     } finally {
       setCargando(false);
     }
@@ -85,7 +86,7 @@ export function AvanzadoTab() {
       setMensaje(ok);
       await cargar();
     } catch {
-      setError("No se pudo guardar.");
+      setError(t("Couldn't save."));
     } finally {
       setOcupado(null);
     }
@@ -107,7 +108,7 @@ export function AvanzadoTab() {
   if (!datos) {
     return (
       <Text testID="avanzado-error" style={{ color: colores.peligro, marginTop: 12 }}>
-        {error ?? "Sin datos de configuración avanzada."}
+        {error ?? t("No advanced settings data.")}
       </Text>
     );
   }
@@ -126,8 +127,8 @@ export function AvanzadoTab() {
           {mensaje}
         </Text>
       ) : null}
-      <Seccion titulo="Proveedor LLM">
-        <Text style={[styles.label, { color: colores.texto }]}>Proveedor</Text>
+      <Seccion titulo={t("LLM provider")}>
+        <Text style={[styles.label, { color: colores.texto }]}>{t("Provider")}</Text>
         <TextInput
           testID="avanzado-llm-proveedor"
           value={proveedor}
@@ -135,7 +136,7 @@ export function AvanzadoTab() {
           autoCapitalize="none"
           style={estiloInput}
         />
-        <Text style={[styles.label, { color: colores.texto }]}>Modelo</Text>
+        <Text style={[styles.label, { color: colores.texto }]}>{t("Model")}</Text>
         <TextInput
           testID="avanzado-llm-modelo"
           value={modelo}
@@ -143,9 +144,9 @@ export function AvanzadoTab() {
           autoCapitalize="none"
           style={estiloInput}
         />
-        <Text style={[styles.label, { color: colores.texto }]}>Llave de API (BYOK)</Text>
+        <Text style={[styles.label, { color: colores.texto }]}>{t("API key (BYOK)")}</Text>
         <PasswordField
-          etiqueta="llave"
+          etiqueta={t("key")}
           testID="avanzado-llm-llave"
           value={llave}
           onChangeText={setLlave}
@@ -154,23 +155,23 @@ export function AvanzadoTab() {
         />
         <Text style={[styles.ayuda, { color: colores.textoSuave }]}>
           {datos.llm.has_api_key
-            ? "Ya hay una llave guardada; déjala vacía para conservarla."
-            : "Sin llave, el negocio usa la del servidor."}
+            ? t("There's already a saved key; leave it empty to keep it.")
+            : t("Without a key, the business uses the server's.")}
         </Text>
         <Boton
           testID="avanzado-llm-guardar"
-          texto={ocupado === "llm" ? "Guardando…" : "Guardar LLM"}
+          texto={ocupado === "llm" ? t("Saving…") : t("Save LLM")}
           deshabilitado={ocupado !== null}
           onPress={guardarLlmActual}
         />
       </Seccion>
 
-      <Seccion titulo="Flow de atención">
+      <Seccion titulo={t("Service flow")}>
         <Text style={{ color: colores.textoSuave, fontSize: 12, marginBottom: 6 }}>
-          {`Origen: ${datos.flow.source || "—"}`}
+          {t("Source: {source}", { source: datos.flow.source || "—" })}
         </Text>
         {datos.flow.sections.length === 0 ? (
-          <Text style={{ color: colores.textoSuave, fontSize: 12 }}>Sin secciones definidas.</Text>
+          <Text style={{ color: colores.textoSuave, fontSize: 12 }}>{t("No sections defined.")}</Text>
         ) : (
           datos.flow.sections.map((s) => (
             <View key={s.label} style={{ marginBottom: 8 }}>
@@ -186,14 +187,14 @@ export function AvanzadoTab() {
         )}
         {datos.flow.unknown_tools.length > 0 ? (
           <Text style={{ color: colores.peligro, fontSize: 12 }}>
-            {`Herramientas desconocidas: ${datos.flow.unknown_tools.join(", ")}`}
+            {t("Unknown tools: {unknown_tools}", { unknown_tools: datos.flow.unknown_tools.join(", ") })}
           </Text>
         ) : null}
       </Seccion>
 
-      <Seccion titulo="Últimas corridas de evals">
+      <Seccion titulo={t("Latest eval runs")}>
         {datos.eval_runs.length === 0 ? (
-          <Text style={{ color: colores.textoSuave, fontSize: 12 }}>Sin corridas registradas.</Text>
+          <Text style={{ color: colores.textoSuave, fontSize: 12 }}>{t("No runs recorded.")}</Text>
         ) : (
           datos.eval_runs.map((r) => (
             <View key={r.id} testID={`avanzado-eval-${r.id}`} style={styles.filaVersion}>

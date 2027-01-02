@@ -10,6 +10,7 @@ import {
   tonoDeRiesgo,
 } from "@shared/domain/formato-clientes";
 import type { ClientRow } from "../api";
+import { t } from "@/core/i18n";
 
 type Tono = "neutral" | "info" | "danger";
 
@@ -36,7 +37,7 @@ export function ClienteCobranzaCard({
   onEliminar,
 }: ClienteCobranzaCardProps) {
   const { c, tonos } = useKit();
-  const nombre = `${item.nombre} ${item.apellido ?? ""}`.trim() || "Cliente";
+  const nombre = `${item.nombre} ${item.apellido ?? ""}`.trim() || t("Customer");
   const telefono = item.telefono ?? "—";
   const documento = item.numero_documento
     ? `${etiquetaTipoDocumento(item.tipo_documento)} ${item.numero_documento}`.trim()
@@ -64,7 +65,7 @@ export function ClienteCobranzaCard({
       testID={`cobranza-cliente-${item.id}`}
       accentColor={tone.border}
       accessibilityLabel={etiquetaAccesible}
-      accessibilityHint="Abre la ficha del cliente"
+      accessibilityHint={t("Opens the customer's record")}
       onPress={onAbrir}
     >
       <View style={styles.superior}>
@@ -74,7 +75,7 @@ export function ClienteCobranzaCard({
             {nombre}
           </Text>
           <Text style={[shType.caption, { color: c.textMuted }]} numberOfLines={1}>
-            {item.cartera || "Sin cartera"}
+            {item.cartera || t("No portfolio")}
           </Text>
           <BadgeDeRiesgo tone={riesgo} icon={riesgoIcono} label={riesgoLabel} testID={`cobranza-riesgo-${item.id}`} />
         </View>
@@ -85,7 +86,7 @@ export function ClienteCobranzaCard({
         <Fila icon="badge" valor={documento} />
         {item.negocio ? <Fila icon="storefront" valor={item.negocio} /> : null}
         {Number(item.tope_maximo_deuda ?? 0) > 0 ? (
-          <Fila icon="account-balance-wallet" valor={`Tope ${formatearCop(item.tope_maximo_deuda)}`} />
+          <Fila icon="account-balance-wallet" valor={t("Cap {formatearCop}", { formatearCop: formatearCop(item.tope_maximo_deuda) })} />
         ) : null}
       </View>
 
@@ -95,7 +96,7 @@ export function ClienteCobranzaCard({
             <IconButton
               testID={`cobranza-whatsapp-${item.id}`}
               icon="chat"
-              label={`Escribir a ${nombre} por WhatsApp`}
+              label={t("Message {nombre} on WhatsApp", { nombre })}
               tone="accent"
               size="sm"
               onPress={() => void Linking.openURL(whatsapp).catch(() => undefined)}
@@ -105,7 +106,7 @@ export function ClienteCobranzaCard({
             <IconButton
               testID={`cobranza-llamar-${item.id}`}
               icon="call"
-              label={`Llamar a ${nombre}`}
+              label={t("Call {nombre}", { nombre })}
               tone="accent"
               size="sm"
               onPress={() => void Linking.openURL(llamar).catch(() => undefined)}
@@ -116,14 +117,14 @@ export function ClienteCobranzaCard({
               <IconButton
                 testID={`cobranza-editar-${item.id}`}
                 icon="edit"
-                label={`Editar a ${nombre}`}
+                label={t("Edit {nombre}", { nombre })}
                 size="sm"
                 onPress={onEditar}
               />
               <IconButton
                 testID={`cobranza-eliminar-${item.id}`}
                 icon="delete-outline"
-                label={`Eliminar a ${nombre}`}
+                label={t("Delete {nombre}", { nombre })}
                 tone="danger"
                 size="sm"
                 onPress={onEliminar}

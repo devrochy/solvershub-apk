@@ -1,3 +1,5 @@
+import { localeTag, localized, t } from "@/core/i18n";
+
 /** Ventanas del Resumen (ADR-0171, adenda): 7, 15 o 30 días. */
 export const DIAS_DEL_RESUMEN = [7, 15, 30] as const;
 export type DiasDelResumen = (typeof DIAS_DEL_RESUMEN)[number];
@@ -9,14 +11,14 @@ export function diasValidos(valor: string | number | undefined): DiasDelResumen 
 }
 
 export function etiquetaDeDias(dias: number): string {
-  return `${dias} días`;
+  return t("{dias} days", { dias });
 }
 
 export function versusDeDias(dias: number): string {
-  return `los ${dias} días anteriores`;
+  return t("the previous {dias} days", { dias });
 }
 
-const fecha = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short" });
+const fecha = localized(() => new Intl.DateTimeFormat(localeTag(), { day: "numeric", month: "short" }));
 
 export function rangoDePeriodo(periodo: { desde?: string; hasta?: string }): string {
   if (!periodo.desde || !periodo.hasta) return "";

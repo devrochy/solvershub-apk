@@ -31,20 +31,21 @@ import {
   useKit,
 } from "@shared/ui";
 import { prepararAvatar } from "@shared/media/preparar-avatar";
+import { localized, t } from "@/core/i18n";
 
-const ROL: Record<string, string> = {
+const ROL: Record<string, string> = localized(() => ({
   master: "Master",
-  owner: "Dueño",
-  propietario: "Propietario",
-  gestor: "Gestor",
-  colaborador: "Colaborador",
+  owner: t("Owner||dueno"),
+  propietario: t("Owner"),
+  gestor: t("Collector"),
+  colaborador: t("Collaborator"),
   tester: "Tester",
-};
+}));
 
 const USUARIO = /^[A-Za-z0-9._-]{3,40}$/;
 
 function rolLabel(rol: string | null | undefined): string {
-  if (!rol) return "Usuario";
+  if (!rol) return t("Username");
   return ROL[rol] ?? rol.charAt(0).toUpperCase() + rol.slice(1);
 }
 
@@ -84,7 +85,7 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
         setUsername(actual.username ?? "");
       })
       .catch(() => {
-        if (activo) setError("No pudimos actualizar tu perfil. Revisa tu conexión.");
+        if (activo) setError(t("We couldn't update your profile. Check your connection."));
       })
       .finally(() => {
         if (activo) setCargando(false);
@@ -104,7 +105,7 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
   const guardar = async () => {
     const usuario = username.trim();
     if (usuario && !USUARIO.test(usuario)) {
-      setError("El usuario debe tener entre 3 y 40 caracteres: letras, números, puntos, guiones o guion bajo.");
+      setError(t("The username must be 3 to 40 characters: letters, numbers, periods, hyphens, or underscore."));
       return;
     }
     setGuardando(true);
@@ -122,9 +123,9 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
       setTelefono(actualizado.telefono ?? "");
       setUsername(actualizado.username ?? "");
       editado.current = false;
-      setMensaje("Perfil actualizado.");
+      setMensaje(t("Profile updated."));
     } catch (e) {
-      setError(mensajeDeError(e, "No pudimos guardar el perfil."));
+      setError(mensajeDeError(e, t("We couldn't save the profile.")));
     } finally {
       setGuardando(false);
     }
@@ -136,7 +137,7 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
     try {
       const permiso = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permiso.granted) {
-        setError("Se necesita permiso para acceder a tus fotos.");
+        setError(t("Permission is needed to access your photos."));
         return;
       }
       const resultado = await ImagePicker.launchImageLibraryAsync({
@@ -151,9 +152,9 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
       const archivo = await prepararAvatar(asset);
       const me = await apiSubirAvatarAdmin(sesion, archivo);
       await aplicarPerfil(me);
-      setMensaje("Foto actualizada.");
+      setMensaje(t("Photo updated."));
     } catch (e) {
-      setError(mensajeDeError(e, "No pudimos subir la foto."));
+      setError(mensajeDeError(e, t("We couldn't upload the photo.")));
     } finally {
       setSubiendo(false);
     }
@@ -166,9 +167,9 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
     try {
       await apiQuitarAvatarAdmin(sesion);
       await refrescarPerfil();
-      setMensaje("Foto quitada.");
+      setMensaje(t("Photo removed."));
     } catch (e) {
-      setError(mensajeDeError(e, "No pudimos quitar la foto."));
+      setError(mensajeDeError(e, t("We couldn't remove the photo.")));
     } finally {
       setSubiendo(false);
     }
@@ -176,15 +177,15 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
 
   const cambiarPassword = async () => {
     if (!actual) {
-      setPassError("Escribe tu contraseña actual.");
+      setPassError(t("Enter your current password."));
       return;
     }
     if (nueva.length < 8) {
-      setPassError("La contraseña nueva debe tener al menos 8 caracteres.");
+      setPassError(t("The new password must be at least 8 characters."));
       return;
     }
     if (nueva !== confirmar) {
-      setPassError("Las contraseñas no coinciden.");
+      setPassError(t("The passwords don't match."));
       return;
     }
     setCambiando(true);
@@ -196,9 +197,9 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
       setNueva("");
       setConfirmar("");
       setPasswordAbierto(false);
-      setMensaje("Contraseña cambiada.");
+      setMensaje(t("Password changed."));
     } catch (e) {
-      setPassError(mensajeDeError(e, "No pudimos cambiar la contraseña."));
+      setPassError(mensajeDeError(e, t("We couldn't change the password.")));
     } finally {
       setCambiando(false);
     }
@@ -208,8 +209,8 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
     <View testID="perfil-admin" style={[styles.pantalla, { backgroundColor: c.bg, paddingTop: insets.top }]}>
       <PageHeader
         testID="perfil-header"
-        title="Perfil"
-        description="Tu cuenta: nombre, contacto, foto, usuario y contraseña."
+        title={t("Profile")}
+        description={t("Your account: name, contact, photo, username and password.")}
         onBack={onBack}
       />
       <KeyboardAvoidingView
@@ -224,7 +225,7 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
           {cargando ? (
             <View style={styles.cargando} testID="perfil-cargando">
               <ActivityIndicator color={c.link} />
-              <Text style={[shType.dense, { color: c.textMuted }]}>Actualizando perfil…</Text>
+              <Text style={[shType.dense, { color: c.textMuted }]}>{t("Updating profile…")}</Text>
             </View>
           ) : null}
 
@@ -264,7 +265,7 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
                   loading={subiendo}
                   onPress={() => void elegirFoto()}
                 >
-                  Cambiar foto
+                  {t("Change photo")}
                 </Button>
                 {perfil?.avatarUrl ? (
                   <Button
@@ -275,7 +276,7 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
                     disabled={subiendo}
                     onPress={() => void quitarFoto()}
                   >
-                    Quitar foto
+                    {t("Remove photo")}
                   </Button>
                 ) : null}
               </View>
@@ -296,8 +297,8 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
           </View>
 
           <View style={styles.bloque}>
-            <Text style={[shType.block, { color: c.text }]}>Datos personales</Text>
-            <Field label="Nombre completo">
+            <Text style={[shType.block, { color: c.text }]}>{t("Personal data")}</Text>
+            <Field label={t("Full name")}>
               <TextField
                 testID="perfil-nombre"
                 value={nombre}
@@ -305,15 +306,15 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
                   editado.current = true;
                   setNombre(valor);
                 }}
-                placeholder="Nombre y apellido"
+                placeholder={t("First and last name")}
                 autoCapitalize="words"
                 autoComplete="name"
               />
             </Field>
-            <Field label="Correo" hint="El correo no se puede cambiar.">
+            <Field label={t("Email")} hint={t("The email can't be changed.")}>
               <TextField testID="perfil-email" value={email} disabled />
             </Field>
-            <Field label="Teléfono">
+            <Field label={t("Phone")}>
               <CampoTelefono
                 testID="perfil-telefono"
                 valor={telefono}
@@ -323,7 +324,7 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
                 }}
               />
             </Field>
-            <Field label="Usuario">
+            <Field label={t("Username")}>
               <TextField
                 testID="perfil-usuario"
                 value={username}
@@ -331,7 +332,7 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
                   editado.current = true;
                   setUsername(valor);
                 }}
-                placeholder="usuario"
+                placeholder={t("username")}
                 autoCapitalize="none"
                 autoCorrect={false}
               />
@@ -342,12 +343,12 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
               loading={guardando}
               onPress={() => void guardar()}
             >
-              Guardar cambios
+              {t("Save changes")}
             </Button>
           </View>
 
           <View style={styles.bloque}>
-            <Text style={[shType.block, { color: c.text }]}>Contraseña</Text>
+            <Text style={[shType.block, { color: c.text }]}>{t("Password||contrasena")}</Text>
             <Button
               testID="perfil-password-toggle"
               variant="secondary"
@@ -358,34 +359,34 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
                 setPassError(null);
               }}
             >
-              {passwordAbierto ? "Cancelar" : "Cambiar contraseña"}
+              {passwordAbierto ? t("Cancel") : t("Change password")}
             </Button>
             {passwordAbierto ? (
               <>
-                <Field label="Contraseña actual" required>
+                <Field label={t("Current password")} required>
                   <PasswordField
                     testID="perfil-password-actual"
                     value={actual}
                     onChangeText={setActual}
-                    placeholder="Tu contraseña actual"
+                    placeholder={t("Your current password")}
                     autoComplete="current-password"
                   />
                 </Field>
-                <Field label="Contraseña nueva" required>
+                <Field label={t("New password||contrasena-nueva")} required>
                   <PasswordField
                     testID="perfil-password-nueva"
                     value={nueva}
                     onChangeText={setNueva}
-                    placeholder="Mínimo 8 caracteres"
+                    placeholder={t("At least 8 characters")}
                     autoComplete="new-password"
                   />
                 </Field>
-                <Field label="Repite la contraseña nueva" required>
+                <Field label={t("Repeat the new password")} required>
                   <PasswordField
                     testID="perfil-password-confirmar"
                     value={confirmar}
                     onChangeText={setConfirmar}
-                    placeholder="Repite la contraseña"
+                    placeholder={t("Repeat the password")}
                     autoComplete="new-password"
                   />
                 </Field>
@@ -405,7 +406,7 @@ export function PerfilAdminScreen({ onBack }: { onBack: () => void }) {
                   disabled={!actual || !nueva || !confirmar}
                   onPress={() => void cambiarPassword()}
                 >
-                  Guardar contraseña
+                  {t("Save password")}
                 </Button>
               </>
             ) : null}

@@ -18,6 +18,7 @@ import {
   paisDesdeTelefono,
   type PaisTelefono,
 } from "@shared/domain/paises-telefono";
+import { t } from "@/core/i18n";
 
 export interface CampoTelefonoProps {
   /** Número completo internacional (p. ej. "+5917000111") o vacío. */
@@ -37,7 +38,7 @@ export function CampoTelefono({
   valor,
   onChange,
   testID = "campo-telefono",
-  placeholder = "Número",
+  placeholder = t("Number"),
 }: CampoTelefonoProps) {
   const [listaAbierta, setListaAbierta] = useState(false);
   const [paisSeleccionado, setPaisSeleccionado] = useState<PaisTelefono | null>(
@@ -46,7 +47,7 @@ export function CampoTelefono({
   const kit = useKit();
   const { c } = kit;
   const campo = useField();
-  const etiqueta = campo ? nombreDeCampo(campo) : "Teléfono";
+  const etiqueta = campo ? nombreDeCampo(campo) : t("Phone");
   const styles = useMemo(() => crearEstilos(kit), [kit]);
   // Fuente de verdad: el país explícitamente elegido; si no se ha elegido uno,
   // se infiere del número (y ante prefijos compartidos +1 se resuelve al país
@@ -71,7 +72,7 @@ export function CampoTelefono({
       <Pressable
         testID={`${testID}-pais`}
         accessibilityRole="button"
-        accessibilityLabel={`${etiqueta}, país ${pais.nombre}`}
+        accessibilityLabel={t("{etiqueta}, country {nombre}", { etiqueta, nombre: pais.nombre })}
         style={styles.botonPais}
         onPress={() => setListaAbierta(true)}
       >
@@ -94,11 +95,11 @@ export function CampoTelefono({
         <View style={styles.fondo}>
           <View style={styles.carta}>
             <View style={styles.header}>
-              <Text style={styles.headerTitulo}>Selecciona el país</Text>
+              <Text style={styles.headerTitulo}>{t("Select the country")}</Text>
               <Pressable
                 testID={`${testID}-cerrar-lista`}
                 accessibilityRole="button"
-                accessibilityLabel="Cerrar"
+                accessibilityLabel={t("Close")}
                 hitSlop={10}
                 style={styles.cerrar}
                 onPress={() => setListaAbierta(false)}

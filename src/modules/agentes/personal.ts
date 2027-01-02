@@ -1,4 +1,5 @@
 import type { DestinoDePublicacion } from "./api";
+import { t } from "@/core/i18n";
 
 /**
  * El asistente personal en el asistente de creación (HU-PERS-09, ADR-0227 §8 y ADR-0228 §9). Un personal tiene la
@@ -35,9 +36,9 @@ export function motivoNoElegible(
 ): string | null {
   if (!personal || !d.covers_skills || d.acceso === "restringido") return null;
   if (CANALES_SIN_RESTRINGIR.has(d.channel)) {
-    return "Es un chat web: le escribe cualquier visitante anónimo y no se puede restringir.";
+    return t("It's a web chat: any anonymous visitor writes to it and it can't be restricted.");
   }
-  return "Es una conexión pública: cualquiera podría escribirle a tu asistente personal. Restríngela en Configuración › Conexiones › Acceso.";
+  return t("It's a public connection: anyone could message your personal assistant. Restrict it in Settings › Connections › Access.");
 }
 
 /**
@@ -60,9 +61,7 @@ export function sinConexionRestringida(
 }
 
 export const TEXTO_SIN_CONEXION_RESTRINGIDA =
-  "Tu asistente personal solo atiende en una conexión restringida, para que nadie más pueda escribirle. " +
-  "Restringe una de tus conexiones o conecta una nueva y restríngela.";
+  () => t("Your personal assistant only serves on a restricted connection, so no one else can write to it. Restrict one of your connections, or connect a new one and restrict it.");
 
 export const AVISO_SIN_CANAL =
-  "Tu asistente personal aún no atiende por ningún canal. Puedes probarlo aquí; para que te conteste en tu WhatsApp o " +
-  "Telegram, publícalo en una conexión restringida.";
+  () => t("Your personal assistant isn't serving on any channel yet. You can test it here; for it to answer you on your WhatsApp or Telegram, publish it on a restricted connection.");

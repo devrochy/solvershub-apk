@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { curva, duracion, IconButton, Icono, useKit, useReduceMotion } from "@shared/ui";
 import { CATEGORIA, SEVERIDAD, categoriaDe, severidadDe } from "./tipos";
+import { t } from "@/core/i18n";
 
 /** Un aviso recibido con la app abierta, listo para pintarse. */
 export interface AvisoBanner {
@@ -103,7 +104,7 @@ export function BannerNotificacion({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${pintado.titulo}. ${cat.label}${urgente ? `. ${sev.label}` : ""}`}
-          accessibilityHint="Abre el detalle"
+          accessibilityHint={t("Opens the details")}
           onPress={() => onAbrir(pintado)}
           android_ripple={{ color: ripple.superficie }}
           style={styles.area}
@@ -122,7 +123,7 @@ export function BannerNotificacion({
             ) : null}
           </View>
         </Pressable>
-        <IconButton icon="close" label="Cerrar aviso" onPress={onCerrar} testID="banner-notificacion-cerrar" />
+        <IconButton icon="close" label={t("Close notice")} onPress={onCerrar} testID="banner-notificacion-cerrar" />
       </Animated.View>
     </View>
   );

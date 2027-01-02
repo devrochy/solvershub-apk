@@ -2,6 +2,7 @@ import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
 import { ofrecerAbrirAjustes } from "../permisos/permisos";
 import { reducirImagen } from "../evidencias/reducir-imagen";
+import { t } from "@/core/i18n";
 
 export type CampoEvidenciaCliente =
   | "foto_facial"
@@ -66,8 +67,8 @@ export function useEvidenciasCliente(): UseEvidenciasClienteResult {
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permiso.granted) {
-      ofrecerAbrirAjustes(permiso, "Se necesita permiso para acceder a tus fotos.");
-      setError("Se necesita permiso para acceder a tus fotos.");
+      ofrecerAbrirAjustes(permiso, t("Permission is needed to access your photos."));
+      setError(t("Permission is needed to access your photos."));
       return null;
     }
     setCargando(true);
@@ -110,7 +111,7 @@ export function useEvidenciasCliente(): UseEvidenciasClienteResult {
       }
       return null;
     } catch {
-      setError("No se pudo seleccionar la imagen.");
+      setError(t("Couldn't select the image."));
       return null;
     } finally {
       setCargando(false);

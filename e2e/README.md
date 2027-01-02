@@ -90,22 +90,42 @@ El smoke asume el tenant demo sembrado (`seed_demo_login.py`):
 - Cartera "Cobranza Demo" asignada al gestor
   (`PUT /portfolios/{id}` con `gestor_id`).
 - Permisos del gestor (`PUT /collectors/{id}/permissions`) incluyendo
+  `registrar_pago` (sin fila, el servidor responde 403 y la app dice «No se pudo registrar el pago.») y
   `generar_reporte`, y config de cartera `generar_reportes_apk: true`
   (`PUT /portfolios/{id}/config`).
 
 ## Visita con ubicación simulada (HU-COB-07)
 
-`cobranza-visita-en-zona.yaml` y `cobranza-visita-fuera-de-zona.yaml` registran un pago con la posición del
-gestor simulada con `setLocation` y comprueban el aviso que da la app (D-84: fuera de zona no bloquea el cobro).
-El sub-flujo `_cobranza-abrir-cliente.yaml` entra como `gestor@demo.test` y abre el cliente más cercano del diario.
+`cobranza-visita-en-zona.yaml` y `cobranza-visita-fuera-de-zona.yaml` registran un pago de $100 con la posición
+del gestor simulada con `setLocation` y comprueban el aviso que da la app (D-84: fuera de zona no bloquea el cobro).
+Usan dos sub-flujos: `_cobranza-abrir-cliente.yaml` (entra, abre el diario y el cliente más cercano) y
+`_cobranza-llenar-pago.yaml` (abre la cuota actual y deja el pago listo, sin guardar).
 
 ```bash
-maestro test e2e/cobranza-visita-en-zona.yaml -e CLIENTE_LAT=<lat> -e CLIENTE_LNG=<lng>
-maestro test e2e/cobranza-visita-fuera-de-zona.yaml -e GESTOR_LAT=<lat a ~3 km> -e GESTOR_LNG=<lng>
+maestro test e2e/cobranza-visita-en-zona.yaml -e CLIENTE_LAT=<lat del cliente> -e CLIENTE_LNG=<lng>
+maestro test e2e/cobranza-visita-fuera-de-zona.yaml -e GESTOR_LAT=<lat a >150 m> -e GESTOR_LNG=<lng>
 ```
 
-- `CLIENTE_LAT`/`CLIENTE_LNG` son las coordenadas del cliente más cercano del diario (con los datos de prueba, el
-  centro de la zona sembrada); el radio por defecto es de 150 m.
-- Necesitan un emulador, o un dispositivo que acepte `setLocation`, con el permiso de ubicación ya concedido.
-- **Sin correr todavía** contra el APK preview: se validaron los `testID` y los textos contra el código y los tests
-  de Jest, pero no hay pasada real en dispositivo.
+- **Sesión**: si el gestor ya inició sesión en el equipo, el login y el selector de negocio se saltan; así la
+  contraseña de una cuenta real no pasa por el flujo. Sin sesión, usa `GESTOR_USUARIO`, `GESTOR_PASSWORD` y
+  `NEGOCIO` (por defecto, el gestor demo).
+- **El punto fuera de zona** debe dejar al mismo cliente como el más cercano del diario, a más de 150 m (radio por
+  defecto). Ensáyalo antes sin guardar: los dos sub-flujos solos, con el mismo `setLocation`.
+- **Requisitos del gestor**: permiso `registrar_pago` y el equipo aprobado por el dueño (Seguridad).
+- **Dónde corre**: en un emulador. En el OPPO (ColorOS) `setLocation` falla: ColorOS niega `pm grant` a adb aun con
+  «Desactivar supervisión de permisos». La APK debe traer `x86_64` para el emulador; la preview de EAS es solo arm64
+  y se cierra al abrir. Build local: `npx expo prebuild --platform android` con `EXPO_PUBLIC_API_URL` de test y
+  `./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64`.
+- **Teclado**: con el teclado abierto, la hoja de la cuota (`ModalConFooter`) salta entre dos posiciones y el toque
+  en guardar se pierde; el sub-flujo lo cierra tocando la etiqueta «Pagos» (`hideKeyboard` cierra la hoja).
+- **adb**: en este emulador la conexión se corta a veces al abrir la app (`device offline`); repetir la corrida.
+
+### Resultado (2026-12-22)
+
+Emulador Android 15 (x86_64) con la APK de `develop` 62777c1, contra test, PrestaYa, gestora juanis,
+clienta Luz Marina Castillo (radio 150 m):
+
+| Flujo | Posición simulada | App | Base de test |
+|---|---|---|---|
+| En zona | la del cliente | «Pago registrado.», sin aviso | pago y visita `en_zona`, 0 m, posición guardada |
+| Fuera de zona | 308 m al sur | «Registrado, pero estás lejos del cliente (a 308 m del cliente)…» | pago y visita `fuera_de_zona`, 308 m; notificación «Visita fuera de zona» al dueño con push enviado |

@@ -1,5 +1,6 @@
 import { apiV1 } from "@core/config";
 import { fetchApi } from "@core/api/http";
+import { t } from "@/core/i18n";
 
 /**
  * Cliente de registro de dispositivos de push (ADR-0095, HU-APP-05).
@@ -22,7 +23,7 @@ export async function registrarPushToken(
     body: JSON.stringify({ token: expoToken, platform }),
   });
   if (!res.ok) {
-    throw new Error(`push-token registro falló: ${res.status}`);
+    throw new Error(t("push-token registration failed: {status}", { status: res.status }));
   }
 }
 
@@ -41,6 +42,6 @@ export async function darDeBajaPushToken(
     body: JSON.stringify({ token: expoToken, platform: "android" }),
   });
   if (!res.ok) {
-    throw new Error(`push-token baja falló: ${res.status}`);
+    throw new Error(t("push-token removal failed: {status}", { status: res.status }));
   }
 }

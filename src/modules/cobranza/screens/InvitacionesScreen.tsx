@@ -5,11 +5,12 @@ import { useSession } from "../session/session-context";
 import { useTheme } from "@core/theme/theme-context";
 import type { ColoresTema } from "@core/theme/theme";
 import { useKit, type KitTema } from "@shared/ui";
+import { localized, t } from "@/core/i18n";
 
-const ROL_LABEL: Record<string, string> = {
-  colaborador: "Colaborador",
-  owner: "Propietario",
-};
+const ROL_LABEL: Record<string, string> = localized(() => ({
+  colaborador: t("Collaborator"),
+  owner: t("Owner"),
+}));
 
 /**
  * Invitaciones pendientes (ADR-0081): el usuario sin membresías entra aquí, acepta
@@ -29,7 +30,7 @@ export function InvitacionesScreen() {
     try {
       await resolverInvitacion(id, accion);
     } catch {
-      setError("No se pudo resolver la invitación. Intenta de nuevo.");
+      setError(t("Couldn't resolve the invitation. Try again."));
     } finally {
       setEnviando(null);
     }
@@ -38,9 +39,9 @@ export function InvitacionesScreen() {
   return (
     <SafeAreaView style={styles.contenedor} edges={["top", "left", "right", "bottom"]}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.titulo}>Invitaciones</Text>
+        <Text style={styles.titulo}>{t("Invitations")}</Text>
         <Text style={styles.subtitulo}>
-          Te invitaron a unirte a un negocio. Acepta para acceder.
+          {t("You've been invited to join a business. Accept to get access.")}
         </Text>
 
         <View style={styles.lista}>
@@ -60,7 +61,7 @@ export function InvitacionesScreen() {
                   {enviando === inv.id ? (
                     <ActivityIndicator color={relleno.sobrePrimario} />
                   ) : (
-                    <Text style={styles.botonTexto}>Aceptar</Text>
+                    <Text style={styles.botonTexto}>{t("Accept")}</Text>
                   )}
                 </Pressable>
                 <Pressable
@@ -69,7 +70,7 @@ export function InvitacionesScreen() {
                   disabled={enviando !== null}
                   onPress={() => void resolver(inv.id, "rechazar")}
                 >
-                  <Text style={styles.botonFantasmaTexto}>Rechazar</Text>
+                  <Text style={styles.botonFantasmaTexto}>{t("Decline")}</Text>
                 </Pressable>
               </View>
             </View>
@@ -83,7 +84,7 @@ export function InvitacionesScreen() {
         ) : null}
 
         <Pressable testID="salir" style={styles.salir} onPress={() => void logout()}>
-          <Text style={styles.salirTexto}>Cerrar sesión</Text>
+          <Text style={styles.salirTexto}>{t("Sign out")}</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

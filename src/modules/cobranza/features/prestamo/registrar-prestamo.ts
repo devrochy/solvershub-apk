@@ -1,3 +1,5 @@
+import { t } from "@/core/i18n";
+
 export interface CamposPrestamo {
   valor: string;
   numCuotas: string;
@@ -9,20 +11,20 @@ export interface CamposPrestamo {
 export function validarPrestamo(campos: CamposPrestamo): string | null {
   const valor = Number(campos.valor);
   if (!campos.valor.trim() || !Number.isFinite(valor) || valor <= 0) {
-    return "Ingresa un valor de préstamo válido.";
+    return t("Enter a valid loan amount.");
   }
   const numCuotas = Number(campos.numCuotas);
   if (!Number.isInteger(numCuotas) || numCuotas < 1) {
-    return "El número de cuotas debe ser al menos 1.";
+    return t("The number of installments must be at least 1.");
   }
   const dias = Number(campos.diasEntreCuotas);
   if (!Number.isInteger(dias) || dias < 1) {
-    return "Los días entre cuotas deben ser al menos 1.";
+    return t("The days between installments must be at least 1.");
   }
   if (campos.tipoInteres?.trim()) {
     const interes = Number(campos.tipoInteres);
     if (!Number.isFinite(interes) || interes <= 0) {
-      return "El tipo de interés debe ser mayor que 0.";
+      return t("The interest rate must be greater than 0.");
     }
   }
   return null;

@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { BackHandler } from "react-native";
 import { TrayectoDiarioScreen } from "./TrayectoDiarioScreen";
@@ -998,5 +999,73 @@ describe("TrayectoDiarioScreen — liquidación del día", () => {
 
     expect(getByTestId("descargar-pdf")).toBeDisabled();
     expect(getByTestId("pdf-requiere-conexion")).toBeTruthy();
+  });
+});
+
+describe("TrayectoDiarioScreen — aviso de ubicación (HU-COB-11)", () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+  });
+
+  it("la primera vez muestra el aviso y solo arranca el GPS al aceptarlo", async () => {
+    const iniciar = jest.fn().mockResolvedValue(undefined);
+    (useTrayectoria as jest.Mock).mockReturnValue({ activa: false, puntos: [], error: null, iniciar, detener: jest.fn() });
+    const { getByTestId, getByText } = await renderConApi({});
+
+    await waitFor(() => expect(getByTestId("iniciar-trayectoria")).toBeTruthy());
+    await fireEvent.press(getByTestId("iniciar-trayectoria"));
+
+    await waitFor(() => expect(getByText("Compartir tu ubicación")).toBeTruthy());
+    expect(getByText(/se borran a los 30 días/)).toBeTruthy();
+    expect(iniciar).not.toHaveBeenCalled();
+
+    await fireEvent.press(getByTestId("aviso-ubicacion-aceptar"));
+    await waitFor(() => expect(iniciar).toHaveBeenCalledTimes(1));
+  });
+
+  it("con «Ahora no» no arranca el GPS", async () => {
+    const iniciar = jest.fn();
+    (useTrayectoria as jest.Mock).mockReturnValue({ activa: false, puntos: [], error: null, iniciar, detener: jest.fn() });
+    const { getByTestId } = await renderConApi({});
+
+    await waitFor(() => expect(getByTestId("iniciar-trayectoria")).toBeTruthy());
+    await fireEvent.press(getByTestId("iniciar-trayectoria"));
+    await waitFor(() => expect(getByTestId("aviso-ubicacion-ahora-no")).toBeTruthy());
+    await fireEvent.press(getByTestId("aviso-ubicacion-ahora-no"));
+
+    expect(iniciar).not.toHaveBeenCalled();
+  });
+
+  it("ya aceptado, arranca el GPS sin volver a mostrarlo", async () => {
+    await AsyncStorage.setItem("cobranza.aviso_ubicacion.version", "1");
+    const iniciar = jest.fn().mockResolvedValue(undefined);
+    (useTrayectoria as jest.Mock).mockReturnValue({ activa: false, puntos: [], error: null, iniciar, detener: jest.fn() });
+    const { getByTestId, queryByText } = await renderConApi({});
+
+    await waitFor(() => expect(getByTestId("iniciar-trayectoria")).toBeTruthy());
+    await fireEvent.press(getByTestId("iniciar-trayectoria"));
+
+    await waitFor(() => expect(iniciar).toHaveBeenCalledTimes(1));
+    expect(queryByText("Compartir tu ubicación")).toBeNull();
+  });
+
+  it("detener con menos de 2 puntos igual cierra la jornada en el servidor", async () => {
+    (useTrayectoria as jest.Mock).mockReturnValue({
+      activa: true,
+      puntos: [{ latitud: 5.06, longitud: -75.47 }],
+      error: null,
+      iniciar: jest.fn(),
+      detener: jest.fn().mockReturnValue([{ latitud: 5.06, longitud: -75.47 }]),
+    });
+    const registrarTrayectoriaReal = jest.fn().mockResolvedValue({ id: "1", tipo: "real" });
+    const { getByTestId, getByText } = await renderConApi({ registrarTrayectoriaReal });
+
+    await waitFor(() => expect(getByTestId("detener-trayectoria")).toBeTruthy());
+    await fireEvent.press(getByTestId("detener-trayectoria"));
+
+    await waitFor(() =>
+      expect(registrarTrayectoriaReal).toHaveBeenCalledWith("6", { puntos: [{ latitud: 5.06, longitud: -75.47 }] }),
+    );
+    expect(getByText("Jornada cerrada.")).toBeTruthy();
   });
 });

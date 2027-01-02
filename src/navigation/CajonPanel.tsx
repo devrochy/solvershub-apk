@@ -12,6 +12,7 @@ import { CuentaPanel } from "./CuentaPanel";
 import { ALTO_WORDMARK, ANCHO_WORDMARK, LOGO_PANEL } from "./marca-panel";
 import { entradaContiene, gruposDeMenu, type EntradaVisible } from "./menu-panel";
 import { useMenuPanel, type DestinoPanel } from "./menu-panel-context";
+import { t } from "@/core/i18n";
 
 /** Entrada resaltada: la del destino activo o, sin entrada, la que lo contiene. */
 function esActiva(entrada: EntradaVisible, activo: DestinoPanel | null): boolean {
@@ -77,7 +78,7 @@ export function CajonPanel({
   }, [abierto, refrescarPerfil]);
 
   const nombre =
-    perfil?.nombre?.trim() || perfil?.username || sesion?.username || sesion?.email || "Usuario";
+    perfil?.nombre?.trim() || perfil?.username || sesion?.username || sesion?.email || t("Username");
   const email = perfil?.email ?? sesion?.email ?? "";
 
   const abrirPerfil = () => {
@@ -164,7 +165,7 @@ export function CajonPanel({
                         }
                         trailing={entrada.bloqueado ? <Icono name="lock" size={18} color={c.textSoft} /> : undefined}
                         accessibilityHint={
-                          entrada.bloqueado ? "Habilidad no habilitada en tu negocio" : undefined
+                          entrada.bloqueado ? t("Skill not enabled for your business") : undefined
                         }
                         selected={seleccionada}
                         disabled={entrada.bloqueado}

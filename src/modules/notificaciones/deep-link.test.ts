@@ -28,7 +28,9 @@ describe("destinoDeNotificacion / destinoDePush (ADR-0167)", () => {
   it("traduce el destino neutro a módulo y pestaña del panel", () => {
     expect(destinoDeNotificacion(t("conversacion", "escalations"))).toEqual({ tab: "conversaciones", pestana: "escalaciones" });
     expect(destinoDeNotificacion(t("lead"))).toEqual({ tab: "conversaciones", pestana: "leads" });
-    expect(destinoDeNotificacion(t("pedido"))).toEqual({ tab: "comercio", pestana: "pedidos" });
+    expect(destinoDeNotificacion(t("pedido"))).toEqual({ tab: "comercio", pestana: "pedidos", pedido: "x" });
+    // El id de un aviso de pago es el de la transacción: no abre ningún pedido.
+    expect(destinoDeNotificacion(t("pago"))).toEqual({ tab: "comercio", pestana: "pedidos" });
     expect(destinoDeNotificacion(t("cita"))).toEqual({ tab: "calendario", pestana: "semana" });
     expect(destinoDeNotificacion(t("conexion"))).toEqual({ tab: "configuracion", pestana: "conexiones" });
   });
@@ -82,7 +84,7 @@ describe("destinoDeNotificacion / destinoDePush (ADR-0167)", () => {
   });
 
   it("el push prefiere el target neutro y cae al type legado", () => {
-    expect(destinoDePush({ target: t("pedido") })).toEqual({ tab: "comercio", pestana: "pedidos" });
+    expect(destinoDePush({ target: t("pedido") })).toEqual({ tab: "comercio", pestana: "pedidos", pedido: "x" });
     expect(destinoDePush({ type: "core.escalation" })).toEqual({ tab: "conversaciones" });
     expect(destinoDePush({ type: "core.credit_threshold", threshold: "colchon" })).toEqual({ tab: "negocio" });
     expect(destinoDePush({ type: "otro" })).toBeNull();

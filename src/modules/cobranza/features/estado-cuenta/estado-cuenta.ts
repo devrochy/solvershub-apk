@@ -2,6 +2,7 @@ import type {
   ClienteTarjetaPublic,
   PrestamoPublic,
 } from "@shared/types/gestor";
+import { t } from "@/core/i18n";
 
 /**
  * Texto legible del estado de cuenta de un préstamo (HU-54): por cada cuota
@@ -13,13 +14,13 @@ export function textoReportePrestamo(
   tarjeta: ClienteTarjetaPublic,
 ): string {
   const lineas = [
-    `Estado de cuenta de ${tarjeta.nombre}`,
-    `Préstamo ${prestamo.id} — $${prestamo.valor}, ${prestamo.numCuotas} cuotas`,
+    t("{nombre}'s account statement", { nombre: tarjeta.nombre }),
+    t("Loan {id} — ${valor}, {numCuotas} installments", { id: prestamo.id, valor: prestamo.valor, numCuotas: prestamo.numCuotas }),
     ...prestamo.cuotas.map(
-      (c) => `Cuota ${c.numeroCuota}: ${c.valorEsperado} (${c.estatus})`,
+      (c) => t("Installment {numeroCuota}: {valorEsperado} ({estatus})", { numeroCuota: c.numeroCuota, valorEsperado: c.valorEsperado, estatus: c.estatus }),
     ),
-    `Saldo pendiente: ${tarjeta.saldoPendiente}`,
-    `Mora: ${tarjeta.diasMora} días`,
+    t("Outstanding balance: {saldoPendiente}", { saldoPendiente: tarjeta.saldoPendiente }),
+    t("Past due: {diasMora} days", { diasMora: tarjeta.diasMora }),
   ];
   return lineas.join("\n");
 }

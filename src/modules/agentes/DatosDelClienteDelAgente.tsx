@@ -26,6 +26,7 @@ import {
   type MetodoEntrega,
   type NivelDato,
 } from "./datos-cliente";
+import { t } from "@/core/i18n";
 
 const ICONO_DE_CUANTO: Record<CuantoPregunta, IconName> = {
   minimo: "person-outline",
@@ -106,12 +107,12 @@ export function DatosDelClienteDelAgente({
       ) : null}
 
       {opciones.length > 1 ? (
-        <View style={styles.bloque} accessibilityRole="radiogroup" accessibilityLabel="Cuánto pregunta">
+        <View style={styles.bloque} accessibilityRole="radiogroup" accessibilityLabel={t("How much it asks")}>
           <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
-            Cuánto pregunta
+            {t("How much it asks")}
           </Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            «Lo justo» es lo que trae cada operación por defecto. Puedes ajustar dato por dato más abajo.
+            {t("“Just enough” is what each operation includes by default. You can adjust field by field below.")}
           </Text>
           {CUANTO_PREGUNTA.filter((n) => opciones.includes(n.id)).map((nivel) => (
             <Elegible
@@ -120,7 +121,7 @@ export function DatosDelClienteDelAgente({
               icono={ICONO_DE_CUANTO[nivel.id]}
               titulo={nivel.titulo}
               ayuda={resumenDeCuantoPregunta(politica, nivel.id)}
-              etiqueta={nivel.id === CUANTO_PREGUNTA_RECOMENDADO ? "Recomendado" : undefined}
+              etiqueta={nivel.id === CUANTO_PREGUNTA_RECOMENDADO ? t("Recommended") : undefined}
               elegido={cuanto === nivel.id}
               deshabilitado={deshabilitado}
               onPress={() => onCuantoPregunta(nivel.id)}
@@ -131,10 +132,9 @@ export function DatosDelClienteDelAgente({
 
       {grupos.length === 0 ? (
         <View style={[styles.tarjeta, { borderColor: c.border, backgroundColor: c.surface }]}>
-          <Text style={[shType.label, { color: c.text }]}>Este agente no pide datos en sus operaciones</Text>
+          <Text style={[shType.label, { color: c.text }]}>{t("This agent doesn't ask for data in its operations")}</Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            Cuando enciendas una acción que necesite datos del cliente (un pedido, una cita o una inscripción), aquí
-            podrás elegir qué le pide.
+            {t("When you turn on an action that needs customer data (an order, an appointment or a sign-up), you'll be able to choose here what it asks for.")}
           </Text>
         </View>
       ) : (
@@ -165,10 +165,10 @@ export function DatosDelClienteDelAgente({
           testID="datos-cliente-tipos-de-pedido"
         >
           <Text accessibilityRole="header" style={[shType.block, { color: c.text }]}>
-            Tipos de pedido
+            {t("Order types")}
           </Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            El agente solo ofrecerá los métodos encendidos. Deja al menos uno para que pueda cerrar pedidos.
+            {t("The agent will only offer the methods turned on. Leave at least one so it can close orders.")}
           </Text>
           {METODOS_ENTREGA.map((metodo) => {
             const activo = metodos.includes(metodo.id);
@@ -178,7 +178,7 @@ export function DatosDelClienteDelAgente({
                 key={metodo.id}
                 testID={`datos-cliente-metodo-${metodo.id}`}
                 label={metodo.etiqueta}
-                description={`${metodo.ayuda}${ultimo ? " Debe quedar al menos uno." : ""}`}
+                description={ultimo ? t("{ayuda} At least one must remain.", { ayuda: metodo.ayuda }) : metodo.ayuda}
                 value={activo}
                 disabled={deshabilitado || ultimo}
                 onValueChange={(valor) => onMetodo(metodo.id, valor)}
@@ -196,8 +196,8 @@ export function DatosDelClienteDelAgente({
       <View style={[styles.tarjeta, { borderColor: c.border, backgroundColor: c.surface }]}>
         <Switch
           testID="datos-cliente-historial"
-          label="Consultar historial"
-          description="El agente verá qué datos faltan antes de pedirlos y un resumen de lo que el cliente tiene en sus módulos. Está apagado hasta que lo enciendas."
+          label={t("View history")}
+          description={t("The agent will see which data is missing before asking for it and a summary of what the customer has in your modules. It's off until you turn it on.")}
           value={herramientas}
           disabled={deshabilitado}
           onValueChange={onHerramientas}
@@ -207,11 +207,10 @@ export function DatosDelClienteDelAgente({
       {procedimientos.length > 0 ? (
         <View style={[styles.tarjeta, { borderColor: c.border, backgroundColor: c.surface }]}>
           <Text accessibilityRole="header" style={[shType.label, { color: c.text }]}>
-            Datos que exige cada superpoder
+            {t("Data each superpower requires")}
           </Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            Estos datos los define el recorrido del superpoder. No se cambian desde esta pantalla: si un superpoder los
-            necesita, el agente los pide aunque aquí no aparezcan.
+            {t("This data is defined by the superpower's path. It isn't changed from this screen: if a superpower needs it, the agent asks for it even if it doesn't appear here.")}
           </Text>
           {procedimientos.map((p) => (
             <View key={p.id} style={styles.bloquePequeno}>
@@ -222,9 +221,7 @@ export function DatosDelClienteDelAgente({
                     key={dato.clave}
                     style={[shType.caption, styles.chip, { color: c.textMuted, borderColor: c.borderSoft }]}
                   >
-                    {dato.etiqueta}
-                    {dato.condicion ? ` · ${dato.condicion}` : ""}
-                    {dato.obligatorio ? "" : " · condicional"}
+                    {dato.obligatorio ? `${dato.etiqueta}${dato.condicion ? ` · ${dato.condicion}` : ""}` : t("{etiqueta}{value} · conditional", { etiqueta: dato.etiqueta, value: dato.condicion ? ` · ${dato.condicion}` : "" })}
                   </Text>
                 ))}
               </View>
@@ -298,10 +295,10 @@ function TarjetaDeAccion({
             iconLeft="restart-alt"
             disabled={deshabilitado || !ajustada}
             onPress={onRestablecer}
-            accessibilityHint={`Restablecer ${accion.etiqueta}`}
+            accessibilityHint={t("Reset {etiqueta}", { etiqueta: accion.etiqueta })}
             testID={`datos-cliente-accion-${accion.id}-restablecer`}
           >
-            Restablecer
+            {t("Reset")}
           </Button>
         </View>
       ) : null}

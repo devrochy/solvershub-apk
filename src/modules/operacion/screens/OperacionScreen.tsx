@@ -64,6 +64,7 @@ import { FiltrosDeClientes } from "../components/FiltrosDeClientes";
 import { ordenPorDefectoDeSeguimiento, ZONA_POR_DEFECTO } from "../seguimiento";
 import { nombreDelChat } from "../presentacion";
 import type { OperacionStackParamList, SolicitudFiltro } from "../navigation";
+import { t } from "@/core/i18n";
 
 type Nav = NativeStackNavigationProp<OperacionStackParamList>;
 type Pestana = "conversaciones" | "escalaciones" | "leads" | "playground";
@@ -160,7 +161,7 @@ export function OperacionScreen({
         setTotalLeads(pagina.total);
         setError(null);
       } catch {
-        setError("No pudimos cargar los clientes. Revisa tu conexión.");
+        setError(t("We couldn't load the customers. Check your connection."));
       } finally {
         setCargandoLeads(false);
         setRefrescandoLeads(false);
@@ -220,13 +221,13 @@ export function OperacionScreen({
   };
 
   const abrirCliente = (item: LeadRow, editar = false) => {
-    const nombre = item.perfil?.nombre_visible || item.cliente || "Cliente";
+    const nombre = item.perfil?.nombre_visible || item.cliente || t("Customer");
     navigation.navigate("ClienteDetalle", { id: item.id, titulo: nombre, editar });
   };
 
   const alternarBotDe = async (item: LeadRow) => {
     const antes = item.bot_paused ?? false;
-    const nombre = item.perfil?.nombre_visible || item.cliente || "el cliente";
+    const nombre = item.perfil?.nombre_visible || item.cliente || t("the customer");
     setBotPendiente(item.id);
     setLeads((previos) =>
       previos.map((lead) => (lead.id === item.id ? { ...lead, bot_paused: !antes } : lead)),
@@ -237,13 +238,13 @@ export function OperacionScreen({
         previos.map((lead) => (lead.id === item.id ? { ...lead, bot_paused: pausado } : lead)),
       );
       toast.success(
-        pausado ? `El agente quedó pausado para ${nombre}.` : `El agente vuelve a atender a ${nombre}.`,
+        pausado ? t("The agent is now paused for {nombre}.", { nombre }) : t("The agent is serving {nombre} again.", { nombre }),
       );
     } catch {
       setLeads((previos) =>
         previos.map((lead) => (lead.id === item.id ? { ...lead, bot_paused: antes } : lead)),
       );
-      toast.error("No se pudo cambiar el agente para este cliente.");
+      toast.error(t("Couldn't change the agent for this customer."));
     } finally {
       setBotPendiente(null);
     }
@@ -265,7 +266,7 @@ export function OperacionScreen({
    * ofrece «Reintentar».
    */
   const cambiarEtapaDe = async (item: LeadRow, etapa: OpcionDeEtapa, extra?: Record<string, string>) => {
-    const nombre = item.perfil?.nombre_visible || item.cliente || "el cliente";
+    const nombre = item.perfil?.nombre_visible || item.cliente || t("the customer");
     const anterior = item.extras?.[CLAVE_DE_ETAPA];
     const poner = (valor: unknown) =>
       setLeads((previos) =>
@@ -279,7 +280,7 @@ export function OperacionScreen({
     poner(etapa.label);
     try {
       await editarCamposDelPack(api, item.id, PACK_DE_ETAPA, { [CLAVE_DE_ETAPA]: etapa.value, ...extra });
-      toast.success(`${nombre} pasó a ${etapa.label}.`);
+      toast.success(t("{nombre} moved to {label}.", { nombre, label: etapa.label }));
       // En el embudo la tarjeta sale de su etapa y cambian las cantidades y las sumas: se vuelve a pedir la
       // primera página (el servidor ya no la cuenta ahí; pedir la siguiente se saltaría un cliente).
       if (vista === "embudo") void cargarLeads(1, filtrosEfectivos, false);
@@ -292,7 +293,7 @@ export function OperacionScreen({
         extra,
         mensaje: rechazada
           ? err.message
-          : `No se pudo cambiar la etapa de ${nombre}. Revisa tu conexión.`,
+          : t("Couldn't change {nombre}'s stage. Check your connection.", { nombre }),
         reintentable: !rechazada,
       });
     }
@@ -304,9 +305,9 @@ export function OperacionScreen({
       const { texto, nombreArchivo } = await exportarLeadsCsv(api, filtrosLeads);
       const archivo = new File(Paths.cache, nombreArchivo ?? `clientes-${Date.now()}.csv`);
       await archivo.write(texto);
-      await shareAsync(archivo.uri, { mimeType: "text/csv", dialogTitle: "Compartir clientes" });
+      await shareAsync(archivo.uri, { mimeType: "text/csv", dialogTitle: t("Share customers") });
     } catch {
-      toast.error("No se pudo exportar la lista de clientes.");
+      toast.error(t("Couldn't export the customer list."));
     } finally {
       setExportando(false);
     }
@@ -323,7 +324,7 @@ export function OperacionScreen({
       setTurnos(await cargarPlayground(api));
       setError(null);
     } catch {
-      setError("No pudimos cargar el playground.");
+      setError(t("We couldn't load the playground."));
     }
   }, [api]);
 
@@ -346,18 +347,18 @@ export function OperacionScreen({
       {propias.length > 1 ? (
         <View
           accessibilityRole="tablist"
-          accessibilityLabel="Secciones de Operación"
+          accessibilityLabel={t("Operations sections")}
           style={styles.pestanas}
         >
           {propias.map((p) => {
             const activa = pestana === p;
             const label =
               p === "conversaciones"
-                ? "Conversaciones"
+                ? t("Conversations")
                 : p === "escalaciones"
-                  ? "Escalaciones"
+                  ? t("Escalations")
                   : p === "leads"
-                    ? "Clientes"
+                    ? t("Customers")
                     : "Playground";
             return (
               <Pressable
@@ -394,11 +395,11 @@ export function OperacionScreen({
             onPress={() => {
               void reiniciarPlayground(api)
                 .then(() => setTurnos([]))
-                .catch(() => setError("No se pudo reiniciar el playground."));
+                .catch(() => setError(t("Couldn't restart the playground.")));
             }}
             style={[styles.chip, { borderColor: colores.borde, alignSelf: "flex-start" }]}
           >
-            <Text style={{ color: colores.textoSuave, fontSize: 12 }}>Reiniciar demo</Text>
+            <Text style={{ color: colores.textoSuave, fontSize: 12 }}>{t("Restart demo")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -423,7 +424,7 @@ export function OperacionScreen({
       ) : pestana === "leads" ? (
         <View style={styles.leads}>
           {puedeVerEmbudo ? (
-            <View accessibilityRole="tablist" accessibilityLabel="Vista de los clientes" style={styles.vistas}>
+            <View accessibilityRole="tablist" accessibilityLabel={t("Customer view")} style={styles.vistas}>
               {(["lista", "embudo"] as const).map((v) => {
                 const activa = (v === "embudo") === enEmbudo;
                 return (
@@ -439,7 +440,7 @@ export function OperacionScreen({
                       maxFontSizeMultiplier={1.6}
                       style={[shType.label, { color: activa ? colores.texto : colores.textoSuave }]}
                     >
-                      {v === "lista" ? "Lista" : "Embudo"}
+                      {v === "lista" ? t("List") : t("Funnel")}
                     </Text>
                     <View
                       style={[styles.indicador, { backgroundColor: activa ? colores.acento : "transparent" }]}
@@ -484,7 +485,7 @@ export function OperacionScreen({
                   size="sm"
                   onPress={() => void cambiarEtapaDe(avisoDeEtapa.item, avisoDeEtapa.etapa, avisoDeEtapa.extra)}
                 >
-                  Reintentar
+                  {t("Retry")}
                 </Button>
               ) : null}
               <Button
@@ -493,7 +494,7 @@ export function OperacionScreen({
                 size="sm"
                 onPress={() => setAvisoDeEtapa(null)}
               >
-                Cerrar
+                {t("Close")}
               </Button>
             </View>
           ) : null}
@@ -519,8 +520,7 @@ export function OperacionScreen({
               ListHeaderComponent={
                 <View style={styles.cabeceraLeads}>
                   <Text style={[styles.totalLeads, { color: colores.textoSuave }]}>
-                    {totalLeads} {totalLeads === 1 ? "cliente" : "clientes"}
-                    {enEmbudo ? ` en ${opcionesEtapa.find((o) => o.value === etapaEmbudo)?.label ?? "la etapa"}` : ""}
+                    {totalLeads === 1 ? enEmbudo ? t("{totalLeads} customer in {label}", { totalLeads, label: opcionesEtapa.find((o) => o.value === etapaEmbudo)?.label ?? t("the stage") }) : t("{totalLeads} customer", { totalLeads }) : enEmbudo ? t("{totalLeads} customers in {label}", { totalLeads, label: opcionesEtapa.find((o) => o.value === etapaEmbudo)?.label ?? t("the stage") }) : t("{totalLeads} customers", { totalLeads })}
                   </Text>
                   <Button
                     testID="leads-exportar"
@@ -538,16 +538,16 @@ export function OperacionScreen({
                 <EmptyState
                   testID="leads-vacio"
                   icon="people-outline"
-                  title={enEmbudo && !sinClientesEnNingunaEtapa ? "Sin clientes en esta etapa" : "Sin clientes todavía"}
+                  title={enEmbudo && !sinClientesEnNingunaEtapa ? t("No customers in this stage") : t("No customers yet||sin-todavia")}
                   description={
                     enEmbudo && !sinClientesEnNingunaEtapa
-                      ? "Elige otra etapa o quita algún filtro para ver más clientes."
+                      ? t("Choose another stage or remove a filter to see more customers.")
                       : hayFiltros
-                        ? "Ningún cliente coincide con los filtros. Prueba con otros."
-                        : "Cuando el agente atienda al primer cliente, aparecerá aquí."
+                        ? t("No customer matches the filters. Try others.")
+                        : t("When the agent serves its first customer, they'll appear here.")
                   }
                   action={{
-                    label: hayFiltros ? "Limpiar filtros" : "Actualizar",
+                    label: hayFiltros ? t("Clear filters") : t("Refresh"),
                     onPress: () => {
                       if (hayFiltros) setFiltrosLeads({});
                       else void cargarLeads(1, filtrosEfectivos, false);
@@ -571,7 +571,7 @@ export function OperacionScreen({
                   onEnviarPlantilla={() =>
                     setPlantillaPara({
                       id: item.id,
-                      nombre: item.perfil?.nombre_visible || item.cliente || "Cliente",
+                      nombre: item.perfil?.nombre_visible || item.cliente || t("Customer"),
                     })
                   }
                 />
@@ -592,7 +592,7 @@ export function OperacionScreen({
           <EtapaSheet
             visible={Boolean(etapaPara)}
             onClose={() => setEtapaPara(null)}
-            nombre={etapaPara?.perfil?.nombre_visible || etapaPara?.cliente || "el cliente"}
+            nombre={etapaPara?.perfil?.nombre_visible || etapaPara?.cliente || t("the customer")}
             actual={etapaPara ? etapaDeFila(etapaPara, opcionesEtapa)?.value : undefined}
             opciones={opcionesEtapa}
             onElegir={(etapa) => {
@@ -610,7 +610,7 @@ export function OperacionScreen({
           <MotivoDePerdidaSheet
             visible={Boolean(perdidaPara)}
             onClose={() => setPerdidaPara(null)}
-            nombre={perdidaPara?.perfil?.nombre_visible || perdidaPara?.cliente || "el cliente"}
+            nombre={perdidaPara?.perfil?.nombre_visible || perdidaPara?.cliente || t("the customer")}
             motivos={motivosPerdida}
             onConfirmar={(motivo, nota) => {
               const perdido = opcionesEtapa.find((o) => o.value === ETAPA_PERDIDA);
@@ -634,7 +634,7 @@ export function OperacionScreen({
             testID="lista-playground"
             data={turnos}
             keyExtractor={(_, i) => `turno-${i}`}
-            ListEmptyComponent={<Vacio texto="Conversación de demostración. Escribe abajo para probar el asistente." />}
+            ListEmptyComponent={<Vacio texto={t("Demo conversation. Type below to try the assistant.")} />}
             renderItem={({ item }) => (
               <View
                 style={[
@@ -653,7 +653,7 @@ export function OperacionScreen({
             testID="playground-campo"
             value={mensajePlay}
             onChangeText={setMensajePlay}
-            placeholder="Escribe un mensaje de prueba…"
+            placeholder={t("Write a test message…")}
             placeholderTextColor={colores.textoSuave}
             onSubmitEditing={() => {
               if (!mensajePlay.trim()) {
@@ -664,7 +664,7 @@ export function OperacionScreen({
                   setMensajePlay("");
                   return recargarPlayground();
                 })
-                .catch(() => setError("No se pudo enviar el mensaje."));
+                .catch(() => setError(t("Couldn't send the message.")));
             }}
             style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]}
           />

@@ -4,8 +4,9 @@ import { textoDeCambios } from "../ruta-de-lanzamiento";
 import { Button } from "./Button";
 import { Icono } from "./icono";
 import { useKit } from "./tema";
+import { t } from "@/core/i18n";
 
-export const TEXTO_RECOMENDADO = "Todo viene con lo recomendado por SolversHub";
+export const TEXTO_RECOMENDADO = () => t("Everything comes with SolversHub's recommendations");
 
 /**
  * Línea de lo recomendado de una estación (HU-APP-23, mismo texto que el panel): dice que todo llegó preelegido
@@ -20,7 +21,7 @@ export function BarraRecomendado({ cambios, onUsar, testID }: { cambios: number;
       <View style={styles.texto} accessible accessibilityLiveRegion="polite">
         <Icono name="check" size={18} color={tonos.success.fg} />
         <Text style={[shType.label, styles.flex, { color: tonos.success.fg }]}>
-          {TEXTO_RECOMENDADO}
+          {TEXTO_RECOMENDADO()}
           {conCambios ? <Text style={[shType.dense, { color: c.text }]}> · {textoDeCambios(cambios)}</Text> : null}
         </Text>
       </View>
@@ -32,7 +33,7 @@ export function BarraRecomendado({ cambios, onUsar, testID }: { cambios: number;
           onPress={onUsar}
           testID={testID ? `${testID}-usar` : undefined}
         >
-          Usar lo recomendado
+          {t("Use the recommended")}
         </Button>
       ) : null}
     </View>

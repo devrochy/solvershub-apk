@@ -41,25 +41,26 @@ import {
   partesEnZona,
   sumarDias,
 } from "../domain/zona";
+import { localized, t } from "@/core/i18n";
 
-const AGENDA_POR_DEFECTO: LeyendaAgenda = {
+const AGENDA_POR_DEFECTO: LeyendaAgenda = localized(() => ({
   id: "",
-  name: "Agenda",
+  name: t("Calendar"),
   color: "cat-1",
   is_default: true,
   active: true,
   disponible: true,
-};
+}));
 
 function avisoDeMover(): Promise<boolean | null> {
   return new Promise((resolver) => {
     Alert.alert(
-      "Avisar del nuevo horario",
-      "¿Avisar al cliente del nuevo horario por correo y WhatsApp (y a los colaboradores por correo)?",
+      t("Notify of the new time"),
+      t("Notify the customer of the new time by email and WhatsApp (and collaborators by email)?"),
       [
-        { text: "Cancelar", style: "cancel", onPress: () => resolver(null) },
-        { text: "No avisar", onPress: () => resolver(false) },
-        { text: "Sí, avisar", onPress: () => resolver(true) },
+        { text: t("Cancel"), style: "cancel", onPress: () => resolver(null) },
+        { text: t("Don't notify"), onPress: () => resolver(false) },
+        { text: t("Yes, notify"), onPress: () => resolver(true) },
       ],
       { cancelable: true, onDismiss: () => resolver(null) },
     );
@@ -207,7 +208,7 @@ export function CalendarioScreen({
         }
       })
       .catch((fallo) => {
-        if (vigente) setError(fallo instanceof Error ? fallo.message : "No pudimos cargar la agenda.");
+        if (vigente) setError(fallo instanceof Error ? fallo.message : t("We couldn't load the schedule."));
       })
       .finally(() => {
         if (vigente) setCargando(false);
@@ -290,9 +291,9 @@ export function CalendarioScreen({
     if (evento.kind === "block") {
       try {
         await actualizarBloqueo(api, idSinPrefijo(evento), { start_at: start, end_at: end });
-        setAviso("Bloqueo movido.");
+        setAviso(t("Block moved."));
       } catch (fallo) {
-        setError(fallo instanceof Error ? fallo.message : "No se pudo mover el bloqueo.");
+        setError(fallo instanceof Error ? fallo.message : t("Couldn't move the block."));
       } finally {
         setRecargar((n) => n + 1);
       }
@@ -306,10 +307,10 @@ export function CalendarioScreen({
         end_at: end,
         notify: avisar,
       });
-      setAviso(describirAviso("Cita movida.", cita.notification));
+      setAviso(describirAviso(t("Appointment moved."), cita.notification));
       setError(null);
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : "Ese horario ya está ocupado o fuera del horario.");
+      setError(fallo instanceof Error ? fallo.message : t("That time is already taken or outside business hours."));
     } finally {
       setRecargar((n) => n + 1);
     }
@@ -370,16 +371,16 @@ export function CalendarioScreen({
       ) : sinAgendas ? (
         <EmptyState
           icon="event"
-          title="Aún no hay agendas"
-          description="Conecta una cuenta de Google Calendar o crea una agenda interna para empezar."
+          title={t("No calendars yet")}
+          description={t("Connect a Google Calendar account or create an internal calendar to get started.")}
           action={{
-            label: "Configurar agendas",
+            label: t("Set up calendars"),
             onPress: () => {
               setSeccionAjustes("agendas");
               setAjustesAbierto(true);
             },
           }}
-          secondaryAction={{ label: "Reintentar", onPress: () => setRecargar((n) => n + 1) }}
+          secondaryAction={{ label: t("Retry"), onPress: () => setRecargar((n) => n + 1) }}
         />
       ) : (
         <LineaDelDia

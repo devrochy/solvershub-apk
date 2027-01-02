@@ -11,9 +11,10 @@ import { Breadcrumb } from "../components/Breadcrumb";
 import { useOffline } from "../offline/offline-context";
 import { VentanaCerrarConSwipe } from "../navigation/VentanaCerrarConSwipe";
 import type { RootStackParamList } from "../navigation/types";
+import { localeTag, t } from "@/core/i18n";
 
 function formatearUltimaSincronizacion(ts: number | null): string {
-  return ts ? new Date(ts).toLocaleString("es") : "Nunca";
+  return ts ? new Date(ts).toLocaleString(localeTag()) : t("Never");
 }
 
 /**
@@ -39,7 +40,7 @@ export function ConfiguracionScreen() {
       setMensaje({ texto: ok, error: false });
     } catch {
       setMensaje({
-        texto: "No se pudo sincronizar. Verifica la conexión y la clave del dispositivo.",
+        texto: t("Couldn't sync. Check the connection and the device key."),
         error: true,
       });
     } finally {
@@ -55,38 +56,38 @@ export function ConfiguracionScreen() {
     >
     <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
       <HeaderApp
-        titulo="Configuración"
-        subtitulo="Información de la aplicación"
+        titulo={t("Settings")}
+        subtitulo={t("App information")}
       />
 
-      <Breadcrumb seccion="Configuración" />
+      <Breadcrumb seccion={t("Settings")} />
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.tarjeta}>
           <View style={styles.fila}>
-            <Text style={styles.etiqueta}>Aplicación</Text>
+            <Text style={styles.etiqueta}>{t("App")}</Text>
             <Text testID="config-app" style={styles.valor}>
               {nombreApp}
             </Text>
           </View>
           <View style={styles.fila}>
-            <Text style={styles.etiqueta}>Versión</Text>
+            <Text style={styles.etiqueta}>{t("Version")}</Text>
             <Text testID="config-version" style={styles.valor}>
               {version}
             </Text>
           </View>
         </View>
 
-        <Text accessibilityRole="header" style={styles.seccionTitulo}>Sincronización</Text>
+        <Text accessibilityRole="header" style={styles.seccionTitulo}>{t("Sync||sincronizacion")}</Text>
         <View style={styles.tarjeta}>
           <View style={styles.fila}>
-            <Text style={styles.etiqueta}>Última sincronización</Text>
+            <Text style={styles.etiqueta}>{t("Last sync")}</Text>
             <Text testID="sync-ultima" style={styles.valor}>
               {formatearUltimaSincronizacion(offline.ultimaSincronizacion)}
             </Text>
           </View>
           <View style={styles.fila}>
-            <Text style={styles.etiqueta}>Pendientes</Text>
+            <Text style={styles.etiqueta}>{t("Pending||pendientes")}</Text>
             <Text testID="sync-pendientes" style={styles.valor}>
               {offline.sinSubir}
             </Text>
@@ -99,9 +100,9 @@ export function ConfiguracionScreen() {
               fullWidth
               style={styles.boton}
               disabled={sincronizando}
-              onPress={() => void ejecutar(() => offline.sincronizar(), "Sincronizado.")}
+              onPress={() => void ejecutar(() => offline.sincronizar(), t("Synced."))}
             >
-              Sincronizar
+              {t("Sync")}
             </Button>
             <Button
               testID="btn-sincronizar-general"
@@ -113,11 +114,11 @@ export function ConfiguracionScreen() {
               onPress={() =>
                 void ejecutar(
                   () => offline.sincronizarGeneral(),
-                  "Sincronizado y datos actualizados.",
+                  t("Synced and data updated."),
                 )
               }
             >
-              Sincronizar general
+              {t("Sync all")}
             </Button>
           </View>
           {sincronizando ? <ActivityIndicator style={styles.cargando} color={c.link} /> : null}
@@ -140,7 +141,7 @@ export function ConfiguracionScreen() {
 
         {offline.eventosError.length > 0 ? (
           <>
-            <Text accessibilityRole="header" style={styles.seccionTitulo}>Eventos con error</Text>
+            <Text accessibilityRole="header" style={styles.seccionTitulo}>{t("Events with errors")}</Text>
             <View style={styles.tarjeta}>
               {offline.eventosError.map((e) => (
                 <View key={e.eventoIdCliente} style={styles.filaError}>
@@ -158,7 +159,7 @@ export function ConfiguracionScreen() {
                       iconLeft="refresh"
                       onPress={() => void offline.reintentarEvento(e.eventoIdCliente)}
                     >
-                      Reintentar
+                      {t("Retry")}
                     </Button>
                     <Button
                       testID={`error-descartar-${e.eventoIdCliente}`}
@@ -167,7 +168,7 @@ export function ConfiguracionScreen() {
                       iconLeft="delete-outline"
                       onPress={() => void offline.descartarEvento(e.eventoIdCliente)}
                     >
-                      Descartar
+                      {t("Discard")}
                     </Button>
                   </View>
                 </View>

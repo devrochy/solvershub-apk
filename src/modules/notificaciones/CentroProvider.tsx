@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { CentroNotificacionesContext } from "@core/notificaciones/centro-context";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  CentroNotificacionesContext,
+  SIN_CENTRO,
+  type CentroNotificaciones,
+} from "@core/notificaciones/centro-context";
 import { useAdminSession } from "@core/session/admin-session-context";
 import { useAdminApi } from "@core/session/use-admin-api";
 import { emitirNavegacion } from "@shared/navegacion-evento";
@@ -14,6 +18,10 @@ import { useCentro } from "./use-centro";
  * campana, la hoja animada y la navegación al tocar una notificación. Sin sesión de negocio
  * no hay centro y la campana no se dibuja. `refrescarRef` lo usa el push recibido en primer
  * plano para actualizar el contador al instante.
+ *
+ * `children` es la app entera: ocupa siempre la misma posición y el centro va a su lado, no
+ * alrededor. Si lo envolviera, iniciar sesión o elegir negocio volvería a montar la app y se
+ * perdería el paso al selector de negocio.
  */
 export function CentroNotificacionesProvider({
   children,
@@ -23,23 +31,24 @@ export function CentroNotificacionesProvider({
   refrescarRef?: { current: (() => void) | null };
 }) {
   const { sesion } = useAdminSession();
-  if (!sesion?.token || !sesion.tenantId) {
-    return <>{children}</>;
-  }
+  const [centro, setCentro] = useState<CentroNotificaciones>(SIN_CENTRO);
   // La clave es el negocio: al cambiarlo el estado arranca limpio.
+  const clave = sesion?.token && sesion.tenantId ? `${sesion.adminId}:${sesion.tenantId}` : null;
   return (
-    <CentroActivo key={`${sesion.adminId}:${sesion.tenantId}`} refrescarRef={refrescarRef}>
+    <CentroNotificacionesContext.Provider value={clave ? centro : SIN_CENTRO}>
       {children}
-    </CentroActivo>
+      {clave ? <CentroActivo key={clave} refrescarRef={refrescarRef} publicar={setCentro} /> : null}
+    </CentroNotificacionesContext.Provider>
   );
 }
 
 function CentroActivo({
-  children,
   refrescarRef,
+  publicar,
 }: {
-  children: ReactNode;
   refrescarRef?: { current: (() => void) | null };
+  /** Entrega el contador y la acción de abrir al contexto que lee la campana. */
+  publicar(centro: CentroNotificaciones): void;
 }) {
   const api = useAdminApi();
   const [abierto, setAbierto] = useState(false);
@@ -72,12 +81,12 @@ function CentroActivo({
     [n.marcarLeida],
   );
 
-  const valor = useMemo(() => ({ disponible: true, noLeidas: n.noLeidas, abrir }), [n.noLeidas, abrir]);
+  const noLeidas = n.noLeidas;
+  useEffect(() => {
+    publicar({ disponible: true, noLeidas, abrir });
+  }, [publicar, noLeidas, abrir]);
 
   return (
-    <CentroNotificacionesContext.Provider value={valor}>
-      {children}
-      <CentroSheet visible={abierto} onClose={() => setAbierto(false)} n={n} onAbrirNotificacion={alAbrirNotificacion} />
-    </CentroNotificacionesContext.Provider>
+    <CentroSheet visible={abierto} onClose={() => setAbierto(false)} n={n} onAbrirNotificacion={alAbrirNotificacion} />
   );
 }

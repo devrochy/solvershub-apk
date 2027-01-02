@@ -4,12 +4,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useSession } from "../session/session-context";
 import { useTheme } from "@core/theme/theme-context";
 import type { ColoresTema } from "@core/theme/theme";
+import { localized, t } from "@/core/i18n";
 
-const ROL_LABEL: Record<string, string> = {
-  gestor: "Gestor",
-  propietario: "Propietario",
-  master: "Administrador",
-};
+const ROL_LABEL: Record<string, string> = localized(() => ({
+  gestor: t("Collector"),
+  propietario: t("Owner"),
+  master: t("Administrator"),
+}));
 
 /** Selector de negocio (ADR-0081): aparece solo si el usuario pertenece a más de uno. */
 export function SeleccionNegocioScreen() {
@@ -30,9 +31,9 @@ export function SeleccionNegocioScreen() {
   return (
     <SafeAreaView style={styles.contenedor} edges={["top", "left", "right", "bottom"]}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.titulo}>Elige un negocio</Text>
+        <Text style={styles.titulo}>{t("Choose a business")}</Text>
         <Text style={styles.subtitulo}>
-          Tu cuenta tiene acceso a varios negocios. Selecciona con cuál vas a trabajar.
+          {t("Your account has access to several businesses. Select the one you'll work with.")}
         </Text>
 
         <View style={styles.lista}>
@@ -58,7 +59,7 @@ export function SeleccionNegocioScreen() {
         </View>
 
         <Pressable testID="salir" style={styles.salir} onPress={() => void logout()}>
-          <Text style={styles.salirTexto}>Cerrar sesión</Text>
+          <Text style={styles.salirTexto}>{t("Sign out")}</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
 import { ofrecerAbrirAjustes } from "../permisos/permisos";
 import { reducirImagen } from "../evidencias/reducir-imagen";
+import { t } from "@/core/i18n";
 
 export interface EvidenciaSeleccionada {
   uri: string;
@@ -73,8 +74,8 @@ export function useEvidencias(): UseEvidenciasResult {
     }
     const permiso = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permiso.granted) {
-      ofrecerAbrirAjustes(permiso, "Se necesita permiso para acceder a tus fotos.");
-      setError("Se necesita permiso para acceder a tus fotos.");
+      ofrecerAbrirAjustes(permiso, t("Permission is needed to access your photos."));
+      setError(t("Permission is needed to access your photos."));
       return;
     }
     setCargando(true);
@@ -93,7 +94,7 @@ export function useEvidencias(): UseEvidenciasResult {
         );
       }
     } catch {
-      setError("No se pudieron cargar las fotos.");
+      setError(t("Couldn't load the photos."));
     } finally {
       setCargando(false);
     }
@@ -105,8 +106,8 @@ export function useEvidencias(): UseEvidenciasResult {
     }
     const permiso = await ImagePicker.requestCameraPermissionsAsync();
     if (!permiso.granted) {
-      ofrecerAbrirAjustes(permiso, "Se necesita permiso para usar la cámara.");
-      setError("Se necesita permiso para usar la cámara.");
+      ofrecerAbrirAjustes(permiso, t("Permission is needed to use the camera."));
+      setError(t("Permission is needed to use the camera."));
       return;
     }
     setCargando(true);
@@ -123,7 +124,7 @@ export function useEvidencias(): UseEvidenciasResult {
         );
       }
     } catch {
-      setError("No se pudo tomar la foto.");
+      setError(t("Couldn't take the photo."));
     } finally {
       setCargando(false);
     }

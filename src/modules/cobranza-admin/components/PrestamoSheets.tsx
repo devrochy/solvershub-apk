@@ -14,6 +14,7 @@ import {
   type CuotaOut,
   type Loan,
 } from "../api";
+import { t } from "@/core/i18n";
 
 const METODOS = ["efectivo", "transferencia", "nequi", "daviplata", "otro"];
 const ESTADOS_CUOTA = ["pendiente", "pagada", "atrasada", "parcial"];
@@ -58,19 +59,19 @@ export function PrestamoSheet({
     const interesNumero = Number(interes);
     const diasNumero = Number(dias);
     if (!Number.isFinite(valorNumero) || valorNumero <= 0) {
-      setError("El valor del préstamo debe ser mayor a cero.");
+      setError(t("The loan amount must be greater than zero."));
       return;
     }
     if (!Number.isInteger(cuotasNumero) || cuotasNumero < 1) {
-      setError("El número de cuotas debe ser al menos 1.");
+      setError(t("The number of installments must be at least 1."));
       return;
     }
     if (!Number.isFinite(interesNumero) || interesNumero < 0) {
-      setError("El interés no puede ser negativo.");
+      setError(t("Interest can't be negative."));
       return;
     }
     if (!Number.isInteger(diasNumero) || diasNumero < 1) {
-      setError("Los días entre cuotas deben ser al menos 1.");
+      setError(t("The days between installments must be at least 1."));
       return;
     }
     setGuardando(true);
@@ -86,7 +87,7 @@ export function PrestamoSheet({
       onCreado();
       onClose();
     } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : "No se pudo crear el préstamo.");
+      setError(err instanceof AdminApiError ? err.message : t("Couldn't create the loan."));
     } finally {
       setGuardando(false);
     }
@@ -96,34 +97,34 @@ export function PrestamoSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Nuevo préstamo"
-      description="Genera el plan de cuotas y descuenta el desembolso de la caja de la cartera."
+      title={t("New loan")}
+      description={t("Creates the installment schedule and deducts the disbursement from the portfolio's cash.")}
       testID="prestamo-form"
       footer={
         <View style={styles.pie}>
           <Button variant="secondary" onPress={onClose} disabled={guardando} style={styles.flex}>
-            Cancelar
+            {t("Cancel")}
           </Button>
           <Button testID="prestamo-crear" loading={guardando} onPress={() => void guardar()} style={styles.flex}>
-            Crear préstamo
+            {t("Create loan")}
           </Button>
         </View>
       }
     >
       <View style={styles.contenido}>
-        <Field label="Valor prestado" required>
+        <Field label={t("Amount lent")} required>
           <TextField testID="prestamo-valor" value={valor} onChangeText={setValor} keyboardType="number-pad" />
         </Field>
-        <Field label="Interés (%)">
+        <Field label={t("Interest (%)")}>
           <TextField testID="prestamo-interes" value={interes} onChangeText={setInteres} keyboardType="number-pad" />
         </Field>
-        <Field label="Cuotas">
+        <Field label={t("Installments")}>
           <TextField testID="prestamo-cuotas" value={cuotas} onChangeText={setCuotas} keyboardType="number-pad" />
         </Field>
-        <Field label="Días entre cuotas">
+        <Field label={t("Days between installments")}>
           <TextField testID="prestamo-dias" value={dias} onChangeText={setDias} keyboardType="number-pad" />
         </Field>
-        <Field label="Fecha otorgado" hint="Formato AAAA-MM-DD">
+        <Field label={t("Date granted")} hint={t("Format YYYY-MM-DD")}>
           <TextField testID="prestamo-fecha" value={fecha} onChangeText={setFecha} maxLength={10} />
         </Field>
         {error ? (
@@ -172,7 +173,7 @@ export function MovimientoSheet({
   const guardar = async () => {
     const numero = Number(valor);
     if (!Number.isFinite(numero) || numero <= 0) {
-      setError("Escribe un valor mayor a cero.");
+      setError(t("Enter an amount greater than zero."));
       return;
     }
     setGuardando(true);
@@ -190,7 +191,7 @@ export function MovimientoSheet({
       onGuardado();
       onClose();
     } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : "No se pudo registrar el movimiento.");
+      setError(err instanceof AdminApiError ? err.message : t("Couldn't record the transaction."));
     } finally {
       setGuardando(false);
     }
@@ -200,35 +201,35 @@ export function MovimientoSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={tipo === "pago" ? "Registrar pago" : "Registrar abono"}
+      title={tipo === "pago" ? t("Record payment") : t("Record partial payment")}
       description={
         tipo === "pago"
-          ? "El pago puede asociarse a una cuota y suma a la caja."
-          : "Abono al saldo del préstamo sin marcar cuota; suma a la caja."
+          ? t("The payment can be linked to an installment and adds to the cash register.")
+          : t("Partial payment toward the loan balance without marking an installment; adds to cash.")
       }
       testID="movimiento-form"
       footer={
         <View style={styles.pie}>
           <Button variant="secondary" onPress={onClose} disabled={guardando} style={styles.flex}>
-            Cancelar
+            {t("Cancel")}
           </Button>
           <Button testID="movimiento-guardar" loading={guardando} onPress={() => void guardar()} style={styles.flex}>
-            {tipo === "pago" ? "Registrar pago" : "Registrar abono"}
+            {tipo === "pago" ? t("Record payment") : t("Record partial payment")}
           </Button>
         </View>
       }
     >
       <View style={styles.contenido}>
-        <Field label="Valor" required>
+        <Field label={t("Value")} required>
           <TextField testID="movimiento-valor" value={valor} onChangeText={setValor} keyboardType="number-pad" />
         </Field>
         {tipo === "pago" && pendientes.length > 0 ? (
           <View style={styles.campo}>
-            <Text style={[shType.label, { color: c.text }]}>Cuota (opcional)</Text>
+            <Text style={[shType.label, { color: c.text }]}>{t("Installment (optional)")}</Text>
             <View style={styles.chips}>
               <Opcion
                 testID="movimiento-cuota-sin"
-                label="Sin cuota"
+                label={t("No installment")}
                 selected={!cuotaId}
                 onPress={() => setCuotaId("")}
               />
@@ -248,7 +249,7 @@ export function MovimientoSheet({
           </View>
         ) : null}
         <View style={styles.campo}>
-          <Text style={[shType.label, { color: c.text }]}>Método</Text>
+          <Text style={[shType.label, { color: c.text }]}>{t("Method")}</Text>
           <View style={styles.chips}>
             {METODOS.map((item) => (
               <Pressable
@@ -316,7 +317,7 @@ export function CuotaSheet({
   const guardar = async () => {
     const numero = Number(valor);
     if (!Number.isFinite(numero) || numero <= 0) {
-      setError("El valor de la cuota debe ser mayor a cero.");
+      setError(t("The installment amount must be greater than zero."));
       return;
     }
     setGuardando(true);
@@ -326,17 +327,17 @@ export function CuotaSheet({
       onGuardado();
       onClose();
     } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : "No se pudo guardar la cuota.");
+      setError(err instanceof AdminApiError ? err.message : t("Couldn't save the installment."));
     } finally {
       setGuardando(false);
     }
   };
 
   const eliminar = () => {
-    Alert.alert("Eliminar cuota", `¿Eliminar la cuota #${cuota.numero} del plan?`, [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(t("Delete installment"), t("Delete installment #{numero} from the plan?", { numero: cuota.numero }), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Eliminar",
+        text: t("Delete"),
         style: "destructive",
         onPress: () => {
           setGuardando(true);
@@ -346,7 +347,7 @@ export function CuotaSheet({
               onClose();
             })
             .catch((err) => {
-              setError(err instanceof AdminApiError ? err.message : "No se pudo eliminar la cuota.");
+              setError(err instanceof AdminApiError ? err.message : t("Couldn't delete the installment."));
             })
             .finally(() => setGuardando(false));
         },
@@ -358,29 +359,29 @@ export function CuotaSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={`Cuota #${cuota.numero}`}
-      description="Ajusta el valor, el vencimiento o el estado; también puedes eliminarla del plan."
+      title={t("Installment #{numero}", { numero: cuota.numero })}
+      description={t("Adjust the amount, due date or status; you can also remove it from the schedule.")}
       testID="cuota-form"
       footer={
         <View style={styles.pie}>
           <Button variant="danger" onPress={eliminar} disabled={guardando} style={styles.flex}>
-            Eliminar
+            {t("Delete")}
           </Button>
           <Button testID="cuota-guardar" loading={guardando} onPress={() => void guardar()} style={styles.flex}>
-            Guardar cuota
+            {t("Save installment")}
           </Button>
         </View>
       }
     >
       <View style={styles.contenido}>
-        <Field label="Valor" required>
+        <Field label={t("Value")} required>
           <TextField testID="cuota-valor" value={valor} onChangeText={setValor} keyboardType="number-pad" />
         </Field>
-        <Field label="Vence" hint="Formato AAAA-MM-DD">
+        <Field label={t("Due")} hint={t("Format YYYY-MM-DD")}>
           <TextField testID="cuota-vence" value={vence} onChangeText={setVence} maxLength={10} />
         </Field>
         <View style={styles.campo}>
-          <Text style={[shType.label, { color: c.text }]}>Estado</Text>
+          <Text style={[shType.label, { color: c.text }]}>{t("Status")}</Text>
           <View style={styles.chips}>
             {ESTADOS_CUOTA.map((item) => (
               <Pressable
@@ -406,7 +407,7 @@ export function CuotaSheet({
           </View>
         </View>
         <Text style={[shType.caption, { color: c.textMuted }]}>
-          Creada para vencer el {formatearFecha(cuota.vence ?? cuota.fecha_vencimiento)}.
+          {t("Created, due on {formatearFecha}.", { formatearFecha: formatearFecha(cuota.vence ?? cuota.fecha_vencimiento) })}
         </Text>
         {error ? (
           <Text testID="cuota-error" style={[shType.dense, { color: c.statusDangerFg }]}>

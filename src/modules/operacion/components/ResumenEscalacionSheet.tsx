@@ -10,6 +10,7 @@ import {
   tonoDelMotivo,
 } from "../presentacion";
 import { BadgeEstado } from "./BadgeEstado";
+import { t } from "@/core/i18n";
 
 /** Resumen completo de una escalación, sin salir de la pestaña. */
 export function ResumenEscalacionSheet({
@@ -32,27 +33,27 @@ export function ResumenEscalacionSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={`Escalación de ${nombreDelChat(escalacion)}`}
+      title={t("{nombreDelChat}'s escalation", { nombreDelChat: nombreDelChat(escalacion) })}
       description={formatearFechaHora(escalacion.created_at)}
       testID="sheet-resumen-escalacion"
       footer={
         <Button variant="secondary" fullWidth onPress={onAbrir} testID="resumen-escalacion-abrir">
-          Abrir conversación
+          {t("Open conversation")}
         </Button>
       }
     >
       <View style={styles.fila}>
-        <Text style={[shType.caption, styles.etiqueta, { color: c.textSoft }]}>Motivo</Text>
+        <Text style={[shType.caption, styles.etiqueta, { color: c.textSoft }]}>{t("Reason")}</Text>
         <BadgeEstado label={motivo} tone={tonoDelMotivo(escalacion.reason_code)} icon="flag" />
       </View>
       <View style={styles.fila}>
-        <Text style={[shType.caption, styles.etiqueta, { color: c.textSoft }]}>Estado</Text>
+        <Text style={[shType.caption, styles.etiqueta, { color: c.textSoft }]}>{t("Status")}</Text>
         <BadgeEstado label={estado.label} tone={estado.tone} icon={estado.icon} />
       </View>
       <View style={styles.bloque}>
-        <Text style={[shType.caption, { color: c.textSoft }]}>Resumen</Text>
+        <Text style={[shType.caption, { color: c.textSoft }]}>{t("Overview")}</Text>
         <Text style={[shType.dense, { color: c.text }]}>
-          {escalacion.summary || "Sin resumen."}
+          {escalacion.summary || t("No summary.")}
         </Text>
       </View>
     </Sheet>

@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/core/i18n/api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -32,11 +33,13 @@ import { EvidenciasModal } from "../components/EvidenciasModal";
 import {
   ETIQUETAS_TIPO_DOCUMENTO,
   TIPOS_DOCUMENTO,
+  esTipoDocumentoValido,
   validarNumeroDocumento,
 } from "@shared/domain/tipo-documento";
 import { ModalConFooter } from "../components/ModalConFooter";
 import { METODOS_PAGO, MOTIVOS_NO_PAGO } from "@shared/domain/catalogos";
 import { etiquetaEstatus } from "@shared/domain/estatus";
+import { etiquetaTipoDocumento } from "@shared/domain/formato-clientes";
 import {
   cambioClientePayload,
   camposCambiados,
@@ -87,6 +90,7 @@ import type {
   PrestamoPublic,
   LinkPagoCobro,
 } from "@shared/types/gestor";
+import { t as i18nT } from "@/core/i18n";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Cliente">;
 
@@ -287,10 +291,10 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             });
           }
         } else {
-          setError("No se pudo cargar el cliente.");
+          setError(i18nT("Couldn't load the customer."));
         }
       } else {
-        setError("No se pudo cargar el cliente.");
+        setError(i18nT("Couldn't load the customer."));
       }
     }
   }, [api, carteraId, clienteId, logout, prestamoAutoSeleccionado]);
@@ -366,7 +370,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
 
   async function enviarAccionCuota() {
     if (!prestamoSeleccionado) {
-      mensajeError("Selecciona un préstamo.");
+      mensajeError(i18nT("Select a loan."));
       return;
     }
     if (accionCuota === "pago") {
@@ -405,11 +409,11 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         if (avisoZona) {
           mensajeAviso(avisoZona);
         } else {
-          mensajeExito("Pago registrado.");
+          mensajeExito(i18nT("Payment recorded."));
         }
         // Confirmación del kit (HU-DS-10): sin animación con "reducir movimiento".
         // El háptico queda para la próxima release nativa (fingerprint de la OTA).
-        setToastPago((previo) => ({ id: (previo?.id ?? 0) + 1, mensaje: "Pago registrado." }));
+        setToastPago((previo) => ({ id: (previo?.id ?? 0) + 1, mensaje: i18nT("Payment recorded.") }));
         await recargarDetalleCuota();
         await recargarEstadoPrestamo();
         await cargar();
@@ -431,14 +435,14 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
           if (encolado) {
             setAccionCuota("ninguno");
             setValor("");
-            mensajeAviso("Guardado sin conexión. Se enviará al volver la señal.");
+            mensajeAviso(i18nT("Saved offline. It'll be sent when the signal returns."));
           } else {
             mensajeError(
-              "Ya hay un pago pendiente por sincronizar para este préstamo.",
+              i18nT("There's already a payment waiting to sync for this loan."),
             );
           }
         } else {
-          mensajeError("No se pudo registrar el pago.");
+          mensajeError(i18nT("Couldn't record the payment."));
         }
       } finally {
         setEnviando(false);
@@ -453,7 +457,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         return;
       }
       if (esCompromiso && !fechaPrometida.trim()) {
-        mensajeError("Para compromiso de pago se requiere la fecha prometida.");
+        mensajeError(i18nT("A promise to pay requires the promised date."));
         return;
       }
       const montoPrometido = valorPrometido.trim() ? Number(valorPrometido) : null;
@@ -484,7 +488,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         if (avisoZona) {
           mensajeAviso(avisoZona);
         } else {
-          mensajeExito("Visita registrada.");
+          mensajeExito(i18nT("Visit recorded."));
         }
         await recargarDetalleCuota();
         await recargarEstadoPrestamo();
@@ -507,14 +511,14 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             setAccionCuota("ninguno");
             setFechaPrometida("");
             setValorPrometido("");
-            mensajeAviso("Guardado sin conexión. Se enviará al volver la señal.");
+            mensajeAviso(i18nT("Saved offline. It'll be sent when the signal returns."));
           } else {
             mensajeError(
-              "Ya hay una visita de no pago pendiente por sincronizar para este préstamo.",
+              i18nT("There's already a no-payment visit waiting to sync for this loan."),
             );
           }
         } else {
-          mensajeError("No se pudo registrar la visita.");
+          mensajeError(i18nT("Couldn't record the visit."));
         }
       } finally {
         setEnviando(false);
@@ -578,7 +582,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       return;
     }
     if (!borrarPassword || !borrarMotivo.trim()) {
-      setBorrarMensaje("Password y motivo son obligatorios.");
+      setBorrarMensaje(i18nT("Password and reason are required."));
       return;
     }
     setBorrando(true);
@@ -595,8 +599,8 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       setBorrarMotivo("");
       mensajeError(
         borrarTarget.tipo === "pago"
-          ? "Pago eliminado."
-          : "Abono eliminado.",
+          ? i18nT("Payment deleted.||pago")
+          : i18nT("Payment deleted."),
       );
       await recargarDetalleCuota();
       await recargarEstadoPrestamo();
@@ -604,18 +608,18 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else if (esErrorDeRed(err)) {
-        setBorrarMensaje("Se requiere conexión para eliminar.");
+        setBorrarMensaje(i18nT("A connection is required to delete."));
       } else if (err instanceof Error && err.message) {
         try {
           const cuerpo = JSON.parse(err.message) as { message?: string };
           setBorrarMensaje(
-            typeof cuerpo.message === "string" ? cuerpo.message : "No se pudo eliminar.",
+            typeof cuerpo.message === "string" ? textoDeLaApi(cuerpo.message) : i18nT("Couldn't delete."),
           );
         } catch {
-          setBorrarMensaje("No se pudo eliminar.");
+          setBorrarMensaje(i18nT("Couldn't delete."));
         }
       } else {
-        setBorrarMensaje("No se pudo eliminar.");
+        setBorrarMensaje(i18nT("Couldn't delete."));
       }
     } finally {
       setBorrando(false);
@@ -648,14 +652,14 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         setMetodoPago(cobro.metodoPago);
         setTipoPago(cobro.tipoPago);
         await limpiarBorrador(`cobro:${carteraId}:${clienteId}`);
-        mensajeExito("Recuperamos el cobro que estabas capturando.");
+        mensajeExito(i18nT("We recovered the payment you were entering."));
       } else if (noPago) {
         setAccionCuota("no_pago");
         setMotivoNoPago(noPago.motivoNoPago);
         setFechaPrometida(noPago.fechaPrometida);
         setValorPrometido(noPago.valorPrometido);
         await limpiarBorrador(`no_pago:${carteraId}:${clienteId}`);
-        mensajeExito("Recuperamos la visita que estabas capturando.");
+        mensajeExito(i18nT("We recovered the visit you were entering."));
       }
     })().catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar
@@ -677,7 +681,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         await logout();
         return;
       }
-      setQrMensaje("No se pudo generar el cobro con QR.");
+      setQrMensaje(i18nT("Couldn't generate the QR payment."));
     } finally {
       setQrCargando(false);
     }
@@ -690,8 +694,8 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
     }
     const texto =
       d.modo === "online" && d.url
-        ? `Paga tu cuota aquí: ${d.url}`
-        : ["Paga tu cuota", d.titular, d.banco, d.tipoCuenta, d.numeroCuenta, d.alias]
+        ? i18nT("Pay your installment here: {url}", { url: d.url })
+        : [i18nT("Pay your installment"), d.titular, d.banco, d.tipoCuenta, d.numeroCuenta, d.alias]
             .filter(Boolean)
             .join(" · ");
     try {
@@ -724,12 +728,12 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       return;
     }
     Alert.alert(
-      "Descartar cambios",
-      "Tienes cambios sin guardar. ¿Deseas descartarlos?",
+      i18nT("Discard changes"),
+      i18nT("You have unsaved changes. Discard them?"),
       [
-        { text: "Seguir editando", style: "cancel" },
+        { text: i18nT("Keep editing"), style: "cancel" },
         {
-          text: "Descartar",
+          text: i18nT("Discard"),
           style: "destructive",
           onPress: () => {
             setModal("ninguno");
@@ -760,7 +764,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
 
   async function buscarUbicacionDireccion() {
     if (!ubicacionDireccion.trim()) {
-      setUbicacionMensaje("Escribe una dirección para buscar.");
+      setUbicacionMensaje(i18nT("Enter an address to search."));
       return;
     }
     setUbicacionBuscando(true);
@@ -768,7 +772,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
     try {
       const resultados = await Location.geocodeAsync(ubicacionDireccion.trim());
       if (resultados.length === 0) {
-        setUbicacionMensaje("No se encontró la dirección.");
+        setUbicacionMensaje(i18nT("Address not found."));
         return;
       }
       const mejor = resultados[0];
@@ -786,7 +790,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         }));
       }
     } catch {
-      setUbicacionMensaje("No se pudo buscar la dirección.");
+      setUbicacionMensaje(i18nT("Couldn't search for the address."));
     } finally {
       setUbicacionBuscando(false);
     }
@@ -796,7 +800,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
     const lat = ubicacionCampo === "domicilio" ? edicion.latitudDomicilio : edicion.latitud;
     const lng = ubicacionCampo === "domicilio" ? edicion.longitudDomicilio : edicion.longitud;
     if (typeof lat !== "number" || typeof lng !== "number" || !Number.isFinite(lat) || !Number.isFinite(lng)) {
-      setUbicacionMensaje("Arrastra el marcador para fijar la ubicación.");
+      setUbicacionMensaje(i18nT("Drag the marker to set the location."));
       return;
     }
     setUbicacionEnviando(true);
@@ -817,13 +821,13 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             };
       await api.actualizarCliente(carteraId, clienteId, input);
       setModal("ninguno");
-      mensajeExito("Ubicación actualizada.");
+      mensajeExito(i18nT("Location updated."));
       await cargar();
     } catch (err) {
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else {
-        setUbicacionMensaje("No se pudo guardar la ubicación.");
+        setUbicacionMensaje(i18nT("Couldn't save the location."));
       }
     } finally {
       setUbicacionEnviando(false);
@@ -844,7 +848,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
           edicion.numeroDocumento ?? "",
         )
       ) {
-        mensajeError("El número de documento no es válido para el tipo seleccionado.");
+        mensajeError(i18nT("The ID number isn't valid for the selected type."));
         return;
       }
     }
@@ -853,7 +857,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       !edicion.tipoDocumento &&
       !edicion.numeroDocumento
     ) {
-      mensajeError("Esta cartera exige documento de identidad. Complétalo para guardar.");
+      mensajeError(i18nT("This portfolio requires an ID document. Complete it to save."));
       return;
     }
     // Consistencia con el alta: si se toca el teléfono, debe ser válido.
@@ -868,7 +872,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
     }
     const input = camposCambiados(edicion, edicionOriginal);
     if (Object.keys(input).length === 0) {
-      mensajeError("No hay cambios para guardar.");
+      mensajeError(i18nT("There are no changes to save."));
       return;
     }
     setEditando(true);
@@ -905,15 +909,15 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
           };
         });
         setModal("ninguno");
-        mensajeAviso("Cambio guardado sin conexión. Se enviará al volver la señal.");
+        mensajeAviso(i18nT("Change saved offline. It'll be sent when the signal returns."));
       } else {
-        mensajeError("Ya hay un cambio pendiente por sincronizar.");
+        mensajeError(i18nT("There's already a change waiting to sync."));
       }
     } catch (err) {
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else {
-        mensajeError("No se pudo guardar el cambio.");
+        mensajeError(i18nT("Couldn't save the change."));
       }
     } finally {
       setEditando(false);
@@ -959,13 +963,13 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       setPrestamoCuotas("");
       setPrestamoDias("");
       setPrestamoInteres("");
-      setPrestamoMensaje("Préstamo registrado.");
+      setPrestamoMensaje(i18nT("Loan recorded."));
       await cargar();
     } catch (err) {
       if (esErrorDeRed(err)) {
-        setPrestamoMensaje("Sin conexión. El préstamo no se guardó; revisa tu conexión e inténtalo de nuevo.");
+        setPrestamoMensaje(i18nT("No connection. The loan wasn't saved; check your connection and try again."));
       } else {
-        setPrestamoMensaje("No se pudo registrar el préstamo.");
+        setPrestamoMensaje(i18nT("Couldn't record the loan."));
       }
     } finally {
       setPrestamoEnviando(false);
@@ -1045,7 +1049,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
   ) {
     const pendiente = evidenciasSeleccionadasPara(campo)[0];
     if (!pendiente) {
-      mensajeError("Selecciona una imagen primero.");
+      mensajeError(i18nT("Select an image first."));
       return;
     }
     setEvidenciasEnviando(true);
@@ -1056,8 +1060,8 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       setModal("ninguno");
       mensajeError(
         campo === "foto_facial"
-          ? "Foto actualizada."
-          : "Documento actualizado.",
+          ? i18nT("Photo updated.")
+          : i18nT("ID document updated."),
       );
       await cargar();
     } catch (err) {
@@ -1067,15 +1071,15 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         try {
           const cuerpo = JSON.parse(err.message) as { message?: string | string[] };
           if (Array.isArray(cuerpo.message)) {
-            mensajeError(cuerpo.message.join(", "));
+            mensajeError(cuerpo.message.map(textoDeLaApi).join(", "));
           } else {
-            mensajeError(cuerpo.message ?? "No se pudo guardar la evidencia.");
+            mensajeError(textoDeLaApi(cuerpo.message ?? i18nT("Couldn't save the evidence.")));
           }
         } catch {
-          mensajeError("No se pudo guardar la evidencia.");
+          mensajeError(i18nT("Couldn't save the evidence."));
         }
       } else {
-        mensajeError("No se pudo guardar la evidencia.");
+        mensajeError(i18nT("Couldn't save the evidence."));
       }
     } finally {
       setEvidenciasEnviando(false);
@@ -1091,7 +1095,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       const uri = await captureRef(refCanvas, { format: "png", quality: 0.8 });
       await shareAsync(uri, {
         mimeType: "image/png",
-        dialogTitle: "Estado de cuenta del préstamo",
+        dialogTitle: i18nT("Loan account statement"),
       });
     } catch {
       // Fallback: si no se puede capturar/compartir, envía el reporte de texto.
@@ -1121,7 +1125,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
   return (
     <>
       <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
-        <HeaderApp titulo="Información del cliente" />
+        <HeaderApp titulo={i18nT("Customer information")} />
         <ScrollView contentContainerStyle={styles.scroll}>
         {mensaje && modal === "ninguno" ? (
           <BannerMensaje texto={mensaje} tipo={mensajeTono} />
@@ -1140,13 +1144,13 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             <Pressable
               testID="btn-editar-cliente"
               accessibilityRole="button"
-              accessibilityLabel="Editar cliente"
+              accessibilityLabel={i18nT("Edit customer")}
               android_ripple={{ color: kit.ripple.relleno }}
               style={styles.tarjetaHeaderEditar}
               onPress={abrirEditar}
             >
               <MaterialIcons name="edit" size={18} color={kit.relleno.sobrePrimario} />
-              <Text style={styles.tarjetaHeaderEditarTexto}>Editar</Text>
+              <Text style={styles.tarjetaHeaderEditarTexto}>{i18nT("Edit")}</Text>
             </Pressable>
           </View>
 
@@ -1155,7 +1159,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             <Pressable
               testID="btn-avatar"
               accessibilityRole="button"
-              accessibilityLabel={`Foto de ${tarjeta.nombre}`}
+              accessibilityLabel={i18nT("Photo of {nombre}", { nombre: tarjeta.nombre })}
               onPress={() => setModal("avatar")}
             >
               <Avatar nombre={tarjeta.nombre} fotoUrl={tarjeta.fotoUrl} size={92} />
@@ -1163,37 +1167,35 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             <View style={styles.datosCedula}>
               {tarjeta.negocio ? (
                 <Text style={styles.datoCedulaLineal}>
-                  <Text style={styles.datoCedulaEtiqueta}>Negocio: </Text>
+                  <Text style={styles.datoCedulaEtiqueta}>{i18nT("Business:")} </Text>
                   <Text style={styles.datoCedulaValor}>{tarjeta.negocio}</Text>
                 </Text>
               ) : null}
               {tarjeta.tipoPago ? (
                 <Text style={styles.datoCedulaLineal}>
-                  <Text style={styles.datoCedulaEtiqueta}>Tipo de pago: </Text>
+                  <Text style={styles.datoCedulaEtiqueta}>{i18nT("Payment type:")} </Text>
                   <Text style={styles.datoCedulaValor}>{tarjeta.tipoPago}</Text>
                 </Text>
               ) : null}
               <Text style={styles.datoCedulaLineal}>
-                <Text style={styles.datoCedulaEtiqueta}>Saldo pendiente: </Text>
+                <Text style={styles.datoCedulaEtiqueta}>{i18nT("Outstanding balance:")} </Text>
                 <Text style={styles.datoCedulaValor}>{tarjeta.saldoPendiente}</Text>
               </Text>
               <Text style={styles.datoCedulaLineal}>
-                <Text style={styles.datoCedulaEtiqueta}>Mora: </Text>
-                <Text style={styles.datoCedulaValor}>{tarjeta.diasMora} días</Text>
+                <Text style={styles.datoCedulaEtiqueta}>{i18nT("Past due:")} </Text>
+                <Text style={styles.datoCedulaValor}>{i18nT("{diasMora} days", { diasMora: tarjeta.diasMora })}</Text>
               </Text>
               <Text style={styles.datoCedulaLineal}>
                 <Text style={styles.datoCedulaEtiqueta}>WhatsApp: </Text>
                 <Text style={styles.datoCedulaValor}>{tarjeta.telefonoWhatsapp}</Text>
               </Text>
               <Text testID="dato-documento" style={styles.datoCedulaLineal}>
-                <Text style={styles.datoCedulaEtiqueta}>Documento: </Text>
+                <Text style={styles.datoCedulaEtiqueta}>{i18nT("ID document:")} </Text>
                 <Text style={styles.datoCedulaValor}>
                   {tarjeta.numeroDocumento
-                    ? `${
-                        tarjeta.tipoDocumento
-                          ? ETIQUETAS_TIPO_DOCUMENTO[tarjeta.tipoDocumento]
-                          : "Documento"
-                      } ${tarjeta.numeroDocumento}`
+                    ? (!tarjeta.tipoDocumento ? i18nT("ID {numeroDocumento}", { numeroDocumento: tarjeta.numeroDocumento }) : `${esTipoDocumentoValido(tarjeta.tipoDocumento)
+                            ? ETIQUETAS_TIPO_DOCUMENTO[tarjeta.tipoDocumento]
+                            : etiquetaTipoDocumento(tarjeta.tipoDocumento)} ${tarjeta.numeroDocumento}`)
                     : "—"}
                 </Text>
               </Text>
@@ -1205,7 +1207,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             <Pressable
               testID="doc-frente"
               accessibilityRole="button"
-              accessibilityLabel={`Documento, frente: ${docFrenteUrl ? "verificado" : "pendiente"}`}
+              accessibilityLabel={docFrenteUrl ? i18nT("ID document, front: verified") : i18nT("ID document, front: pending")}
               style={styles.miniatura}
               onPress={() => {
                 setModalDocumento("frente");
@@ -1228,16 +1230,16 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 />
               </View>
               {docFrenteUrl ? (
-                <Badge testID="doc-frente-badge" tone="success" icon="check" label="Verificado" />
+                <Badge testID="doc-frente-badge" tone="success" icon="check" label={i18nT("Verified")} />
               ) : (
-                <Badge testID="doc-frente-badge" tone="warning" icon="schedule" label="Pendiente" />
+                <Badge testID="doc-frente-badge" tone="warning" icon="schedule" label={i18nT("Pending")} />
               )}
-              <Text style={styles.miniaturaEtiqueta}>Frente</Text>
+              <Text style={styles.miniaturaEtiqueta}>{i18nT("Front")}</Text>
             </Pressable>
             <Pressable
               testID="doc-reverso"
               accessibilityRole="button"
-              accessibilityLabel={`Documento, reverso: ${docReversoUrl ? "verificado" : "pendiente"}`}
+              accessibilityLabel={docReversoUrl ? i18nT("ID document, back: verified") : i18nT("ID document, back: pending")}
               style={styles.miniatura}
               onPress={() => {
                 setModalDocumento("reverso");
@@ -1260,11 +1262,11 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 />
               </View>
               {docReversoUrl ? (
-                <Badge testID="doc-reverso-badge" tone="success" icon="check" label="Verificado" />
+                <Badge testID="doc-reverso-badge" tone="success" icon="check" label={i18nT("Verified")} />
               ) : (
-                <Badge testID="doc-reverso-badge" tone="warning" icon="schedule" label="Pendiente" />
+                <Badge testID="doc-reverso-badge" tone="warning" icon="schedule" label={i18nT("Pending")} />
               )}
-              <Text style={styles.miniaturaEtiqueta}>Reverso</Text>
+              <Text style={styles.miniaturaEtiqueta}>{i18nT("Back||reverso")}</Text>
             </Pressable>
           </View>
 
@@ -1279,7 +1281,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 iconRight={mapaAbierto ? "expand-less" : "expand-more"}
                 onPress={() => setMapaAbierto((abierto) => !abierto)}
               >
-                Cómo llegar
+                {i18nT("Directions")}
               </Button>
               <Button
                 testID="btn-editar-ubicacion"
@@ -1288,7 +1290,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 iconLeft="edit-location"
                 onPress={abrirEditarUbicacion}
               >
-                Editar ubicación
+                {i18nT("Edit location")}
               </Button>
             </View>
           ) : null}
@@ -1327,11 +1329,9 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
           <View testID="notif-proximo-cobro" style={styles.notificacion}>
             <MaterialIcons name="notifications-active" size={20} color={c.statusInfoFg} />
             <View style={styles.notificacionContenido}>
-              <Text style={styles.notificacionTitulo}>Próximo cobro</Text>
+              <Text style={styles.notificacionTitulo}>{i18nT("Next collection")}</Text>
               <Text style={styles.notificacionDetalle}>
-                ${proximoCobro.total} · {proximoCobro.cuentasPendientes}{" "}
-                {proximoCobro.cuentasPendientes === 1 ? "préstamo" : "préstamos"} con
-                cuota por cobrar
+                {proximoCobro.cuentasPendientes === 1 ? i18nT("${total} · {cuentasPendientes} loan with an installment to collect", { total: proximoCobro.total, cuentasPendientes: proximoCobro.cuentasPendientes }) : i18nT("${total} · {cuentasPendientes} loans with an installment to collect", { total: proximoCobro.total, cuentasPendientes: proximoCobro.cuentasPendientes })}
               </Text>
             </View>
           </View>
@@ -1340,16 +1340,16 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         {/* Sección de préstamos (acordeón) */}
         <View style={styles.seccion}>
           <View style={styles.seccionHeader}>
-            <Text accessibilityRole="header" style={styles.seccionTitulo}>Préstamos</Text>
+            <Text accessibilityRole="header" style={styles.seccionTitulo}>{i18nT("Loans")}</Text>
             <Button
               testID="btn-nuevo-prestamo"
               variant="ghost"
               size="sm"
-              accessibilityHint="Registra un préstamo nuevo para el cliente"
+              accessibilityHint={i18nT("Add a new loan for the customer")}
               disabled={!offline.isOnline}
               onPress={abrirNuevoPrestamo}
             >
-              + Nuevo
+              {`+ ${i18nT("New")}`}
             </Button>
           </View>
 
@@ -1357,13 +1357,13 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             <View style={styles.filaAviso}>
               <MaterialIcons name="cloud-off" size={16} color={c.statusWarningFg} />
               <Text testID="prestamos-requiere-conexion" style={styles.requiereConexion}>
-                Requiere conexión para registrar préstamos.
+                {i18nT("A connection is required to add loans.")}
               </Text>
             </View>
           ) : null}
 
           {prestamosVisibles.length === 0 ? (
-            <Text style={styles.sinPrestamos}>Este cliente no tiene préstamos.</Text>
+            <Text style={styles.sinPrestamos}>{i18nT("This customer has no loans.")}</Text>
           ) : (
             prestamosVisibles.map((p) => {
               const seleccionado = p.id === prestamoSeleccionadoId;
@@ -1379,10 +1379,10 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 >
                   <View style={styles.prestamoInfo}>
                     <Text style={styles.prestamoValor}>
-                      {p.valor} · {p.numCuotas} cuotas
+                      {i18nT("{valor} · {numCuotas} installments", { valor: p.valor, numCuotas: p.numCuotas })}
                     </Text>
                     <Text style={styles.prestamoDetalle}>
-                      {p.tipoInteres}% interés · cada {p.diasEntreCuotas} días
+                      {i18nT("{tipoInteres}% interest · every {diasEntreCuotas} days", { tipoInteres: p.tipoInteres, diasEntreCuotas: p.diasEntreCuotas })}
                     </Text>
                     <Text style={styles.prestamoEstatus}>{etiquetaEstatus(p.estatus)}</Text>
                     {pagosPendientes.prestamos.has(String(p.id)) ? (
@@ -1391,7 +1391,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                           testID={`pendiente-prestamo-${p.id}`}
                           tone="warning"
                           icon="cloud-upload"
-                          label="Pendiente"
+                          label={i18nT("Pending")}
                         />
                       </View>
                     ) : null}
@@ -1421,7 +1421,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
               <Pressable
                 testID="btn-whatsapp"
                 accessibilityRole="button"
-                accessibilityLabel="Compartir estado del préstamo por WhatsApp"
+                accessibilityLabel={i18nT("Share the loan status on WhatsApp")}
                 accessibilityState={{ disabled: compartiendo, busy: compartiendo }}
                 android_ripple={{ color: kit.ripple.superficie, borderless: true, radius: shDensity.controlLg / 2 }}
                 style={styles.iconoWhatsApp}
@@ -1435,7 +1435,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 )}
               </Pressable>
               <Text accessibilityRole="header" style={styles.detalleTitulo}>
-                Préstamo #{prestamoSeleccionado.id}
+                {i18nT("Loan #{id}", { id: prestamoSeleccionado.id })}
               </Text>
             </View>
             {estadoPrestamoCargando ? (
@@ -1448,21 +1448,19 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 style={styles.canvasScreenshot}
               >
                 <Text style={styles.detalleLinea}>
-                  Valor: {estadoPrestamo.valor} {estadoPrestamo.moneda} · Cuotas:{" "}
-                  {estadoPrestamo.numCuotas} · Interés: {estadoPrestamo.tipoInteres}%
+                  {i18nT("Amount: {valor} {moneda} · Installments: {numCuotas} · Interest: {tipoInteres}%", { valor: estadoPrestamo.valor, moneda: estadoPrestamo.moneda, numCuotas: estadoPrestamo.numCuotas, tipoInteres: estadoPrestamo.tipoInteres })}
                 </Text>
                 <Text style={styles.detalleLinea}>
-                  Abonos totales: {estadoPrestamo.totalAbonos} · Saldo:{" "}
-                  {estadoPrestamo.saldoPendiente}
+                  {i18nT("Total payments: {totalAbonos} · Balance: {saldoPendiente}", { totalAbonos: estadoPrestamo.totalAbonos, saldoPendiente: estadoPrestamo.saldoPendiente })}
                 </Text>
 
                 <View style={styles.leyenda}>
                   {(
                     [
-                      ["pagada", "Pagada"],
-                      ["actual", "Cuota actual"],
-                      ["en_mora", "En mora"],
-                      ["futura", "Futura"],
+                      ["pagada", i18nT("Paid")],
+                      ["actual", i18nT("Current installment")],
+                      ["en_mora", i18nT("Past due")],
+                      ["futura", i18nT("Upcoming")],
                     ] as [TipoCuotaCanvas, string][]
                   ).map(([tipo, texto]) => (
                     <View key={tipo} style={styles.leyendaItem}>
@@ -1493,7 +1491,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                             testID={`pendiente-cuota-${cuota.numeroCuota}`}
                             tone="warning"
                             icon="cloud-upload"
-                            label="Pendiente"
+                            label={i18nT("Pending")}
                           />
                         ) : null}
                         <Text style={styles.cuadroValor} {...UNA_LINEA}>
@@ -1502,12 +1500,12 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                         <Text style={styles.cuadroFecha} {...UNA_LINEA}>{fechaCortaCuota(cuota.fechaVencimiento)}</Text>
                         {cuota.saldoPendiente > 0 && cuota.saldoPendiente < cuota.valorEsperado ? (
                           <Text style={styles.cuadroSaldo} {...UNA_LINEA}>
-                            Falta: {cuota.saldoPendiente}
+                            {i18nT("Remaining: {saldoPendiente}", { saldoPendiente: cuota.saldoPendiente })}
                           </Text>
                         ) : null}
                         {cuota.abonosAcumulados > 0 ? (
                           <Text style={styles.cuadroAbono} {...UNA_LINEA}>
-                            Abonado: {cuota.abonosAcumulados}
+                            {i18nT("Paid: {abonosAcumulados}", { abonosAcumulados: cuota.abonosAcumulados })}
                           </Text>
                         ) : null}
                         <View style={[styles.cuadroEtiqueta, { borderColor: color.borde }]}>
@@ -1522,7 +1520,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
               </View>
             ) : (
               <Text style={styles.detalleError}>
-                No se pudo cargar el detalle del préstamo.
+                {i18nT("Couldn't load the loan details.")}
               </Text>
             )}
           </View>
@@ -1533,7 +1531,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       {/* Modal: editar cliente */}
       <ModalConFooter
         visible={modal === "editar"}
-        titulo="Editar cliente"
+        titulo={i18nT("Edit customer")}
         onCerrar={cerrarEdicion}
         onCancelar={cerrarEdicion}
         onConfirmar={() => void guardarCambioCliente()}
@@ -1543,22 +1541,22 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       >
         <CampoModal
           testID="editar-nombre"
-          label="Nombre"
-          placeholder="Nombre"
+          label={i18nT("Name")}
+          placeholder={i18nT("Name")}
           value={edicion.nombre ?? ""}
           onChangeText={(v) => setEdicion((e) => ({ ...e, nombre: v }))}
         />
         <CampoModal
           testID="editar-apellido"
-          label="Apellido"
-          placeholder="Apellido"
+          label={i18nT("Last name")}
+          placeholder={i18nT("Last name")}
           value={edicion.apellido ?? ""}
           onChangeText={(v) => setEdicion((e) => ({ ...e, apellido: v }))}
         />
         <CampoModal
           testID="editar-negocio"
-          label="Negocio"
-          placeholder="Negocio"
+          label={i18nT("Business")}
+          placeholder={i18nT("Business")}
           value={edicion.negocio ?? ""}
           onChangeText={(v) => setEdicion((e) => ({ ...e, negocio: v }))}
         />
@@ -1567,9 +1565,9 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
           testID="editar-telefono"
           valor={edicion.telefonoWhatsapp ?? ""}
           onChange={(v) => setEdicion((e) => ({ ...e, telefonoWhatsapp: v }))}
-          placeholder="Número de WhatsApp"
+          placeholder={i18nT("WhatsApp number")}
         />
-        <Text style={styles.label}>Tipo de documento</Text>
+        <Text style={styles.label}>{i18nT("ID type")}</Text>
         <View style={styles.chips}>
           {TIPOS_DOCUMENTO.map((tipo) => (
             <Pressable
@@ -1597,15 +1595,14 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         </View>
         <CampoModal
           testID="editar-doc-numero"
-          label="Número de documento"
-          placeholder="Número de documento"
+          label={i18nT("Document number")}
+          placeholder={i18nT("Document number")}
           autoCapitalize="characters"
           value={edicion.numeroDocumento ?? ""}
           onChangeText={(v) => setEdicion((e) => ({ ...e, numeroDocumento: v }))}
         />
         <Text style={styles.notaUbicacion}>
-          La ubicación del negocio y del domicilio se edita desde la tarjeta del
-          cliente (opción Editar ubicación).
+          {i18nT("The business and home locations are edited from the customer card (Edit location option).")}
         </Text>
         {mensaje && modal === "editar" ? (
           <View testID="mensaje-editar" style={styles.mensajeCuota}>
@@ -1617,7 +1614,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       {/* Modal: editar ubicación (N6) */}
       <ModalConFooter
         visible={modal === "ubicacion"}
-        titulo="Editar ubicación"
+        titulo={i18nT("Edit location")}
         onCerrar={() => {
           setModal("ninguno");
           setUbicacionMensaje(null);
@@ -1643,7 +1640,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             }}
           >
             <Text style={ubicacionCampo === "negocio" ? styles.chipTextoActivo : styles.chipTexto}>
-              Negocio
+              {i18nT("Business")}
             </Text>
           </Pressable>
           <Pressable
@@ -1657,7 +1654,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             }}
           >
             <Text style={ubicacionCampo === "domicilio" ? styles.chipTextoActivo : styles.chipTexto}>
-              Domicilio
+              {i18nT("Delivery")}
             </Text>
           </Pressable>
         </View>
@@ -1665,16 +1662,16 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         <View style={styles.filaBusqueda}>
           <TextField
             testID="ubicacion-direccion"
-            accessibilityLabel="Buscar por dirección"
+            accessibilityLabel={i18nT("Search by address")}
             style={styles.inputBusqueda}
-            placeholder="Buscar por dirección"
+            placeholder={i18nT("Search by address")}
             value={ubicacionDireccion}
             onChangeText={setUbicacionDireccion}
           />
           <Pressable
             testID="ubicacion-buscar"
             accessibilityRole="button"
-            accessibilityLabel="Buscar dirección"
+            accessibilityLabel={i18nT("Search address")}
             accessibilityState={{ disabled: ubicacionBuscando, busy: ubicacionBuscando }}
             android_ripple={{ color: kit.ripple.relleno }}
             style={styles.botonBuscar}
@@ -1724,7 +1721,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       {/* Modal: nuevo préstamo */}
       <ModalConFooter
         visible={modal === "prestamo"}
-        titulo="Nuevo préstamo"
+        titulo={i18nT("New loan")}
         onCerrar={() => setModal("ninguno")}
         onCancelar={() => setModal("ninguno")}
         onConfirmar={() => void guardarPrestamo()}
@@ -1734,32 +1731,32 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       >
         <CampoModal
           testID="prestamo-valor"
-          label="Valor"
-          placeholder="Valor"
+          label={i18nT("Value")}
+          placeholder={i18nT("Value")}
           keyboardType="decimal-pad"
           value={prestamoValor}
           onChangeText={setPrestamoValor}
         />
         <CampoModal
           testID="prestamo-cuotas"
-          label="Número de cuotas"
-          placeholder="Número de cuotas"
+          label={i18nT("Number of installments")}
+          placeholder={i18nT("Number of installments")}
           keyboardType="number-pad"
           value={prestamoCuotas}
           onChangeText={setPrestamoCuotas}
         />
         <CampoModal
           testID="prestamo-dias"
-          label="Días entre cuotas"
-          placeholder="Días entre cuotas"
+          label={i18nT("Days between installments")}
+          placeholder={i18nT("Days between installments")}
           keyboardType="number-pad"
           value={prestamoDias}
           onChangeText={setPrestamoDias}
         />
         <CampoModal
           testID="prestamo-interes"
-          label="Tipo de interés (%) — opcional"
-          placeholder="Tipo de interés (%) — opcional"
+          label={i18nT("Interest rate (%) — optional")}
+          placeholder={i18nT("Interest rate (%) — optional")}
           keyboardType="decimal-pad"
           value={prestamoInteres}
           onChangeText={setPrestamoInteres}
@@ -1771,7 +1768,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       {/* Modal: avatar */}
       <EvidenciasModal
         visible={modal === "avatar"}
-        titulo="Foto del cliente"
+        titulo={i18nT("Customer photo")}
         pendiente={evidenciasSeleccionadasPara("foto_facial")[0]}
         urlActual={tarjeta.fotoUrl ? urlArchivo(tarjeta.fotoUrl) : null}
         cargando={evidenciasCliente.cargando}
@@ -1779,7 +1776,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         error={evidenciasCliente.error}
         mensaje={mensaje}
         iconoVacio="person"
-        textoVacio="Este cliente no tiene foto."
+        textoVacio={i18nT("This customer has no photo.")}
         testID="avatar-modal"
         prefijoTestID="avatar"
         guardarTestID="avatar-guardar"
@@ -1796,7 +1793,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       {/* Modal: documento */}
       <EvidenciasModal
         visible={modal === "documento"}
-        titulo={modalDocumento === "frente" ? "Documento — frente" : "Documento — reverso"}
+        titulo={modalDocumento === "frente" ? i18nT("ID document — front") : i18nT("ID document — back")}
         pendiente={
           evidenciasSeleccionadasPara(
             modalDocumento === "reverso" ? "documento_reverso" : "documento_frente",
@@ -1810,8 +1807,8 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
         iconoVacio="badge"
         textoVacio={
           modalDocumento === "frente"
-            ? "El frente del documento aún no está cargado."
-            : "El reverso del documento aún no está disponible."
+            ? i18nT("The front of the ID document hasn't been uploaded yet.")
+            : i18nT("The back of the ID document isn't available yet.")
         }
         testID="documento-modal"
         prefijoTestID="documento"
@@ -1841,7 +1838,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
       formularios desplegables y borrar pago/abono (solo no liquidado). */}
       <ModalConFooter
         visible={modal === "cuota"}
-        titulo="Detalle de cuota"
+        titulo={i18nT("Installment details")}
         onCerrar={cerrarCuota}
         testID="cuota-dialog"
         aviso={
@@ -1862,18 +1859,17 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 <ScrollView style={styles.cuotaScroll}>
                   <View style={styles.cuotaResumen}>
                     <Text style={styles.cuotaLinea}>
-                      Cuota {detalleCuota.numeroCuota} — {detalleCuota.valorEsperado} (
-                      {etiquetaEstatus(detalleCuota.estatus)})
+                      {i18nT("Installment {numeroCuota} — {valorEsperado} ({etiquetaEstatus})", { numeroCuota: detalleCuota.numeroCuota, valorEsperado: detalleCuota.valorEsperado, etiquetaEstatus: etiquetaEstatus(detalleCuota.estatus) })}
                     </Text>
                     <Text style={styles.cuotaFecha}>
-                      Vence {detalleCuota.fechaVencimiento}
+                      {i18nT("Due {fechaVencimiento}", { fechaVencimiento: detalleCuota.fechaVencimiento })}
                     </Text>
                     {pagosPendientes.cuotas.has(String(detalleCuota.cuotaId)) ? (
                       <Badge
                         testID="pendiente-detalle-cuota"
                         tone="warning"
                         icon="cloud-upload"
-                        label="Pendiente"
+                        label={i18nT("Pending")}
                       />
                     ) : null}
                   </View>
@@ -1882,14 +1878,14 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                     <View testID="cuota-sin-conexion" style={styles.mensajeCuota}>
                       <BannerMensaje
                         tipo="aviso"
-                        texto="Sin señal: estos son los datos de la última carga. El pago se guarda en el teléfono y se envía al volver la señal."
+                        texto={i18nT("No signal: this is the data from the last load. The payment is saved on the phone and sent when the signal returns.")}
                       />
                     </View>
                   ) : null}
 
-                  <Text style={styles.cuotaSubtitulo}>Pagos</Text>
+                  <Text style={styles.cuotaSubtitulo}>{i18nT("Payments")}</Text>
                   {detalleCuota.pagos.length === 0 ? (
-                    <Text style={styles.cuotaVacio}>Sin pagos registrados.</Text>
+                    <Text style={styles.cuotaVacio}>{i18nT("No payments recorded.")}</Text>
                   ) : (
                     detalleCuota.pagos.map((pago) => (
                       <View key={pago.id} style={styles.filaItemBorrable}>
@@ -1898,15 +1894,14 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                             ${pago.valor} · {pago.metodoPago ?? "—"}
                           </Text>
                           <Text style={styles.pagoFecha}>
-                            {formatearFechaHora(pago.fechaHora)}
-                            {pago.liquidado ? " · liquidado" : ""}
+                            {pago.liquidado ? i18nT("{formatearFechaHora} · settled", { formatearFechaHora: formatearFechaHora(pago.fechaHora) }) : formatearFechaHora(pago.fechaHora)}
                           </Text>
                         </View>
                         {!pago.liquidado && puedeEliminarPago ? (
                           <IconButton
                             testID={`borrar-pago-${pago.id}`}
                             icon="delete-outline"
-                            label={`Eliminar pago de $${pago.valor}`}
+                            label={i18nT("Delete payment of ${valor}", { valor: pago.valor })}
                             tone="danger"
                             size="sm"
                             disabled={!offline.isOnline}
@@ -1917,24 +1912,23 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                     ))
                   )}
 
-                  <Text style={styles.cuotaSubtitulo}>Abonos del préstamo</Text>
+                  <Text style={styles.cuotaSubtitulo}>{i18nT("Loan payments")}</Text>
                   {detalleCuota.abonos.length === 0 ? (
-                    <Text style={styles.cuotaVacio}>Sin abonos registrados.</Text>
+                    <Text style={styles.cuotaVacio}>{i18nT("No payments recorded.||abonos")}</Text>
                   ) : (
                     detalleCuota.abonos.map((abono) => (
                       <View key={abono.id} style={styles.filaItemBorrable}>
                         <View style={styles.filaItemTexto}>
                           <Text style={styles.pagoTexto}>${abono.valor}</Text>
                           <Text style={styles.pagoFecha}>
-                            {formatearFechaHora(abono.fechaHora)}
-                            {abono.liquidado ? " · liquidado" : ""}
+                            {abono.liquidado ? i18nT("{formatearFechaHora} · settled", { formatearFechaHora: formatearFechaHora(abono.fechaHora) }) : formatearFechaHora(abono.fechaHora)}
                           </Text>
                         </View>
                         {!abono.liquidado && puedeEliminarAbono ? (
                           <IconButton
                             testID={`borrar-abono-${abono.id}`}
                             icon="delete-outline"
-                            label={`Eliminar abono de $${abono.valor}`}
+                            label={i18nT("Delete payment of ${valor}||abono", { valor: abono.valor })}
                             tone="danger"
                             size="sm"
                             disabled={!offline.isOnline}
@@ -1946,20 +1940,18 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                   )}
 
                   <Text style={styles.cuotaLinea}>
-                    Abonos acumulados: {detalleCuota.abonosAcumulados}
+                    {i18nT("Total paid to date: {abonosAcumulados}", { abonosAcumulados: detalleCuota.abonosAcumulados })}
                   </Text>
                   <Text style={styles.cuotaLinea}>
-                    Saldo pendiente: {detalleCuota.saldoPendiente}
+                    {i18nT("Outstanding balance: {saldoPendiente}", { saldoPendiente: detalleCuota.saldoPendiente })}
                   </Text>
                   {detalleCuota.ultimaVisita ? (
                     <>
-                      <Text style={styles.cuotaSubtitulo}>Última visita</Text>
+                      <Text style={styles.cuotaSubtitulo}>{i18nT("Last visit")}</Text>
                       <Text style={styles.cuotaLinea}>
-                        Resultado: {detalleCuota.ultimaVisita.resultado}
-                        {detalleCuota.ultimaVisita.motivoNoPago
+                        {i18nT("Result: {resultado}{value} · {fecha}", { resultado: detalleCuota.ultimaVisita.resultado, value: detalleCuota.ultimaVisita.motivoNoPago
                           ? ` (${detalleCuota.ultimaVisita.motivoNoPago})`
-                          : ""}{" "}
-                        · {detalleCuota.ultimaVisita.fecha}
+                          : "", fecha: detalleCuota.ultimaVisita.fecha })}
                       </Text>
                     </>
                   ) : null}
@@ -1981,7 +1973,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                       style={styles.cuotaAccion}
                       onPress={() => toggleAccionCuota("pago")}
                     >
-                      Registrar pago
+                      {i18nT("Record payment")}
                     </Button>
                     <Button
                       testID="accion-no-pago"
@@ -1991,7 +1983,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                       style={styles.cuotaAccion}
                       onPress={() => toggleAccionCuota("no_pago")}
                     >
-                      No pago
+                      {i18nT("No payment")}
                     </Button>
                     {carteraActiva?.pagoQrActivo ? (
                       <Button
@@ -2002,7 +1994,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                         style={styles.cuotaAccion}
                         onPress={() => void abrirCobroQr()}
                       >
-                        Cobro con QR
+                        {i18nT("QR payment")}
                       </Button>
                     ) : null}
                   </View>
@@ -2012,22 +2004,21 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 {borrarTarget ? (
                   <View style={styles.borrarPanel} testID="borrar-confirm">
                     <Text style={styles.cuotaLinea}>
-                      Eliminar {borrarTarget.tipo} de ${borrarTarget.valor} — este cambio
-                      requiere tu contraseña y un motivo.
+                      {i18nT("Delete {tipo} of ${valor} — this change requires your password and a reason.", { tipo: borrarTarget.tipo, valor: borrarTarget.valor })}
                     </Text>
                     <Text style={styles.label}>Password</Text>
                     <PasswordField
                       testID="borrar-password"
                       accessibilityLabel="Password"
-                      placeholder="Tu contraseña"
+                      placeholder={i18nT("Your password")}
                       value={borrarPassword}
                       onChangeText={setBorrarPassword}
                     />
-                    <Text style={styles.label}>Motivo</Text>
+                    <Text style={styles.label}>{i18nT("Reason")}</Text>
                     <TextField
                       testID="borrar-motivo"
-                      accessibilityLabel="Motivo"
-                      placeholder="Motivo de la eliminación"
+                      accessibilityLabel={i18nT("Reason")}
+                      placeholder={i18nT("Reason for deletion")}
                       value={borrarMotivo}
                       onChangeText={setBorrarMotivo}
                     />
@@ -2043,7 +2034,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                         disabled={borrando}
                         onPress={cancelarBorrar}
                       >
-                        Cancelar
+                        {i18nT("Cancel")}
                       </Button>
                       <Button
                         testID="borrar-confirmar"
@@ -2053,7 +2044,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                         loading={borrando}
                         onPress={() => void confirmarBorrar()}
                       >
-                        Eliminar
+                        {i18nT("Delete")}
                       </Button>
                     </View>
                   </View>
@@ -2062,7 +2053,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 {/* Formulario desplegable: registrar pago (pago de cuota / abono parcial) */}
                 {accionCuota === "pago" ? (
                   <View testID="form-pago" style={styles.formPanel}>
-                    <Text style={styles.label}>Tipo</Text>
+                    <Text style={styles.label}>{i18nT("Type")}</Text>
                     <View style={styles.chips}>
                       <Pressable
                         testID="tipo-cuota"
@@ -2074,7 +2065,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                         <Text
                           style={tipoPago === "cuota" ? styles.chipTextoActivo : styles.chipTexto}
                         >
-                          Pago de cuota
+                          {i18nT("Installment payment")}
                         </Text>
                       </Pressable>
                       <Pressable
@@ -2087,20 +2078,20 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                         <Text
                           style={tipoPago === "abono" ? styles.chipTextoActivo : styles.chipTexto}
                         >
-                          Abono parcial
+                          {i18nT("Partial payment")}
                         </Text>
                       </Pressable>
                     </View>
-                    <Text style={styles.label}>Valor</Text>
+                    <Text style={styles.label}>{i18nT("Value")}</Text>
                     <TextField
                       testID="pago-valor"
-                      accessibilityLabel="Valor"
-                      placeholder="Valor"
+                      accessibilityLabel={i18nT("Value")}
+                      placeholder={i18nT("Value")}
                       keyboardType="decimal-pad"
                       value={valor}
                       onChangeText={setValor}
                     />
-                    <Text style={styles.label}>Método</Text>
+                    <Text style={styles.label}>{i18nT("Method")}</Text>
                     <View style={styles.chips}>
                       {metodosDisponibles.map((metodo) => (
                         <Pressable
@@ -2126,7 +2117,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                       loading={enviando}
                       onPress={() => void enviarAccionCuota()}
                     >
-                      {tipoPago === "cuota" ? "Registrar pago" : "Registrar abono"}
+                      {tipoPago === "cuota" ? i18nT("Record payment") : i18nT("Record partial payment")}
                     </Button>
                   </View>
                 ) : null}
@@ -2134,7 +2125,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                 {/* Formulario desplegable: registrar no pago */}
                 {accionCuota === "no_pago" ? (
                   <View testID="form-no-pago" style={styles.formPanel}>
-                    <Text style={styles.label}>Motivo de no pago</Text>
+                    <Text style={styles.label}>{i18nT("Reason for no payment")}</Text>
                     <View style={styles.chips}>
                       {MOTIVOS_NO_PAGO.map((motivo) => (
                         <Pressable
@@ -2156,20 +2147,20 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                     </View>
                     {motivoNoPago === "compromiso_de_pago" ? (
                       <>
-                        <Text style={styles.label}>Fecha prometida</Text>
+                        <Text style={styles.label}>{i18nT("Promised date")}</Text>
                         <TextField
                           testID="fecha-prometida"
-                          accessibilityLabel="Fecha prometida"
-                          placeholder="AAAA-MM-DD"
+                          accessibilityLabel={i18nT("Promised date")}
+                          placeholder={i18nT("YYYY-MM-DD")}
                           autoCapitalize="none"
                           value={fechaPrometida}
                           onChangeText={setFechaPrometida}
                         />
-                        <Text style={styles.label}>Valor prometido</Text>
+                        <Text style={styles.label}>{i18nT("Promised amount")}</Text>
                         <TextField
                           testID="valor-prometido"
-                          accessibilityLabel="Valor prometido"
-                          placeholder="Valor prometido"
+                          accessibilityLabel={i18nT("Promised amount")}
+                          placeholder={i18nT("Promised amount")}
                           keyboardType="decimal-pad"
                           value={valorPrometido}
                           onChangeText={setValorPrometido}
@@ -2177,7 +2168,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                       </>
                     ) : (
                       <Text style={styles.promesaNota}>
-                        Cambia el motivo a compromiso_de_pago para registrar una promesa.
+                        {i18nT("Change the reason to compromiso_de_pago to record a promise.")}
                       </Text>
                     )}
                     <Button
@@ -2188,7 +2179,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
                       loading={enviando}
                       onPress={() => void enviarAccionCuota()}
                     >
-                      Registrar visita
+                      {i18nT("Record visit")}
                     </Button>
                   </View>
                 ) : null}
@@ -2198,18 +2189,18 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             );
           })()
         ) : (
-          <Text style={styles.errorTexto}>No se pudo cargar el detalle de la cuota.</Text>
+          <Text style={styles.errorTexto}>{i18nT("Couldn't load the installment details.")}</Text>
         )}
       </ModalConFooter>
 
       {/* Cobro con QR / pago en línea (ADR-0067) */}
       <ModalConFooter
         visible={qrAbierto}
-        titulo="Cobro con QR"
+        titulo={i18nT("QR payment")}
         onCerrar={() => setQrAbierto(false)}
         onCancelar={() => setQrAbierto(false)}
         onConfirmar={() => void compartirCobro()}
-        labelConfirmar="Compartir"
+        labelConfirmar={i18nT("Share")}
         confirmarTestID="qr-compartir"
         testID="cobro-qr"
       >
@@ -2221,7 +2212,7 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
           </Text>
         ) : qrCobro ? (
           <>
-            <Text style={styles.cuotaLinea}>Monto: {qrCobro.monto}</Text>
+            <Text style={styles.cuotaLinea}>{i18nT("Amount: {monto}", { monto: qrCobro.monto })}</Text>
             {qrCobro.qrPng ? (
               <Image
                 testID="qr-imagen"
@@ -2234,11 +2225,11 @@ export function ClienteScreen(props: Props | ClienteScreenDirectProps) {
             ) : null}
             {qrCobro.modo === "informativo" ? (
               <>
-                <Text style={styles.cuotaLinea}>Titular: {qrCobro.titular}</Text>
+                <Text style={styles.cuotaLinea}>{i18nT("Account holder: {titular}", { titular: qrCobro.titular })}</Text>
                 <Text style={styles.cuotaLinea}>
-                  Banco: {qrCobro.banco} {qrCobro.tipoCuenta}
+                  {i18nT("Bank: {banco} {tipoCuenta}", { banco: qrCobro.banco, tipoCuenta: qrCobro.tipoCuenta })}
                 </Text>
-                <Text style={styles.cuotaLinea}>Cuenta: {qrCobro.numeroCuenta}</Text>
+                <Text style={styles.cuotaLinea}>{i18nT("Account: {numeroCuenta}", { numeroCuenta: qrCobro.numeroCuenta })}</Text>
                 {qrCobro.alias ? (
                   <Text style={styles.cuotaLinea}>Alias: {qrCobro.alias}</Text>
                 ) : null}

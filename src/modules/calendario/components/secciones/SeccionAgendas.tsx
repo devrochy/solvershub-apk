@@ -16,6 +16,7 @@ import {
 import { inicialDeAgenda } from "../../domain/agenda";
 import { urlPanelAgenda, urlPanelConexion } from "@shared/panel-urls";
 import { FormularioAgenda } from "./FormularioAgenda";
+import { t } from "@/core/i18n";
 
 function Muestra({ color }: { color: string }) {
   const { c } = useKit();
@@ -60,24 +61,24 @@ export function SeccionAgendas({
     try {
       const actual = config ?? (await cargarConfigPlugin(api, "pack_calendar")).values;
       await guardarConfigPlugin(api, "pack_calendar", { ...actual, multi_agenda_modo: nuevo });
-      setMensaje(encendido ? "El cliente elige la agenda." : "Se agenda siempre en la principal.");
+      setMensaje(encendido ? t("The customer chooses the calendar.") : t("Always books in the main one."));
       onRefrescar();
     } catch (fallo) {
       setModo(previo);
-      setError(fallo instanceof Error ? fallo.message : "No se pudo guardar el cambio.");
+      setError(fallo instanceof Error ? fallo.message : t("Couldn't save the change."));
     }
   }
 
   async function eliminar(agenda: CalendarOut, destino?: string) {
     const aceptado = await new Promise<boolean>((resolver) => {
       Alert.alert(
-        `Eliminar «${agenda.name}»`,
+        t("Delete “{name}”", { name: agenda.name }),
         agenda.source === "google"
-          ? "Se quita la agenda del módulo. La cuenta de Google sigue conectada: se desconecta desde Conexiones."
-          : "Se quita la agenda. No se puede deshacer.",
+          ? t("The calendar is removed from the module. The Google account stays connected: disconnect it from Connections.")
+          : t("The calendar will be removed. This can't be undone."),
         [
-          { text: "Cancelar", style: "cancel", onPress: () => resolver(false) },
-          { text: "Eliminar", style: "destructive", onPress: () => resolver(true) },
+          { text: t("Cancel"), style: "cancel", onPress: () => resolver(false) },
+          { text: t("Delete"), style: "destructive", onPress: () => resolver(true) },
         ],
         { cancelable: true, onDismiss: () => resolver(false) },
       );
@@ -93,11 +94,11 @@ export function SeccionAgendas({
         const otras = datos.calendars.filter((otra) => otra.id !== agenda.id && otra.active);
         if (otras.length > 0) {
           setMover({ agenda, destino: otras[0].id });
-          setError("Tiene citas futuras: elige a qué agenda pasarlas para eliminarla.");
+          setError(t("It has upcoming appointments: choose which calendar to move them to before deleting it."));
           return;
         }
       }
-      setError(fallo instanceof Error ? fallo.message : "No se pudo eliminar la agenda.");
+      setError(fallo instanceof Error ? fallo.message : t("Couldn't delete the calendar."));
     }
   }
 
@@ -105,12 +106,12 @@ export function SeccionAgendas({
     <View style={styles.contenedor}>
       <View style={[styles.multi, { borderColor: c.border }]}>
         <View style={styles.multiTexto}>
-          <Text style={[shType.label, { color: c.text }]}>El cliente elige la agenda</Text>
+          <Text style={[shType.label, { color: c.text }]}>{t("The customer chooses the calendar")}</Text>
           <Text style={[shType.caption, { color: c.textMuted }]}>
-            Con 2 o más agendas el asistente pregunta con quién quiere la cita. Apagado, agenda siempre en la principal.
+            {t("With 2 or more calendars, the assistant asks who they want the appointment with. When off, it always books in the main one.")}
           </Text>
           {activas.length < 2 && modo === "cliente_elige" ? (
-            <Text style={[shType.caption, { color: c.textMuted }]}>Se activa cuando haya al menos 2 agendas activas.</Text>
+            <Text style={[shType.caption, { color: c.textMuted }]}>{t("Turns on once there are at least 2 active calendars.")}</Text>
           ) : null}
         </View>
         <Switch
@@ -137,9 +138,9 @@ export function SeccionAgendas({
       {datos.calendars.length === 0 ? (
         <EmptyState
           icon="event"
-          title="Aún no hay agendas"
-          description="Conecta una cuenta de Google Calendar o crea una agenda interna para empezar."
-          action={{ label: "Agregar agenda interna", onPress: () => setEditando("nueva") }}
+          title={t("No calendars yet")}
+          description={t("Connect a Google Calendar account or create an internal calendar to get started.")}
+          action={{ label: t("Add internal calendar"), onPress: () => setEditando("nueva") }}
         />
       ) : (
         <View style={[styles.lista, { borderColor: c.border }]}>
@@ -155,14 +156,13 @@ export function SeccionAgendas({
                     {agenda.name}
                   </Text>
                   <Text style={[shType.caption, { color: c.textMuted }]} numberOfLines={1}>
-                    {agenda.source === "google" ? agenda.account_email || "Google Calendar" : "Agenda interna"}
-                    {agenda.description ? ` · ${agenda.description}` : ""}
+                    {agenda.source === "google" ? `${agenda.account_email || "Google Calendar"}${agenda.description ? ` · ${agenda.description}` : ""}` : t("Internal calendar{value}", { value: agenda.description ? ` · ${agenda.description}` : "" })}
                   </Text>
                   <View style={styles.badges}>
-                    {agenda.is_default ? <Badge label="Principal" tone="accent" /> : null}
-                    {!agenda.active ? <Badge label="Inactiva" /> : null}
+                    {agenda.is_default ? <Badge label={t("Main")} tone="accent" /> : null}
+                    {!agenda.active ? <Badge label={t("Inactive")} /> : null}
                     {agenda.source === "google" && !agenda.connected ? (
-                      <Badge label="Sin conexión" tone="warning" icon="cloud-off" />
+                      <Badge label={t("No connection")} tone="warning" icon="cloud-off" />
                     ) : null}
                   </View>
                 </View>
@@ -170,14 +170,14 @@ export function SeccionAgendas({
                   <View style={styles.acciones}>
                     <IconButton
                       icon="edit"
-                      label={`Editar ${agenda.name}`}
+                      label={t("Edit {name}", { name: agenda.name })}
                       onPress={() => setEditando(editando === agenda.id ? null : agenda.id)}
                       testID={`agenda-editar-${agenda.id}`}
                     />
                     {!agenda.is_default ? (
                       <IconButton
                         icon="delete-outline"
-                        label={`Eliminar ${agenda.name}`}
+                        label={t("Delete {name}", { name: agenda.name })}
                         tone="danger"
                         onPress={() => void eliminar(agenda)}
                         testID={`agenda-eliminar-${agenda.id}`}
@@ -192,13 +192,13 @@ export function SeccionAgendas({
                   accessibilityRole="link"
                   onPress={() => void Linking.openURL(urlPanelConexion(agenda.connection_id!))}
                 >
-                  <Text style={[shType.caption, { color: c.link }]}>Ver la conexión de Google ↗</Text>
+                  <Text style={[shType.caption, { color: c.link }]}>{t("View the Google connection ↗")}</Text>
                 </Pressable>
               ) : null}
 
               {mover?.agenda.id === agenda.id ? (
                 <View style={styles.mover}>
-                  <Text style={[shType.caption, { color: c.textMuted }]}>Pasar las citas a:</Text>
+                  <Text style={[shType.caption, { color: c.textMuted }]}>{t("Move appointments to:")}</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.opciones}>
                     {datos.calendars
                       .filter((otra) => otra.id !== agenda.id && otra.active)
@@ -226,7 +226,7 @@ export function SeccionAgendas({
                     onPress={() => void eliminar(agenda, mover.destino)}
                     testID={`agenda-mover-${agenda.id}`}
                   >
-                    Pasar las citas y eliminar
+                    {t("Move appointments and delete")}
                   </Button>
                 </View>
               ) : null}
@@ -260,7 +260,7 @@ export function SeccionAgendas({
             onPress={() => void Linking.openURL(urlPanelAgenda(tenantId, "agendas"))}
             testID="agenda-conectar-google"
           >
-            Conectar otra cuenta de Google ↗
+            {t("Connect another Google account ↗")}
           </Button>
           <Button
             variant="secondary"
@@ -268,11 +268,11 @@ export function SeccionAgendas({
             onPress={() => setEditando(editando === "nueva" ? null : "nueva")}
             testID="agenda-nueva-interna"
           >
-            Agregar agenda interna
+            {t("Add internal calendar")}
           </Button>
         </View>
       ) : (
-        <Text style={[shType.caption, { color: c.textMuted }]}>No tienes permiso para editar las agendas.</Text>
+        <Text style={[shType.caption, { color: c.textMuted }]}>{t("You don't have permission to edit the calendars.")}</Text>
       )}
 
       {editando === "nueva" ? (

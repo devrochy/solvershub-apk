@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import { isRunningInExpoGo } from "expo";
+import { localizedList, t } from "@/core/i18n";
 
 /**
  * Capa nativa de notificaciones push (ADR-0095, HU-APP-05).
@@ -24,14 +25,14 @@ export const CANAL_DEFAULT = "solvershub-general";
  * Android cae al canal de respaldo de FCM, sin la importancia ni el sonido de la app. Se crean
  * desde JS (sin build nativo). El usuario puede ajustar cada uno en los ajustes del sistema.
  */
-export const CANALES_ANDROID: { id: string; nombre: string; importancia: "MAX" | "HIGH" | "DEFAULT" }[] = [
+export const CANALES_ANDROID: { id: string; nombre: string; importancia: "MAX" | "HIGH" | "DEFAULT" }[] = localizedList(() => [
   { id: CANAL_DEFAULT, nombre: "General", importancia: "MAX" },
-  { id: "solvershub-conversaciones", nombre: "Conversaciones", importancia: "MAX" },
-  { id: "solvershub-ventas", nombre: "Ventas", importancia: "HIGH" },
-  { id: "solvershub-cobros", nombre: "Cobros", importancia: "HIGH" },
-  { id: "solvershub-agenda", nombre: "Agenda", importancia: "HIGH" },
-  { id: "solvershub-sistema", nombre: "Sistema", importancia: "HIGH" },
-];
+  { id: "solvershub-conversaciones", nombre: t("Conversations"), importancia: "MAX" },
+  { id: "solvershub-ventas", nombre: t("Sales"), importancia: "HIGH" },
+  { id: "solvershub-cobros", nombre: t("Collections||cobros"), importancia: "HIGH" },
+  { id: "solvershub-agenda", nombre: t("Scheduling"), importancia: "HIGH" },
+  { id: "solvershub-sistema", nombre: t("System"), importancia: "HIGH" },
+]);
 
 /** True cuando la app corre dentro de Expo Go (sin builds propias). */
 export function enExpoGo(): boolean {

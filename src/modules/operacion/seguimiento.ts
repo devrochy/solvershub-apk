@@ -5,6 +5,7 @@
  */
 import type { IconName } from "@shared/ui";
 import { CLAVE_DE_ETAPA } from "./etapas";
+import { localeTag, localized, localizedList, t } from "@/core/i18n";
 
 export const ZONA_POR_DEFECTO = "America/Bogota";
 export const CLAVE_DE_SEGUIMIENTO = "seguimiento";
@@ -24,14 +25,14 @@ export interface Seguimiento {
 type Tono = "neutral" | "accent" | "success" | "warning" | "danger";
 
 /** Texto y tono de cada opción. El texto siempre acompaña al color. */
-export const ESTADO_DE_SEGUIMIENTO: Record<EstadoDeSeguimiento, { texto: string; tono: Tono; icono: IconName }> = {
-  vencidos: { texto: "Vencido", tono: "danger", icono: "event-busy" },
-  hoy: { texto: "Hoy", tono: "accent", icono: "today" },
-  proximos_7_dias: { texto: "Próximo", tono: "warning", icono: "schedule" },
-  mas_adelante: { texto: "Programado", tono: "neutral", icono: "event" },
-};
+export const ESTADO_DE_SEGUIMIENTO: Record<EstadoDeSeguimiento, { texto: string; tono: Tono; icono: IconName }> = localized(() => ({
+  vencidos: { texto: t("Overdue"), tono: "danger", icono: "event-busy" },
+  hoy: { texto: t("Today"), tono: "accent", icono: "today" },
+  proximos_7_dias: { texto: t("Upcoming||proximo"), tono: "warning", icono: "schedule" },
+  mas_adelante: { texto: t("Scheduled"), tono: "neutral", icono: "event" },
+}));
 
-const ESTADOS = Object.keys(ESTADO_DE_SEGUIMIENTO);
+const ESTADOS = localizedList(() => Object.keys(ESTADO_DE_SEGUIMIENTO));
 
 /** El seguimiento que trae una fila de la lista (`extras`), o null si el lead no tiene. */
 export function seguimientoDeFila(item: { extras?: Record<string, unknown> | null }): Seguimiento | null {
@@ -52,7 +53,7 @@ export function textoDeSeguimiento(en: string, zona: string = ZONA_POR_DEFECTO):
   const fecha = new Date(en);
   if (Number.isNaN(fecha.getTime())) return "—";
   try {
-    return new Intl.DateTimeFormat("es-CO", {
+    return new Intl.DateTimeFormat(localeTag(), {
       weekday: "short",
       day: "numeric",
       month: "short",
@@ -100,7 +101,7 @@ export function paredDeFecha(fecha: Date): string {
 export function textoDeHoraDelNegocio(local: string): string {
   const pared = fechaDePared(local);
   if (!pared) return "—";
-  return new Intl.DateTimeFormat("es-CO", {
+  return new Intl.DateTimeFormat(localeTag(), {
     weekday: "short",
     day: "numeric",
     month: "short",

@@ -1,3 +1,5 @@
+import { t } from "@/core/i18n";
+
 const FORMATO_FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function hoyLocal(): string {
@@ -20,7 +22,7 @@ export function validarFechaPrometida(fecha: string): string | null {
   }
   const match = FORMATO_FECHA.exec(valor);
   if (!match) {
-    return "Formato de fecha inválido (usa AAAA-MM-DD).";
+    return t("Invalid date format (use YYYY-MM-DD).");
   }
   const anio = Number(match[1]);
   const mes = Number(match[2]);
@@ -31,17 +33,17 @@ export function validarFechaPrometida(fecha: string): string | null {
     fechaLocal.getMonth() !== mes - 1 ||
     fechaLocal.getDate() !== dia
   ) {
-    return "La fecha no existe (revisa día y mes).";
+    return t("That date doesn't exist (check the day and month).");
   }
   if (valor < hoyLocal()) {
-    return "La fecha prometida debe ser futura.";
+    return t("The promised date must be in the future.");
   }
   return null;
 }
 
 export function validarMonto(monto: number): string | null {
   if (!Number.isFinite(monto) || monto <= 0) {
-    return "Ingresa un monto válido (mayor que 0).";
+    return t("Enter a valid amount (greater than 0).");
   }
   return null;
 }
@@ -53,7 +55,7 @@ export function validarMonto(monto: number): string | null {
  */
 export function validarMontoContraTope(monto: number, tope: number | null): string | null {
   if (tope !== null && Number.isFinite(monto) && monto > tope + 0.001) {
-    return `El monto no puede superar el saldo pendiente (${tope}).`;
+    return t("The amount can't exceed the outstanding balance ({tope}).", { tope });
   }
   return null;
 }
@@ -62,7 +64,7 @@ export function validarMontoContraTope(monto: number, tope: number | null): stri
 export function validarTelefonoWhatsapp(telefono: string): string | null {
   const digitos = telefono.replace(/\D/g, "");
   if (digitos.length < 7) {
-    return "Ingresa un teléfono válido (al menos 7 dígitos).";
+    return t("Enter a valid phone number (at least 7 digits).");
   }
   return null;
 }

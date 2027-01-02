@@ -168,7 +168,8 @@ export interface ClienteTarjetaPublic {
   documentoFrenteUrl?: string | null;
   /** URL del reverso del documento de identidad (si el backend la expone). */
   documentoReversoUrl?: string | null;
-  tipoDocumento: TipoDocumento | null;
+  /** Texto libre en el servidor (`cc`, `CC`, `ci`…): no indexar etiquetas con él sin respaldo. */
+  tipoDocumento: string | null;
   numeroDocumento: string | null;
   latitud?: number;
   longitud?: number;
@@ -246,7 +247,8 @@ export interface ClienteGestorPublic {
   estatus: string;
   colorRiesgo: ColorRiesgo;
   fotoUrl: string | null;
-  tipoDocumento: TipoDocumento | null;
+  /** Texto libre en el servidor (`cc`, `CC`, `ci`…): no indexar etiquetas con él sin respaldo. */
+  tipoDocumento: string | null;
   numeroDocumento: string | null;
   /** Préstamos vigentes del cliente (para filtros de la lista). */
   numPrestamos: number;

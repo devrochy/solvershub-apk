@@ -1,4 +1,5 @@
 import type { PlanAdmin } from "@core/session/types";
+import { t } from "@/core/i18n";
 
 /**
  * Recordatorio de plan Free en la app (HU-BILL-15). Lógica pura: el banner del header y la
@@ -13,7 +14,7 @@ export type AvisoDePlan = {
   cta: string;
 };
 
-export const TEXTO_MEJORAR_PLAN = "Mejorar mi plan";
+export const TEXTO_MEJORAR_PLAN = () => t("Upgrade my plan");
 
 /** ¿El negocio está en Free (o sin suscripción)? */
 export function esPlanFree(plan?: PlanAdmin | null): boolean {
@@ -39,22 +40,22 @@ export function avisoDePlanFree(plan?: PlanAdmin | null): AvisoDePlan | null {
   if (vencido) {
     return {
       tono: "danger",
-      titulo: "Tu plan Free terminó",
-      texto: "Tu asistente dejó de atender clientes nuevos. Reactívalo con un plan pago y sigue operando.",
-      cta: TEXTO_MEJORAR_PLAN,
+      titulo: t("Your Free plan ended"),
+      texto: t("Your assistant stopped serving new customers. Resume it with a paid plan to keep operating."),
+      cta: TEXTO_MEJORAR_PLAN(),
     };
   }
   const dias = plan?.days_left;
   const restante =
     dias === 1
-      ? "Te queda 1 día de prueba."
+      ? t("You have 1 trial day left.")
       : dias != null && dias > 0
-        ? `Te quedan ${dias} días de prueba.`
-        : "Tu prueba está por terminar.";
+        ? t("You have {dias} trial days left.", { dias })
+        : t("Your trial is about to end.");
   return {
     tono: "warning",
-    titulo: "Estás en el plan Free",
-    texto: `${restante} Con un plan pago tienes más agentes, canales y crédito mensual.`,
-    cta: TEXTO_MEJORAR_PLAN,
+    titulo: t("You're on the Free plan"),
+    texto: t("{restante} With a paid plan you get more agents, channels and monthly credit.", { restante }),
+    cta: TEXTO_MEJORAR_PLAN(),
   };
 }

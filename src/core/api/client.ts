@@ -2,6 +2,7 @@ import { authUrl } from "@core/config";
 import { isAccessTokenExpired } from "@core/session/jwt";
 import type { TokenPair } from "@shared/types/auth";
 import { fetchApi } from "./http";
+import { t } from "@/core/i18n";
 
 export class ApiError extends Error {
   constructor(
@@ -38,7 +39,7 @@ export class ApiClient {
   async request<T>(path: string, init: RequestOptions = {}): Promise<T> {
     const pair = await this.pairAutenticado();
     if (!pair) {
-      throw new ApiError(401, "Sesión expirada");
+      throw new ApiError(401, t("Session expired"));
     }
 
     const res = await this.rawFetch(path, init, pair.accessToken);
@@ -46,11 +47,11 @@ export class ApiClient {
     if (res.status === 401) {
       const refreshed = await this.tryRefresh(pair.refreshToken);
       if (!refreshed) {
-        throw new ApiError(401, "No autorizado");
+        throw new ApiError(401, t("Not authorized"));
       }
       const retry = await this.rawFetch(path, init, refreshed.accessToken);
       if (retry.status === 401) {
-        throw new ApiError(401, "No autorizado");
+        throw new ApiError(401, t("Not authorized"));
       }
       return this.toJson<T>(retry);
     }
@@ -62,7 +63,7 @@ export class ApiClient {
   async requestBytes(path: string): Promise<Uint8Array> {
     const pair = await this.pairAutenticado();
     if (!pair) {
-      throw new ApiError(401, "Sesión expirada");
+      throw new ApiError(401, t("Session expired"));
     }
 
     const res = await this.rawFetch(path, {}, pair.accessToken);
@@ -70,11 +71,11 @@ export class ApiClient {
     if (res.status === 401) {
       const refreshed = await this.tryRefresh(pair.refreshToken);
       if (!refreshed) {
-        throw new ApiError(401, "No autorizado");
+        throw new ApiError(401, t("Not authorized"));
       }
       const retry = await this.rawFetch(path, {}, refreshed.accessToken);
       if (retry.status === 401) {
-        throw new ApiError(401, "No autorizado");
+        throw new ApiError(401, t("Not authorized"));
       }
       return this.aBytes(retry);
     }

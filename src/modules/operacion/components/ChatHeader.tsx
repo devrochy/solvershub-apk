@@ -11,6 +11,7 @@ import {
   nombreDelChat,
   tipoDelChat,
 } from "../presentacion";
+import { t } from "@/core/i18n";
 
 /**
  * Cabecera del chat: identidad, canal, estado, uso y las acciones de la conversación
@@ -79,7 +80,7 @@ export function ChatHeader({
         {pendiente ? (
           <IconButton
             icon="pan-tool"
-            label="Tomar la conversación"
+            label={t("Take over the conversation")}
             tone="accent"
             onPress={onTomar}
             disabled={ocupado}
@@ -89,7 +90,7 @@ export function ChatHeader({
         {asignada ? (
           <IconButton
             icon="smart-toy"
-            label="Devolver al agente"
+            label={t("Hand back to agent")}
             onPress={onDevolver}
             disabled={ocupado}
             testID="detalle-devolver"
@@ -106,7 +107,7 @@ export function ChatHeader({
             />
             <Switch
               compact
-              label={detalle.bot_paused ? "Reanudar el agente" : "Pausar el agente"}
+              label={detalle.bot_paused ? t("Resume the agent") : t("Pause the agent")}
               value={!detalle.bot_paused}
               onValueChange={() => onAlternarAgente()}
               disabled={ocupado}
@@ -117,7 +118,7 @@ export function ChatHeader({
         <View>
           <IconButton
             icon="note"
-            label={`Notas internas${notas ? ` (${notas})` : ""}`}
+            label={t("Internal notes{value}", { value: notas ? ` (${notas})` : "" })}
             onPress={onAbrirNotas}
             testID="detalle-notas"
           />
@@ -136,7 +137,7 @@ export function ChatHeader({
         {hayMasAcciones ? (
           <IconButton
             icon="more-vert"
-            label="Más acciones de la conversación"
+            label={t("More conversation actions")}
             onPress={onAbrirMas}
             testID="detalle-mas-acciones"
           />

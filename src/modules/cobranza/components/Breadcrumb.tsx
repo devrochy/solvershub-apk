@@ -6,6 +6,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTheme } from "@core/theme/theme-context";
 import type { ColoresTema } from "@core/theme/theme";
 import type { RootStackParamList } from "../navigation/types";
+import { t } from "@/core/i18n";
 
 /** Normaliza una etiqueta para usarla como clave/testID (sin acentos ni mayúsculas). */
 export function slugSeccion(seccion: string): string {
@@ -35,13 +36,13 @@ export function Breadcrumb({ seccion }: BreadcrumbProps) {
       <Pressable
         testID="breadcrumb-inicio"
         accessibilityRole="link"
-        accessibilityLabel="Ir a Inicio"
+        accessibilityLabel={t("Go to Home")}
         hitSlop={6}
         onPress={() => navigation.navigate("Main")}
         style={styles.enlace}
       >
         <MaterialIcons name="home" size={15} color={colores.acento} />
-        <Text style={styles.textoEnlace}>Inicio</Text>
+        <Text style={styles.textoEnlace}>{t("Home")}</Text>
       </Pressable>
 
       <View

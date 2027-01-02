@@ -9,6 +9,7 @@ import { Badge, EmptyState, PageHeader, useKit } from "@shared/ui";
 import { leerReporte, type FeedbackReporte } from "../api";
 import { etiquetaDeArea, useCatalogoFeedback } from "../catalogo";
 import { ESTADOS, MOTIVOS, estadoEnPalabras, etiquetaDeTipo } from "../textos";
+import { t } from "@/core/i18n";
 
 export interface ReporteDetalleScreenProps {
   id: string;
@@ -36,8 +37,8 @@ export function ReporteDetalleScreen({ id, onBack }: ReporteDetalleScreenProps) 
     } catch (e) {
       setError(
         e instanceof AdminApiError && e.status === 404
-          ? { titulo: "Reporte no encontrado", texto: "No existe o no tienes acceso a él." }
-          : { titulo: "No pudimos cargar el reporte", texto: "Revisa tu conexión y vuelve a intentarlo." },
+          ? { titulo: t("Report not found"), texto: t("It doesn't exist or you don't have access to it.") }
+          : { titulo: t("We couldn't load the report"), texto: t("Check your connection and try again.||y-vuelve-a") },
       );
     }
   }, [api, id]);
@@ -62,8 +63,8 @@ export function ReporteDetalleScreen({ id, onBack }: ReporteDetalleScreenProps) 
         icon="error-outline"
         title={error.titulo}
         description={error.texto}
-        action={{ label: "Reintentar", onPress: () => void cargar() }}
-        secondaryAction={{ label: "Volver", onPress: onBack }}
+        action={{ label: t("Retry"), onPress: () => void cargar() }}
+        secondaryAction={{ label: t("Back"), onPress: onBack }}
       />
     );
   } else if (!reporte) {
@@ -79,7 +80,7 @@ export function ReporteDetalleScreen({ id, onBack }: ReporteDetalleScreenProps) 
         <View style={styles.insignias}>
           <Badge testID="reporte-detalle-estado" tone={info.tono} icon={info.icono} label={info.etiqueta} size="md" />
           {reporte.motivo_codigo === "duplicado" ? (
-            <Badge testID="reporte-detalle-duplicado" label="Duplicado" icon="content-copy" size="md" />
+            <Badge testID="reporte-detalle-duplicado" label={t("Duplicate")} icon="content-copy" size="md" />
           ) : null}
         </View>
         <Text style={[shType.block, { color: c.text }]}>{reporte.titulo}</Text>
@@ -93,7 +94,7 @@ export function ReporteDetalleScreen({ id, onBack }: ReporteDetalleScreenProps) 
             style={[styles.caja, { backgroundColor: c.statusSuccessBg, borderColor: c.statusSuccessBorder }]}
           >
             <Text style={[shType.label, { color: c.statusSuccessFg }]}>{estadoEnPalabras(reporte)}</Text>
-            <Text style={[shType.dense, { color: c.statusSuccessFg }]}>Ya están en el saldo de tu negocio.</Text>
+            <Text style={[shType.dense, { color: c.statusSuccessFg }]}>{t("They're already in your business's balance.")}</Text>
           </View>
         ) : null}
 
@@ -103,14 +104,14 @@ export function ReporteDetalleScreen({ id, onBack }: ReporteDetalleScreenProps) 
             style={[styles.caja, { backgroundColor: c.surface, borderColor: c.border }]}
           >
             <Text style={[shType.label, { color: c.text }]}>
-              {reporte.motivo_codigo ? (MOTIVOS[reporte.motivo_codigo] ?? "Motivo del rechazo") : "Motivo del rechazo"}
+              {reporte.motivo_codigo ? (MOTIVOS[reporte.motivo_codigo] ?? t("Rejection reason")) : t("Rejection reason")}
             </Text>
             {reporte.motivo ? <Text style={[shType.body, { color: c.text }]}>{reporte.motivo}</Text> : null}
           </View>
         ) : null}
 
         <View style={styles.seccion}>
-          <Text style={[shType.label, { color: c.text }]}>Descripción</Text>
+          <Text style={[shType.label, { color: c.text }]}>{t("Description")}</Text>
           <Text style={[shType.body, { color: c.text }]} selectable>
             {reporte.descripcion}
           </Text>
@@ -118,7 +119,7 @@ export function ReporteDetalleScreen({ id, onBack }: ReporteDetalleScreenProps) 
 
         {reporte.adjuntos.length > 0 ? (
           <View style={styles.seccion}>
-            <Text style={[shType.label, { color: c.text }]}>Capturas</Text>
+            <Text style={[shType.label, { color: c.text }]}>{t("Screenshots")}</Text>
             {reporte.adjuntos
               .filter((adjunto) => adjunto.mimetype.startsWith("image/"))
               .map((adjunto, i) => (
@@ -127,13 +128,13 @@ export function ReporteDetalleScreen({ id, onBack }: ReporteDetalleScreenProps) 
                   testID={`reporte-detalle-imagen-${i}`}
                   source={{ uri: adjunto.url }}
                   resizeMode="contain"
-                  accessibilityLabel={`Captura ${i + 1}`}
+                  accessibilityLabel={t("Screenshot {i}", { i: i + 1 })}
                   onError={refirmar}
                   style={[styles.imagen, { backgroundColor: c.surface2, borderColor: c.border }]}
                 />
               ))}
             {reporte.adjuntos.some((adjunto) => !adjunto.mimetype.startsWith("image/")) ? (
-              <Text style={[shType.dense, { color: c.textMuted }]}>Los PDF se ven desde el panel web.</Text>
+              <Text style={[shType.dense, { color: c.textMuted }]}>{t("PDFs can be viewed in the web panel.")}</Text>
             ) : null}
           </View>
         ) : null}
@@ -143,7 +144,7 @@ export function ReporteDetalleScreen({ id, onBack }: ReporteDetalleScreenProps) 
 
   return (
     <View testID="reporte-detalle-pantalla" style={[styles.pantalla, { backgroundColor: c.bg, paddingTop: insets.top }]}>
-      <PageHeader testID="reporte-detalle-header" title="Reporte" onBack={onBack} />
+      <PageHeader testID="reporte-detalle-header" title={t("Report")} onBack={onBack} />
       {cuerpo}
     </View>
   );
