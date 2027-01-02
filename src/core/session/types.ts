@@ -26,6 +26,12 @@ export interface AdminSesion {
   /** Rol dentro del negocio activo (`owner`, `admin`, `colaborador`). */
   tenantRole?: string | null;
   permissions: Record<string, string | null>;
+  /**
+   * La cuenta tiene varios negocios y aún no eligió: `/admin/me` ya trae uno por defecto en
+   * `tenantId`, pero la app muestra «Elige tu negocio». Se guarda con la sesión para que la
+   * elección sobreviva a un cierre de la app o a que se vuelva a montar la navegación.
+   */
+  eleccionPendiente?: boolean;
   /** Plan del negocio activo; las sesiones antiguas pueden no traerlo. */
   plan?: PlanAdmin | null;
 }

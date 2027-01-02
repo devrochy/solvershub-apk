@@ -144,12 +144,15 @@ function LimpiarAlCerrarSesion({ children }: { children: React.ReactNode }) {
   return <Fragment key={cierres}>{children}</Fragment>;
 }
 
-function AuthNavigator() {
+/** `eligiendoNegocio`: arranca en «Elige tu negocio» (sesión abierta con la elección pendiente). */
+function AuthNavigator({ eligiendoNegocio = false }: { eligiendoNegocio?: boolean }) {
   const { login: loginLegado, aplicarSesionExterna } = useSession();
   const { sesion } = useAdminSession();
   // Solo cuenta al montar: si el desbloqueo biométrico tapó el login, con la sesión ya iniciada
   // se sigue en el selector en vez de pedir la clave otra vez.
-  const [inicial] = useState(sesion ? ("SeleccionNegocioAdmin" as const) : ("LoginUnificado" as const));
+  const [inicial] = useState(
+    eligiendoNegocio || sesion ? ("SeleccionNegocioAdmin" as const) : ("LoginUnificado" as const),
+  );
 
   const aplicarCampo = (result: unknown) =>
     aplicarSesionExterna?.(result as never) ?? Promise.resolve();
@@ -222,7 +225,9 @@ function RootNavigator({ presentacion }: { presentacion: Presentacion }) {
   // Equipo no autorizado (ADR-0174, HU-ACC-05): cualquier 403 de equipo o la consulta de
   // `device-session` muestran la pantalla de espera/bloqueo en vez de un error suelto.
   const tokenAdmin = sesionAdmin?.token ?? null;
-  const negocioAdmin = sesionAdmin?.tenantId ?? null;
+  // Con la elección pendiente el negocio de la sesión es el de por defecto, no uno elegido.
+  const eligiendoNegocio = Boolean(sesionAdmin?.eleccionPendiente);
+  const negocioAdmin = eligiendoNegocio ? null : (sesionAdmin?.tenantId ?? null);
   useEffect(() => suscribirAccesoDeEquipo(setBloqueoDeEquipo), []);
   useEffect(() => {
     if (!tokenAdmin || !negocioAdmin) {
@@ -293,7 +298,7 @@ function RootNavigator({ presentacion }: { presentacion: Presentacion }) {
       hidratado.current = true;
       // Misma regla que al aprobar el equipo (apk#270): se pregunta al backend; mientras responde
       // (o sin red) vale el respaldo, que es lo guardado: perfil de campo → campo, si no, panel.
-      if (sesionAdmin) {
+      if (sesionAdmin && !eligiendoNegocio) {
         void resolverModoDeEntrada(Boolean(gestor), true);
       }
       // La decisión se toma una sola vez por arranque: si había sesión, el intro
@@ -311,6 +316,7 @@ function RootNavigator({ presentacion }: { presentacion: Presentacion }) {
     loadingAdmin,
     loading,
     sesionAdmin,
+    eligiendoNegocio,
     gestor,
     resolverModoDeEntrada,
     presentacion.vista,
@@ -344,6 +350,15 @@ function RootNavigator({ presentacion }: { presentacion: Presentacion }) {
     return (
       <NavigationContainer>
         <BloqueoBiometrico onDesbloqueado={bio.marcarVerificado} />
+      </NavigationContainer>
+    );
+  }
+
+  // Varios negocios y ninguno elegido aún: antes que el panel, el campo o la espera del equipo.
+  if (eligiendoNegocio) {
+    return (
+      <NavigationContainer>
+        <AuthNavigator eligiendoNegocio />
       </NavigationContainer>
     );
   }
