@@ -15,6 +15,7 @@ import { AgentIcon, ChannelIcon } from "./iconos-clientes";
 import { BotonDelBot } from "./BotonDelBot";
 import { CLAVE_DE_MOTIVO, CLAVE_DE_VALOR, etapaDeFila, textoDeValor, type OpcionDeEtapa } from "../etapas";
 import { ESTADO_DE_SEGUIMIENTO, seguimientoDeFila, textoDeSeguimiento } from "../seguimiento";
+import { t } from "@/core/i18n";
 
 type Tono = "neutral" | "accent" | "success" | "warning" | "danger";
 
@@ -76,7 +77,7 @@ export function ClienteCard({
 }: ClienteCardProps) {
   const { c, tonos } = useKit();
   const perfil = item.perfil ?? null;
-  const nombre = perfil?.nombre_visible || item.cliente || "Cliente";
+  const nombre = perfil?.nombre_visible || item.cliente || t("Customer");
   const alias = perfil?.alias && perfil.alias !== nombre ? perfil.alias : null;
   const clasificacion = metaDeClasificacion(
     perfil?.clasificacion,
@@ -93,7 +94,7 @@ export function ClienteCard({
   const tono = tonos[clasificacion.tone === "accent" ? "accent" : clasificacion.tone];
   const etapa = etapaDeFila(item, opcionesEtapa);
   // Sin lead lo dice siempre, sea o no de Ventas (HU-CRM-19, apk#222): la lista no deja el hueco en blanco.
-  const textoDeEtapa = etapa ? etapa.label : "Sin lead de venta";
+  const textoDeEtapa = etapa ? etapa.label : t("No sales lead");
   const puedeCambiarEtapa = puedeEscribir && !!etapa && !!onCambiarEtapa;
   const seguimiento = seguimientoDeFila(item);
   // Valor estimado y, si está perdido, su motivo (HU-CRM-23): una línea corta bajo la etapa.
@@ -110,15 +111,15 @@ export function ClienteCard({
     nombre,
     alias ? `alias ${alias}` : null,
     etiquetaDeClasificacion,
-    textoDeEtapa ? `Etapa ${textoDeEtapa}` : null,
+    textoDeEtapa ? t("Stage {textoDeEtapa}", { textoDeEtapa }) : null,
     seguimiento
-      ? `Seguimiento ${estadoDeSeguimiento ? `${estadoDeSeguimiento.texto.toLowerCase()}, ` : ""}${textoDeFecha}${seguimiento.nota ? `: ${seguimiento.nota}` : ""}`
+      ? t("Follow-up {value}{textoDeFecha}{value2}", { value: estadoDeSeguimiento ? `${estadoDeSeguimiento.texto.toLowerCase()}, ` : "", textoDeFecha, value2: seguimiento.nota ? `: ${seguimiento.nota}` : "" })
       : null,
     etiquetaCanal(item.canal),
     telefono !== "—" ? telefono : null,
     ubicacion !== "—" ? ubicacion : null,
-    nombresAgentes.length > 0 ? `Agentes: ${nombresAgentes.join(", ")}` : null,
-    activo ? "Bot activo" : "Bot pausado",
+    nombresAgentes.length > 0 ? t("Agents: {nombresAgentes}", { nombresAgentes: nombresAgentes.join(", ") }) : null,
+    activo ? t("Bot active") : t("Bot paused"),
   ]
     .filter(Boolean)
     .join(", ");
@@ -127,7 +128,7 @@ export function ClienteCard({
     <Card
       testID={`lead-${item.id}`}
       accessibilityLabel={etiquetaAccesible}
-      accessibilityHint="Abre la ficha del cliente"
+      accessibilityHint={t("Opens the customer's record")}
       accentColor={tono.border}
       onPress={onAbrir}
     >
@@ -153,7 +154,7 @@ export function ClienteCard({
               <Pressable
                 testID={`lead-etapa-${item.id}`}
                 accessibilityRole="button"
-                accessibilityLabel={`Etapa: ${textoDeEtapa}. Cambiar la etapa de ${nombre}`}
+                accessibilityLabel={t("Stage: {textoDeEtapa}. Change {nombre}'s stage", { textoDeEtapa, nombre })}
                 hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
                 onPress={onCambiarEtapa}
                 style={styles.etapa}
@@ -181,7 +182,7 @@ export function ClienteCard({
         <View testID={`lead-valor-${item.id}`} style={styles.filaDetalle}>
           <Icono name={valor ? "payments" : "cancel"} size={16} color={c.textMuted} />
           <Text style={[shType.dense, styles.flex, { color: c.textMuted }]} numberOfLines={2}>
-            {[valor ? `Valor estimado ${valor}` : null, motivo ? `Perdido: ${motivo}` : null].filter(Boolean).join(" · ")}
+            {[valor ? t("Estimated value {valor}", { valor }) : null, motivo ? t("Lost: {motivo}", { motivo }) : null].filter(Boolean).join(" · ")}
           </Text>
         </View>
       ) : null}
@@ -225,11 +226,11 @@ export function ClienteCard({
               <Pressable
                 testID={`lead-mapa-${item.id}`}
                 accessibilityRole="link"
-                accessibilityLabel={`Abrir el mapa de ${nombre}`}
+                accessibilityLabel={t("Open {nombre}'s map", { nombre })}
                 hitSlop={8}
                 onPress={() => void Linking.openURL(mapa).catch(() => undefined)}
               >
-                <Text style={[shType.caption, { color: c.link }]}>Ver mapa</Text>
+                <Text style={[shType.caption, { color: c.link }]}>{t("View map")}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -238,7 +239,7 @@ export function ClienteCard({
 
       {agentes && agentes.length > 0 ? (
         <View style={styles.agentes}>
-          <Text style={[shType.caption, { color: c.textMuted }]}>Agentes</Text>
+          <Text style={[shType.caption, { color: c.textMuted }]}>{t("Agents")}</Text>
           {agentes.map((agente) => (
             <AgentIcon
               key={agente.key}
@@ -264,7 +265,7 @@ export function ClienteCard({
             <IconButton
               testID={`lead-whatsapp-${item.id}`}
               icon="chat"
-              label={`Escribir a ${nombre} por WhatsApp`}
+              label={t("Message {nombre} on WhatsApp", { nombre })}
               tone="accent"
               size="sm"
               onPress={() => void Linking.openURL(whatsapp).catch(() => undefined)}
@@ -274,7 +275,7 @@ export function ClienteCard({
             <IconButton
               testID={`lead-llamar-${item.id}`}
               icon="call"
-              label={`Llamar a ${nombre}`}
+              label={t("Call {nombre}", { nombre })}
               tone="accent"
               size="sm"
               onPress={() => void Linking.openURL(llamar).catch(() => undefined)}
@@ -284,7 +285,7 @@ export function ClienteCard({
             <IconButton
               testID={`lead-plantilla-${item.id}`}
               icon="send"
-              label={`Enviar plantilla a ${nombre}`}
+              label={t("Send template to {nombre}", { nombre })}
               size="sm"
               onPress={onEnviarPlantilla}
             />
@@ -293,7 +294,7 @@ export function ClienteCard({
             <IconButton
               testID={`lead-editar-${item.id}`}
               icon="edit"
-              label={`Editar los datos de ${nombre}`}
+              label={t("Edit {nombre}'s details", { nombre })}
               size="sm"
               onPress={onEditar}
             />

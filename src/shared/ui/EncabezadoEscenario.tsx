@@ -4,6 +4,7 @@ import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Icono } from "./icono";
 import { RutaDeEstaciones, type EstacionDeRuta } from "./RutaDeEstaciones";
 import { useKit } from "./tema";
+import { t } from "@/core/i18n";
 
 export interface EncabezadoEscenarioProps {
   /** Lo de la izquierda en la bienvenida (el logo); en Nuevo agente va ✕ con `onCerrar`. */
@@ -49,7 +50,7 @@ export function EncabezadoEscenario({
           <Pressable
             testID={testID ? `${testID}-cerrar` : undefined}
             accessibilityRole="button"
-            accessibilityLabel="Cerrar"
+            accessibilityLabel={t("Close")}
             onPress={onCerrar}
             hitSlop={4}
             style={styles.cerrar}
@@ -96,7 +97,7 @@ export function TarjetaDelEscenario({
   return (
     <View
       accessible
-      accessibilityLabel={`${etiqueta}: ${valor}${hecha ? ", listo" : ", falta"}`}
+      accessibilityLabel={hecha ? t("{etiqueta}: {valor}, done", { etiqueta, valor }) : t("{etiqueta}: {valor}, missing", { etiqueta, valor })}
       style={[styles.tarjeta, { backgroundColor: escenario.tarjeta, borderColor: hecha ? escenario.acento : escenario.borde }]}
     >
       <Text style={[shType.caption, { color: escenario.textoSuave }]} numberOfLines={1}>

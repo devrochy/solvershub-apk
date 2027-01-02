@@ -46,6 +46,7 @@ import {
   type ModuloPanel,
 } from "./menu-panel";
 import { MenuPanelProvider, useMenuPanel, type DestinoPanel } from "./menu-panel-context";
+import { t } from "@/core/i18n";
 
 export { catalogoDisponible, seccionesDeMenu } from "./menu-panel";
 
@@ -89,6 +90,7 @@ type ParamsModulo =
   | {
       pestanaInicial?: SolicitudPestana;
       ajustesInicial?: string;
+      pedidoInicial?: { id: string; n: number };
       entrada?: EntradaPestanas;
       screen?: string;
       params?: object;
@@ -132,7 +134,7 @@ function ContenidoDeModulo({ modulo, params }: { modulo: ModuloPanel; params: Pa
     case "comercio":
       return (
         <ConHeader modulo={modulo}>
-          <ComercioScreen pestanaInicial={pestanaInicial} />
+          <ComercioScreen pestanaInicial={pestanaInicial} pedidoInicial={params?.pedidoInicial} />
         </ConHeader>
       );
     case "calendario":
@@ -204,9 +206,9 @@ function SinSecciones() {
       <EmptyState
         testID="panel-sin-secciones"
         icon="lock-outline"
-        title="Sin secciones asignadas"
-        description="Pide al dueño del negocio que te dé acceso a alguna sección."
-        secondaryAction={{ label: "Entendido", onPress: () => undefined }}
+        title={t("No sections assigned")}
+        description={t("Ask the business owner to give you access to a section.")}
+        secondaryAction={{ label: t("Got it"), onPress: () => undefined }}
       />
     </View>
   );
@@ -302,6 +304,7 @@ function PanelShellInterno() {
         ...(destino.ajustes ? { ajustesInicial: destino.ajustes } : {}),
         // HU-CRM-20: `n` distingue dos avisos seguidos al mismo cliente.
         ...(destino.cliente ? { clienteInicial: { id: destino.cliente, n } } : {}),
+        ...(destino.pedido ? { pedidoInicial: { id: destino.pedido, n } } : {}),
         // HU-CRM-22: el resumen de Ventas abre Clientes ya filtrada.
         ...(destino.filtro ? { filtroInicial: { valor: destino.filtro, n } } : {}),
         entrada,
@@ -355,6 +358,7 @@ function PanelShellInterno() {
         pestana: destino.pestana,
         ajustes: destino.ajustes,
         cliente: destino.cliente,
+        pedido: destino.pedido,
         filtro: destino.filtro,
       });
     });

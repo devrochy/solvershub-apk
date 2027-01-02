@@ -1,6 +1,7 @@
 import { kitDeTema } from "@shared/ui";
 import type { DetalleCuotaPublic, EstadoCuentaPrestamoPublic } from "@shared/types/gestor";
 import type { TipoCuotaCanvas } from "../prestamo/canvas-cuotas";
+import { localized, t } from "@/core/i18n";
 
 /**
  * Presentación de la ficha del cliente: colores/etiquetas del canvas de cuotas
@@ -26,13 +27,13 @@ export const COLORES_CANVAS: Record<TipoCuotaCanvas, { fondo: string; borde: str
   abonada: { fondo: tonos.warning.bg, borde: tonos.warning.fg },
 };
 
-export const ETIQUETA_CANVAS: Record<TipoCuotaCanvas, string> = {
-  pagada: "Pagada",
-  actual: "Cuota actual",
-  en_mora: "En mora",
-  futura: "Futura",
-  abonada: "Abonada",
-};
+export const ETIQUETA_CANVAS: Record<TipoCuotaCanvas, string> = localized(() => ({
+  pagada: t("Paid"),
+  actual: t("Current installment"),
+  en_mora: t("Past due"),
+  futura: t("Upcoming"),
+  abonada: t("Partially paid"),
+}));
 
 /** Una cuota es accionable (registrar pago/abono) si está pendiente o atrasada. */
 export function esPendienteOAtrasada(estatus: string): boolean {

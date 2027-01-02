@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shRadius, shSpace } from "@core/theme/tokens";
 import { curva, duracion, useReduceMotion } from "./motion";
 import { useKit } from "./tema";
+import { t } from "@/core/i18n";
 
 export interface DrawerProps {
   abierto: boolean;
@@ -52,7 +53,7 @@ export function Drawer({
   ancho = ANCHO_DEFECTO,
   testID,
   testIDFondo,
-  etiquetaCerrar = "Cerrar menú",
+  etiquetaCerrar = t("Close menu"),
   style,
   cerrarConBack = false,
 }: DrawerProps) {

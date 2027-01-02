@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { shSpace, shType } from "@core/theme/tokens";
 import { Icono } from "./icono";
 import { useKit, type KitTema } from "./tema";
+import { joinList, t } from "@/core/i18n";
 
 export type StepState = "upcoming" | "current" | "complete" | "error";
 
@@ -32,7 +33,7 @@ export function pasoActual(steps: StepItem[]): number {
 /** «Paso 2 de 5» (con el título del paso activo, si lo hay). */
 export function textoPaso(steps: StepItem[]): string {
   const n = pasoActual(steps);
-  return `Paso ${n} de ${steps.length}`;
+  return t("Step {n} of {length}", { n, length: steps.length });
 }
 
 /** Números (base 1) de los pasos con error. */
@@ -41,7 +42,7 @@ function pasosConError(steps: StepItem[]): number[] {
 }
 
 function lista(numeros: number[]): string {
-  return numeros.length > 1 ? `${numeros.slice(0, -1).join(", ")} y ${numeros[numeros.length - 1]}` : String(numeros[0]);
+  return joinList(numeros.map(String));
 }
 
 function colores(kit: KitTema, state: StepState) {
@@ -75,7 +76,7 @@ export function Stepper({ steps, label, testID }: StepperProps) {
   const errores = pasosConError(steps);
   const resumen = `${textoPaso(steps)}${activo ? `: ${activo.title}` : ""}`;
   const aviso = errores.length
-    ? `${errores.length > 1 ? "Revisa los pasos" : "Revisa el paso"} ${lista(errores)}`
+    ? (errores.length > 1 ? t("Check steps {lista}", { lista: lista(errores) }) : t("Check step {lista}", { lista: lista(errores) }))
     : null;
 
   return (

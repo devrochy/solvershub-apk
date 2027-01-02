@@ -1,0 +1,13 @@
+# La app arranca en inglés y los flujos comprueban textos en español: si está el
+# selector (pantalla de inicio de sesión), elige Español. Con sesión abierta no
+# hace nada: la app recuerda el idioma. Se llama cuando la primera
+# pantalla ya está visible.
+appId: com.solvershub.apk
+---
+- runFlow:
+    when:
+      visible:
+        id: "idioma-es"
+    commands:
+      - tapOn:
+          id: "idioma-es"

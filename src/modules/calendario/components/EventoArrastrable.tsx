@@ -14,6 +14,7 @@ import {
   type VistaEvento,
 } from "../domain/layout";
 import { aUtcDesdeZona, horaDe } from "../domain/zona";
+import { t } from "@/core/i18n";
 
 function isoDeMinutos(dia: string, minutos: number, zona: string): string {
   const [anio, mes, d] = dia.split("-").map(Number);
@@ -196,8 +197,8 @@ export function EventoArrastrable({
       <Pressable
         testID={`agenda-evento-abrir-${vista.evento.id}`}
         accessibilityRole="button"
-        accessibilityLabel={`${esBloqueo ? "Bloqueo" : "Cita"}: ${titulo}. ${detalle}`}
-        accessibilityHint="Toca para abrir. Mantén presionado para mover."
+        accessibilityLabel={esBloqueo ? t("Block: {titulo}. {detalle}", { titulo, detalle }) : t("Appointment: {titulo}. {detalle}", { titulo, detalle })}
+        accessibilityHint={t("Tap to open. Press and hold to move.")}
         delayLongPress={300}
         onPress={() => {
           if (largoRef.current) {
@@ -239,7 +240,7 @@ export function EventoArrastrable({
           numberOfLines={1}
           style={[shType.caption, styles.titulo, { color: esBloqueo ? c.textMuted : c.text }]}
         >
-          {esBloqueo ? `Bloqueo · ${vista.evento.title || "Sin motivo"}` : titulo}
+          {esBloqueo ? t("Block · {title}", { title: vista.evento.title || t("No reason") }) : titulo}
         </Text>
         {!compacto ? (
           <Text numberOfLines={1} style={[shType.caption, styles.detalle, { color: c.textMuted }]}>

@@ -12,11 +12,12 @@ import {
   useKit,
 } from "@shared/ui";
 import { buscarNegociosPlataforma, vincularNegocio, type PlatformTenant } from "../api";
+import { localizedList, t } from "@/core/i18n";
 
-const ROLES = [
-  { value: "colaborador", label: "Colaborador", description: "Gestiona el negocio según sus permisos" },
-  { value: "owner", label: "Propietario", description: "Administra el negocio" },
-];
+const ROLES = localizedList(() => [
+  { value: "colaborador", label: t("Collaborator"), description: t("Manages the business according to their permissions") },
+  { value: "owner", label: t("Owner"), description: t("Manages the business") },
+]);
 
 /**
  * Hoja del master para vincular una cuenta a otro negocio (ADR-0136): busca
@@ -92,7 +93,7 @@ export function HojaVincularNegocio({
       setError(
         e instanceof AdminApiError && e.message
           ? e.message
-          : "No pudimos vincular la cuenta. Inténtalo de nuevo.",
+          : t("We couldn't link the account. Try again."),
       );
     } finally {
       setGuardando(false);
@@ -103,14 +104,14 @@ export function HojaVincularNegocio({
     <Sheet
       visible={visible}
       onClose={cerrar}
-      title="Vincular a un negocio"
-      description="La cuenta verá ese negocio y sus permisos aplicarán solo ahí."
+      title={t("Link to a business")}
+      description={t("The account will see that business, and its permissions will apply only there.")}
       testID="hoja-vincular"
       footer={
         <View style={styles.pie}>
           <View style={styles.pieBoton}>
             <Button variant="ghost" fullWidth onPress={cerrar}>
-              Cancelar
+              {t("Cancel")}
             </Button>
           </View>
           <View style={styles.pieBoton}>
@@ -121,20 +122,20 @@ export function HojaVincularNegocio({
               disabled={!elegido || guardando}
               onPress={() => void vincular()}
             >
-              Vincular
+              {t("Link||vincular")}
             </Button>
           </View>
         </View>
       }
     >
-      <Field label="Buscar negocio" hint="Por nombre o identificador.">
+      <Field label={t("Search business")} hint={t("By name or identifier.")}>
         <TextField
           testID="vincular-buscar"
           value={consulta}
           onChangeText={setConsulta}
           autoCapitalize="none"
           autoCorrect={false}
-          placeholder="Buscar negocio…"
+          placeholder={t("Search business…")}
         />
       </Field>
 
@@ -142,11 +143,11 @@ export function HojaVincularNegocio({
         {cargando ? (
           <View style={styles.cargando}>
             <ActivityIndicator size="small" color={c.link} />
-            <Text style={[shType.dense, { color: c.textMuted }]}>Buscando…</Text>
+            <Text style={[shType.dense, { color: c.textMuted }]}>{t("Searching…")}</Text>
           </View>
         ) : negocios.length === 0 ? (
           <Text style={[shType.dense, styles.vacio, { color: c.textMuted }]}>
-            Sin resultados.
+            {t("No results.")}
           </Text>
         ) : (
           negocios.map((negocio) => {
@@ -183,8 +184,8 @@ export function HojaVincularNegocio({
       </View>
 
       <View style={styles.roles}>
-        <Text style={[shType.label, { color: c.text }]}>Rol en el negocio</Text>
-        <RadioGroup label="Rol en el negocio" options={ROLES} value={rol} onValueChange={setRol} testID="vincular-rol" />
+        <Text style={[shType.label, { color: c.text }]}>{t("Role in the business")}</Text>
+        <RadioGroup label={t("Role in the business")} options={ROLES} value={rol} onValueChange={setRol} testID="vincular-rol" />
       </View>
 
       {error ? (

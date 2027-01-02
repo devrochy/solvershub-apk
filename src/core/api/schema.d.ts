@@ -3650,7 +3650,15 @@ export interface paths {
         get: operations["get_lead_api_v1_admin_leads__lead_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Lead
+         * @description Elimina (lógico) un cliente con su lead, sus conversaciones y sus escalaciones (ADR-0236).
+         *
+         *     Solo el propietario del negocio o un admin de plataforma. Responde 409 `cliente_con_datos_activos` si un módulo
+         *     tiene algo vivo con él (suscripción, pedido sin entregar, cita agendada…). Si la persona vuelve a escribir, entra
+         *     como un cliente nuevo.
+         */
+        delete: operations["delete_lead_api_v1_admin_leads__lead_id__delete"];
         options?: never;
         head?: never;
         /**
@@ -9676,6 +9684,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/commerce/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Pedido
+         * @description El detalle de un pedido.
+         */
+        get: operations["ver_pedido_api_v1_pack_commerce_orders__order_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar Pedido
+         * @description Cancela un pedido sin entregar (HU-MOS-03): guarda quién, cuándo y por qué, y sus productos vuelven al inventario
+         *     una sola vez. No devuelve dinero ni cambia la factura. Repetirlo con la misma `Idempotency-Key` no cambia nada.
+         */
+        post: operations["cancelar_pedido_api_v1_pack_commerce_orders__order_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/orders/{order_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar Pedido
+         * @description El negocio acepta un pedido contra entrega de la tienda: ya no vence y se puede despachar (HU-TDA-13).
+         *     Repetirlo no cambia quién lo confirmó. Uno vencido responde 409 `order_expired`; con `reabrir` vuelve a tomar su
+         *     stock y queda confirmado, o responde 409 `out_of_stock` sin cambiar nada.
+         */
+        post: operations["confirmar_pedido_api_v1_pack_commerce_orders__order_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/commerce/orders/{order_id}/payment-proofs": {
         parameters: {
             query?: never;
@@ -9709,9 +9780,35 @@ export interface paths {
          * Cambiar Estado De Pago
          * @description Revisión manual del pago. Queda quién, cuándo y la nota. Un pedido pagado no se vuelve a
          *     rechazar desde aquí (un reembolso no es un rechazo); rechazar un comprobante deja el pedido
-         *     `rechazado` y el agente deja de presentarlo como pagado.
+         *     `rechazado` y el agente deja de presentarlo como pagado. Un pago en revisión se acepta, se registra
+         *     como devuelto o se marca que no llegó (ADR-0235 §7). 409 si el pedido no admite la acción.
+         *
+         *     `marcar_pagado` con `metodo` registra cómo pagó el cliente (HU-MOS-02): en efectivo el servidor calcula el cambio.
+         *     Repetirlo con la misma `Idempotency-Key` devuelve el pedido sin cobrarlo otra vez.
          */
         post: operations["cambiar_estado_de_pago_api_v1_pack_commerce_orders__order_id__payment_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/orders/{order_id}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Devolver Pedido
+         * @description Devuelve parte de un pedido pagado o, si es contra entrega, entregado (HU-MOS-03): las unidades vuelven al inventario y la devolución
+         *     queda en el pedido con su valor. El pedido conserva su estado, su pago y su factura; no se devuelve dinero. Repetirlo
+         *     con la misma `Idempotency-Key` no cambia nada.
+         */
+        post: operations["devolver_pedido_api_v1_pack_commerce_orders__order_id__returns_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10077,6 +10174,26 @@ export interface paths {
         get: operations["ver_version_api_v1_pack_commerce_tienda_versiones__version_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/versiones/{version_id}/vista-previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crear Vista Previa
+         * @description Un enlace de una hora para ver esa versión en la tienda, publicada o no. No cambia nada.
+         */
+        post: operations["crear_vista_previa_api_v1_pack_commerce_tienda_versiones__version_id__vista_previa_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14958,6 +15075,19 @@ export interface components {
             /** Veredicto Guardado */
             veredicto_guardado: boolean;
         };
+        /** CancelarPedidoIn */
+        CancelarPedidoIn: {
+            /**
+             * Motivo
+             * @description Obligatorio.
+             */
+            motivo?: ("cliente_desistio" | "sin_stock" | "error_captura" | "otro") | null;
+            /**
+             * Nota
+             * @description Obligatoria si el motivo es `otro`.
+             */
+            nota?: string | null;
+        };
         /** CanjeOut */
         CanjeOut: {
             /**
@@ -15952,6 +16082,14 @@ export interface components {
             /** Promotions */
             promotions: number;
         };
+        /** CompraTienda */
+        CompraTienda: {
+            /**
+             * Entregas
+             * @description Formas de entrega que se ofrecen al comprar.
+             */
+            entregas?: ("domicilio" | "recoger_en_tienda")[];
+        };
         /** ComprobanteOut */
         ComprobanteOut: {
             /**
@@ -15995,6 +16133,16 @@ export interface components {
         };
         /** ComprobantesOut */
         ComprobantesOut: {
+            /**
+             * Cash Change
+             * @description Cambio que se le devolvió. Lo calcula el servidor.
+             */
+            cash_change?: number | null;
+            /**
+             * Cash Received
+             * @description Efectivo que entregó el cliente.
+             */
+            cash_received?: number | null;
             /** Items */
             items: components["schemas"]["ComprobanteOut"][];
             /**
@@ -16002,6 +16150,15 @@ export interface components {
              * Format: uuid
              */
             order_id: string;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * Paid Method
+             * @description Con qué se pagó, si se registró a mano; `payment_method` es lo acordado.
+             */
+            paid_method?: string | null;
+            /** Paid Reference */
+            paid_reference?: string | null;
             /** Payment Method */
             payment_method: string;
             /** Payment Status */
@@ -16141,6 +16298,7 @@ export interface components {
             bloques: (components["schemas"]["BloqueAnuncio"] | components["schemas"]["BloquePortada"] | components["schemas"]["BloqueCategorias"] | components["schemas"]["BloqueDestacados"] | components["schemas"]["BloqueCuadricula"] | components["schemas"]["BloqueTextoImagen"] | components["schemas"]["BloquePreguntas"] | components["schemas"]["BloqueContacto"] | components["schemas"]["BloquePie"])[];
             buscadores?: components["schemas"]["BuscadoresTienda"];
             catalogo?: components["schemas"]["CatalogoTienda"];
+            compra?: components["schemas"]["CompraTienda"] | null;
             marca: components["schemas"]["MarcaTienda"];
             politicas?: components["schemas"]["PoliticasTienda"];
             /**
@@ -16168,6 +16326,15 @@ export interface components {
              * @description Número del comprobante o referencia del pago.
              */
             referencia: string;
+        };
+        /** ConfirmarPedidoIn */
+        ConfirmarPedidoIn: {
+            /**
+             * Reabrir
+             * @description Si el pedido venció, volver a tomar su stock y confirmarlo.
+             * @default false
+             */
+            reabrir: boolean;
         };
         /** ConnectedPageOut */
         ConnectedPageOut: {
@@ -18053,6 +18220,21 @@ export interface components {
             /** Estado */
             estado: string;
         };
+        /** DevolucionIn */
+        DevolucionIn: {
+            /** Items */
+            items: components["schemas"]["RenglonDevueltoIn"][];
+            /**
+             * Motivo
+             * @description Obligatorio.
+             */
+            motivo?: ("producto_danado" | "producto_equivocado" | "cliente_desistio" | "otro") | null;
+            /**
+             * Nota
+             * @description Obligatoria si el motivo es `otro`.
+             */
+            nota?: string | null;
+        };
         /** DiscardIn */
         DiscardIn: {
             /** Reason */
@@ -18583,10 +18765,15 @@ export interface components {
         EstadoDePagoIn: {
             /**
              * Accion
-             * @description `confirmar`: el comprobante en revisión es válido. `rechazar`: no lo es. `marcar_pagado`: el pago se verificó por fuera (sin comprobante).
+             * @description `confirmar`: el comprobante en revisión es válido. `rechazar`: no lo es. `marcar_pagado`: el pago se verificó por fuera (sin comprobante). Para un pago en revisión, con `nota` obligatoria: `aceptar_pago` lo da por bueno y reabre el pedido si estaba cerrado; `registrar_devolucion` anota que el dinero se devolvió (también en un pedido pagado y cancelado) y cancela el pedido abierto; `no_llego` deja el pago rechazado.
              * @enum {string}
              */
-            accion: "confirmar" | "rechazar" | "marcar_pagado";
+            accion: "confirmar" | "rechazar" | "marcar_pagado" | "aceptar_pago" | "registrar_devolucion" | "no_llego";
+            /**
+             * Metodo
+             * @description Cómo pagó el cliente. Solo con `marcar_pagado`, sin `proof_id` y con la cabecera `Idempotency-Key`.
+             */
+            metodo?: ("efectivo" | "datafono" | "transferencia") | null;
             /**
              * Nota
              * @default
@@ -18597,6 +18784,17 @@ export interface components {
              * @description Comprobante que se confirma o rechaza.
              */
             proof_id?: string | null;
+            /**
+             * Recibido
+             * @description Lo que entregó el cliente. Obligatorio en efectivo.
+             */
+            recibido?: number | string | null;
+            /**
+             * Referencia
+             * @description Número del recibo o de la transferencia. Obligatoria si no es efectivo.
+             * @default
+             */
+            referencia: string;
         };
         /** EstadoImportacion */
         EstadoImportacion: {
@@ -23686,17 +23884,188 @@ export interface components {
              */
             sell_without_stock: boolean;
         };
+        /**
+         * OrderDetailOut
+         * @description Un pedido con el contacto de quien compró en la tienda. No va en la lista: solo hace falta para atenderlo.
+         */
+        OrderDetailOut: {
+            /**
+             * Awaiting Confirmation
+             * @description El negocio debe confirmarlo o rechazarlo antes de `expires_at`; si no, vence.
+             * @default false
+             */
+            awaiting_confirmation: boolean;
+            /** Buyer Email */
+            buyer_email?: string | null;
+            /**
+             * Buyer Phone
+             * @description Sin verificar: lo escribió el comprador.
+             */
+            buyer_phone?: string | null;
+            /**
+             * Can Reopen And Confirm
+             * @description Venció sin confirmarse: `POST /orders/{id}/confirm` con `reabrir` lo recupera si hay stock.
+             * @default false
+             */
+            can_reopen_and_confirm: boolean;
+            /**
+             * Cancel Reason
+             * @description Motivo del catálogo. Nulo si no se dio uno al cancelar.
+             */
+            cancel_reason?: string | null;
+            /** Cancelled At */
+            cancelled_at?: string | null;
+            /** Cancelled By */
+            cancelled_by?: string | null;
+            /**
+             * Cash Change
+             * @description Cambio que se le devolvió. Lo calcula el servidor.
+             */
+            cash_change?: number | null;
+            /**
+             * Cash Received
+             * @description Efectivo que entregó el cliente.
+             */
+            cash_received?: number | null;
+            /** Confirmed At */
+            confirmed_at?: string | null;
+            /** Confirmed By */
+            confirmed_by?: string | null;
+            /** Created At */
+            created_at: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name?: string | null;
+            /**
+             * Customer Visible
+             * @description `false`: comprador de la tienda sin compra confirmada; su ficha de cliente todavía no se abre.
+             * @default true
+             */
+            customer_visible: boolean;
+            /** Delivery Address */
+            delivery_address: string | null;
+            /** Delivery City */
+            delivery_city?: string | null;
+            /** Delivery Full Name */
+            delivery_full_name: string | null;
+            /** Delivery Method */
+            delivery_method: string;
+            /**
+             * Expires At
+             * @description Hasta cuándo aparta stock un pedido de la tienda.
+             */
+            expires_at?: string | null;
+            /**
+             * Has Invoice
+             * @description Tiene factura, emitida o en camino. Cancelar o devolver no la cambia: la nota crédito se hace por fuera. También es `false` si no se pudo consultar.
+             * @default false
+             */
+            has_invoice: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Line Items */
+            line_items: components["schemas"]["OrderLine"][];
+            /**
+             * Origin
+             * @default agente
+             */
+            origin: string;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * Paid Method
+             * @description Con qué se pagó, si se registró a mano; `payment_method` es lo acordado.
+             */
+            paid_method?: string | null;
+            /** Paid Reference */
+            paid_reference?: string | null;
+            /** Payment Method */
+            payment_method: string;
+            /** Payment Status */
+            payment_status: string;
+            /** Public Order Number */
+            public_order_number: string;
+            /**
+             * Returns
+             * @description Devoluciones, de la más antigua a la más reciente.
+             * @default []
+             */
+            returns: components["schemas"]["OrderReturnOut"][];
+            /** Status */
+            status: string;
+            /**
+             * Status Reason
+             * @description Por qué se canceló o venció.
+             */
+            status_reason?: string | null;
+            /** Total */
+            total: number;
+        };
         /** OrderLine */
         OrderLine: {
+            /**
+             * Id
+             * @description Identifica el renglón al devolver parte del pedido.
+             */
+            id?: string | null;
             /** Name */
             name: string;
             /** Quantity */
             quantity: number;
+            /**
+             * Returned Quantity
+             * @description Unidades ya devueltas: quedan `quantity - returned_quantity`. Nulo en la lista de pedidos.
+             */
+            returned_quantity?: number | null;
             /** Unit Price */
             unit_price: number;
         };
         /** OrderOut */
         OrderOut: {
+            /**
+             * Awaiting Confirmation
+             * @description El negocio debe confirmarlo o rechazarlo antes de `expires_at`; si no, vence.
+             * @default false
+             */
+            awaiting_confirmation: boolean;
+            /**
+             * Can Reopen And Confirm
+             * @description Venció sin confirmarse: `POST /orders/{id}/confirm` con `reabrir` lo recupera si hay stock.
+             * @default false
+             */
+            can_reopen_and_confirm: boolean;
+            /**
+             * Cancel Reason
+             * @description Motivo del catálogo. Nulo si no se dio uno al cancelar.
+             */
+            cancel_reason?: string | null;
+            /** Cancelled At */
+            cancelled_at?: string | null;
+            /** Cancelled By */
+            cancelled_by?: string | null;
+            /**
+             * Cash Change
+             * @description Cambio que se le devolvió. Lo calcula el servidor.
+             */
+            cash_change?: number | null;
+            /**
+             * Cash Received
+             * @description Efectivo que entregó el cliente.
+             */
+            cash_received?: number | null;
+            /** Confirmed At */
+            confirmed_at?: string | null;
+            /** Confirmed By */
+            confirmed_by?: string | null;
             /** Created At */
             created_at: string | null;
             /** Created By */
@@ -23715,6 +24084,11 @@ export interface components {
             /** Delivery Method */
             delivery_method: string;
             /**
+             * Expires At
+             * @description Hasta cuándo aparta stock un pedido de la tienda.
+             */
+            expires_at?: string | null;
+            /**
              * Id
              * Format: uuid
              */
@@ -23726,6 +24100,15 @@ export interface components {
              * @default agente
              */
             origin: string;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * Paid Method
+             * @description Con qué se pagó, si se registró a mano; `payment_method` es lo acordado.
+             */
+            paid_method?: string | null;
+            /** Paid Reference */
+            paid_reference?: string | null;
             /** Payment Method */
             payment_method: string;
             /** Payment Status */
@@ -23734,11 +24117,62 @@ export interface components {
             public_order_number: string;
             /** Status */
             status: string;
+            /**
+             * Status Reason
+             * @description Por qué se canceló o venció.
+             */
+            status_reason?: string | null;
             /** Total */
             total: number;
         };
+        /** OrderReturnLine */
+        OrderReturnLine: {
+            /**
+             * Order Item Id
+             * Format: uuid
+             */
+            order_item_id: string;
+            /** Quantity */
+            quantity: number;
+            /**
+             * Restocked
+             * @description Unidades que volvieron al inventario. Menos que `quantity` si se vendió sin stock; nulo si no se sabe cuántas salieron.
+             */
+            restocked: number | null;
+        };
+        /** OrderReturnOut */
+        OrderReturnOut: {
+            /**
+             * Amount
+             * @description Lo que el cliente pagó por lo devuelto, con el descuento del pedido. No es un reembolso.
+             */
+            amount: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["OrderReturnLine"][];
+            /** Note */
+            note: string | null;
+            /** Reason */
+            reason: string;
+        };
         /** OrderStatusUpdate */
         OrderStatusUpdate: {
+            /**
+             * Motivo
+             * @description Por qué se cancela. Queda en `status_reason`.
+             */
+            motivo?: string | null;
             /** Status */
             status: string;
         };
@@ -25478,6 +25912,11 @@ export interface components {
              * @default 0
              */
             stock: number;
+            /**
+             * Stock Visto
+             * @description El stock que mostraba la pantalla al abrir el producto. Si es igual a `stock`, el inventario no se toca; si cambió mientras tanto, 409 `stock_changed` con el valor vigente. Sin él, `stock` se escribe tal cual.
+             */
+            stock_visto?: number | null;
         };
         /** Promise */
         Promise: {
@@ -27988,6 +28427,16 @@ export interface components {
             /** Verifier */
             verifier: components["schemas"]["VerifierKind"][];
         };
+        /** RenglonDevueltoIn */
+        RenglonDevueltoIn: {
+            /**
+             * Order Item Id
+             * Format: uuid
+             */
+            order_item_id: string;
+            /** Quantity */
+            quantity: number;
+        };
         /** ReporteDiarioOut */
         ReporteDiarioOut: {
             /** Cobrado */
@@ -29749,6 +30198,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Logo Url
+             * @description Enlace firmado de vida corta del logo de esta versión.
+             */
+            logo_url?: string | null;
             /** Number */
             number: number;
             /**
@@ -29792,6 +30246,19 @@ export interface components {
              * @enum {string}
              */
             origin: "manual" | "ia";
+        };
+        /** TiendaVistaPreviaOut */
+        TiendaVistaPreviaOut: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Url
+             * @description Abre esa versión en la tienda, sin compra ni chat. Quien tenga el enlace puede verla.
+             */
+            url: string;
         };
         /** TimelineItem */
         TimelineItem: {
@@ -40038,6 +40505,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LeadDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_lead_api_v1_admin_leads__lead_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -53093,7 +53592,7 @@ export interface operations {
                 estado?: string | null;
                 limit?: number;
                 offset?: number;
-                /** @description Estado del pago: pendiente, en_revision, pagado o rechazado. */
+                /** @description Estado del pago: pendiente, en_revision, pagado, rechazado o devuelto. */
                 pago?: string | null;
                 /** @description Número de pedido o nombre del cliente. */
                 q?: string | null;
@@ -53189,6 +53688,138 @@ export interface operations {
             };
         };
     };
+    ver_pedido_api_v1_pack_commerce_orders__order_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelar_pedido_api_v1_pack_commerce_orders__order_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelarPedidoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailOut"];
+                };
+            };
+            /** @description `missing_reason` o `missing_note`, con el campo en `fields`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `order_closed`, `order_delivered` (registra una devolución) o `idempotency_key_en_uso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirmar_pedido_api_v1_pack_commerce_orders__order_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmarPedidoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description `order_expired`, `order_closed`, `out_of_stock`, `already_refunded` o `confirmation_not_needed`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     comprobantes_del_pedido_api_v1_pack_commerce_orders__order_id__payment_proofs_get: {
         parameters: {
             query?: never;
@@ -53227,6 +53858,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "Idempotency-Key"?: string | null;
                 "X-Device-Id"?: string | null;
                 "X-Tenant-Id"?: string | null;
             };
@@ -53249,6 +53881,73 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ComprobantesOut"];
                 };
+            };
+            /** @description Faltan datos o sobran (`missing_reason`, `missing_reference`, `missing_cash`, `insufficient_cash`…). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El pedido no admite la acción (`already_paid`, `payment_in_review`, `proof_pending`, `order_closed`, `idempotency_key_en_uso`…). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    devolver_pedido_api_v1_pack_commerce_orders__order_id__returns_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevolucionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailOut"];
+                };
+            };
+            /** @description `missing_reason`, `missing_note`, `invalid_item` o `return_exceeds_quantity`, con el campo o el renglón en `fields`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `order_closed`, `not_returnable` (falta pagarlo o, si es contra entrega, entregarlo) o `idempotency_key_en_uso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -54072,6 +54771,8 @@ export interface operations {
                 /** @description Solo versiones con número menor. */
                 before?: number | null;
                 limit?: number;
+                /** @description Solo las que se publicaron alguna vez. */
+                publicadas?: boolean;
             };
             header?: {
                 "X-Device-Id"?: string | null;
@@ -54127,6 +54828,54 @@ export interface operations {
             };
             /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_vista_previa_api_v1_pack_commerce_tienda_versiones__version_id__vista_previa_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaVistaPreviaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `comercio_inactivo`: el negocio no tiene Comercio. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

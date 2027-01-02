@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { shSpace, shType } from "@core/theme/tokens";
 import { IconButton } from "./IconButton";
 import { useKit } from "./tema";
+import { t } from "@/core/i18n";
 
 export interface PageHeaderProps {
   title: string;
@@ -19,7 +20,7 @@ export interface PageHeaderProps {
  * Encabezado de pantalla (SPEC-29 §2, `PageHeader` v2; en la app equivale a
  * `HeaderPantalla`). No reserva el área segura: lo hace la pantalla que lo usa.
  */
-export function PageHeader({ title, description, actions, onBack, backLabel = "Volver", testID }: PageHeaderProps) {
+export function PageHeader({ title, description, actions, onBack, backLabel = t("Back"), testID }: PageHeaderProps) {
   const { c } = useKit();
   return (
     <View testID={testID} style={styles.contenedor}>

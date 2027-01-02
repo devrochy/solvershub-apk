@@ -3,6 +3,7 @@ import { shSpace, shType } from "@core/theme/tokens";
 import { Button, useKit } from "@shared/ui";
 
 import { inicialDeAgenda, type LeyendaAgenda, type TipoLeyenda } from "../domain/agenda";
+import { t } from "@/core/i18n";
 
 function Muestra({ color }: { color: string | null | undefined }) {
   const { c } = useKit();
@@ -50,7 +51,7 @@ export function BarraAgenda({
                   testID={`agenda-chip-${agenda.id}`}
                   accessibilityRole="button"
                   accessibilityState={{ selected: prendida }}
-                  accessibilityLabel={`${prendida ? "Ocultar" : "Mostrar"} ${agenda.name}`}
+                  accessibilityLabel={prendida ? t("Hide {name}", { name: agenda.name }) : t("Show {name}", { name: agenda.name })}
                   onPress={() => onAlternar(agenda.id)}
                   style={styles.chipPrincipal}
                 >
@@ -73,17 +74,17 @@ export function BarraAgenda({
                     {agenda.name}
                   </Text>
                   {agenda.disponible === false ? (
-                    <Text style={[shType.caption, { color: c.statusWarningFg }]}>sin conexión</Text>
+                    <Text style={[shType.caption, { color: c.statusWarningFg }]}>{t("offline")}</Text>
                   ) : null}
                 </Pressable>
                 <Pressable
                   testID={`agenda-solo-${agenda.id}`}
                   accessibilityRole="button"
-                  accessibilityLabel={`Ver solo ${agenda.name}`}
+                  accessibilityLabel={t("View only {name}", { name: agenda.name })}
                   onPress={() => onSolo(agenda.id)}
                   style={[styles.solo, { borderLeftColor: c.borderSoft }]}
                 >
-                  <Text style={[shType.caption, { color: c.link }]}>Solo</Text>
+                  <Text style={[shType.caption, { color: c.link }]}>{t("Only")}</Text>
                 </Pressable>
               </View>
             );
@@ -93,7 +94,7 @@ export function BarraAgenda({
 
       {tipos.length > 0 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          <Text style={[shType.caption, { color: c.textMuted }]}>Tipos:</Text>
+          <Text style={[shType.caption, { color: c.textMuted }]}>{t("Types:")}</Text>
           {tipos.map((tipo) => (
             <View key={tipo.id} style={styles.tipo}>
               <Muestra color={tipo.color} />
@@ -103,7 +104,7 @@ export function BarraAgenda({
           ))}
           <View style={styles.tipo}>
             <View style={[styles.bloqueo, { borderColor: c.borderStrong }]} />
-            <Text style={[shType.caption, { color: c.textMuted }]}>Bloqueo</Text>
+            <Text style={[shType.caption, { color: c.textMuted }]}>{t("Block")}</Text>
           </View>
         </ScrollView>
       ) : null}
@@ -111,12 +112,12 @@ export function BarraAgenda({
       <View style={styles.acciones}>
         {puedeCrear ? (
           <Button size="sm" onPress={onNueva} testID="agenda-nueva">
-            Nueva cita
+            {t("New appointment")}
           </Button>
         ) : null}
         {onAjustes ? (
           <Button size="sm" variant="secondary" onPress={onAjustes} testID="agenda-ajustes">
-            Ajustes
+            {t("Settings||ajustes")}
           </Button>
         ) : null}
       </View>

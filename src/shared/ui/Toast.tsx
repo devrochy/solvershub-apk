@@ -15,6 +15,7 @@ import { Icono } from "./icono";
 import { IconButton } from "./IconButton";
 import { curva, duracion, useReduceMotion } from "./motion";
 import { useKit } from "./tema";
+import { t as texto } from "@/core/i18n";
 
 export type ToastTone = "success" | "error";
 
@@ -67,7 +68,7 @@ export function Toast({ tone, message, onClose, testID }: ToastProps) {
         <Icono name={tone === "success" ? "check-circle" : "error-outline"} size={22} color={t.fg} />
         <Text style={[shType.dense, styles.mensaje, { color: c.text }]}>{message}</Text>
       </View>
-      {tone === "error" && onClose ? <IconButton icon="close" label="Cerrar aviso" size="sm" onPress={onClose} /> : null}
+      {tone === "error" && onClose ? <IconButton icon="close" label={texto("Close notice")} size="sm" onPress={onClose} /> : null}
     </Animated.View>
   );
 }

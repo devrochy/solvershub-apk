@@ -72,65 +72,66 @@ import { LeadDeVenta } from "./LeadDeVenta";
 import { SeguimientoDelLead } from "../components/SeguimientoDelLead";
 import { tieneLeadDeVenta } from "../seguimiento";
 import { NotasYHistoria } from "./NotasYHistoria";
+import { localized, localizedList, t } from "@/core/i18n";
 
 type Props = NativeStackScreenProps<OperacionStackParamList, "ClienteDetalle">;
 
-const TIPO_DOCUMENTO_OPCIONES = [
-  { value: "cc", label: "Cédula de ciudadanía" },
-  { value: "ce", label: "Cédula de extranjería" },
+const TIPO_DOCUMENTO_OPCIONES = localizedList(() => [
+  { value: "cc", label: t("Citizenship ID") },
+  { value: "ce", label: t("Foreigner ID") },
   { value: "nit", label: "NIT" },
-  { value: "pasaporte", label: "Pasaporte" },
-  { value: "otro", label: "Otro" },
-];
+  { value: "pasaporte", label: t("Passport") },
+  { value: "otro", label: t("Other") },
+]);
 
 /** Campos de respaldo si el backend todavía no manda `campos_perfil`. */
-const CAMPOS_BASE: LeadCampoPerfil[] = [
-  { group: "identidad", key: "name", label: "Nombre", tipo: "texto", max_length: 120, options: [], required: true },
-  { group: "identidad", key: "apellido", label: "Apellido", tipo: "texto", max_length: 120, options: [], required: false },
-  { group: "identidad", key: "alias", label: "Alias", tipo: "texto", max_length: 120, options: [], required: false },
-  { group: "contacto", key: "phone", label: "Teléfono", tipo: "telefono", max_length: 40, options: [], required: false },
-  { group: "contacto", key: "email", label: "Correo", tipo: "email", max_length: 254, options: [], required: false },
+const CAMPOS_BASE: LeadCampoPerfil[] = localizedList(() => [
+  { group: "identidad", key: "name", label: t("Name"), tipo: "texto", max_length: 120, options: [], required: true },
+  { group: "identidad", key: "apellido", label: t("Last name"), tipo: "texto", max_length: 120, options: [], required: false },
+  { group: "identidad", key: "alias", label: t("Aliases"), tipo: "texto", max_length: 120, options: [], required: false },
+  { group: "contacto", key: "phone", label: t("Phone"), tipo: "telefono", max_length: 40, options: [], required: false },
+  { group: "contacto", key: "email", label: t("Email"), tipo: "email", max_length: 254, options: [], required: false },
   {
     group: "identidad",
     key: "tipo_documento",
-    label: "Tipo de documento",
+    label: t("ID type"),
     tipo: "opciones",
     max_length: 20,
     options: TIPO_DOCUMENTO_OPCIONES,
     required: false,
   },
-  { group: "identidad", key: "id_document", label: "Número de documento", tipo: "texto", max_length: 40, options: [], required: false },
-  { group: "ubicacion", key: "address", label: "Dirección", tipo: "texto", max_length: 300, options: [], required: false },
-  { group: "ubicacion", key: "municipio", label: "Municipio", tipo: "texto", max_length: 120, options: [], required: false },
-  { group: "ubicacion", key: "departamento", label: "Departamento", tipo: "texto", max_length: 120, options: [], required: false },
-  { group: "ubicacion", key: "pais", label: "País", tipo: "texto", max_length: 60, options: [], required: false },
-  { group: "ubicacion", key: "latitud", label: "Latitud", tipo: "numero", max_length: 20, options: [], required: false },
-  { group: "ubicacion", key: "longitud", label: "Longitud", tipo: "numero", max_length: 20, options: [], required: false },
+  { group: "identidad", key: "id_document", label: t("Document number"), tipo: "texto", max_length: 40, options: [], required: false },
+  { group: "ubicacion", key: "address", label: t("Address"), tipo: "texto", max_length: 300, options: [], required: false },
+  { group: "ubicacion", key: "municipio", label: t("Municipality"), tipo: "texto", max_length: 120, options: [], required: false },
+  { group: "ubicacion", key: "departamento", label: t("Department"), tipo: "texto", max_length: 120, options: [], required: false },
+  { group: "ubicacion", key: "pais", label: t("Country"), tipo: "texto", max_length: 60, options: [], required: false },
+  { group: "ubicacion", key: "latitud", label: t("Latitude"), tipo: "numero", max_length: 20, options: [], required: false },
+  { group: "ubicacion", key: "longitud", label: t("Longitude"), tipo: "numero", max_length: 20, options: [], required: false },
   {
     group: "clasificacion",
     key: "clasificacion",
-    label: "Clasificación",
+    label: t("Classification"),
     tipo: "opciones",
     max_length: 30,
     options: Object.entries(CLASIFICACION_LABEL).map(([value, label]) => ({ value, label })),
     required: false,
   },
-];
+]);
 
-const GRUPOS: Record<string, string> = {
-  identidad: "Identidad",
-  contacto: "Contacto",
-  ubicacion: "Ubicación",
-  clasificacion: "Clasificación",
-};
+const GRUPOS: Record<string, string> = localized(() => ({
+  identidad: t("Identity"),
+  contacto: t("Contact"),
+  ubicacion: t("Location"),
+  clasificacion: t("Classification"),
+}));
 
-const ENLACE_DEL_AGENTE: Record<string, { tab: string; pestana: string; label: string }> = {
-  ventas: { tab: "comercio", pestana: "pedidos", label: "Pedidos" },
+const ENLACE_DEL_AGENTE: Record<string, { tab: string; pestana: string; label: string }> = localized(() => ({
+  ventas: { tab: "comercio", pestana: "pedidos", label: t("Orders") },
   // El lead (ADR-0193) se trabaja en Operación › Clientes, con su etapa y su seguimiento.
-  leads: { tab: "conversaciones", pestana: "leads", label: "Clientes" },
-  cobranza: { tab: "cobranza", pestana: "clientes", label: "Clientes" },
-  agenda: { tab: "calendario", pestana: "agenda", label: "Agenda" },
-};
+  leads: { tab: "conversaciones", pestana: "leads", label: t("Customers") },
+  cobranza: { tab: "cobranza", pestana: "clientes", label: t("Customers") },
+  agenda: { tab: "calendario", pestana: "agenda", label: t("Scheduling") },
+}));
 
 /**
  * Ficha del cliente (HU-CRM-02 + tanda 1A): perfil base editable, lo que cada
@@ -160,11 +161,11 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
     } catch (err) {
       // HU-CRM-20: un aviso viejo o un enlace guardado apunta a un cliente que ya no está.
       if (err instanceof AdminApiError && err.status === 404) {
-        toast.error("Ese cliente ya no está");
+        toast.error(t("That customer is no longer there"));
         navigation.goBack();
         return;
       }
-      setError("No pudimos cargar el cliente.");
+      setError(t("We couldn't load the customer."));
     }
   }, [api, id, navigation, toast]);
 
@@ -203,9 +204,9 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
       <View style={[styles.centro, { backgroundColor: c.bg }]}>
         <EmptyState
           icon="person-off"
-          title="No pudimos abrir el cliente"
-          description={error ?? "Intenta de nuevo."}
-          action={{ label: "Reintentar", onPress: () => void cargar() }}
+          title={t("We couldn't open the customer")}
+          description={error ?? t("Try again.")}
+          action={{ label: t("Retry"), onPress: () => void cargar() }}
         />
       </View>
     );
@@ -214,7 +215,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
   const clasificacion = metaDeClasificacion(perfil.clasificacion, perfil.clasificacion_label);
   const colorClasificacion =
     tonos[clasificacion.tone === "accent" ? "accent" : clasificacion.tone].border;
-  const nombre = perfil.nombre_visible || ficha.cliente || "Cliente";
+  const nombre = perfil.nombre_visible || ficha.cliente || t("Customer");
   const alias = perfil.alias && perfil.alias !== nombre ? perfil.alias : null;
 
   const alternar = async () => {
@@ -227,7 +228,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
       setError(null);
     } catch {
       setFicha((actual) => (actual ? { ...actual, bot_paused: antes } : actual));
-      setError("No se pudo cambiar el agente para este cliente.");
+      setError(t("Couldn't change the agent for this customer."));
     }
   };
 
@@ -237,11 +238,11 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
     try {
       const resultado = await geocodificarCliente(api, id);
       setFicha((actual) => (actual ? { ...actual, perfil: resultado.perfil } : actual));
-      setMensaje("Dirección ubicada en el mapa.");
+      setMensaje(t("Address placed on the map."));
       setError(null);
     } catch (err) {
       const detalle = err instanceof AdminApiError ? err.message : null;
-      setError(detalle ?? "No se pudo ubicar la dirección. Revisa la dirección e intenta de nuevo.");
+      setError(detalle ?? t("Couldn't locate the address. Check the address and try again."));
     } finally {
       setGeocodificando(false);
     }
@@ -290,11 +291,11 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
 
         <Switch
           testID="cliente-agente"
-          label="Agente"
+          label={t("Agent")}
           description={
             ficha.bot_paused
-              ? "Pausado solo para este cliente"
-              : "Atiende a este cliente en todas sus conversaciones"
+              ? t("Paused for this customer only")
+              : t("Serves this customer in all their conversations")
           }
           value={!ficha.bot_paused}
           disabled={!puedeEscribir}
@@ -304,10 +305,10 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
         <View style={styles.datosCabecera}>
           <Linea
             icon="link"
-            etiqueta="Conexiones"
+            etiqueta={t("Connections")}
             valor={ficha.conexiones.map((conexion) => conexion.label).join(", ") || "—"}
           />
-          <Linea icon="event" etiqueta="Cliente desde" valor={formatearFecha(ficha.alta)} />
+          <Linea icon="event" etiqueta={t("Customer since")} valor={formatearFecha(ficha.alta)} />
         </View>
 
         {ficha.ultima_conversacion_id ? (
@@ -322,7 +323,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
               })
             }
           >
-            Abrir su última conversación
+            {t("Open their last conversation")}
           </Button>
         ) : null}
       </Card>
@@ -365,7 +366,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
       {tab === "general" ? (
         <View style={styles.seccion}>
           <View style={styles.cabeceraSeccion}>
-            <Text style={[styles.tituloSeccion, { color: c.text }]}>Datos del cliente</Text>
+            <Text style={[styles.tituloSeccion, { color: c.text }]}>{t("Customer details")}</Text>
             {!editando && puedeEscribir ? (
               <View style={styles.accionesSeccion}>
                 <Button
@@ -375,10 +376,10 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
                   loading={geocodificando}
                   onPress={() => void geocodificar()}
                 >
-                  {perfil.latitud && perfil.longitud ? "Recalcular ubicación" : "Geocodificar"}
+                  {perfil.latitud && perfil.longitud ? t("Recalculate location") : t("Geocode")}
                 </Button>
                 <Button testID="cliente-editar" variant="secondary" size="sm" onPress={() => setEditando(true)}>
-                  Editar datos
+                  {t("Edit details")}
                 </Button>
               </View>
             ) : null}
@@ -394,8 +395,8 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
             <Sheet
               visible
               onClose={() => setEditando(false)}
-              title="Editar cliente"
-              description="Los cambios quedan como dato de una persona y el agente los usa desde ya."
+              title={t("Edit customer")}
+              description={t("The changes are saved as data entered by a person and the agent uses them right away.")}
               testID="cliente-editar-sheet"
             >
               <PerfilForm
@@ -438,7 +439,7 @@ export function ClienteDetalleScreen({ route, navigation }: Props) {
           {datosFueraDelPerfil(ficha.datos).length > 0 ? (
             <View style={styles.seccion}>
               <Text style={[styles.tituloSeccion, { color: c.text }]}>
-                Otros datos que guardó el agente
+                {t("Other details the agent saved")}
               </Text>
               {datosFueraDelPerfil(ficha.datos).map((dato) => (
                 <View
@@ -515,9 +516,9 @@ function AgenteTab({
     return (
       <EmptyState
         icon="smart-toy"
-        title={`${agente.name} todavía no tiene datos de este cliente`}
-        description="Cuando el agente atienda a este cliente en su área, sus datos aparecerán aquí."
-        action={{ label: "Volver a General", onPress: onVolver }}
+        title={t("{name} doesn't have data for this customer yet", { name: agente.name })}
+        description={t("When the agent serves this customer in its area, their data will show up here.")}
+        action={{ label: t("Back to General"), onPress: onVolver }}
       />
     );
   }
@@ -531,13 +532,13 @@ function AgenteTab({
           size="sm"
           onPress={() => abrirPestanaAjena(enlace)}
         >
-          {`Abrir en ${agente.name}`}
+          {t("Open in {name}", { name: agente.name })}
         </Button>
       ) : null}
 
       {agente.columns.length > 0 ? (
         <View style={styles.seccion}>
-          <Text style={[styles.tituloSeccion, { color: c.text }]}>Datos de {agente.name}</Text>
+          <Text style={[styles.tituloSeccion, { color: c.text }]}>{t("{name} data", { name: agente.name })}</Text>
           {agente.columns.map((columna) => (
             <View key={columna.key} style={styles.lineaVertical}>
               <Text style={[styles.etiqueta, { color: c.textMuted }]}>{columna.label}</Text>
@@ -587,46 +588,46 @@ function PerfilResumen({
   const paisTelefono = paisDesdeTelefono(perfil.phone_e164 ?? perfil.phone ?? "");
   return (
     <View style={styles.resumen}>
-      <Text style={[styles.grupoTitulo, { color: c.textMuted }]}>Identidad</Text>
+      <Text style={[styles.grupoTitulo, { color: c.textMuted }]}>{t("Identity")}</Text>
       <View style={styles.filaPar}>
-        <CampoResumen label="Nombre" valor={perfil.name} />
-        <CampoResumen label="Apellido" valor={perfil.apellido} />
+        <CampoResumen label={t("Name")} valor={perfil.name} />
+        <CampoResumen label={t("Last name")} valor={perfil.apellido} />
       </View>
-      <CampoResumen label="Alias" valor={perfil.alias} />
+      <CampoResumen label={t("Aliases")} valor={perfil.alias} />
       <View style={styles.filaPar}>
         <CampoResumen
-          label="Tipo de documento"
+          label={t("ID type")}
           valor={perfil.tipo_documento ? etiquetaTipoDocumento(perfil.tipo_documento) : null}
         />
-        <CampoResumen label="Número de documento" valor={perfil.id_document} />
+        <CampoResumen label={t("Document number")} valor={perfil.id_document} />
       </View>
 
-      <Text style={[styles.grupoTitulo, { color: c.textMuted }]}>Contacto</Text>
+      <Text style={[styles.grupoTitulo, { color: c.textMuted }]}>{t("Contact")}</Text>
       <View style={styles.filaPar}>
         <CampoResumen
-          label="Teléfono"
+          label={t("Phone")}
           valor={telefono === "—" ? null : `${paisTelefono?.bandera ?? ""} ${telefono}`.trim()}
         />
-        <CampoResumen label="Correo" valor={perfil.email} />
+        <CampoResumen label={t("Email")} valor={perfil.email} />
       </View>
 
-      <Text style={[styles.grupoTitulo, { color: c.textMuted }]}>Ubicación</Text>
-      <CampoResumen label="Dirección" valor={perfil.address} />
+      <Text style={[styles.grupoTitulo, { color: c.textMuted }]}>{t("Location")}</Text>
+      <CampoResumen label={t("Address")} valor={perfil.address} />
       <View style={styles.filaPar}>
-        <CampoResumen label="Municipio" valor={perfil.municipio} />
-        <CampoResumen label="Departamento" valor={perfil.departamento} />
+        <CampoResumen label={t("Municipality")} valor={perfil.municipio} />
+        <CampoResumen label={t("Department")} valor={perfil.departamento} />
       </View>
       <View style={styles.filaPar}>
-        <CampoResumen label="País" valor={perfil.pais} />
+        <CampoResumen label={t("Country")} valor={perfil.pais} />
         {perfil.direccion_normalizada ? (
-          <CampoResumen label="Dirección normalizada" valor={perfil.direccion_normalizada} />
+          <CampoResumen label={t("Standardized address")} valor={perfil.direccion_normalizada} />
         ) : (
           <View style={styles.campoResumen} />
         )}
       </View>
       <MapaDeLaFicha perfil={perfil} onUbicar={onUbicar} puedeEditar={puedeEditar} />
 
-      <Text style={[styles.grupoTitulo, { color: c.textMuted }]}>Clasificación</Text>
+      <Text style={[styles.grupoTitulo, { color: c.textMuted }]}>{t("Classification")}</Text>
       <BadgeDeClasificacion
         tone={clasificacion.tone}
         icon={clasificacion.icon}
@@ -639,7 +640,7 @@ function PerfilResumen({
 
 function CampoResumen({ label, valor }: { label: string; valor: string | null | undefined }) {
   const { c } = useKit();
-  const texto = valor?.trim() ? valor : "Sin dato";
+  const texto = valor?.trim() ? valor : t("No data");
   return (
     <View style={styles.campoResumen}>
       <Text style={[styles.etiqueta, { color: c.textMuted }]}>{label}</Text>
@@ -663,15 +664,15 @@ function MapaDeLaFicha({
   return (
     <View style={styles.mapaSeccion}>
       <View style={styles.cabeceraSeccion}>
-        <Text style={[styles.tituloSeccion, { color: c.text }]}>Ubicación en el mapa</Text>
+        <Text style={[styles.tituloSeccion, { color: c.text }]}>{t("Location on the map")}</Text>
         {perfil.mapa_url ? (
           <Pressable
             testID="cliente-mapa"
             accessibilityRole="link"
-            accessibilityLabel={`Abrir el mapa de ${perfil.nombre_visible}`}
+            accessibilityLabel={t("Open {nombre_visible}'s map", { nombre_visible: perfil.nombre_visible })}
             onPress={() => void Linking.openURL(perfil.mapa_url as string).catch(() => undefined)}
           >
-            <Text style={{ color: c.link }}>Abrir en Maps</Text>
+            <Text style={{ color: c.link }}>{t("Open in Maps")}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -685,10 +686,10 @@ function MapaDeLaFicha({
       ) : (
         <View style={[styles.mapaVacio, { borderColor: c.borderSoft, backgroundColor: c.surface2 }]}>
           <Icono name="place" size={24} color={c.textMuted} />
-          <Text style={{ color: c.textMuted }}>Todavía no hay una ubicación en el mapa.</Text>
+          <Text style={{ color: c.textMuted }}>{t("There's no location on the map yet.")}</Text>
           {puedeEditar ? (
             <Button size="sm" variant="secondary" onPress={onUbicar}>
-              Ubicar en el mapa
+              {t("Place on the map")}
             </Button>
           ) : null}
         </View>
@@ -768,7 +769,7 @@ function PerfilForm({
       setPropuesta(await geocodificarInverso(api, ficha.id, latitud, longitud));
     } catch {
       setPropuesta(null);
-      setErrorMapa("No pudimos leer la dirección en ese punto. Puedes guardar las coordenadas igual.");
+      setErrorMapa(t("We couldn't read the address at that point. You can still save the coordinates."));
     } finally {
       setBuscandoDireccion(false);
     }
@@ -810,7 +811,7 @@ function PerfilForm({
     const erroresActuales = validarPerfilDelCliente(campos, valores);
     if (Object.keys(erroresActuales).length > 0) {
       setEnviado(true);
-      setError("Revisa los campos marcados antes de guardar.");
+      setError(t("Check the highlighted fields before saving."));
       return;
     }
     const cambios = Object.fromEntries(
@@ -818,11 +819,11 @@ function PerfilForm({
     );
     const clave = normalizarClave(otraClave);
     if (otraClave.trim() && !clave) {
-      setErroresServidor({ otro: "Escribe un nombre para el dato." });
+      setErroresServidor({ otro: t("Enter a name for the field.") });
       return;
     }
     if (clave && (campos.some((campo) => campo.key === clave) || esClaveDelPerfil(clave))) {
-      setErroresServidor({ otro: "Ese dato ya se edita en los campos de arriba." });
+      setErroresServidor({ otro: t("That field is already edited in the fields above.") });
       return;
     }
     const otros = clave && otroValor.trim() ? { [clave]: otroValor.trim() } : {};
@@ -850,7 +851,7 @@ function PerfilForm({
         if (err.fields) setErroresServidor(err.fields);
         setError(err.message);
       } else {
-        setError("No se pudieron guardar los datos.");
+        setError(t("Couldn't save the details."));
       }
     } finally {
       setGuardando(false);
@@ -911,7 +912,7 @@ function PerfilForm({
           {grupo === "ubicacion" ? (
             <View style={styles.mapaEdicion}>
               <Text style={[styles.etiqueta, { color: c.textMuted }]}>
-                Arrastra el pin o toca el mapa para ubicar al cliente
+                {t("Drag the pin or tap the map to locate the customer")}
               </Text>
               <MapaPin
                 testID="cliente-mapa-pin"
@@ -921,7 +922,7 @@ function PerfilForm({
                 alto={200}
               />
               {buscandoDireccion ? (
-                <Text style={{ color: c.textMuted }}>Buscando la dirección del punto…</Text>
+                <Text style={{ color: c.textMuted }}>{t("Looking up the address of this point…")}</Text>
               ) : null}
               {errorMapa ? (
                 <Text style={{ color: c.statusDangerFg }} accessibilityLiveRegion="polite">
@@ -930,25 +931,25 @@ function PerfilForm({
               ) : null}
               {propuesta ? (
                 <View style={[styles.propuesta, { borderColor: c.borderSoft, backgroundColor: c.surface2 }]}>
-                  <Text style={[styles.grupoTitulo, { color: c.text }]}>Dirección propuesta</Text>
-                  <Text style={{ color: c.text }}>{propuesta.direccion ?? "Sin dirección exacta"}</Text>
+                  <Text style={[styles.grupoTitulo, { color: c.text }]}>{t("Suggested address")}</Text>
+                  <Text style={{ color: c.text }}>{propuesta.direccion ?? t("No exact address")}</Text>
                   <Text style={{ color: c.textMuted }}>
                     {[propuesta.municipio, propuesta.departamento, propuesta.pais].filter(Boolean).join(", ") ||
-                      "Sin más datos"}
+                      t("No more data")}
                   </Text>
                   <View style={styles.accionesMapa}>
                     <Button size="sm" onPress={usarPropuesta}>
-                      Usar estos datos
+                      {t("Use these details")}
                     </Button>
                     <Button size="sm" variant="secondary" onPress={() => setPropuesta(null)}>
-                      Descartar
+                      {t("Discard")}
                     </Button>
                   </View>
                 </View>
               ) : null}
               {coordenadas ? (
                 <Button size="sm" variant="ghost" testID="cliente-quitar-ubicacion" onPress={quitarUbicacion}>
-                  Quitar ubicación
+                  {t("Remove location")}
                 </Button>
               ) : null}
             </View>
@@ -957,23 +958,23 @@ function PerfilForm({
       ))}
 
       <View style={[styles.grupo, { borderColor: c.borderSoft }]}>
-        <Text style={[styles.grupoTitulo, { color: c.textMuted }]}>Agregar otro dato</Text>
-        <Field label="Dato" hint="Por ejemplo: Empresa, Preferencia de entrega" error={erroresServidor.otro}>
+        <Text style={[styles.grupoTitulo, { color: c.textMuted }]}>{t("Add another field")}</Text>
+        <Field label={t("Data field")} hint={t("For example: Company, Delivery preference")} error={erroresServidor.otro}>
           <TextField
             testID="perfil-otro-clave"
             value={otraClave}
             onChangeText={setOtraClave}
             maxLength={80}
-            placeholder="Ej. Empresa"
+            placeholder={t("E.g. Company")}
           />
         </Field>
-        <Field label="Valor">
+        <Field label={t("Value")}>
           <TextField
             testID="perfil-otro-valor"
             value={otroValor}
             onChangeText={setOtroValor}
             maxLength={500}
-            placeholder="Ej. Distribuidora El Sol"
+            placeholder={t("E.g. Distribuidora El Sol")}
           />
         </Field>
       </View>
@@ -986,10 +987,10 @@ function PerfilForm({
 
       <View style={styles.accionesFormulario}>
         <Button variant="secondary" onPress={onCancelar} disabled={guardando}>
-          Cancelar
+          {t("Cancel")}
         </Button>
         <Button testID="perfil-guardar" loading={guardando} onPress={() => void guardar()}>
-          Guardar
+          {t("Save")}
         </Button>
       </View>
     </View>

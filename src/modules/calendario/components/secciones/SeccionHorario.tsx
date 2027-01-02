@@ -15,6 +15,7 @@ import {
   type Horario,
 } from "../../domain/horario";
 import { HorarioCampos } from "../HorarioCampos";
+import { t } from "@/core/i18n";
 
 /** Horario global de agendamiento (el de cada agenda se edita en Agendas). */
 export function SeccionHorario({
@@ -41,7 +42,7 @@ export function SeccionHorario({
       if (!valor) continue;
       const { inicio, fin } = partirRango(valor);
       if (!horaValida(inicio) || !horaValida(fin) || !rangoValido(valor)) {
-        setError(`${dia.label}: usa HH:MM y un fin posterior al inicio.`);
+        setError(t("{label}: use HH:MM and an end after the start.", { label: dia.label }));
         return;
       }
     }
@@ -53,10 +54,10 @@ export function SeccionHorario({
         ...actual,
         business_hours: serializarHorario(horas),
       });
-      setMensaje("Horario guardado.");
+      setMensaje(t("Business hours saved."));
       onGuardado();
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : "No se pudo guardar el horario.");
+      setError(fallo instanceof Error ? fallo.message : t("Couldn't save the business hours."));
     } finally {
       setCargando(false);
     }
@@ -65,8 +66,7 @@ export function SeccionHorario({
   return (
     <View style={styles.contenedor}>
       <Text style={[shType.dense, { color: c.textMuted }]}>
-        Días y horas en que el asistente puede agendar citas. No cambia cuándo responde el chat: eso es el horario de
-        atención de Configuración. Cada agenda puede tener el suyo.
+        {t("Days and times when the assistant can book appointments. It doesn't change when the chat replies: that's the business hours in Settings. Each calendar can have its own.")}
       </Text>
 
       <HorarioCampos horas={horas} onChange={setHoras} disabled={!puedeEscribir} idBase="horario" />
@@ -84,10 +84,10 @@ export function SeccionHorario({
 
       {puedeEscribir ? (
         <Button loading={cargando} onPress={() => void guardar()} testID="horario-guardar">
-          Guardar horario
+          {t("Save hours")}
         </Button>
       ) : (
-        <Text style={[shType.caption, { color: c.textMuted }]}>No tienes permiso para cambiar el horario.</Text>
+        <Text style={[shType.caption, { color: c.textMuted }]}>{t("You don't have permission to change the schedule.")}</Text>
       )}
     </View>
   );

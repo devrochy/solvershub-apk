@@ -1,6 +1,7 @@
 import { Platform, Pressable, StyleSheet, Text } from "react-native";
 import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Icono, useKit } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 export interface BotonDelBotProps {
   activo: boolean;
@@ -33,7 +34,7 @@ export function BotonDelBot({
     <Pressable
       testID={testID}
       accessibilityRole="switch"
-      accessibilityLabel={activo ? `Pausar el agente para ${nombre}` : `Activar el agente para ${nombre}`}
+      accessibilityLabel={activo ? t("Pause the agent for {nombre}", { nombre }) : t("Turn on the agent for {nombre}", { nombre })}
       accessibilityState={{ checked: activo, disabled: inactivo, busy: pendiente }}
       disabled={inactivo}
       onPress={onToggle}
@@ -46,7 +47,7 @@ export function BotonDelBot({
     >
       <Icono name={activo ? "smart-toy" : "pause-circle-filled"} size={16} color={tono.fg} />
       <Text style={[shType.caption, styles.texto, { color: tono.fg }]} maxFontSizeMultiplier={1.6}>
-        {pendiente ? "Guardando…" : activo ? "Bot activo" : "Bot pausado"}
+        {pendiente ? t("Saving…") : activo ? t("Bot active") : t("Bot paused")}
       </Text>
     </Pressable>
   );

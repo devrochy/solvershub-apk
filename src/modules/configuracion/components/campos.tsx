@@ -3,6 +3,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { useTheme } from "@core/theme/theme-context";
 import { agregarFrase, MAX_LARGO_FRASE, type Pendiente } from "../frases";
 import { limpiarNumero } from "../numeros";
+import { t } from "@/core/i18n";
 
 /** Controles de formulario de Configuración: campo con etiqueta y ayuda, chips y texto. */
 
@@ -199,7 +200,7 @@ export function ListaDeFrases({
               <Pressable
                 testID={`${id}-quitar-${i}`}
                 accessibilityRole="button"
-                accessibilityLabel={`Quitar «${frase}»`}
+                accessibilityLabel={t("Remove “{frase}”", { frase })}
                 disabled={deshabilitado}
                 hitSlop={6}
                 onPress={() => onChange(frases.filter((_, j) => j !== i))}
@@ -221,7 +222,7 @@ export function ListaDeFrases({
           returnKeyType="done"
           editable={!deshabilitado}
           maxLength={MAX_LARGO_FRASE}
-          placeholder={placeholder ?? "Escribe y pulsa Agregar"}
+          placeholder={placeholder ?? t("Type and tap Add")}
           placeholderTextColor={colores.textoSuave}
           style={[
             styles.input,
@@ -242,12 +243,12 @@ export function ListaDeFrases({
             opacity: puedeAgregar ? 1 : 0.5,
           }}
         >
-          <Text style={{ color: colores.sobrePrimario, fontWeight: "700", fontSize: 12 }}>Agregar</Text>
+          <Text style={{ color: colores.sobrePrimario, fontWeight: "700", fontSize: 12 }}>{t("Add")}</Text>
         </Pressable>
       </View>
       {llena ? (
         <Text style={{ color: colores.textoSuave, fontSize: 11, marginTop: 4 }}>
-          Llegaste al máximo de {max}. Quita alguna para agregar otra.
+          {t("You reached the maximum of {max}. Remove one to add another.", { max })}
         </Text>
       ) : null}
     </View>

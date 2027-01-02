@@ -7,10 +7,11 @@ import { PasoDatos, type Cargado } from "@shared/carga-de-datos/PasoDatos";
 import { PasoLoCargado } from "@shared/carga-de-datos/PasoLoCargado";
 import type { PropsDeEstacionDelAgente } from "@shared/ruta/estacion-del-agente";
 import { Button } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 function resumenDe(registros: readonly RegistroDePrueba[], resumen: string): string {
-  if (registros.length > 0) return `${registros.length} ${registros.length === 1 ? "registro cargado" : "registros cargados"}`;
-  return resumen || "Sin datos de prueba";
+  if (registros.length > 0) return registros.length === 1 ? t("{length} record loaded", { length: registros.length }) : t("{length} records loaded", { length: registros.length });
+  return resumen || t("No test data");
 }
 
 /**
@@ -28,7 +29,7 @@ export function EstacionDatosParaProbar({ agenteId, registrarGuardar, onResumen,
   }, [registrarGuardar]);
 
   useEffect(() => {
-    onResumen("datos-probar", cargado ? resumenDe(cargado.registros, cargado.resumen) : "Sin datos de prueba");
+    onResumen("datos-probar", cargado ? resumenDe(cargado.registros, cargado.resumen) : t("No test data"));
   }, [cargado, onResumen]);
 
   return (
@@ -43,7 +44,7 @@ export function EstacionDatosParaProbar({ agenteId, registrarGuardar, onResumen,
             onRegistros={onCargados}
           />
           <Button variant="secondary" onPress={() => setCargado(null)} testID="datos-otros">
-            Cargar otros datos
+            {t("Load other data")}
           </Button>
         </>
       ) : (

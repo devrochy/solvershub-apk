@@ -1,4 +1,5 @@
 import type { ClienteAdmin } from "@core/api/admin";
+import { localeTag } from "@/core/i18n";
 
 export type ClienteRef = {
   id: string;
@@ -69,7 +70,7 @@ export function cargarCargos(api: ClienteAdmin) {
 }
 
 export function dinero(valor: number, moneda = "COP"): string {
-  return new Intl.NumberFormat("es-CO", {
+  return new Intl.NumberFormat(localeTag(), {
     style: "currency",
     currency: moneda,
     maximumFractionDigits: 0,
@@ -78,7 +79,7 @@ export function dinero(valor: number, moneda = "COP"): string {
 
 export function fechaCorta(iso: string | null): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("es-CO", {
+  return new Date(iso).toLocaleDateString(localeTag(), {
     day: "2-digit",
     month: "short",
     year: "numeric",

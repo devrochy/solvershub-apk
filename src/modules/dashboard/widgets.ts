@@ -1,6 +1,7 @@
 import type { PermisosSeccion } from "@core/permisos";
 import { puedeVerSeccion } from "@core/permisos";
 import type { PackResumen, PerfilResumen } from "./perfil";
+import { localizedList, t } from "@/core/i18n";
 
 /**
  * Catálogo de widgets del Resumen (SPEC-29 design.md §4). Las claves, permisos y endpoints son el
@@ -31,33 +32,33 @@ export interface DefWidget {
 }
 
 const HU_UI_07 =
-  "HU-UI-07: el backend aún no ofrece `GET /admin/dashboard?period=` con series ni comparación por período";
+  () => t("HU-UI-07: the backend doesn't yet offer `GET /admin/dashboard?period=` with series or period comparison");
 
-export const WIDGETS: DefWidget[] = [
+export const WIDGETS: DefWidget[] = localizedList(() => [
   {
     clave: "kpi.conversaciones",
-    titulo: "Conversaciones",
+    titulo: t("Conversations"),
     forma: "kpi",
     permiso: "conversations",
     endpoint: "GET /admin/dashboard?period=",
     fuente: "agentes",
     kpi: { id: "conversaciones" },
     perfiles: ["dueno"],
-    nota: "Hoy sale de /admin/dashboard/agents (7 días contra 7 días); sin sparkline.",
+    nota: t("Today it comes from /admin/dashboard/agents (7 days vs. 7 days); no sparkline."),
   },
   {
     clave: "kpi.resueltas_sin_humano",
-    titulo: "Resueltas sin humano",
+    titulo: t("Resolved without a human"),
     forma: "kpi",
     permiso: "conversations",
     endpoint: "GET /admin/dashboard?period=",
     fuente: "ninguna",
     perfiles: ["dueno", "operador"],
-    pendiente: HU_UI_07,
+    pendiente: HU_UI_07(),
   },
   {
     clave: "kpi.por_atender",
-    titulo: "Escalaciones pendientes",
+    titulo: t("Pending escalations"),
     forma: "kpi",
     permiso: "escalations",
     endpoint: "GET /admin/dashboard?period=",
@@ -67,40 +68,40 @@ export const WIDGETS: DefWidget[] = [
   },
   {
     clave: "kpi.tasa_escalamiento",
-    titulo: "Tasa de escalamiento",
+    titulo: t("Escalation rate"),
     forma: "kpi",
     permiso: "agents",
     endpoint: "GET /admin/dashboard/agents",
     fuente: "agentes",
     kpi: { id: "tasa_escalamiento" },
     perfiles: ["dueno"],
-    nota: "Conversaciones que pasaron a una persona sobre las atendidas; sube = malo.",
+    nota: t("Conversations handed off to a person out of those handled; up = bad."),
   },
   {
     clave: "kpi.consistencia",
-    titulo: "Consistencia",
+    titulo: t("Consistency"),
     forma: "kpi",
     permiso: "agents",
     endpoint: "GET /admin/dashboard/agents",
     fuente: "agentes",
     kpi: { id: "consistencia" },
     perfiles: ["dueno"],
-    nota: "Procedimientos dentro del umbral pass^k sobre los medidos (HU-AOS-21); sin mediciones sale «—».",
+    nota: t("Procedures within the pass^k threshold out of those measured (HU-AOS-21); with no measurements it shows “—”."),
   },
   {
     clave: "kpi.costo_ia",
-    titulo: "Costo IA",
+    titulo: t("AI cost"),
     forma: "kpi",
     permiso: "costs",
     endpoint: "GET /admin/dashboard/agents",
     fuente: "agentes",
     kpi: { id: "costo_llm" },
     perfiles: ["dueno"],
-    nota: "Costo del modelo en la ventana elegida; sube = malo.",
+    nota: t("Model cost in the chosen window; up = bad."),
   },
   {
     clave: "kpi.consumo",
-    titulo: "Consumo del plan",
+    titulo: t("Plan usage"),
     forma: "kpi",
     permiso: "plan",
     endpoint: "GET /admin/dashboard?period=",
@@ -109,18 +110,18 @@ export const WIDGETS: DefWidget[] = [
   },
   {
     clave: "kpi.recaudo_hoy",
-    titulo: "Recaudo",
+    titulo: t("Amount collected"),
     forma: "kpi",
     permiso: "pack_cobranza:resumen",
     endpoint: "GET /admin/dashboard/agents (pack_cobranza)",
     fuente: "agentes",
     kpi: { modulo: "pack_cobranza", id: "recaudo" },
     perfiles: ["dueno", "supervisor"],
-    nota: "El backend entrega los últimos 7 días, no «hoy».",
+    nota: t("The backend returns the last 7 days, not “today”."),
   },
   {
     clave: "kpi.mora",
-    titulo: "Cartera en mora",
+    titulo: t("Past-due portfolio"),
     forma: "kpi",
     permiso: "pack_cobranza:resumen",
     endpoint: "GET /admin/dashboard/agents (pack_cobranza)",
@@ -130,18 +131,18 @@ export const WIDGETS: DefWidget[] = [
   },
   {
     clave: "kpi.promesas_hoy",
-    titulo: "Promesas pendientes",
+    titulo: t("Pending promises"),
     forma: "kpi",
     permiso: "pack_cobranza:resumen",
     endpoint: "GET /admin/dashboard/agents (pack_cobranza)",
     fuente: "agentes",
     kpi: { modulo: "pack_cobranza", id: "promesas_pendientes" },
     perfiles: ["supervisor"],
-    nota: "El backend cuenta las pendientes, no las que vencen hoy.",
+    nota: t("The backend counts pending ones, not those due today."),
   },
   {
     clave: "kpi.pedidos",
-    titulo: "Pedidos",
+    titulo: t("Orders"),
     forma: "kpi",
     permiso: "pack_commerce",
     endpoint: "GET /admin/dashboard/agents (pack_commerce)",
@@ -151,7 +152,7 @@ export const WIDGETS: DefWidget[] = [
   },
   {
     clave: "kpi.citas_hoy",
-    titulo: "Citas de hoy",
+    titulo: t("Today's appointments"),
     forma: "kpi",
     permiso: "pack_calendar:citas",
     endpoint: "GET /admin/dashboard/agents (pack_calendar)",
@@ -161,47 +162,47 @@ export const WIDGETS: DefWidget[] = [
   },
   {
     clave: "chart.tendencia_atencion",
-    titulo: "Tendencia de atención",
+    titulo: t("Service trend"),
     forma: "grafico",
     permiso: "conversations",
     endpoint: "GET /admin/dashboard/agents?dias=",
     fuente: "agentes",
     perfiles: ["dueno"],
-    nota: "Turnos, conversaciones o costo por agente y día; ventana 7/15/30.",
+    nota: t("Turns, conversations, or cost by agent and day; 7/15/30 window."),
   },
   {
     clave: "chart.recaudo_vs_meta",
-    titulo: "Recaudo frente a meta",
+    titulo: t("Collected vs. target"),
     forma: "grafico",
     permiso: "pack_cobranza:reportes",
     endpoint: "GET /pack/cobranza/summary",
     fuente: "ninguna",
     perfiles: ["supervisor"],
-    pendiente: "El resumen de cobranza no trae meta ni serie diaria del recaudo",
+    pendiente: t("The collections summary has no target or daily series for the amount collected"),
   },
   {
     clave: "lista.actividad",
-    titulo: "Actividad reciente",
+    titulo: t("Recent activity"),
     forma: "lista",
     permiso: "conversations",
     endpoint: "GET /admin/dashboard",
     fuente: "dashboard",
     perfiles: ["dueno", "supervisor"],
-    nota: "Solo conversaciones recientes; la auditoría de cobranza no se une todavía.",
+    nota: t("Recent conversations only; the collections audit log isn't merged in yet."),
   },
   {
     clave: "lista.alertas",
-    titulo: "Alertas",
+    titulo: t("Alerts"),
     forma: "lista",
     permiso: null,
     endpoint: "GET /admin/dashboard",
     fuente: "dashboard",
     perfiles: ["dueno", "supervisor", "operador"],
-    nota: "Asistente pausado y consumo del plan; faltan plantillas y alertas de acceso.",
+    nota: t("Paused assistant and plan usage; templates and access alerts are missing."),
   },
   {
     clave: "lista.escalaciones",
-    titulo: "Cola de escalaciones",
+    titulo: t("Escalation queue"),
     forma: "lista",
     permiso: "escalations",
     endpoint: "GET /admin/escalations",
@@ -210,24 +211,24 @@ export const WIDGETS: DefWidget[] = [
   },
   {
     clave: "acciones.rapidas",
-    titulo: "Acciones rápidas",
+    titulo: t("Quick actions"),
     forma: "acciones",
     permiso: null,
     endpoint: "PUT /admin/settings/bot-paused",
     fuente: "dashboard",
     perfiles: ["dueno", "operador"],
-    nota: "Cada acción revisa su permiso de escritura.",
+    nota: t("Each action checks its write permission."),
   },
   {
     clave: "estado.sistema",
-    titulo: "Estado del sistema",
+    titulo: t("System status"),
     forma: "estado",
     permiso: "dashboard",
     endpoint: "GET /admin/dashboard",
     fuente: "dashboard",
     perfiles: ["dueno"],
   },
-];
+]);
 
 /** Orden de lectura de cada perfil (una columna en el celular; los KPI van de dos en dos). */
 export const ORDEN_POR_PERFIL: Record<PerfilResumen, string[]> = {

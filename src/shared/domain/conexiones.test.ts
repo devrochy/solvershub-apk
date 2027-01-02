@@ -25,6 +25,10 @@ describe("detalleDeConexion", () => {
     expect(detalleDeConexion({ type_id: "telegram", external_id: "1234567890" })).toBeNull();
   });
 
+  it("oculta la clave del widget del chat web", () => {
+    expect(detalleDeConexion({ type_id: "webchat", external_id: "clave-widget" })).toBeNull();
+  });
+
   it("conserva el identificador de los demás canales", () => {
     expect(detalleDeConexion({ external_id: "ana@demo.test" })).toBe("ana@demo.test");
     expect(

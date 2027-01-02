@@ -52,7 +52,9 @@ export function destinoDeNotificacion(destino: NotificacionDestino | null | unde
       // El resumen diario de Ventas (HU-CRM-22) trae `filtro` y abre la lista ya filtrada.
       return listaDeClientes(destino.filtro);
     case "pedido":
+      return { tab: "comercio", pestana: "pedidos", ...(destino.id ? { pedido: destino.id } : {}) };
     case "pago":
+      // El `id` es el de la transacción, no el del pedido.
       return { tab: "comercio", pestana: "pedidos" };
     case "cita":
       return { tab: "calendario", pestana: "semana" };

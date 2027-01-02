@@ -3,6 +3,7 @@ import { imeiDelEquipo, leerWhatsappVinculacion } from "@shared/dispositivo";
 import { ApiError } from "@core/api/client";
 import type { Invitacion, LoginResult } from "@shared/types/auth";
 import { fetchApi } from "@core/api/http";
+import { t } from "@/core/i18n";
 
 export type RolLogin = "gestor" | "propietario";
 
@@ -30,7 +31,7 @@ export async function apiLogin(
   });
 
   if (!res.ok) {
-    throw new ApiError(res.status, "Credenciales inválidas");
+    throw new ApiError(res.status, t("Invalid credentials"));
   }
   return (await res.json()) as LoginResult;
 }
@@ -41,7 +42,7 @@ export async function apiInvitaciones(token: string): Promise<Invitacion[]> {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) {
-    throw new ApiError(res.status, "No se pudieron cargar las invitaciones");
+    throw new ApiError(res.status, t("Couldn't load the invitations"));
   }
   return (await res.json()) as Invitacion[];
 }
@@ -56,6 +57,6 @@ export async function apiResolverInvitacion(
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) {
-    throw new ApiError(res.status, "No se pudo resolver la invitación");
+    throw new ApiError(res.status, t("Couldn't resolve the invitation"));
   }
 }

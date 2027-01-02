@@ -37,6 +37,7 @@ import {
   mensajeDeEnvio,
   validarTextos,
 } from "../textos";
+import { t } from "@/core/i18n";
 
 export interface ReportarProblemaScreenProps {
   onBack(): void;
@@ -111,7 +112,7 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
     setError(null);
     const libres = limites.maxImagenes - borrador.imagenes.length;
     if (libres <= 0) {
-      setError(`Puedes adjuntar hasta ${limites.maxImagenes} imágenes.`);
+      setError(t("You can attach up to {maxImagenes} images.", { maxImagenes: limites.maxImagenes }));
       return;
     }
     const permiso =
@@ -119,7 +120,7 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permiso.granted) {
-      setError(origen === "camara" ? "Se necesita permiso para usar la cámara." : "Se necesita permiso para acceder a tus fotos.");
+      setError(origen === "camara" ? t("Permission is needed to use the camera.") : t("Permission is needed to access your photos."));
       return;
     }
     const resultado =
@@ -147,9 +148,9 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
     setPreparando(false);
     cambiar((actual) => ({ imagenes: [...actual.imagenes, ...nuevas] }));
     if (resultado.assets.length > libres) {
-      setError(`Se tomaron las primeras ${libres}: el máximo es ${limites.maxImagenes} imágenes.`);
+      setError(t("Took the first {libres}: the maximum is {maxImagenes} images.", { libres, maxImagenes: limites.maxImagenes }));
     } else if (grandes > 0) {
-      setError(grandes === 1 ? "Una imagen pesa más de 8 MB y no se adjuntó." : `${grandes} imágenes pesan más de 8 MB y no se adjuntaron.`);
+      setError(grandes === 1 ? t("One image is over 8 MB and wasn't attached.") : t("{grandes} images are over 8 MB and weren't attached.", { grandes }));
     }
   };
 
@@ -172,8 +173,8 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
   const enviar = async () => {
     if (!borrador || !clave || enviando) return;
     const validacion: typeof errores = { ...validarTextos(borrador.titulo, borrador.descripcion) };
-    if (!borrador.tipo) validacion.tipo = "Elige si es un error, una mejora o una idea.";
-    if (!borrador.area) validacion.area = "Elige el área del problema.";
+    if (!borrador.tipo) validacion.tipo = t("Choose whether it's an error, an improvement or an idea.");
+    if (!borrador.area) validacion.area = t("Choose the problem area.");
     setErrores(validacion);
     if (Object.keys(validacion).length > 0 || !borrador.tipo || !borrador.area) return;
 
@@ -231,10 +232,10 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
       <EmptyState
         testID="reportar-enviado"
         icon="check-circle"
-        title="Recibimos tu reporte"
-        description="Lo revisamos y te avisamos. Si lo aprobamos, tu negocio recibe créditos de regalo."
-        action={{ label: "Ver mis reportes", onPress: onVerMisReportes }}
-        secondaryAction={{ label: "Reportar otro", onPress: () => void nuevoReporte() }}
+        title={t("We got your report")}
+        description={t("We'll review it and let you know. If we approve it, your business gets gift credits.")}
+        action={{ label: t("View my reports"), onPress: onVerMisReportes }}
+        secondaryAction={{ label: t("Report another"), onPress: () => void nuevoReporte() }}
       />
     );
   } else if (catalogo.estado === "apagado") {
@@ -242,9 +243,9 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
       <EmptyState
         testID="reportar-apagado"
         icon="build"
-        title="Aún no disponible"
-        description="Los reportes todavía no están abiertos para tu negocio."
-        secondaryAction={{ label: "Volver", onPress: onBack }}
+        title={t("Not available yet")}
+        description={t("Reports aren't open for your business yet.")}
+        secondaryAction={{ label: t("Back"), onPress: onBack }}
       />
     );
   } else if (catalogo.estado === "error") {
@@ -252,9 +253,9 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
       <EmptyState
         testID="reportar-sin-red"
         icon="wifi-off"
-        title="No pudimos cargar el formulario"
-        description="Revisa tu conexión y vuelve a abrirlo."
-        secondaryAction={{ label: "Volver", onPress: onBack }}
+        title={t("We couldn't load the form")}
+        description={t("Check your connection and open it again.")}
+        secondaryAction={{ label: t("Back"), onPress: onBack }}
       />
     );
   } else if (!listo || !borrador) {
@@ -273,12 +274,12 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
           >
             <Icono name="cloud-off" size={20} color={c.statusWarningFg} />
             <Text style={[shType.dense, styles.avisoTexto, { color: c.statusWarningFg }]}>
-              Tu reporte está guardado en el celular. Al reintentar no se duplica.
+              {t("Your report is saved on your phone. Retrying won't duplicate it.")}
             </Text>
           </View>
         ) : null}
 
-        <Field label="¿Qué quieres contarnos?" required error={errores.tipo}>
+        <Field label={t("What do you want to tell us?")} required error={errores.tipo}>
           <View style={styles.chips} accessibilityRole="radiogroup">
             {TIPOS.map((tipo) => (
               <Chip
@@ -296,7 +297,7 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
           </View>
         </Field>
 
-        <Field label="Área" required error={errores.area} hint="La sección de la app donde lo viste.">
+        <Field label={t("Area")} required error={errores.area} hint={t("The section of the app where you saw it.")}>
           <View style={styles.chips} accessibilityRole="radiogroup">
             {listo.areas.map((area) => (
               <Chip
@@ -314,12 +315,12 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
           </View>
         </Field>
 
-        <Field label="Título" required error={errores.titulo} hint={`${borrador.titulo.trim().length}/${TITULO_MAX}`}>
+        <Field label={t("Title")} required error={errores.titulo} hint={`${borrador.titulo.trim().length}/${TITULO_MAX}`}>
           <TextField
             testID="reportar-titulo"
             value={borrador.titulo}
             maxLength={TITULO_MAX}
-            placeholder="Ej.: no carga la agenda del martes"
+            placeholder={t("E.g. Tuesday's schedule won't load")}
             onChangeText={(titulo) => {
               cambiar({ titulo });
               setErrores((e) => ({ ...e, titulo: undefined }));
@@ -328,10 +329,10 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
         </Field>
 
         <Field
-          label="Descripción"
+          label={t("Description")}
           required
           error={errores.descripcion}
-          hint={`Qué hiciste, qué esperabas y qué pasó. ${borrador.descripcion.trim().length}/${DESCRIPCION_MAX}`}
+          hint={t("What you did, what you expected, and what happened. {length}/{DESCRIPCION_MAX}", { length: borrador.descripcion.trim().length, DESCRIPCION_MAX })}
         >
           <TextField
             testID="reportar-descripcion"
@@ -348,9 +349,9 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
         </Field>
 
         <View style={styles.seccion}>
-          <Text style={[shType.label, { color: c.text }]}>Capturas</Text>
+          <Text style={[shType.label, { color: c.text }]}>{t("Screenshots")}</Text>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            Opcional. Hasta {limites.maxImagenes} imágenes de 8 MB cada una.
+            {t("Optional. Up to {maxImagenes} images of 8 MB each.", { maxImagenes: limites.maxImagenes })}
           </Text>
           {borrador.imagenes.length > 0 ? (
             <View style={styles.miniaturas} testID="reportar-imagenes">
@@ -360,7 +361,7 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
                   <Pressable
                     testID={`reportar-quitar-${i}`}
                     accessibilityRole="button"
-                    accessibilityLabel={`Quitar captura ${i + 1}`}
+                    accessibilityLabel={t("Remove screenshot {i}", { i: i + 1 })}
                     hitSlop={8}
                     onPress={() => quitar(imagen.uri)}
                     style={[styles.quitar, { backgroundColor: c.surface }]}
@@ -381,7 +382,7 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
               disabled={borrador.imagenes.length >= limites.maxImagenes || enviando}
               onPress={() => void agregar("galeria")}
             >
-              Galería
+              {t("Gallery")}
             </Button>
             <Button
               testID="reportar-camara"
@@ -391,7 +392,7 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
               disabled={preparando || borrador.imagenes.length >= limites.maxImagenes || enviando}
               onPress={() => void agregar("camara")}
             >
-              Cámara
+              {t("Camera")}
             </Button>
           </View>
         </View>
@@ -410,11 +411,11 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
           disabled={preparando}
           onPress={() => void enviar()}
         >
-          {pendienteDeRed ? "Reintentar envío" : "Enviar reporte"}
+          {pendienteDeRed ? t("Retry sending") : t("Send report")}
         </Button>
         <View style={styles.acciones}>
           <Button testID="reportar-mis-reportes" variant="ghost" size="sm" iconLeft="list" onPress={onVerMisReportes}>
-            Mis reportes
+            {t("My reports")}
           </Button>
           <Button
             testID="reportar-descartar"
@@ -424,7 +425,7 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
             disabled={enviando}
             onPress={() => void descartar()}
           >
-            Descartar borrador
+            {t("Discard draft")}
           </Button>
         </View>
       </ScrollView>
@@ -435,8 +436,8 @@ export function ReportarProblemaScreen({ onBack, onVerMisReportes }: ReportarPro
     <View testID="reportar-problema" style={[styles.pantalla, { backgroundColor: c.bg, paddingTop: insets.top }]}>
       <PageHeader
         testID="reportar-header"
-        title="Reportar un problema"
-        description="Errores, mejoras o ideas. Si lo aprobamos, tu negocio recibe créditos de regalo."
+        title={t("Report a problem")}
+        description={t("Bugs, improvements, or ideas. If we approve it, your business gets gift credits.")}
         onBack={onBack}
       />
       <KeyboardAvoidingView style={styles.cuerpo} behavior={Platform.OS === "ios" ? "padding" : undefined}>

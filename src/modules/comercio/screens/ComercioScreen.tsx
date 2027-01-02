@@ -10,18 +10,22 @@ import {
   View,
  Modal, TextInput } from "react-native";
 import { usePestanaInicial, type SolicitudPestana } from "@shared/pestana-inicial";
+import { suscribirNavegacion } from "@shared/navegacion-evento";
+import { formatearCop } from "@shared/domain/formato-clientes";
 import { useTheme } from "@core/theme/theme-context";
 import { useAdminApi } from "@core/session/use-admin-api";
-import NetInfo from "@react-native-community/netinfo";
 import { baseActual } from "@data/bootstrap";
 import { TarjetaDatosDePrueba } from "@shared/datos-prueba";
 import { useAdminSession } from "@core/session/admin-session-context";
 import { AvisosDeSeguimiento } from "../components/AvisosDeSeguimiento";
 import { NuevoPedidoModal } from "../components/NuevoPedidoModal";
 import { variantesVendibles } from "../pedido-de-mostrador";
-import { cambiarEstadoPedidoConOffline } from "../offline";
+import { PedidoDetalleSheet } from "../components/PedidoDetalleSheet";
+import { etiquetaDelPago, etiquetaDelPedido, nombreDelCliente } from "../pedido";
+import { cambiosRechazados, descartarRechazado, type CambioRechazado } from "../offline";
 import { crearCategoria, crearProducto, crearPromocion, editarProducto } from "../api";
 import { FOTO_URL_MAX, esFotoValida, fotoMini } from "../foto";
+import { leerPrecio } from "../precio";
 import {
   alternarPromocion,
   cargarCategorias,
@@ -29,18 +33,25 @@ import {
   cargarProductos,
   cargarPromociones,
   cargarResumenComercio,
-  ESTADOS_PEDIDO,
   type KpiComercio,
   type CategoryOut,
   type OrderOut,
   type ProductOut,
   type PromotionOut,
 } from "../api";
+import { t } from "@/core/i18n";
 
 type Pestana = "resumen" | "pedidos" | "productos" | "promociones" | "categorias";
 const PESTANAS: readonly Pestana[] = ["resumen", "pedidos", "productos", "promociones", "categorias"];
 
-export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudPestana } = {}) {
+export function ComercioScreen({
+  pestanaInicial,
+  pedidoInicial,
+}: {
+  pestanaInicial?: SolicitudPestana;
+  /** Pedido que se abre al llegar desde un aviso o la búsqueda; `n` distingue dos seguidos al mismo. */
+  pedidoInicial?: { id: string; n: number };
+} = {}) {
   const { colores } = useTheme();
   const api = useAdminApi();
   const { sesion } = useAdminSession();
@@ -48,6 +59,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
   const puedeEditarAvisos = sesion?.role === "master" || sesion?.permissions?.plugins === "write";
   // HU-MOS-01: crear un pedido a mano es escribir en Comercio.
   const puedeVender = sesion?.role === "master" || sesion?.permissions?.pack_commerce === "write";
+  const puedeVerClientes = sesion?.role === "master" || Boolean(sesion?.permissions?.leads);
   const [ventaAbierta, setVentaAbierta] = useState(false);
   const [pestana, setPestana] = usePestanaInicial<Pestana>("resumen", PESTANAS, pestanaInicial);
   const [kpis, setKpis] = useState<KpiComercio | null>(null);
@@ -64,8 +76,16 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
   const [campoFoto, setCampoFoto] = useState("");
   const [editando, setEditando] = useState<ProductOut | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [abierto, setAbierto] = useState<string | null>(pedidoInicial?.id ?? null);
+  const [avisoAtendido, setAvisoAtendido] = useState(pedidoInicial?.n);
+  if (pedidoInicial && pedidoInicial.n !== avisoAtendido) {
+    setAvisoAtendido(pedidoInicial.n);
+    setAbierto(pedidoInicial.id);
+  }
+  const [rechazados, setRechazados] = useState<CambioRechazado[]>([]);
 
   const cargar = useCallback(async () => {
+    setRechazados(await cambiosRechazados(baseActual()).catch(() => []));
     try {
       const [k, p, pr, pm, c] = await Promise.all([
         cargarResumenComercio(api),
@@ -81,56 +101,28 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
       setPromos(pm);
       setCategorias(c);
     } catch {
-      setError("No pudimos cargar el comercio. Revisa tu conexión.");
+      setError(t("We couldn't load the store. Check your connection."));
     }
   }, [api]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial: los setState ocurren después del await (no síncronos)
     void cargar().finally(() => setCargando(false));
-  }, [cargar]);
+  }, [cargar, avisoAtendido]); // un aviso trae un pedido nuevo: la lista también se pone al día
 
-  const cambiarEstado = (pedido: OrderOut) => {
-    const opciones = ESTADOS_PEDIDO.filter((e) => e !== pedido.status).slice(0, 3);
-    Alert.alert(
-      `Pedido ${pedido.public_order_number}`,
-      "¿A qué estado lo movemos?",
-      [
-        ...opciones.map((estado) => ({
-          text: estado,
-          onPress: () => {
-            void (async () => {
-              try {
-                const red = await NetInfo.fetch();
-                const resultado = await cambiarEstadoPedidoConOffline(
-                  baseActual(),
-                  api,
-                  pedido.id,
-                  estado,
-                  red.isConnected !== false,
-                );
-                if (resultado === "encolado") {
-                  Alert.alert(
-                    "Sin conexión",
-                    "El cambio quedó encolado y se sincronizará al reconectar.",
-                  );
-                } else {
-                  await cargar();
-                }
-              } catch {
-                setError("No se pudo cambiar el estado del pedido.");
-              }
-            })();
-          },
-        })),
-        { text: "Cancelar", style: "cancel" as const },
-      ],
-    );
-  };
+  // La hoja es una ventana aparte: si un aviso lleva a otro módulo, quedaría encima.
+  useEffect(() => {
+    if (!abierto) return;
+    return suscribirNavegacion((destino) => {
+      if (destino.tab !== "comercio") setAbierto(null);
+    });
+  }, [abierto]);
 
   // La foto subida manda sobre el link y se cambia en el panel: aquí se muestra y no se toca (HU-CRM-30).
   const conFotoSubida = Boolean(editando?.image_key);
   const fotoInvalida = campoFoto.trim() !== "" && !esFotoValida(campoFoto);
+
+  const precio = leerPrecio(campoPrecio);
 
   const abrirEdicion = (producto: ProductOut) => {
     setEditando(producto);
@@ -151,25 +143,26 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
 
   const crearNuevo = async () => {
     if (modalNuevo === "producto" && !campoNuevo.trim()) {
-      setError("Escribe el nombre del producto.");
+      setError(t("Enter the product name."));
       return;
     }
     if (modalNuevo === "producto" && !conFotoSubida && fotoInvalida) {
-      setError("La foto tiene que ser un link https://");
+      setError(t("The photo has to be an https:// link"));
       return;
     }
+    if (modalNuevo === "producto" && precio === null) return; // el motivo está bajo el campo
     setEnviando(true);
     try {
       if (modalNuevo === "producto" && editando) {
         await editarProducto(api, editando, {
           name: campoNuevo.trim(),
-          price: Number(campoPrecio) || undefined,
+          price: precio || undefined,
           image_url: conFotoSubida ? undefined : campoFoto.trim(),
         });
       } else if (modalNuevo === "producto") {
         await crearProducto(api, {
           name: campoNuevo.trim(),
-          price: Number(campoPrecio) || undefined,
+          price: precio || undefined,
           image_url: campoFoto.trim() || undefined,
         });
       } else if (modalNuevo === "categoria") {
@@ -181,7 +174,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
       setError(null);
       await cargar();
     } catch {
-      setError("No se pudo crear. Revisa los datos.");
+      setError(t("Couldn't create it. Check the details."));
     } finally {
       setEnviando(false);
     }
@@ -190,7 +183,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
   const alternarPromo = (promo: PromotionOut) => {
     void alternarPromocion(api, promo.id)
       .then(cargar)
-      .catch(() => setError("No se pudo cambiar la promoción."));
+      .catch(() => setError(t("Couldn't change the promotion.")));
   };
 
   return (
@@ -214,14 +207,14 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
               }}
             >
               {p === "resumen"
-                ? "Resumen"
+                ? t("Overview")
                 : p === "pedidos"
-                  ? "Pedidos"
+                  ? t("Orders")
                   : p === "productos"
-                    ? "Productos"
+                    ? t("Products")
                     : p === "promociones"
                       ? "Promos"
-                      : "Categorías"}
+                      : t("Categories")}
             </Text>
           </Pressable>
         ))}
@@ -239,7 +232,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
           onPress={() => setVentaAbierta(true)}
           style={[styles.fab, { backgroundColor: colores.primario }]}
         >
-          <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>+ Nuevo pedido</Text>
+          <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>{`+ ${t("New order")}`}</Text>
         </Pressable>
       ) : null}
 
@@ -250,7 +243,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
         alCerrar={() => setVentaAbierta(false)}
         alCrear={(pedido) => {
           setVentaAbierta(false);
-          Alert.alert(`Pedido ${pedido.public_order_number} creado`, "Falta registrar el pago.");
+          Alert.alert(t("Order {public_order_number} created", { public_order_number: pedido.public_order_number }), t("The payment still needs to be recorded."));
           void cargar();
         }}
       />
@@ -263,7 +256,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
           }}
           style={[styles.fab, { backgroundColor: colores.primario }]}
         >
-          <Text style={{ color: "#ffffff", fontWeight: "700" }}>+ Nuevo</Text>
+          <Text style={{ color: "#ffffff", fontWeight: "700" }}>{`+ ${t("New")}`}</Text>
         </Pressable>
       ) : null}
 
@@ -271,7 +264,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
         <View style={styles.modalFondo}>
           <View style={[styles.modalCaja, { backgroundColor: colores.tarjeta }]}>
             <Text style={[styles.modalTitulo, { color: colores.texto }]}>
-              {modalNuevo === "producto" ? (editando ? "Editar producto" : "Nuevo producto") : modalNuevo === "categoria" ? "Nueva categoría" : "Nueva promoción"}
+              {modalNuevo === "producto" ? (editando ? t("Edit product") : t("New product")) : modalNuevo === "categoria" ? t("New category") : t("New promotion")}
             </Text>
             {modalNuevo === "promocion" ? (
               <View style={styles.chips}>
@@ -284,17 +277,23 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
             ) : (
               <>
                 <TextInput testID="modal-nombre" value={campoNuevo} onChangeText={setCampoNuevo}
-                  placeholder="Nombre" placeholderTextColor={colores.textoSuave}
+                  placeholder={t("Name")} placeholderTextColor={colores.textoSuave}
                   style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]} />
                 {modalNuevo === "producto" ? (
                   <TextInput testID="modal-precio" value={campoPrecio} onChangeText={setCampoPrecio}
-                    placeholder="Precio (opcional)" placeholderTextColor={colores.textoSuave} keyboardType="numeric"
-                    style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]} />
+                    placeholder={t("Price (optional)")} placeholderTextColor={colores.textoSuave} keyboardType="numeric"
+                    accessibilityLabel={t("Product price")}
+                    style={[styles.campo, { borderColor: precio === null ? colores.peligro : colores.borde, color: colores.texto }]} />
+                ) : null}
+                {modalNuevo === "producto" && precio === null ? (
+                  <Text testID="modal-precio-error" style={{ color: colores.peligro, fontSize: 12 }}>
+                    {t("We couldn't read the price. Write it like this: 25000 or 25.000")}
+                  </Text>
                 ) : null}
                 {modalNuevo === "producto" && editando && conFotoSubida ? (
                   <View style={styles.filaFoto}>
                     <Text testID="modal-foto-subida" style={{ flex: 1, color: colores.textoSuave, fontSize: 12 }}>
-                      Este producto tiene una foto subida. Para cambiarla o quitarla, usa el panel web.
+                      {t("This product has an uploaded photo. To change or remove it, use the web panel.")}
                     </Text>
                     <FotoProducto url={fotoMini(editando)} nombre={editando.name} grande />
                   </View>
@@ -302,33 +301,47 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
                   <View style={styles.filaFoto}>
                     <View style={{ flex: 1, gap: 4 }}>
                       <TextInput testID="modal-foto" value={campoFoto} onChangeText={setCampoFoto}
-                        placeholder="Foto (link https, opcional)" placeholderTextColor={colores.textoSuave}
+                        placeholder={t("Photo (https link, optional)")} placeholderTextColor={colores.textoSuave}
                         keyboardType="url" autoCapitalize="none" autoCorrect={false} maxLength={FOTO_URL_MAX}
-                        accessibilityLabel="Foto del producto (URL)"
+                        accessibilityLabel={t("Product photo (URL)")}
                         style={[styles.campo, { borderColor: fotoInvalida ? colores.peligro : colores.borde, color: colores.texto }]} />
                       {fotoInvalida ? (
                         <Text testID="modal-foto-error" style={{ color: colores.peligro, fontSize: 12 }}>
-                          Tiene que ser un link https://
+                          {t("It has to be an https:// link")}
                         </Text>
                       ) : null}
                     </View>
-                    <FotoProducto url={campoFoto} nombre={campoNuevo || "el producto"} grande />
+                    <FotoProducto url={campoFoto} nombre={campoNuevo || t("the product")} grande />
                   </View>
                 ) : null}
               </>
             )}
             <View style={styles.modalBotones}>
               <Pressable onPress={cerrarModal} style={{ padding: 10 }}>
-                <Text style={{ color: colores.textoSuave }}>Cancelar</Text>
+                <Text style={{ color: colores.textoSuave }}>{t("Cancel")}</Text>
               </Pressable>
               <Pressable testID="modal-crear" disabled={enviando} onPress={() => void crearNuevo()}
                 style={[styles.modalBoton, { backgroundColor: colores.primario }]}>
-                <Text style={{ color: "#ffffff", fontWeight: "700" }}>{editando ? "Guardar" : "Crear"}</Text>
+                <Text style={{ color: "#ffffff", fontWeight: "700" }}>{editando ? t("Save") : t("Create")}</Text>
               </Pressable>
             </View>
           </View>
         </View>
       </Modal>
+
+      {abierto ? (
+        <PedidoDetalleSheet
+          key={abierto}
+          pedidoId={abierto}
+          inicial={pedidos.find((p) => p.id === abierto)}
+          api={api}
+          puedeEscribir={puedeVender}
+          puedeVerClientes={puedeVerClientes}
+          // Un envío que termina tarde no cierra el pedido que se abrió después.
+          alCerrar={() => setAbierto((actual) => (actual === abierto ? null : actual))}
+          alCambiar={() => void cargar()}
+        />
+      ) : null}
 
       {cargando ? (
         <ActivityIndicator size="large" style={{ marginTop: 30 }} />
@@ -356,28 +369,52 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
           testID="comercio-lista-pedidos"
           data={pedidos}
           keyExtractor={(o) => o.id}
+          ListHeaderComponent={
+            <>
+              {rechazados.map((r) => (
+                <View key={r.id} testID="pedido-rechazado" style={[styles.fila, { borderColor: colores.peligro, backgroundColor: colores.tarjeta, gap: 10 }]}>
+                  <Text accessibilityRole="alert" style={{ flex: 1, color: colores.texto }}>{r.texto}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setRechazados((lista) => lista.filter((x) => x.id !== r.id));
+                      void descartarRechazado(baseActual(), r.id);
+                    }}
+                    style={{ minHeight: 44, justifyContent: "center" }}
+                  >
+                    <Text style={{ color: colores.acento }}>{t("Got it")}</Text>
+                  </Pressable>
+                </View>
+              ))}
+            </>
+          }
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin pedidos por ahora.
+              {t("No orders for now.")}
             </Text>
           }
-          renderItem={({ item }) => (
-            <Pressable
-              testID={`pedido-${item.public_order_number}`}
-              onPress={() => cambiarEstado(item)}
-              style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: colores.texto, fontWeight: "600" }}>
-                  {item.public_order_number} · ${item.total}
-                </Text>
-                <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  {item.delivery_full_name ?? "Sin destinatario"} · pago {item.payment_status}
-                </Text>
-              </View>
-              <Text style={{ color: colores.acento, fontSize: 12 }}>{item.status} ›</Text>
-            </Pressable>
-          )}
+          renderItem={({ item }) => {
+            const pago = etiquetaDelPago(item.payment_status).label;
+            const estado = etiquetaDelPedido(item).label;
+            const origen = item.origin === "tienda" ? ` · ${t("Store")}` : "";
+            return (
+              <Pressable
+                testID={`pedido-${item.public_order_number}`}
+                accessibilityRole="button"
+                accessibilityHint={t("View the order")}
+                onPress={() => setAbierto(item.id)}
+                style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta, gap: 10 }]}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: colores.texto, fontWeight: "600" }}>
+                    {`${item.public_order_number}${origen} · ${formatearCop(item.total)}`}
+                  </Text>
+                  <Text style={{ color: colores.textoSuave, fontSize: 12 }}>{`${nombreDelCliente(item)} · ${pago}`}</Text>
+                </View>
+                <Text style={{ color: colores.acento, fontSize: 12 }}>{`${estado} ›`}</Text>
+              </Pressable>
+            );
+          }}
         />
       ) : pestana === "productos" ? (
         <FlatList
@@ -389,7 +426,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
           }
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin productos.
+              {t("No products.")}
             </Text>
           }
           renderItem={({ item }) => (
@@ -397,15 +434,14 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
               testID={`producto-${item.id}`}
               onPress={() => abrirEdicion(item)}
               accessibilityRole="button"
-              accessibilityHint="Editar el producto"
+              accessibilityHint={t("Edit the product")}
               style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta, gap: 10 }]}
             >
               <FotoProducto url={fotoMini(item)} nombre={item.name} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colores.texto, fontWeight: "600" }}>{item.name}</Text>
                 <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  {item.category ?? "Sin categoría"}
-                  {item.variants?.length ? ` · ${item.variants.length} variantes` : ""}
+                  {item.variants?.length ? t("{category} · {length} variants", { category: item.category ?? t("No category"), length: item.variants.length }) : item.category ?? t("No category")}
                 </Text>
               </View>
               {item.price != null ? (
@@ -421,7 +457,7 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
           keyExtractor={(p) => p.id}
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin promociones.
+              {t("No promotions.")}
             </Text>
           }
           renderItem={({ item }) => (
@@ -432,11 +468,11 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colores.texto, fontWeight: "600" }}>{item.type}</Text>
                 <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  {item.valid_from ?? "sin inicio"} → {item.valid_to ?? "sin fin"}
+                  {item.valid_from ?? t("no start")} → {item.valid_to ?? t("no end")}
                 </Text>
               </View>
               <Text style={{ color: item.active ? colores.acento : colores.textoSuave, fontSize: 12 }}>
-                {item.active ? "activa" : "inactiva"}
+                {item.active ? t("active") : t("inactive")}
               </Text>
             </Pressable>
           )}
@@ -448,14 +484,14 @@ export function ComercioScreen({ pestanaInicial }: { pestanaInicial?: SolicitudP
           keyExtractor={(c) => c.id}
           ListEmptyComponent={
             <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 20 }}>
-              Sin categorías.
+              {t("No categories.")}
             </Text>
           }
           renderItem={({ item }) => (
             <View style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
               <Text style={{ color: colores.texto, flex: 1 }}>{item.name}</Text>
               <Text style={{ color: item.active ? colores.acento : colores.textoSuave, fontSize: 12 }}>
-                {item.active ? "activa" : "inactiva"}
+                {item.active ? t("active") : t("inactive")}
               </Text>
             </View>
           )}
@@ -474,7 +510,7 @@ function FotoProducto({ url, nombre, grande = false }: { url: string | null | un
   const limpia = (url ?? "").trim();
   if (!esFotoValida(limpia) || rota === limpia) {
     return (
-      <View testID="foto-producto-vacia" style={marco} accessibilityLabel={`${nombre} sin foto`}>
+      <View testID="foto-producto-vacia" style={marco} accessibilityLabel={t("{nombre} without a photo", { nombre })}>
         <Text style={{ color: colores.textoSuave, fontWeight: "700" }}>{(nombre.trim()[0] ?? "?").toUpperCase()}</Text>
       </View>
     );
@@ -484,7 +520,7 @@ function FotoProducto({ url, nombre, grande = false }: { url: string | null | un
       <Image
         testID="foto-producto"
         source={{ uri: limpia }}
-        accessibilityLabel={`Foto de ${nombre}`}
+        accessibilityLabel={t("Photo of {nombre}", { nombre })}
         style={{ width: lado, height: lado }}
         resizeMode="cover"
         onError={() => setRota(limpia)}

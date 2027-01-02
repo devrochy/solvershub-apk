@@ -13,6 +13,7 @@ import {
   type EstadoDatosDePruebaModulo,
   type ModuloDatosDePrueba,
 } from "./api";
+import { t } from "@/core/i18n";
 
 /**
  * Aviso y acciones de datos de prueba dentro de un módulo (HU-QA-10).
@@ -51,19 +52,19 @@ export function TarjetaDatosDePrueba({
     if (!estado) return;
     if (estado.falta_descripcion) {
       Alert.alert(
-        "Falta la descripción de tu negocio",
-        "Los datos de prueba se generan a partir de lo que hace tu negocio. Escríbela en Configuración › Identidad y vuelve a intentarlo.",
+        t("Your business description is missing"),
+        t("Test data is generated from what your business does. Write it in Settings › Identity and try again."),
       );
       return;
     }
     if (estado.lote) {
       const reemplazar = await new Promise<boolean>((resolve) => {
         Alert.alert(
-          `¿Generar datos de prueba nuevos para ${copia.titulo}?`,
-          `Se reemplazan los datos anteriores (${conteoLegible(estado.lote!.conteos)}). Lo que creaste a mano no cambia.`,
+          t("Generate new test data for {titulo}?", { titulo: copia.titulo }),
+          t("The previous data is replaced ({conteoLegible}). What you created by hand doesn't change.", { conteoLegible: conteoLegible(estado.lote!.conteos) }),
           [
-            { text: "Cancelar", style: "cancel", onPress: () => resolve(false) },
-            { text: "Generar de nuevo", onPress: () => resolve(true) },
+            { text: t("Cancel"), style: "cancel", onPress: () => resolve(false) },
+            { text: t("Generate again"), onPress: () => resolve(true) },
           ],
           { cancelable: true, onDismiss: () => resolve(false) },
         );
@@ -75,11 +76,11 @@ export function TarjetaDatosDePrueba({
       const lote = await generarDatosDePrueba(api, modulo);
       await cargar();
       onCambio?.();
-      Alert.alert("Datos de prueba listos", resumenDelLote(lote));
+      Alert.alert(t("Test data ready"), resumenDelLote(lote));
     } catch (e) {
       Alert.alert(
-        "No se pudieron generar los datos",
-        e instanceof AdminApiError ? e.message : "Revisa tu conexión e inténtalo de nuevo.",
+        t("Couldn't generate the data"),
+        e instanceof AdminApiError ? e.message : t("Check your connection and try again."),
       );
     } finally {
       setTrabajando(null);
@@ -90,11 +91,11 @@ export function TarjetaDatosDePrueba({
     if (!estado?.lote) return;
     const confirmado = await new Promise<boolean>((resolve) => {
       Alert.alert(
-        `¿Borrar los datos de prueba de ${copia.titulo}?`,
-        `Se retiran ${conteoLegible(estado.lote!.conteos)}. Lo que creaste a mano no cambia.`,
+        t("Delete the {titulo} test data?", { titulo: copia.titulo }),
+        t("{conteoLegible} will be removed. What you created by hand doesn't change.", { conteoLegible: conteoLegible(estado.lote!.conteos) }),
         [
-          { text: "Cancelar", style: "cancel", onPress: () => resolve(false) },
-          { text: "Borrar", style: "destructive", onPress: () => resolve(true) },
+          { text: t("Cancel"), style: "cancel", onPress: () => resolve(false) },
+          { text: t("Delete||borrar"), style: "destructive", onPress: () => resolve(true) },
         ],
         { cancelable: true, onDismiss: () => resolve(false) },
       );
@@ -105,11 +106,11 @@ export function TarjetaDatosDePrueba({
       await borrarDatosDePrueba(api, modulo);
       await cargar();
       onCambio?.();
-      Alert.alert("Datos de prueba borrados", "El módulo quedó como estaba antes.");
+      Alert.alert(t("Test data deleted"), t("The module is back to how it was before."));
     } catch (e) {
       Alert.alert(
-        "No se pudieron borrar los datos",
-        e instanceof AdminApiError ? e.message : "Revisa tu conexión e inténtalo de nuevo.",
+        t("Couldn't delete the data"),
+        e instanceof AdminApiError ? e.message : t("Check your connection and try again."),
       );
     } finally {
       setTrabajando(null);
@@ -126,14 +127,14 @@ export function TarjetaDatosDePrueba({
       <View style={styles.cabecera}>
         <Icono name="auto-awesome" size={20} color={c.link} />
         <Text style={[shType.label, { color: c.text, flex: 1 }]}>
-          Datos de prueba de {copia.titulo}
+          {t("{titulo} test data", { titulo: copia.titulo })}
         </Text>
       </View>
       <Text style={[shType.body, { color: c.textMuted }]}>{copia.descripcion}</Text>
       <Text style={[shType.caption, { color: c.textSoft }]}>{copia.aviso}</Text>
       {estado.lote ? (
         <Text style={[shType.caption, { color: c.textSoft }]}>
-          Último lote: {conteoLegible(estado.lote.conteos)}.
+          {t("Last batch: {conteoLegible}.", { conteoLegible: conteoLegible(estado.lote.conteos) })}
         </Text>
       ) : null}
       <View style={styles.acciones}>
@@ -147,7 +148,7 @@ export function TarjetaDatosDePrueba({
             disabled={trabajando !== null}
             testID={`${testID}-borrar`}
           >
-            Borrar datos de prueba
+            {t("Delete test data")}
           </Button>
         ) : null}
         <Button
@@ -159,7 +160,7 @@ export function TarjetaDatosDePrueba({
           disabled={trabajando !== null}
           testID={`${testID}-generar`}
         >
-          {trabajando === "generar" ? "Generando…" : "Generar datos de prueba"}
+          {trabajando === "generar" ? t("Generating…") : t("Generate test data")}
         </Button>
       </View>
     </View>

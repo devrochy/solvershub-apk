@@ -1,6 +1,8 @@
+import { respuestaDeLaApi, textoDeLaApi } from "@/core/i18n/api";
 import { apiV1 } from "@core/config";
 import type { AdminSesion } from "@core/session/types";
 import { fetchApi } from "./http";
+import { t } from "@/core/i18n";
 
 /**
  * Cliente HTTP autenticado de la API admin `/api/v1` (ADR-0076/0077): agrega
@@ -53,7 +55,7 @@ function conQuery(path: string, params?: Record<string, ParametroApi>): string {
 
 function cabecerasDe(sesion: AdminSesion | null, extra?: Record<string, string>, conCuerpo = false): Record<string, string> {
   if (!sesion) {
-    throw new AdminApiError(401, "sin_sesion", "Sesión requerida.");
+    throw new AdminApiError(401, "sin_sesion", t("Session required."));
   }
   const headers: Record<string, string> = { Authorization: `Bearer ${sesion.token}`, ...extra };
   if (sesion.tenantId) {
@@ -85,7 +87,7 @@ async function pedirTexto(
 /** Error normalizado de una respuesta no-ok (para los clientes que no usan `crearClienteAdmin`, p. ej. multipart). */
 export async function errorDeRespuesta(res: Response): Promise<AdminApiError> {
   let code = String(res.status);
-  let message = "Ocurrió un error. Intenta de nuevo.";
+  let message = t("Something went wrong. Try again.");
   let fields: Record<string, string> | undefined;
   let details: Record<string, unknown> | undefined;
   try {
@@ -99,14 +101,14 @@ export async function errorDeRespuesta(res: Response): Promise<AdminApiError> {
     message = anidado?.message ?? (typeof data.error === "string" ? data.error : undefined) ?? message;
     const campos = Object.entries(anidado?.fields ?? {}).filter(
       (par): par is [string, string] => typeof par[1] === "string",
-    );
+    ).map(([campo, texto]) => [campo, textoDeLaApi(texto)]);
     if (campos.length > 0) fields = Object.fromEntries(campos);
     const detalles = anidado?.details;
     if (detalles && typeof detalles === "object" && !Array.isArray(detalles)) details = detalles as Record<string, unknown>;
   } catch {
     // sin cuerpo JSON
   }
-  return new AdminApiError(res.status, code, message, fields, details);
+  return new AdminApiError(res.status, code, textoDeLaApi(message), fields, details);
 }
 
 async function pedir<T>(
@@ -128,7 +130,7 @@ async function pedir<T>(
   if (res.status === 204) {
     return undefined as T;
   }
-  return (await res.json()) as T;
+  return respuestaDeLaApi(path, (await res.json()) as T);
 }
 
 export function crearClienteAdmin(sesion: AdminSesion | null): ClienteAdmin {

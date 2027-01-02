@@ -1,6 +1,7 @@
 import { File } from "expo-file-system";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import type { ImagePickerAsset } from "expo-image-picker";
+import { t } from "@/core/i18n";
 
 export type AssetElegido = Pick<ImagePickerAsset, "uri" | "width" | "height" | "mimeType" | "fileName" | "fileSize">;
 
@@ -19,7 +20,7 @@ const PASADAS = [
 
 export class ImagenMuyGrande extends Error {
   constructor() {
-    super("La imagen pesa demasiado incluso comprimida.");
+    super(t("The image is too large even when compressed."));
     this.name = "ImagenMuyGrande";
   }
 }

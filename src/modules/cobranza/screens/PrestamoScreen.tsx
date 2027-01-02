@@ -14,6 +14,7 @@ import { clasificarCuotas, TipoCuotaCanvas } from "../features/prestamo/canvas-c
 import type { RootStackParamList } from "../navigation/types";
 import { useSession } from "../session/session-context";
 import type { EstadoCuentaPrestamoPublic } from "@shared/types/gestor";
+import { localized, localizedList, t } from "@/core/i18n";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Prestamo">;
 
@@ -31,20 +32,20 @@ function coloresCanvas({ c, tonos }: KitTema): Record<TipoCuotaCanvas, { fondo: 
   };
 }
 
-const ETIQUETA: Record<TipoCuotaCanvas, string> = {
-  pagada: "Pagada",
-  actual: "Cuota actual",
-  en_mora: "En mora",
-  futura: "Futura",
-  abonada: "Abonada",
-};
+const ETIQUETA: Record<TipoCuotaCanvas, string> = localized(() => ({
+  pagada: t("Paid"),
+  actual: t("Current installment"),
+  en_mora: t("Past due"),
+  futura: t("Upcoming"),
+  abonada: t("Partially paid"),
+}));
 
-const LEYENDA: { tipo: TipoCuotaCanvas; texto: string }[] = [
-  { tipo: "pagada", texto: "Pagada" },
-  { tipo: "actual", texto: "Cuota actual" },
-  { tipo: "en_mora", texto: "En mora" },
-  { tipo: "futura", texto: "Futura" },
-];
+const LEYENDA: { tipo: TipoCuotaCanvas; texto: string }[] = localizedList(() => [
+  { tipo: "pagada", texto: t("Paid") },
+  { tipo: "actual", texto: t("Current installment") },
+  { tipo: "en_mora", texto: t("Past due") },
+  { tipo: "futura", texto: t("Upcoming") },
+]);
 
 export function PrestamoScreen({ route }: Props) {
   const { carteraId, prestamoId, clienteNombre, telefonoWhatsapp, valor, numCuotas } =
@@ -64,7 +65,7 @@ export function PrestamoScreen({ route }: Props) {
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else {
-        setError("No se pudo cargar el estado del préstamo.");
+        setError(t("Couldn't load the loan status."));
       }
     }
   }, [api, logout, carteraId, prestamoId]);
@@ -82,17 +83,16 @@ export function PrestamoScreen({ route }: Props) {
 
   return (
     <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
-      <HeaderApp titulo="Estado de cuenta" subtitulo={`Préstamo #${prestamoId}`} />
+      <HeaderApp titulo={t("Account statement")} subtitulo={t("Loan #{prestamoId}", { prestamoId })} />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.contenido}>
         <View style={styles.tarjetaResumen}>
           <Text accessibilityRole="header" style={styles.clienteNombre}>{clienteNombre}</Text>
           <Text style={styles.clienteDetalle}>
-            Préstamo: {valor} {estado.moneda} · {numCuotas} cuotas ·{" "}
-            {estado.tipoInteres}% interés
+            {t("Loan: {valor} {moneda} · {numCuotas} installments · {tipoInteres}% interest", { valor, moneda: estado.moneda, numCuotas, tipoInteres: estado.tipoInteres })}
           </Text>
           <View style={styles.filaResumen}>
-            <Text style={styles.resumenValor}>Abonos totales: {estado.totalAbonos} {estado.moneda}</Text>
-            <Text style={styles.resumenSaldo}>Saldo: {estado.saldoPendiente} {estado.moneda}</Text>
+            <Text style={styles.resumenValor}>{t("Total payments: {totalAbonos} {moneda}", { totalAbonos: estado.totalAbonos, moneda: estado.moneda })}</Text>
+            <Text style={styles.resumenSaldo}>{t("Balance: {saldoPendiente} {moneda}", { saldoPendiente: estado.saldoPendiente, moneda: estado.moneda })}</Text>
           </View>
         </View>
 
@@ -120,10 +120,10 @@ export function PrestamoScreen({ route }: Props) {
                 </Text>
                 <Text style={styles.cuadroFecha}>{cuota.fechaVencimiento}</Text>
                 {cuota.saldoPendiente > 0 && cuota.saldoPendiente < cuota.valorEsperado ? (
-                  <Text style={styles.cuadroSaldo}>Falta: {cuota.saldoPendiente} {estado.moneda}</Text>
+                  <Text style={styles.cuadroSaldo}>{t("Remaining: {saldoPendiente} {moneda}", { saldoPendiente: cuota.saldoPendiente, moneda: estado.moneda })}</Text>
                 ) : null}
                 {cuota.abonosAcumulados > 0 ? (
-                  <Text style={styles.cuadroAbono}>Abonado: {cuota.abonosAcumulados} {estado.moneda}</Text>
+                  <Text style={styles.cuadroAbono}>{t("Paid: {abonosAcumulados} {moneda}", { abonosAcumulados: cuota.abonosAcumulados, moneda: estado.moneda })}</Text>
                 ) : null}
                 <View style={[styles.cuadroEtiqueta, { borderColor: color.borde }]}>
                   <Text style={[styles.cuadroEtiquetaTexto, { color: color.borde }]}>
@@ -142,19 +142,19 @@ export function PrestamoScreen({ route }: Props) {
           fullWidth
           onPress={() => {
             const texto = [
-              `Estado de cuenta de ${estado.nombreCliente}`,
-              `Préstamo ${estado.prestamoId} — ${estado.valor} ${estado.moneda}, ${estado.numCuotas} cuotas`,
+              t("{nombreCliente}'s account statement", { nombreCliente: estado.nombreCliente }),
+              t("Loan {prestamoId} — {valor} {moneda}, {numCuotas} installments", { prestamoId: estado.prestamoId, valor: estado.valor, moneda: estado.moneda, numCuotas: estado.numCuotas }),
               ...estado.cuotas.map(
                 (c) =>
-                  `Cuota ${c.numeroCuota} (${c.fechaVencimiento}): ${c.valorEsperado} ${estado.moneda} - ${c.estatus} - saldo ${c.saldoPendiente}`,
+                  t("Installment {numeroCuota} ({fechaVencimiento}): {valorEsperado} {moneda} - {estatus} - balance {saldoPendiente}", { numeroCuota: c.numeroCuota, fechaVencimiento: c.fechaVencimiento, valorEsperado: c.valorEsperado, moneda: estado.moneda, estatus: c.estatus, saldoPendiente: c.saldoPendiente }),
               ),
-              `Abonos totales: ${estado.totalAbonos} ${estado.moneda}`,
-              `Saldo pendiente: ${estado.saldoPendiente} ${estado.moneda}`,
+              t("Total payments: {totalAbonos} {moneda}", { totalAbonos: estado.totalAbonos, moneda: estado.moneda }),
+              t("Outstanding balance: {saldoPendiente} {moneda}", { saldoPendiente: estado.saldoPendiente, moneda: estado.moneda }),
             ].join("\n");
             void Linking.openURL(enlaceWhatsApp(telefonoWhatsapp, texto));
           }}
         >
-          Enviar por WhatsApp
+          {t("Send by WhatsApp")}
         </Button>
       </ScrollView>
     </SafeAreaView>

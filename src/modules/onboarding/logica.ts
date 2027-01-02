@@ -11,6 +11,7 @@ import {
   ideasDeNombre,
   type TipoDeNegocio,
 } from "@shared/ruta-de-lanzamiento";
+import { localized, localizedList, t as texto } from "@/core/i18n";
 
 export type Recorrido = components["schemas"]["RecorridoOut"];
 export type IdentitySettings = components["schemas"]["IdentitySettings"];
@@ -24,35 +25,35 @@ export { NOMBRE_AGENTE_MAX, NOMBRE_SUGERIDO_DE_LA_BIENVENIDA };
  */
 export const TOTAL_PASOS = 5;
 
-export const PASOS = [
-  { id: "negocio", titulo: "Cuéntanos de tu negocio", corto: "Tu negocio" },
-  { id: "habilidades", titulo: "¿Qué sabe hacer {nombre}?", corto: "Habilidades" },
-  { id: "datos-cliente", titulo: "¿Qué datos pide {nombre}?", corto: "Datos del cliente" },
-  { id: "datos-probar", titulo: "Datos para probar", corto: "Datos para probar" },
-  { id: "revisar", titulo: "La última vuelta antes de atender", corto: "Revisar y publicar" },
-] as const;
+export const PASOS = localizedList(() => [
+  { id: "negocio", titulo: texto("Tell us about your business"), corto: texto("Your business") },
+  { id: "habilidades", titulo: texto("What can {nombre} do?"), corto: texto("Skills") },
+  { id: "datos-cliente", titulo: texto("What details does {nombre} ask for?"), corto: texto("Customer details") },
+  { id: "datos-probar", titulo: texto("Test data"), corto: texto("Test data") },
+  { id: "revisar", titulo: texto("One last pass before going live"), corto: texto("Review and publish") },
+] as const);
 
 export type IdDePaso = (typeof PASOS)[number]["id"];
 
 /** El título de la estación con el nombre del agente; «Datos para probar» va por tipo (tableros `rb4`). */
 export function tituloDelPaso(id: IdDePaso, nombre: string, tipo: TipoDeNegocio | null): string {
-  const quien = nombre.trim() || "tu agente";
+  const quien = nombre.trim() || texto("your agent");
   if (id === "datos-probar") {
-    if (tipo === "ventas") return `Dale a ${quien} algo que vender`;
-    if (tipo === "agenda") return `¿Qué citas agenda ${quien}?`;
-    return `¿Con qué datos probamos a ${quien}?`;
+    if (tipo === "ventas") return texto("Give {quien} something to sell", { quien });
+    if (tipo === "agenda") return texto("Which appointments does {quien} book?", { quien });
+    return texto("What data should we test {quien} with?", { quien });
   }
   return (PASOS.find((p) => p.id === id)?.titulo ?? "").replace("{nombre}", quien);
 }
 
 /** Bajada de cada estación, debajo de la pregunta. */
-export const BAJADA_DEL_PASO: Record<IdDePaso, string> = {
-  negocio: "Con esto tu agente sabe quién es y cómo presentarse en su primera conversación.",
-  habilidades: "Viene con lo recomendado para tu tipo de negocio. Cambia lo que quieras.",
-  "datos-cliente": "Lo que le pregunta a cada cliente para atenderlo. Viene con lo justo.",
-  "datos-probar": "Datos de ejemplo para probar cómo responde en el chat. Puedes seguir sin cargar nada.",
-  revisar: "Revisa lo que configuraste y escríbele una vez como cliente.",
-};
+export const BAJADA_DEL_PASO: Record<IdDePaso, string> = localized(() => ({
+  negocio: texto("With this, your agent knows who it is and how to introduce itself in its first conversation."),
+  habilidades: texto("It comes with the recommendations for your type of business. Change anything you want."),
+  "datos-cliente": texto("What it asks each customer in order to help them. It comes with just what's needed."),
+  "datos-probar": texto("Sample data to test how it replies in the chat. You can continue without loading anything."),
+  revisar: texto("Review what you set up and message it once as a customer."),
+}));
 
 /** Lo que pide el paso 1: los datos del negocio y la identidad del agente. */
 export const PARTES_DEL_PASO_1 = ["negocio", "identidad"] as const;
@@ -90,36 +91,36 @@ export const TIPOS_DE_NEGOCIO: {
    */
   frase: string;
   nombres: string[];
-}[] = [
+}[] = localizedList(() => [
   {
     id: "ventas",
-    titulo: "Vendo productos",
-    ayuda: "Cotiza y toma el pedido.",
-    frase: "Vendemos nuestros productos por WhatsApp y tomamos pedidos para recoger o a domicilio.",
+    titulo: texto("I sell products"),
+    ayuda: texto("Quotes and takes the order."),
+    frase: texto("We sell our products on WhatsApp and take orders for pickup or delivery."),
     nombres: ["Sofía", "Vera", "Mateo"],
   },
   {
     id: "agenda",
-    titulo: "Agendo citas",
-    ayuda: "Ofrece horarios y reserva.",
-    frase: "Atendemos con cita previa y agendamos, cambiamos o cancelamos citas por WhatsApp.",
+    titulo: texto("I book appointments"),
+    ayuda: texto("Offers times and books."),
+    frase: texto("We work by appointment, and we book, change or cancel appointments on WhatsApp."),
     nombres: ["Tomás", "Luna", "Dani"],
   },
   {
     id: "cobranza",
-    titulo: "Cobro cartera",
-    ayuda: "Recuerda pagos y promesas.",
-    frase: "Damos crédito a nuestros clientes y les recordamos sus pagos por WhatsApp.",
-    nombres: ["Clara", "Cobros", "Nico"],
+    titulo: texto("I collect debts"),
+    ayuda: texto("Reminds about payments and promises."),
+    frase: texto("We lend to our customers and remind them of their payments on WhatsApp."),
+    nombres: ["Clara", texto("Collections||cobros"), "Nico"],
   },
   {
     id: "suscripciones",
-    titulo: "Vendo y gestiono planes",
-    ayuda: "Contrata planes y atiende.",
-    frase: "Ofrecemos planes con pago periódico y atendemos a nuestros suscriptores por WhatsApp.",
-    nombres: ["Alma", "Planes", "Leo"],
+    titulo: texto("I sell and manage plans"),
+    ayuda: texto("Signs up plans and provides support."),
+    frase: texto("We offer plans with recurring payments and support our subscribers on WhatsApp."),
+    nombres: ["Alma", texto("Plans"), "Leo"],
   },
-];
+]);
 
 /** Ideas de nombre de la bienvenida: «Laura» primero y luego las del tipo, sin nombres de función. */
 export function ideasDeLaBienvenida(tipo: TipoDeNegocio | null, cuantas = 3): string[] {
@@ -146,13 +147,13 @@ export type EstadoDelAsistente = {
 };
 
 /** Llega con lo recomendado por SolversHub: «Vendo productos», «Laura» y la frase del tipo. */
-export const ESTADO_INICIAL: EstadoDelAsistente = {
+export const ESTADO_INICIAL: EstadoDelAsistente = localized(() => ({
   tipo: TIPO_RECOMENDADO,
   negocio: "",
   descripcion: fraseDelTipo(TIPO_RECOMENDADO),
   nombreDelAgente: NOMBRE_SUGERIDO_DE_LA_BIENVENIDA,
   largo: "normal",
-};
+}));
 
 /**
  * Elige un tipo de negocio. La frase sigue al tipo mientras el dueño no la haya editado (vacía o igual a la
@@ -174,7 +175,7 @@ export function conLoRecomendado(estado: EstadoDelAsistente, tipo: TipoDeNegocio
  */
 export function valoresDelPaso1(estado: EstadoDelAsistente): Record<string, string | null> {
   const sugerida = estado.descripcion === fraseDelTipo(estado.tipo);
-  return { tipo: estado.tipo, nombre: estado.nombreDelAgente.trim(), frase: sugerida ? "sugerida" : estado.descripcion };
+  return { tipo: estado.tipo, nombre: estado.nombreDelAgente.trim(), frase: sugerida ? texto("suggested") : estado.descripcion };
 }
 
 export const DESCRIPCION_MIN = 10;
@@ -183,14 +184,14 @@ export const DESCRIPCION_MAX = 600;
 /** Mensaje de error de una parte del paso 1, o `undefined` si se puede avanzar. */
 export function errorDelPaso(id: ParteDelPaso1, estado: EstadoDelAsistente): string | undefined {
   if (id === "negocio") {
-    if (!estado.tipo) return "Elige a qué se dedica tu negocio.";
-    if (!estado.negocio.trim()) return "Escribe cómo se llama tu negocio.";
-    if (estado.descripcion.trim().length < DESCRIPCION_MIN) return "Cuéntanos en una frase a qué se dedica tu negocio.";
-    if (estado.descripcion.trim().length > DESCRIPCION_MAX) return `Máximo ${DESCRIPCION_MAX} caracteres.`;
+    if (!estado.tipo) return texto("Choose what your business does.");
+    if (!estado.negocio.trim()) return texto("Enter your business name.");
+    if (estado.descripcion.trim().length < DESCRIPCION_MIN) return texto("Tell us in one sentence what your business does.");
+    if (estado.descripcion.trim().length > DESCRIPCION_MAX) return texto("{DESCRIPCION_MAX} characters max.", { DESCRIPCION_MAX });
   }
   if (id === "identidad") {
-    if (!estado.nombreDelAgente.trim()) return "Ponle un nombre a tu agente.";
-    if (estado.nombreDelAgente.trim().length > NOMBRE_AGENTE_MAX) return `Máximo ${NOMBRE_AGENTE_MAX} caracteres.`;
+    if (!estado.nombreDelAgente.trim()) return texto("Give your agent a name.");
+    if (estado.nombreDelAgente.trim().length > NOMBRE_AGENTE_MAX) return texto("{NOMBRE_AGENTE_MAX} characters max.", { NOMBRE_AGENTE_MAX });
   }
   return undefined;
 }
@@ -250,25 +251,25 @@ export function pasosQueFaltan(recorrido: Recorrido): number {
 export function textoDelAviso(recorrido: Recorrido): string {
   const faltan = pasosQueFaltan(recorrido);
   return faltan === 1
-    ? `Tu agente aún no está listo para responder. Falta 1 de ${TOTAL_PASOS} pasos.`
-    : `Tu agente aún no está listo para responder. Faltan ${faltan} de ${TOTAL_PASOS} pasos.`;
+    ? texto("Your agent isn't ready to reply yet. 1 of {TOTAL_PASOS} steps left.", { TOTAL_PASOS })
+    : texto("Your agent isn't ready to reply yet. {faltan} of {TOTAL_PASOS} steps left.", { faltan, TOTAL_PASOS });
 }
 
 export function textoDeAvance(paso: number): string {
-  return `Paso ${paso} de ${TOTAL_PASOS}`;
+  return texto("Step {paso} of {TOTAL_PASOS}", { paso, TOTAL_PASOS });
 }
 
 /** «Seguir después»: la confirmación dice qué pasa y que lo hecho no se pierde. */
 export function textosDeSeguirDespues(nombreDelAgente: string): { titulo: string; detalle: string } {
   return {
-    titulo: `${nombreDelAgente.trim() || "Tu agente"} no atiende hasta que termines.`,
-    detalle: "Lo que llevas queda guardado y retomas aquí desde Inicio.",
+    titulo: texto("{nombreDelAgente} won't reply until you finish.", { nombreDelAgente: nombreDelAgente.trim() || texto("Your agent") }),
+    detalle: texto("Your progress is saved and you can pick up here from Home."),
   };
 }
 
 /** Texto del botón del aviso: retomar si ya había empezado, empezar si no. */
 export function accionDelAviso(recorrido: Recorrido): string {
-  return recorrido.paso > 1 || recorrido.estado === "en_curso" ? "Continuar" : "Empezar";
+  return recorrido.paso > 1 || recorrido.estado === "en_curso" ? texto("Continue") : texto("Get started");
 }
 
 // ---------------------------------------------------------------------------- dejar listo
@@ -279,17 +280,17 @@ export type SubPaso = {
 };
 
 /** Frases sugeridas para el chat de prueba real, según el tipo de negocio. */
-export const FRASES_DE_PRUEBA: Record<TipoDeNegocio, string[]> = {
-  ventas: ["Hola, ¿qué venden?", "¿Cuánto cuesta y cómo puedo pagar?", "Quiero hacer un pedido"],
-  agenda: ["Hola, quiero agendar una cita", "¿Qué horarios tienen disponibles?", "Necesito cancelar mi cita"],
-  cobranza: ["Hola, ¿cuánto debo?", "No puedo pagar esta semana", "¿Cómo pago mi cuota?"],
-  suscripciones: ["Hola, ¿qué planes tienen?", "Quiero cambiar mi plan", "¿Cuándo es mi próximo cobro?"],
-};
+export const FRASES_DE_PRUEBA: Record<TipoDeNegocio, string[]> = localized(() => ({
+  ventas: [texto("Hi, what do you sell?"), texto("How much is it and how can I pay?"), texto("I want to place an order")],
+  agenda: [texto("Hi, I want to book an appointment"), texto("What times do you have available?"), texto("I need to cancel my appointment")],
+  cobranza: [texto("Hi, how much do I owe?"), texto("I can't pay this week"), texto("How do I pay my installment?")],
+  suscripciones: [texto("Hi, what plans do you have?"), texto("I want to change my plan"), texto("When is my next charge?")],
+}));
 
 /** Lo que falta para terminar (`faltan_pasos` de `finalizar`), en palabras del dueño. */
-export const FALTA_PARA_TERMINAR: Record<string, string> = {
-  datos_negocio: "Falta contar de tu negocio.",
-  agente: "Falta crear tu agente.",
-  agente_publicado: "Falta dejar tu agente listo para probar.",
-  prueba: "Falta probar a tu agente: escríbele un mensaje.",
-};
+export const FALTA_PARA_TERMINAR: Record<string, string> = localized(() => ({
+  datos_negocio: texto("You still need to tell us about your business."),
+  agente: texto("You still need to create your agent."),
+  agente_publicado: texto("You still need to get your agent ready to test."),
+  prueba: texto("You still need to test your agent: send it a message."),
+}));

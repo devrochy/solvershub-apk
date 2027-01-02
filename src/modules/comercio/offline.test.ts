@@ -1,7 +1,8 @@
 import { migrarTablas } from "@data/db/migraciones";
 import { crearSqliteFake } from "@data/testing/fake-sqlite";
 import { eventosPendientes } from "@data/repos/cola";
-import { cambiarEstadoPedidoConOffline, registrarDespachadorComercio } from "./offline";
+import { AdminApiError } from "@core/api/admin";
+import { cambiarEstadoPedidoConOffline, cambiosRechazados, descartarRechazado, registrarDespachadorComercio } from "./offline";
 import { enviarEventosPendientes } from "@data/escrituras";
 
 async function base() {
@@ -45,6 +46,21 @@ describe("comercio offline (HU-APP-15)", () => {
       status: "despachado",
     });
     expect((await eventosPendientes(db, "comercio")).length).toBe(0);
+  });
+
+  it("cuenta qué cambio no aceptó el servidor hasta que se descarta (HU-TDA-13)", async () => {
+    const db = await base();
+    registrarDespachadorComercio();
+    await cambiarEstadoPedidoConOffline(db, cliente, "o-1", "despachado", false, "T-7");
+    expect(await cambiosRechazados(db)).toEqual([]);
+
+    cliente.post.mockRejectedValueOnce(new AdminApiError(409, "not_confirmed", "Primero confirma el pedido."));
+    await enviarEventosPendientes(db, cliente, "comercio");
+    const [rechazado] = await cambiosRechazados(db);
+    expect(rechazado.texto).toBe("El pedido T-7 no pasó a «despachado»: Primero confirma el pedido.");
+
+    await descartarRechazado(db, rechazado.id);
+    expect(await cambiosRechazados(db)).toEqual([]);
   });
 
   it("offline sin base lanza error controlado", async () => {

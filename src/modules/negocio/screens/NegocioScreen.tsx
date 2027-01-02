@@ -34,6 +34,7 @@ import {
   recargaEnPalabras,
   topesDelPlan,
 } from "../consumo";
+import { t as texto } from "@/core/i18n";
 
 type Pestana = "plan" | "costos";
 // «Costos IA» (USD por modelo) es solo del master: el negocio no ve qué modelo corre (ADR-0210 §5).
@@ -86,7 +87,7 @@ export function NegocioScreen({
       setPlan(p);
       setCostos(c);
     } catch {
-      setError("No pudimos cargar la información de tu negocio.");
+      setError(texto("We couldn't load your business information."));
     }
   }, [api, esMaster]);
 
@@ -159,7 +160,7 @@ export function NegocioScreen({
                   fontWeight: "600",
                 }}
               >
-                {p === "plan" ? "Plan y consumo" : "Costos IA"}
+                {p === "plan" ? texto("Usage & plan||plan-y-consumo") : texto("AI costs")}
               </Text>
             </Pressable>
           ))}
@@ -184,13 +185,10 @@ export function NegocioScreen({
             ]}
           >
             <Text style={[styles.titulo, { color: colores.texto }]}>
-              {plan?.overview?.plan_name ?? "Sin plan"}
+              {plan?.overview?.plan_name ?? texto("No plan")}
             </Text>
             <Text style={{ color: colores.textoSuave }}>
-              {plan?.overview?.status ?? "—"}
-              {plan?.overview?.days_left != null
-                ? ` · ${plan.overview.days_left} días`
-                : ""}
+              {plan?.overview?.days_left != null ? texto("{status} · {days_left} days", { status: plan?.overview?.status ?? "—", days_left: plan.overview.days_left }) : plan?.overview?.status ?? "—"}
             </Text>
           </View>
 
@@ -206,7 +204,7 @@ export function NegocioScreen({
               ]}
             >
               <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                Crédito del mes
+                {texto("Month's credit")}
               </Text>
               <Text style={[styles.titulo, { color: colores.texto }]}>
                 {credito.titulo}
@@ -258,7 +256,7 @@ export function NegocioScreen({
                       setComprando(true);
                     }}
                   >
-                    Comprar créditos
+                    {texto("Buy credits")}
                   </Button>
                 </View>
               ) : null}
@@ -267,7 +265,7 @@ export function NegocioScreen({
 
           {topes.length > 0 ? (
             <Text style={[styles.seccion, { color: colores.texto }]}>
-              Topes del plan
+              {texto("Plan limits")}
             </Text>
           ) : null}
           {topes.map((t) => (
@@ -288,7 +286,7 @@ export function NegocioScreen({
             </View>
           ))}
 
-          <Text style={[styles.seccion, { color: colores.texto }]}>Planes</Text>
+          <Text style={[styles.seccion, { color: colores.texto }]}>{texto("Plans")}</Text>
           {(plan?.plans ?? []).map((p) => (
             <View
               key={p.id}
@@ -303,8 +301,7 @@ export function NegocioScreen({
             >
               <View style={styles.planCabecera}>
                 <Text style={{ color: colores.texto, fontWeight: "700" }}>
-                  {p.name}
-                  {p.current ? " · actual" : ""}
+                  {p.current ? texto("{name} · current", { name: p.name }) : p.name}
                 </Text>
                 <Text style={{ color: colores.texto }}>{precioDelPlan(p)}</Text>
               </View>
@@ -321,13 +318,13 @@ export function NegocioScreen({
           <Text
             style={{ color: colores.textoSuave, fontSize: 12, marginTop: 8 }}
           >
-            Para cambiar de plan, usa el checkout desde el panel web.
+            {texto("To change plans, use the checkout in the web panel.")}
           </Text>
           <Sheet
             visible={comprando}
             onClose={() => setComprando(false)}
-            title="Comprar créditos"
-            description="Se suman a tu saldo y se usan después del crédito del mes y lo acumulado. 1 crédito = $ 10."
+            title={texto("Buy credits")}
+            description={texto("They're added to your balance and used after the month's credit and the rollover. 1 credit = $10.")}
             testID="negocio-recargas"
           >
             {recargas.map((p) => {
@@ -368,7 +365,7 @@ export function NegocioScreen({
                     disabled={abriendo !== null}
                     onPress={() => void comprar(p.id)}
                   >
-                    Comprar
+                    {texto("Buy")}
                   </Button>
                 </View>
               );
@@ -400,7 +397,7 @@ export function NegocioScreen({
                 US$ {(costos?.today ?? 0).toFixed(2)}
               </Text>
               <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                Hoy
+                {texto("Today")}
               </Text>
             </View>
             <View
@@ -416,7 +413,7 @@ export function NegocioScreen({
                 US$ {(costos?.month ?? 0).toFixed(2)}
               </Text>
               <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                Este mes
+                {texto("This month")}
               </Text>
             </View>
             <View
@@ -432,13 +429,13 @@ export function NegocioScreen({
                 {costos?.total_turns ?? 0}
               </Text>
               <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                Turnos del mes
+                {texto("Turns this month")}
               </Text>
             </View>
           </View>
 
           <Text style={[styles.seccion, { color: colores.texto }]}>
-            Por modelo
+            {texto("By model")}
           </Text>
           {(costos?.by_model ?? []).map((m) => (
             <View
@@ -456,7 +453,7 @@ export function NegocioScreen({
                   {m.model}
                 </Text>
                 <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  {m.calls} llamadas · {Math.round(m.avg_latency)} ms
+                  {texto("{calls} calls · {round} ms", { calls: m.calls, round: Math.round(m.avg_latency) })}
                 </Text>
               </View>
               <Text style={{ color: colores.texto }}>

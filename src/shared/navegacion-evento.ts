@@ -10,6 +10,8 @@ export interface DestinoNavegacion {
   ajustes?: string;
   /** Id del cliente cuya ficha se abre sobre la lista (HU-CRM-20). */
   cliente?: string;
+  /** Id del pedido cuyo detalle se abre sobre la lista de Ventas. */
+  pedido?: string;
   /** Filtro `clave:valor` con el que abrir la lista de Clientes (resumen de Ventas, HU-CRM-22). */
   filtro?: string;
   /** Id de un reporte de cliente cuyo detalle se abre (SPEC-54, HU-FB-07). */

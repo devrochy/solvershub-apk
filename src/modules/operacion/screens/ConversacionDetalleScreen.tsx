@@ -38,6 +38,7 @@ import { NotasInternas } from "../components/NotasInternas";
 import { SelectorPlantilla } from "../components/SelectorPlantilla";
 import { TicketEscalacion } from "../components/TicketEscalacion";
 import type { OperacionStackParamList } from "../navigation";
+import { t } from "@/core/i18n";
 
 type Props = NativeStackScreenProps<OperacionStackParamList, "ConversacionDetalle">;
 
@@ -71,7 +72,7 @@ export function ConversacionDetalleScreen({ route, navigation }: Props) {
     } catch (fallo) {
       const aviso = fallo instanceof AdminApiError ? avisoDeHistorial(fallo) : null;
       setFueraDelHistorial(aviso);
-      if (!aviso) setError("No pudimos cargar la conversación. Revisa tu conexión.");
+      if (!aviso) setError(t("We couldn't load the conversation. Check your connection."));
     } finally {
       setCargando(false);
     }
@@ -86,13 +87,13 @@ export function ConversacionDetalleScreen({ route, navigation }: Props) {
     return (
       <View style={[styles.centro, { backgroundColor: c.bg }]}>
         <ActivityIndicator size="large" color={c.link} />
-        <Text style={[shType.caption, { color: c.textSoft }]}>Cargando conversación…</Text>
+        <Text style={[shType.caption, { color: c.textSoft }]}>{t("Loading conversation…")}</Text>
       </View>
     );
   }
 
   if (!detalle && fueraDelHistorial) {
-    const volver = { label: "Volver", onPress: () => navigation.goBack() };
+    const volver = { label: t("Back"), onPress: () => navigation.goBack() };
     return (
       <View style={[styles.centro, { backgroundColor: c.bg }]}>
         {sesion && puedeMejorarPlan(sesion.permissions, sesion.role === "master") ? (
@@ -100,7 +101,7 @@ export function ConversacionDetalleScreen({ route, navigation }: Props) {
             icon="history"
             title={fueraDelHistorial.titulo}
             description={fueraDelHistorial.descripcion}
-            action={{ label: TEXTO_MEJORAR_PLAN, onPress: () => emitirNavegacion({ tab: "negocio", pestana: "plan" }) }}
+            action={{ label: TEXTO_MEJORAR_PLAN(), onPress: () => emitirNavegacion({ tab: "negocio", pestana: "plan" }) }}
             secondaryAction={volver}
             testID="detalle-fuera-del-historial"
           />
@@ -122,9 +123,9 @@ export function ConversacionDetalleScreen({ route, navigation }: Props) {
       <View style={[styles.centro, { backgroundColor: c.bg }]}>
         <EmptyState
           icon="wifi-off"
-          title="No pudimos abrir la conversación"
-          description={error ?? "Intenta de nuevo."}
-          action={{ label: "Reintentar", onPress: () => void cargar() }}
+          title={t("We couldn't open the conversation")}
+          description={error ?? t("Try again.")}
+          action={{ label: t("Retry"), onPress: () => void cargar() }}
           testID="detalle-error-vacio"
         />
       </View>
@@ -180,13 +181,13 @@ function ConversacionDetalleContenido({
       await responderConversacion(api, id, texto);
       setRespuesta("");
       setVentanaVencida(false);
-      setExito("Mensaje enviado.");
+      setExito(t("Message sent."));
       await recargar();
     } catch (fallo) {
       if (fallo instanceof AdminApiError && fallo.code === "window_expired") {
         setVentanaVencida(true);
       } else {
-        setError(mensajeDeError(fallo, "No se pudo enviar el mensaje."));
+        setError(mensajeDeError(fallo, t("Couldn't send the message.")));
       }
     } finally {
       setEnviando(false);
@@ -201,9 +202,9 @@ function ConversacionDetalleContenido({
     try {
       await alternarBot(api, id);
       await recargar();
-      setExito(detalle.bot_paused ? "Agente reanudado." : "Agente pausado.");
+      setExito(detalle.bot_paused ? t("Agent resumed.") : t("Agent paused."));
     } catch (fallo) {
-      setError(mensajeDeError(fallo, "No se pudo cambiar el estado del agente."));
+      setError(mensajeDeError(fallo, t("Couldn't change the agent's status.")));
     } finally {
       setAccionEnCurso(false);
     }
@@ -212,12 +213,12 @@ function ConversacionDetalleContenido({
   function resolver() {
     setAccionesAbiertas(false);
     Alert.alert(
-      "Resolver conversación",
-      "Se cerrará la conversación y el cliente dejará de recibir respuestas del asistente.",
+      t("Resolve conversation"),
+      t("The conversation will be closed and the customer will stop getting replies from the assistant."),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: t("Cancel"), style: "cancel" },
         {
-          text: "Resolver",
+          text: t("Resolve"),
           style: "destructive",
           onPress: () => {
             limpiarMensajes();
@@ -225,10 +226,10 @@ function ConversacionDetalleContenido({
             void resolverConversacion(api, id)
               .then(async () => {
                 await recargar();
-                setExito("Conversación resuelta.");
+                setExito(t("Conversation resolved."));
               })
               .catch((fallo: unknown) =>
-                setError(mensajeDeError(fallo, "No se pudo resolver la conversación.")),
+                setError(mensajeDeError(fallo, t("Couldn't resolve the conversation."))),
               )
               .finally(() => setAccionEnCurso(false));
           },
@@ -244,9 +245,9 @@ function ConversacionDetalleContenido({
     try {
       await tomarConversacion(api, id);
       await recargar();
-      setExito("Tomaste la conversación. El agente queda en pausa en este chat.");
+      setExito(t("You took over the conversation. The agent is paused in this chat."));
     } catch (fallo) {
-      setError(mensajeDeError(fallo, "No se pudo tomar la conversación."));
+      setError(mensajeDeError(fallo, t("Couldn't take over the conversation.")));
       if (fallo instanceof AdminApiError && fallo.code === "already_taken") {
         await recargar().catch(() => undefined);
       }
@@ -257,12 +258,12 @@ function ConversacionDetalleContenido({
 
   function devolver() {
     Alert.alert(
-      "Devolver al agente",
-      "Se cierra la atención de una persona y el agente vuelve a responder en esta conversación.",
+      t("Hand back to agent"),
+      t("The handoff to a person ends and the agent replies in this conversation again."),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: t("Cancel"), style: "cancel" },
         {
-          text: "Devolver al agente",
+          text: t("Hand back to agent"),
           style: "destructive",
           onPress: () => {
             limpiarMensajes();
@@ -270,10 +271,10 @@ function ConversacionDetalleContenido({
             void devolverAlAgente(api, id)
               .then(async () => {
                 await recargar();
-                setExito("El agente vuelve a atender esta conversación.");
+                setExito(t("The agent is handling this conversation again."));
               })
               .catch((fallo: unknown) =>
-                setError(mensajeDeError(fallo, "No se pudo devolver al agente.")),
+                setError(mensajeDeError(fallo, t("Couldn't hand it back to the agent."))),
               )
               .finally(() => setAccionEnCurso(false));
           },
@@ -285,7 +286,7 @@ function ConversacionDetalleContenido({
   async function guardarNota(texto: string) {
     await agregarNotaConversacion(api, id, texto);
     await recargar();
-    setExito("Nota guardada.");
+    setExito(t("Note saved."));
   }
 
   function abrirNotas() {
@@ -361,10 +362,10 @@ function ConversacionDetalleContenido({
           <View style={styles.sinComposer}>
             <Text style={[shType.caption, styles.textoSinComposer, { color: c.textSoft }]}>
               {detalle.status === "closed"
-                ? "Esta conversación está cerrada."
+                ? t("This conversation is closed.")
                 : detalle.escalation?.status === "pendiente"
-                  ? "Toma la conversación para responder como persona."
-                  : "El agente está atendiendo. Pausa el agente en la cabecera para escribir."}
+                  ? t("Take over the conversation to reply as a person.")
+                  : t("The agent is handling it. Pause the agent in the header to write.")}
             </Text>
           </View>
         ) : null}
@@ -372,10 +373,10 @@ function ConversacionDetalleContenido({
         {ventanaVencida ? (
           <View style={[styles.avisoPlantilla, { backgroundColor: c.statusWarningBg, borderColor: c.statusWarningBorder }]}>
             <Text style={[shType.caption, { color: c.statusWarningFg }]}>
-              La ventana de 24 h expiró: WhatsApp solo permite responder con una plantilla aprobada.
+              {t("The 24 h window expired: WhatsApp only lets you reply with an approved template.")}
             </Text>
             <Button size="sm" variant="secondary" onPress={abrirPlantillas} testID="detalle-abrir-plantilla">
-              Elegir plantilla
+              {t("Choose template")}
             </Button>
           </View>
         ) : null}
@@ -414,7 +415,7 @@ function ConversacionDetalleContenido({
         onEnviado={() => {
           setVentanaVencida(false);
           setRespuesta("");
-          setExito("Plantilla enviada.");
+          setExito(t("Template sent."));
           void recargar();
         }}
       />
@@ -446,7 +447,7 @@ function SheetAcciones({
       (detalle.bot_paused && detalle.escalation == null));
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Acciones de la conversación" testID="sheet-acciones">
+    <Sheet visible={visible} onClose={onClose} title={t("Conversation actions")} testID="sheet-acciones">
       {detalle.status === "escalated" ? (
         <Button
           variant="secondary"
@@ -456,7 +457,7 @@ function SheetAcciones({
           disabled={accionEnCurso}
           testID="detalle-resolver"
         >
-          Resolver conversación
+          {t("Resolve conversation")}
         </Button>
       ) : null}
       {puedeResponder ? (
@@ -467,7 +468,7 @@ function SheetAcciones({
           onPress={onPlantilla}
           testID="detalle-plantilla"
         >
-          Responder con plantilla
+          {t("Reply with template")}
         </Button>
       ) : null}
       {detalle.customer_id ? (
@@ -478,11 +479,11 @@ function SheetAcciones({
           onPress={onVerFicha}
           testID="detalle-ver-ficha"
         >
-          Ver ficha del cliente
+          {t("View customer profile")}
         </Button>
       ) : null}
       <Text style={[shType.caption, { color: c.textSoft }]}>
-        El agente {detalle.bot_paused ? "está pausado" : "está activo"} en este chat.
+        {detalle.bot_paused ? t("The agent is paused in this chat.") : t("The agent is active in this chat.")}
       </Text>
     </Sheet>
   );

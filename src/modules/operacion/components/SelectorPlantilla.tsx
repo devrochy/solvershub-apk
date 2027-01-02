@@ -9,6 +9,7 @@ import {
   type ApprovedTemplate,
 } from "../api";
 import { faltantes, rellenarCuerpo } from "../plantillas";
+import { t } from "@/core/i18n";
 
 /** Selector de plantilla aprobada para responder fuera de la ventana de 24 h. */
 export function SelectorPlantilla({
@@ -46,7 +47,7 @@ export function SelectorPlantilla({
         if (vigente) setPlantillas(lista);
       })
       .catch(() => {
-        if (vigente) setError("No se pudieron cargar las plantillas aprobadas.");
+        if (vigente) setError(t("Couldn't load the approved templates."));
       })
       .finally(() => {
         if (vigente) setCargando(false);
@@ -68,7 +69,7 @@ export function SelectorPlantilla({
       onEnviado();
       onClose();
     } catch {
-      setError("No se pudo enviar la plantilla. Revisa la conexión e intenta de nuevo.");
+      setError(t("Couldn't send the template. Check the connection and try again."));
     } finally {
       setEnviando(false);
     }
@@ -78,14 +79,14 @@ export function SelectorPlantilla({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Responder con una plantilla"
-      description="WhatsApp solo permite escribir fuera de las 24 h con una plantilla aprobada."
+      title={t("Reply with a template")}
+      description={t("Outside the 24 h window, WhatsApp only lets you write with an approved template.")}
       testID="sheet-plantilla"
     >
       {cargando ? (
         <View style={styles.centro}>
           <ActivityIndicator color={c.link} />
-          <Text style={[shType.caption, { color: c.textSoft }]}>Cargando plantillas…</Text>
+          <Text style={[shType.caption, { color: c.textSoft }]}>{t("Loading templates…")}</Text>
         </View>
       ) : error ? (
         <Text accessibilityLiveRegion="polite" style={[shType.dense, { color: c.statusDangerFg }]}>
@@ -93,13 +94,12 @@ export function SelectorPlantilla({
         </Text>
       ) : plantillas && plantillas.length === 0 ? (
         <Text style={[shType.dense, { color: c.textSoft }]}>
-          Esta conexión no tiene plantillas aprobadas. Créalas en Plantillas de WhatsApp y espera la
-          aprobación de Meta.
+          {t("This connection has no approved templates. Create them in WhatsApp Templates and wait for Meta's approval.")}
         </Text>
       ) : plantillas && plantillas.length > 0 ? (
         <>
           <RadioGroup
-            label="Plantilla"
+            label={t("Template")}
             value={elegida}
             options={plantillas.map((p) => ({ value: p.id, label: `${p.name} (${p.language})` }))}
             onValueChange={(id) => {
@@ -142,7 +142,7 @@ export function SelectorPlantilla({
                 testID="detalle-plantilla-enviar"
                 style={styles.enviar}
               >
-                Enviar plantilla
+                {t("Send template")}
               </Button>
             </>
           ) : null}

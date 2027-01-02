@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { localized, t } from "@/core/i18n";
 
 /**
  * Aviso de privacidad al iniciar la trayectoria (HU-COB-11, ADR-0232 de agent-core). El texto lo
@@ -8,15 +9,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 export const VERSION_AVISO_UBICACION = 1;
 const CLAVE = "cobranza.aviso_ubicacion.version";
 
-export const AVISO_UBICACION = {
-  titulo: "Compartir tu ubicación",
+export const AVISO_UBICACION = localized(() => ({
+  titulo: t("Share your location"),
   parrafos: [
-    "Mientras tengas la trayectoria activa y la app abierta, tu ubicación se comparte con el negocio cada 30 segundos, para que vean en el mapa cómo va la ruta del día. También se guarda la ubicación de cada visita y pago que registres.",
-    "Con la app cerrada o la trayectoria detenida, no se envía tu ubicación. Las posiciones de la ruta se borran a los 30 días.",
+    t("While route tracking is on and the app is open, your location is shared with the business every 30 seconds, so they can see on the map how today's route is going. The location of each visit and payment you record is also saved."),
+    t("With the app closed or tracking stopped, your location isn't sent. Route positions are deleted after 30 days."),
   ],
-  aceptar: "Entendido, iniciar",
-  rechazar: "Ahora no",
-} as const;
+  aceptar: t("Got it, start"),
+  rechazar: t("Not now"),
+} as const));
 
 /** `true` si el gestor ya aceptó la versión vigente del aviso en este teléfono. */
 export async function avisoUbicacionAceptado(): Promise<boolean> {

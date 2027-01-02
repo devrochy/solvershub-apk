@@ -6,6 +6,7 @@ import {
   leerTrayectoriaActiva,
   limpiarTrayectoriaActiva,
 } from "./trayectoria-storage";
+import { t } from "@/core/i18n";
 
 export interface PuntoGeo {
   latitud: number;
@@ -45,7 +46,7 @@ export function useTrayectoria(): UseTrayectoriaResult {
       permisoRef.current = permiso.granted;
     }
     if (!permisoRef.current) {
-      setError("Se necesita permiso de ubicación.");
+      setError(t("Location permission is needed."));
       return;
     }
     setError(null);
@@ -68,7 +69,7 @@ export function useTrayectoria(): UseTrayectoriaResult {
       setActiva(true);
       await persistir(true);
     } catch {
-      setError("No se pudo acceder a tu ubicación.");
+      setError(t("Couldn't access your location."));
     }
   }
 

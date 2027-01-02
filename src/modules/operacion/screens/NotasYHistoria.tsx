@@ -11,6 +11,7 @@ import {
   type EventoDelCliente,
   type NotaDelCliente,
 } from "../api";
+import { t } from "@/core/i18n";
 
 /**
  * Notas del equipo e historia del cliente en la ficha de la app (HU-CRM-04). Misma API que el
@@ -40,7 +41,7 @@ export function NotasYHistoria({
       setSiguiente(h.next_cursor);
       setError(null);
     } catch {
-      setError("No pudimos cargar las notas y la historia.");
+      setError(t("We couldn't load the notes and history."));
     }
   }, [api, leadId]);
 
@@ -58,7 +59,7 @@ export function NotasYHistoria({
       setTexto("");
       await cargar();
     } catch {
-      setError("No se pudo guardar la nota.");
+      setError(t("Couldn't save the note."));
     } finally {
       setGuardando(false);
     }
@@ -69,7 +70,7 @@ export function NotasYHistoria({
       await borrarNota(api, leadId, id);
       await cargar();
     } catch {
-      setError("No se pudo borrar la nota.");
+      setError(t("Couldn't delete the note."));
     }
   };
 
@@ -80,7 +81,7 @@ export function NotasYHistoria({
       setEventos((prev) => [...prev, ...h.items]);
       setSiguiente(h.next_cursor);
     } catch {
-      setError("No se pudo cargar más historia.");
+      setError(t("Couldn't load more history."));
     }
   };
 
@@ -88,19 +89,19 @@ export function NotasYHistoria({
     <View style={styles.contenedor}>
       {error && <Text style={{ color: colores.peligro, fontSize: 13 }}>{error}</Text>}
 
-      <Text style={[styles.seccion, { color: colores.texto }]}>Notas del equipo</Text>
+      <Text style={[styles.seccion, { color: colores.texto }]}>{t("Team notes")}</Text>
       <TextInput
         testID="nota-nueva"
         value={texto}
         onChangeText={setTexto}
         maxLength={2000}
         multiline
-        placeholder="Ej.: prefiere entregas en la tarde"
+        placeholder={t("E.g.: prefers afternoon deliveries")}
         placeholderTextColor={colores.textoSuave}
         style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]}
       />
       <Text style={{ color: colores.textoSuave, fontSize: 11 }}>
-        La ve todo el equipo y el agente la tiene en cuenta. No anotes datos de salud, de pago ni contraseñas.
+        {t("The whole team sees it and the agent takes it into account. Don't write health data, payment data, or passwords.")}
       </Text>
       <Pressable
         testID="nota-guardar"
@@ -109,7 +110,7 @@ export function NotasYHistoria({
         onPress={() => void guardar()}
         style={[styles.boton, { backgroundColor: colores.primario, opacity: !texto.trim() || guardando ? 0.5 : 1 }]}
       >
-        <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>{guardando ? "Guardando…" : "Guardar nota"}</Text>
+        <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>{guardando ? t("Saving…") : t("Save note")}</Text>
       </Pressable>
       {notas.map((n) => (
         <View
@@ -124,15 +125,15 @@ export function NotasYHistoria({
             </Text>
             {n.puede_borrar && (
               <Pressable accessibilityRole="button" onPress={() => void quitar(n.id)}>
-                <Text style={{ color: colores.primario, fontSize: 12 }}>Borrar</Text>
+                <Text style={{ color: colores.primario, fontSize: 12 }}>{t("Delete||borrar")}</Text>
               </Pressable>
             )}
           </View>
         </View>
       ))}
 
-      <Text style={[styles.seccion, { color: colores.texto }]}>Historia</Text>
-      {eventos.length === 0 && <Text style={{ color: colores.textoSuave }}>Sin movimientos todavía.</Text>}
+      <Text style={[styles.seccion, { color: colores.texto }]}>{t("History")}</Text>
+      {eventos.length === 0 && <Text style={{ color: colores.textoSuave }}>{t("No activity yet.")}</Text>}
       {eventos.map((e, i) => {
         const conversacion = e.link_kind === "conversation" && e.link_id ? e.link_id : null;
         return (
@@ -153,7 +154,7 @@ export function NotasYHistoria({
       })}
       {siguiente && (
         <Pressable testID="historia-mas" accessibilityRole="button" onPress={() => void verMas()} style={styles.mas}>
-          <Text style={{ color: colores.primario, fontWeight: "600" }}>Ver más</Text>
+          <Text style={{ color: colores.primario, fontWeight: "600" }}>{t("View more")}</Text>
         </Pressable>
       )}
     </View>

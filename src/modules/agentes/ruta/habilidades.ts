@@ -1,4 +1,5 @@
 import type { Superpoder, TipoDePago } from "../api";
+import { t as i18nT } from "@/core/i18n";
 
 /**
  * Estación 2 de la ruta, «Habilidades» (HU-APP-23, tableros `rb2`/`rn2`): qué superpoderes tiene encendidos el
@@ -99,11 +100,11 @@ export function contenidoConHabilidades(
 /** Lo que impide guardar la estación, o `null`. Mismas reglas que `problemas_de_superpoderes` del core. */
 export function errorDeHabilidades(estado: EstadoDeHabilidades, catalogo: readonly Superpoder[], minFrases: number): string | null {
   const activos = catalogo.filter((p) => estado.activos.includes(p.id));
-  if (activos.length === 0) return "Marca al menos un superpoder para este agente.";
+  if (activos.length === 0) return i18nT("Check at least one superpower for this agent.");
   for (const poder of activos) {
     const total = frasesDistintas(poder, estado.frases[poder.id] ?? []);
     if (total < minFrases) {
-      return `«${poder.title}» necesita al menos ${minFrases} frases distintas de clientes: agrega ${minFrases - total} más en Opciones avanzadas.`;
+      return i18nT("“{title}” needs at least {minFrases} different customer phrases: add {minFrases2} more in Advanced options.", { title: poder.title, minFrases, minFrases2: minFrases - total });
     }
   }
   return null;
@@ -116,7 +117,7 @@ export function agruparPorDominio(superpoderes: readonly Superpoder[]): DominioD
   const grupos = new Map<string, DominioDeSuperpoderes>();
   for (const poder of superpoderes) {
     const key = poder.group || "otros";
-    const label = key === "otros" ? "Otros" : poder.group_label || "Otros";
+    const label = key === "otros" ? i18nT("Others") : poder.group_label || i18nT("Others");
     if (!grupos.has(key)) grupos.set(key, { key, label, items: [] });
     grupos.get(key)!.items.push(poder);
   }
@@ -126,13 +127,13 @@ export function agruparPorDominio(superpoderes: readonly Superpoder[]): DominioD
 
 /** «Recomendado: las 5» / «Recomendado: la única». */
 export function textoDeRecomendadoDelGrupo(cuantas: number): string {
-  return cuantas === 1 ? "Recomendado: la única" : `Recomendado: las ${cuantas}`;
+  return cuantas === 1 ? i18nT("Recommended: the only one") : i18nT("Recommended: all {cuantas}", { cuantas });
 }
 
 /** «4 de 5 encendidas», para «Revisar y publicar». */
 export function resumenDeHabilidades(estado: EstadoDeHabilidades, catalogo: readonly Superpoder[]): string {
   const encendidas = catalogo.filter((p) => estado.activos.includes(p.id)).length;
-  return `${encendidas} de ${catalogo.length} ${catalogo.length === 1 ? "encendida" : "encendidas"}`;
+  return catalogo.length === 1 ? i18nT("{encendidas} of {length} on", { encendidas, length: catalogo.length }) : i18nT("{encendidas} of {length} on||encendidas", { encendidas, length: catalogo.length });
 }
 
 // ------------------------------------------------------------------ «Al cobrar» (SPEC-48, solo Ventas)
@@ -150,7 +151,7 @@ export function cuentaDeLaRuta(tipos: TipoDePago[] | null): CuentaDeLaRuta {
 export function errorDeLaCuenta(cuenta: CuentaDeLaRuta): string | null {
   const entidad = cuenta.entidad.trim();
   const numero = cuenta.numero.trim();
-  if (Boolean(entidad) !== Boolean(numero)) return "La cuenta necesita la entidad y el número.";
+  if (Boolean(entidad) !== Boolean(numero)) return i18nT("The account needs the bank and the number.");
   return null;
 }
 
@@ -208,17 +209,17 @@ export const QR_MAX_BYTES = 2 * 1024 * 1024;
 
 /** Qué impide subir esta imagen como QR, o `null` (mismo criterio que el servidor: PNG/JPEG/WEBP de hasta 2 MB). */
 export function errorDelArchivoQr(archivo: { type: string; bytes: number }): string | null {
-  if (!QR_TIPOS_PERMITIDOS.includes(archivo.type.toLowerCase())) return "El QR debe ser una imagen PNG, JPG o WEBP.";
-  if (archivo.bytes <= 0) return "La imagen está vacía.";
-  if (archivo.bytes > QR_MAX_BYTES) return "El QR pesa más de 2 MB. Elige una imagen más liviana.";
+  if (!QR_TIPOS_PERMITIDOS.includes(archivo.type.toLowerCase())) return i18nT("The QR code must be a PNG, JPG, or WEBP image.");
+  if (archivo.bytes <= 0) return i18nT("The image is empty.");
+  if (archivo.bytes > QR_MAX_BYTES) return i18nT("The QR code is over 2 MB. Choose a smaller image.");
   return null;
 }
 
 /** El mensaje del servidor al rechazar el QR (`code`: formato, muy_grande, vacio), en palabras de la app. */
 export function mensajeDeErrorDeQr(code: string | undefined, porDefecto: string): string {
-  if (code === "formato") return "El QR debe ser una imagen PNG, JPG o WEBP.";
-  if (code === "muy_grande") return "El QR pesa más de 2 MB. Elige una imagen más liviana.";
-  if (code === "vacio") return "La imagen está vacía.";
+  if (code === "formato") return i18nT("The QR code must be a PNG, JPG, or WEBP image.");
+  if (code === "muy_grande") return i18nT("The QR code is over 2 MB. Choose a smaller image.");
+  if (code === "vacio") return i18nT("The image is empty.");
   return porDefecto;
 }
 

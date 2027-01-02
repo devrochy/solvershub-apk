@@ -6,6 +6,7 @@ import { CampanaDelPanel, useKit } from "@shared/ui";
 import { OperacionScreen } from "./screens/OperacionScreen";
 import { ClienteDetalleScreen } from "./screens/ClienteDetalleScreen";
 import { ConversacionDetalleScreen } from "./screens/ConversacionDetalleScreen";
+import { t } from "@/core/i18n";
 
 /** Pedido de abrir la ficha de un cliente sobre la lista (aviso tocado, HU-CRM-20); `n` distingue pedidos seguidos. */
 export interface SolicitudCliente {
@@ -48,7 +49,7 @@ function RaizOperacion({
   useEffect(() => {
     if (!clienteInicial || atendido.current === clienteInicial.n) return;
     atendido.current = clienteInicial.n;
-    navigation.navigate("ClienteDetalle", { id: clienteInicial.id, titulo: "Cliente" });
+    navigation.navigate("ClienteDetalle", { id: clienteInicial.id, titulo: t("Customer") });
   }, [clienteInicial, navigation]);
 
   return (
@@ -87,13 +88,13 @@ export function OperacionNavigator({
         contentStyle: { backgroundColor: c.bg },
       }}
     >
-      <Stack.Screen name="Operacion" options={{ title: "Operación", headerShown: !encabezadoRaiz }}>
+      <Stack.Screen name="Operacion" options={{ title: t("Operations"), headerShown: !encabezadoRaiz }}>
         {(props) => <RaizOperacion {...props} encabezadoRaiz={encabezadoRaiz} entrada={entrada} />}
       </Stack.Screen>
       <Stack.Screen
         name="ConversacionDetalle"
         component={ConversacionDetalleScreen}
-        options={({ route }) => ({ title: route.params.titulo, headerBackTitle: "Conversaciones" })}
+        options={({ route }) => ({ title: route.params.titulo, headerBackTitle: t("Conversations") })}
       />
       <Stack.Screen
         name="ClienteDetalle"

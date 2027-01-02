@@ -1,3 +1,5 @@
+import { localized, t } from "@/core/i18n";
+
 /**
  * Tipos de documento de identidad del cliente. Espeja el backend
  * (`app-cobranza/src/domain/tipo-documento.ts`). El número se valida con un
@@ -6,12 +8,12 @@
 export const TIPOS_DOCUMENTO = ["ci", "pasaporte", "nit", "otro"] as const;
 export type TipoDocumento = (typeof TIPOS_DOCUMENTO)[number];
 
-export const ETIQUETAS_TIPO_DOCUMENTO: Record<TipoDocumento, string> = {
-  ci: "Documento de Identidad",
-  pasaporte: "Pasaporte",
+export const ETIQUETAS_TIPO_DOCUMENTO: Record<TipoDocumento, string> = localized(() => ({
+  ci: t("Identity document"),
+  pasaporte: t("Passport"),
   nit: "NIT",
-  otro: "Otro",
-};
+  otro: t("Other"),
+}));
 
 /**
  * El servidor guarda el tipo como texto libre: el panel escribe `cc` o `ce` y los datos cargados,

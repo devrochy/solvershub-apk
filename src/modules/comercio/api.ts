@@ -2,6 +2,11 @@ import type { ClienteAdmin } from "@core/api/admin";
 import type { components } from "@core/api/schema";
 
 export type OrderOut = components["schemas"]["OrderOut"];
+/** Un pedido con el contacto del comprador de la tienda, que la lista no lleva (HU-TDA-07). */
+export type OrderDetailOut = components["schemas"]["OrderDetailOut"];
+/** Los comprobantes de transferencia de un pedido y lo que se leyó de cada uno (HU-COM-22). */
+export type ComprobantesOut = components["schemas"]["ComprobantesOut"];
+export type ComprobanteOut = components["schemas"]["ComprobanteOut"];
 export type ProductOut = components["schemas"]["ProductOut"];
 export type PromotionOut = components["schemas"]["PromotionOut"];
 export type CategoryOut = components["schemas"]["CategoryOut"];
@@ -13,12 +18,55 @@ export async function cargarPedidos(api: ClienteAdmin): Promise<OrderOut[]> {
   return api.get<OrderOut[]>("/pack/commerce/orders");
 }
 
+export async function cargarPedido(api: ClienteAdmin, id: string): Promise<OrderDetailOut> {
+  return api.get<OrderDetailOut>(`/pack/commerce/orders/${id}`);
+}
+
 export async function cambiarEstadoPedido(
   api: ClienteAdmin,
   id: string,
   status: EstadoPedido,
 ): Promise<void> {
   await api.post(`/pack/commerce/orders/${id}/status`, { status });
+}
+
+/** HU-TDA-13: aceptar un pedido contra entrega de la tienda. `reabrir` recupera uno vencido si hay stock. */
+export async function confirmarPedido(api: ClienteAdmin, id: string, reabrir: boolean): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/confirm`, { reabrir });
+}
+
+export async function rechazarPedido(api: ClienteAdmin, id: string, motivo: string): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/status`, { status: "cancelado", motivo });
+}
+
+export async function cargarComprobantes(api: ClienteAdmin, id: string): Promise<ComprobantesOut> {
+  return api.get<ComprobantesOut>(`/pack/commerce/orders/${id}/payment-proofs`);
+}
+
+const conClave = (clave: string) => ({ "Idempotency-Key": clave });
+
+/** HU-MOS-02: cómo pagó el cliente. La misma clave no cobra dos veces. */
+export async function registrarCobro(api: ClienteAdmin, id: string, cuerpo: components["schemas"]["EstadoDePagoIn"], clave: string): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/payment-status`, cuerpo, conClave(clave));
+}
+
+/** HU-MOS-03: cancelar con motivo un pedido sin entregar; sus productos vuelven al inventario. */
+export async function cancelarPedido(api: ClienteAdmin, id: string, cuerpo: components["schemas"]["CancelarPedidoIn"], clave: string): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/cancel`, cuerpo, conClave(clave));
+}
+
+/** HU-MOS-03: devolver parte de un pedido ya cobrado. */
+export async function devolverProductos(api: ClienteAdmin, id: string, cuerpo: components["schemas"]["DevolucionIn"], clave: string): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/returns`, cuerpo, conClave(clave));
+}
+
+/** Decisión de una persona sobre el pago (HU-COM-22, HU-TDA-06): el servidor guarda quién, cuándo y la nota. */
+export async function resolverPago(
+  api: ClienteAdmin,
+  id: string,
+  cuerpo: Pick<components["schemas"]["EstadoDePagoIn"], "accion" | "nota" | "proof_id">,
+): Promise<void> {
+  await api.post(`/pack/commerce/orders/${id}/payment-status`, cuerpo);
 }
 
 export async function cargarProductos(api: ClienteAdmin): Promise<ProductOut[]> {
@@ -69,6 +117,8 @@ export async function editarProducto(
     sku: variante?.sku ?? "",
     price: cambios.price ?? producto.price,
     stock: variante?.stock ?? 0,
+    // Igual a `stock`: el servidor no toca el inventario, aunque se haya vendido mientras se editaba (ADR-0235).
+    stock_visto: variante?.stock ?? 0,
     ...(cambios.image_url === undefined ? {} : { image_url: cambios.image_url }),
   });
 }

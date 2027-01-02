@@ -41,6 +41,7 @@ import {
 } from "../equipo/dominio";
 import { HojaVincularNegocio } from "../equipo/HojaVincularNegocio";
 import { SelectorAcceso } from "../equipo/SelectorAcceso";
+import { t as i18nT } from "@/core/i18n";
 
 type Vinculo = CollaboratorItem["links"][number];
 
@@ -83,7 +84,7 @@ export function ColaboradorDetalleScreen({
   const [negocio, setNegocio] = useState("");
   const [negocioAbierto, setNegocioAbierto] = useState(false);
   const [cargandoPermisos, setCargandoPermisos] = useState(true);
-  const [errorPermisos, setErrorPermisos] = useState<string | null>(null);
+  const [errorPermisos, setErrorPermisos] = useState(false);
   const [guardandoPermisos, setGuardandoPermisos] = useState(false);
 
   const [passwordAbierto, setPasswordAbierto] = useState(false);
@@ -98,7 +99,7 @@ export function ColaboradorDetalleScreen({
 
   const cargarPermisos = useCallback(async () => {
     setCargandoPermisos(true);
-    setErrorPermisos(null);
+    setErrorPermisos(false);
     try {
       const items: PermissionState[] = await cargarPermisosColaborador(
         api,
@@ -116,11 +117,11 @@ export function ColaboradorDetalleScreen({
           : seccionesOtorgables(sesion?.permissions, false),
       );
     } catch {
-      setErrorPermisos("No pudimos cargar los permisos. Revisa tu conexión.");
+      setErrorPermisos(true);
     } finally {
       setCargandoPermisos(false);
     }
-  }, [api, colaborador.id, esMaster, negocio, sesion]);
+  }, [api, colaborador.id, esMaster, negocio, sesion, setPermisos]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial y al cambiar de negocio
@@ -139,11 +140,11 @@ export function ColaboradorDetalleScreen({
     try {
       await alternarColaborador(api, colaborador.id);
       setActivo(nuevo);
-      setMensaje(nuevo ? "Colaborador activado." : "Colaborador desactivado.");
+      setMensaje(nuevo ? i18nT("Collaborator activated.") : i18nT("Collaborator deactivated."));
       notificarCambioEquipo();
     } catch (err) {
       // Reactivar puede chocar con el tope del plan (409 `plan_limit_colaboradores`): va su mensaje.
-      setError(err instanceof AdminApiError ? err.message : "No pudimos cambiar el estado de la cuenta.");
+      setError(err instanceof AdminApiError ? err.message : i18nT("We couldn't change the account status."));
     } finally {
       setCambiandoEstado(false);
     }
@@ -152,12 +153,12 @@ export function ColaboradorDetalleScreen({
   const cambiarActivo = (nuevo: boolean) => {
     if (!nuevo) {
       Alert.alert(
-        "Desactivar colaborador",
-        "Quedará sin acceso y sus permisos dejarán de aplicar hasta que lo reactives. Libera su cupo de colaboradores del plan.",
+        i18nT("Deactivate collaborator"),
+        i18nT("They'll lose access and their permissions won't apply until you reactivate them. It frees up their collaborator spot on the plan."),
         [
-          { text: "Cancelar", style: "cancel" },
+          { text: i18nT("Cancel"), style: "cancel" },
           {
-            text: "Desactivar",
+            text: i18nT("Deactivate||desactivar"),
             style: "destructive",
             onPress: () => void aplicarActivo(false),
           },
@@ -181,12 +182,12 @@ export function ColaboradorDetalleScreen({
       await restablecerPasswordColaborador(api, colaborador.id, password);
       setPassword("");
       setPasswordAbierto(false);
-      setMensaje("Contraseña cambiada. Se cerraron las sesiones abiertas de esa cuenta.");
+      setMensaje(i18nT("Password changed. That account's open sessions were signed out."));
     } catch (e) {
       setError(
         e instanceof AdminApiError && e.message
           ? e.message
-          : "No pudimos cambiar la contraseña.",
+          : i18nT("We couldn't change the password."),
       );
     } finally {
       setCambiandoPassword(false);
@@ -202,14 +203,14 @@ export function ColaboradorDetalleScreen({
         secciones.map((seccion) => [seccion, permisos[seccion]?.access ?? "none"]),
       );
       await guardarPermisosColaborador(api, colaborador.id, esMaster ? negocio : "", mapa);
-      setMensaje("Permisos guardados.");
+      setMensaje(i18nT("Permissions saved."));
       notificarCambioEquipo();
       await cargarPermisos();
     } catch (e) {
       setError(
         e instanceof AdminApiError && e.message
           ? e.message
-          : "No pudimos guardar los permisos.",
+          : i18nT("We couldn't save the permissions."),
       );
     } finally {
       setGuardandoPermisos(false);
@@ -218,26 +219,26 @@ export function ColaboradorDetalleScreen({
 
   const confirmarDesvincular = (link: Vinculo) => {
     Alert.alert(
-      `Desvincular de ${link.name}`,
-      "La cuenta deja de ver ese negocio y sus permisos ahí dejan de aplicar. Para volver, habrá que vincularla de nuevo.",
+      i18nT("Unlink from {name}", { name: link.name }),
+      i18nT("The account stops seeing that business and its permissions there stop applying. To come back, it'll need to be linked again."),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: i18nT("Cancel"), style: "cancel" },
         {
-          text: "Desvincular",
+          text: i18nT("Unlink"),
           style: "destructive",
           onPress: () => {
             void desvincularNegocio(api, colaborador.id, link.slug)
               .then(() => {
                 setLinks((previos) => previos.filter((l) => l.slug !== link.slug));
                 if (negocio === link.slug) setNegocio("");
-                setMensaje(`Cuenta desvinculada de ${link.name}.`);
+                setMensaje(i18nT("Account unlinked from {name}.", { name: link.name }));
                 notificarCambioEquipo();
               })
               .catch((e) =>
                 setError(
                   e instanceof AdminApiError && e.message
                     ? e.message
-                    : "No pudimos desvincular la cuenta.",
+                    : i18nT("We couldn't unlink the account."),
                 ),
               );
           },
@@ -249,8 +250,8 @@ export function ColaboradorDetalleScreen({
   const opcionesNegocio = [
     {
       value: "",
-      label: "Global (todos los negocios)",
-      description: "Aplica a todos los negocios vinculados",
+      label: i18nT("Global (all businesses)"),
+      description: i18nT("Applies to all linked businesses"),
     },
     ...links.map((link) => ({
       value: link.slug,
@@ -259,7 +260,7 @@ export function ColaboradorDetalleScreen({
     })),
   ];
   const nombreNegocio =
-    negocio === "" ? "Global (todos los negocios)" : links.find((l) => l.slug === negocio)?.name ?? negocio;
+    negocio === "" ? i18nT("Global (all businesses)") : links.find((l) => l.slug === negocio)?.name ?? negocio;
 
   return (
     <View
@@ -269,7 +270,7 @@ export function ColaboradorDetalleScreen({
       <PageHeader
         testID="colaborador-header"
         title={nombre}
-        description={colaborador.nombre ? colaborador.email : `${rol}${colaborador.is_self ? " · tú" : ""}`}
+        description={colaborador.nombre ? colaborador.email : (colaborador.is_self ? i18nT("{rol} · you", { rol }) : rol)}
         onBack={onBack}
       />
 
@@ -287,7 +288,7 @@ export function ColaboradorDetalleScreen({
           <Aviso
             tono="warning"
             icono="lock-outline"
-            texto="Solo lectura: no tienes permiso para gestionar a esta persona."
+            texto={i18nT("Read only: you don't have permission to manage this person.")}
             testID="colaborador-solo-lectura"
           />
         ) : null}
@@ -300,7 +301,7 @@ export function ColaboradorDetalleScreen({
               size="lg"
               status={{
                 tone: activo ? "success" : "neutral",
-                label: activo ? "Activa" : "Inactiva",
+                label: activo ? i18nT("Active") : i18nT("Inactive"),
               }}
             />
             <View style={styles.contactoTextos}>
@@ -308,10 +309,10 @@ export function ColaboradorDetalleScreen({
                 <Text style={[shType.block, styles.nombre, { color: c.text }]} numberOfLines={1}>
                   {nombre}
                 </Text>
-                {colaborador.is_self ? <Badge label="tú" tone="neutral" /> : null}
+                {colaborador.is_self ? <Badge label={i18nT("you")} tone="neutral" /> : null}
               </View>
               <Text style={[shType.dense, { color: c.textMuted }]} numberOfLines={1}>
-                {colaborador.nombre ? colaborador.email : colaborador.username ? `@${colaborador.username}` : "Sin usuario"}
+                {colaborador.nombre ? colaborador.email : colaborador.username ? `@${colaborador.username}` : i18nT("No username")}
               </Text>
               <View style={styles.badges}>
                 <Badge
@@ -319,7 +320,7 @@ export function ColaboradorDetalleScreen({
                   tone={colaborador.is_platform_master ? "accent" : "neutral"}
                 />
                 <Badge
-                  label={activo ? "Activa" : "Inactiva"}
+                  label={activo ? i18nT("Active") : i18nT("Inactive")}
                   tone={activo ? "success" : "neutral"}
                   icon={activo ? "check-circle" : "block"}
                   testID="colaborador-estado-badge"
@@ -329,27 +330,27 @@ export function ColaboradorDetalleScreen({
           </View>
 
           <View style={[styles.datos, { borderTopColor: c.borderSoft }]}>
-            <Dato icono="alternate-email" etiqueta="Usuario" valor={colaborador.username ? `@${colaborador.username}` : "Sin usuario"} />
-            <Dato icono="phone" etiqueta="Teléfono" valor={colaborador.telefono || "Sin teléfono"} />
+            <Dato icono="alternate-email" etiqueta={i18nT("Username")} valor={colaborador.username ? `@${colaborador.username}` : i18nT("No username")} />
+            <Dato icono="phone" etiqueta={i18nT("Phone")} valor={colaborador.telefono || i18nT("No phone")} />
             <Dato
               icono="business"
-              etiqueta="Negocios"
-              valor={links.length === 0 ? "Sin negocios" : links.map((l) => `${l.name} · ${rolLabel(l.role)}`).join("\n")}
+              etiqueta={i18nT("Businesses")}
+              valor={links.length === 0 ? i18nT("No businesses") : links.map((l) => `${l.name} · ${rolLabel(l.role)}`).join("\n")}
             />
             <Dato
               icono="shield"
-              etiqueta="Permisos"
-              valor={colaborador.permissions.length === 0 ? "De su rol" : `${colaborador.permissions.length} explícitos`}
+              etiqueta={i18nT("Permissions")}
+              valor={colaborador.permissions.length === 0 ? i18nT("From their role") : i18nT("{length} explicit", { length: colaborador.permissions.length })}
             />
           </View>
         </View>
 
-        <Seccion titulo="Cuenta" descripcion="Acceso al panel y contraseña de esta persona.">
+        <Seccion titulo={i18nT("Account")} descripcion={i18nT("Panel access and password for this person.")}>
           {puedeActuar && !colaborador.is_self ? (
             <Switch
               testID="colaborador-estado"
-              label="Cuenta activa"
-              description="Si la desactivas, no podrá iniciar sesión y libera su cupo del plan."
+              label={i18nT("Active account")}
+              description={i18nT("If you deactivate it, they won't be able to sign in and it frees up their spot on the plan.")}
               value={activo}
               onValueChange={cambiarActivo}
               disabled={cambiandoEstado}
@@ -357,14 +358,14 @@ export function ColaboradorDetalleScreen({
           ) : (
             <View style={styles.soloLectura}>
               <Badge
-                label={activo ? "Activa" : "Inactiva"}
+                label={activo ? i18nT("Active") : i18nT("Inactive")}
                 tone={activo ? "success" : "neutral"}
                 icon={activo ? "check-circle" : "block"}
               />
               <Text style={[shType.caption, { color: c.textMuted }]}>
                 {colaborador.is_self
-                  ? "Es tu cuenta: el estado se gestiona desde otra cuenta."
-                  : "No puedes cambiar el estado de esta cuenta."}
+                  ? i18nT("It's your account: its status is managed from another account.")
+                  : i18nT("You can't change this account's status.")}
               </Text>
             </View>
           )}
@@ -380,14 +381,14 @@ export function ColaboradorDetalleScreen({
                   setPasswordError(null);
                 }}
               >
-                Restablecer contraseña
+                {i18nT("Reset password")}
               </Button>
               {passwordAbierto ? (
                 <View style={styles.formulario}>
                   <Field
-                    label="Nueva contraseña"
+                    label={i18nT("New password")}
                     required
-                    hint="Mínimo 8 caracteres. Se cerrarán las sesiones abiertas de esa cuenta."
+                    hint={i18nT("At least 8 characters. That account's open sessions will be signed out.")}
                     error={passwordError}
                   >
                     <PasswordField
@@ -395,7 +396,7 @@ export function ColaboradorDetalleScreen({
                       value={password}
                       onChangeText={setPassword}
                       autoComplete="new-password"
-                      placeholder="Mínimo 8 caracteres"
+                      placeholder={i18nT("At least 8 characters")}
                     />
                   </Field>
                   <View style={styles.accionesFormulario}>
@@ -407,7 +408,7 @@ export function ColaboradorDetalleScreen({
                         setPasswordError(null);
                       }}
                     >
-                      Cancelar
+                      {i18nT("Cancel")}
                     </Button>
                     <Button
                       testID="colaborador-password-guardar"
@@ -415,7 +416,7 @@ export function ColaboradorDetalleScreen({
                       disabled={cambiandoPassword}
                       onPress={() => void cambiarPassword()}
                     >
-                      Cambiar contraseña
+                      {i18nT("Change password")}
                     </Button>
                   </View>
                 </View>
@@ -425,12 +426,12 @@ export function ColaboradorDetalleScreen({
         </Seccion>
 
         <Seccion
-          titulo="Permisos"
-          descripcion="Acceso por sección en este negocio. Se guardan todos juntos."
+          titulo={i18nT("Permissions")}
+          descripcion={i18nT("Access by section in this business. They're all saved together.")}
         >
           {esMaster ? (
             <View style={styles.selectorNegocio}>
-              <Text style={[shType.label, { color: c.text }]}>Negocio</Text>
+              <Text style={[shType.label, { color: c.text }]}>{i18nT("Business")}</Text>
               <Button
                 testID="colaborador-negocio"
                 variant="secondary"
@@ -443,7 +444,7 @@ export function ColaboradorDetalleScreen({
             </View>
           ) : (
             <Text style={[shType.caption, { color: c.textMuted }]}>
-              Negocio activo: {sesion?.tenantName ?? "—"}
+              {i18nT("Active business: {tenantName}", { tenantName: sesion?.tenantName ?? "—" })}
             </Text>
           )}
 
@@ -459,21 +460,21 @@ export function ColaboradorDetalleScreen({
                 accessibilityLiveRegion="polite"
                 style={[shType.dense, { color: tonos.danger.fg }]}
               >
-                {errorPermisos}
+                {i18nT("We couldn't load the permissions. Check your connection.")}
               </Text>
               <Button variant="secondary" onPress={() => void cargarPermisos()}>
-                Reintentar
+                {i18nT("Retry")}
               </Button>
             </View>
           ) : secciones.length === 0 ? (
             <Text style={[shType.dense, { color: c.textMuted }]}>
-              No hay secciones para gestionar desde esta cuenta.
+              {i18nT("There are no sections to manage from this account.")}
             </Text>
           ) : (
             <View style={styles.permisos}>
               {!puedeGestionar ? (
                 <Text style={[shType.caption, { color: c.textMuted }]}>
-                  Solo lectura: no puedes cambiar los permisos.
+                  {i18nT("Read only: you can't change the permissions.")}
                 </Text>
               ) : null}
               {secciones.map((seccion) => (
@@ -485,7 +486,7 @@ export function ColaboradorDetalleScreen({
                     <Text style={[shType.label, styles.permisoNombre, { color: c.text }]}>
                       {seccionLabel(seccion)}
                     </Text>
-                    {permisos[seccion]?.heredado ? <Badge label="heredado" tone="neutral" /> : null}
+                    {permisos[seccion]?.heredado ? <Badge label={i18nT("inherited")} tone="neutral" /> : null}
                   </View>
                   <SelectorAcceso
                     label={seccionLabel(seccion)}
@@ -509,17 +510,17 @@ export function ColaboradorDetalleScreen({
                   disabled={guardandoPermisos}
                   onPress={() => void guardarPermisos()}
                 >
-                  Guardar permisos
+                  {i18nT("Save permissions")}
                 </Button>
               ) : null}
             </View>
           )}
         </Seccion>
 
-        <Seccion titulo="Negocios" descripcion="Dónde tiene acceso esta cuenta y con qué rol.">
+        <Seccion titulo={i18nT("Businesses")} descripcion={i18nT("Where this account has access and with which role.")}>
           {links.length === 0 ? (
             <Text style={[shType.dense, { color: c.textMuted }]}>
-              No está vinculada a ningún negocio.
+              {i18nT("It isn't linked to any business.")}
             </Text>
           ) : (
             <View style={styles.links}>
@@ -538,7 +539,7 @@ export function ColaboradorDetalleScreen({
                     <IconButton
                       testID={`desvincular-${link.slug}`}
                       icon="link-off"
-                      label={`Desvincular de ${link.name}`}
+                      label={i18nT("Unlink from {name}", { name: link.name })}
                       tone="danger"
                       onPress={() => confirmarDesvincular(link)}
                     />
@@ -554,7 +555,7 @@ export function ColaboradorDetalleScreen({
               iconLeft="add-link"
               onPress={() => setVincularAbierto(true)}
             >
-              Vincular negocio
+              {i18nT("Link business")}
             </Button>
           ) : null}
         </Seccion>
@@ -563,12 +564,12 @@ export function ColaboradorDetalleScreen({
       <Sheet
         visible={negocioAbierto}
         onClose={() => setNegocioAbierto(false)}
-        title="Negocio para los permisos"
-        description="Elige el alcance de la grilla. Global aplica a todos los negocios vinculados."
+        title={i18nT("Business for permissions")}
+        description={i18nT("Choose the scope of the grid. Global applies to all linked businesses.")}
         testID="hoja-negocio"
       >
         <RadioGroup
-          label="Negocio para los permisos"
+          label={i18nT("Business for permissions")}
           options={opcionesNegocio}
           value={negocio}
           onValueChange={(valor) => {
@@ -590,7 +591,7 @@ export function ColaboradorDetalleScreen({
               ? previos
               : [...previos, { slug: negocioVinculado.slug, name: negocioVinculado.name, role }],
           );
-          setMensaje(`Cuenta vinculada a ${negocioVinculado.name}.`);
+          setMensaje(i18nT("Account linked to {name}.", { name: negocioVinculado.name }));
           notificarCambioEquipo();
         }}
       />

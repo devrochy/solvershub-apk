@@ -2,56 +2,57 @@ import type {
   CollaboratorItem,
   OutgoingItem,
 } from "../api";
+import { localized, localizedList, t } from "@/core/i18n";
 
 /** Acceso de una sección en la grilla (mismos valores que la API). */
 export type Acceso = "none" | "read" | "write";
 
-export const ACCESOS: { valor: Acceso; label: string }[] = [
-  { valor: "none", label: "Sin acceso" },
-  { valor: "read", label: "Ver" },
-  { valor: "write", label: "Editar" },
-];
+export const ACCESOS: { valor: Acceso; label: string }[] = localizedList(() => [
+  { valor: "none", label: t("No access") },
+  { valor: "read", label: t("View") },
+  { valor: "write", label: t("Edit") },
+]);
 
-const ROL: Record<string, string> = {
+const ROL: Record<string, string> = localized(() => ({
   master: "Master",
-  owner: "Dueño",
-  propietario: "Propietario",
-  gestor: "Gestor",
-  colaborador: "Colaborador",
+  owner: t("Owner||dueno"),
+  propietario: t("Owner"),
+  gestor: t("Collector"),
+  colaborador: t("Collaborator"),
   tester: "Tester",
-};
+}));
 
-const SECCION: Record<string, string> = {
-  dashboard: "Resumen",
-  leads: "Clientes",
-  conversations: "Conversaciones",
-  escalations: "Escalaciones",
-  agents: "Agentes",
-  connections: "Conexiones",
-  plugins: "Habilidades",
-  costs: "Costos LLM",
-  plan: "Plan y consumo",
-  settings: "Configuración",
-  tenants: "Negocios",
-  collaborators: "Equipo",
-  qa: "Pruebas",
-  pack_commerce: "Comercio",
-  "pack_subscriptions:suscripciones": "Suscripciones",
-};
+const SECCION: Record<string, string> = localized(() => ({
+  dashboard: t("Overview"),
+  leads: t("Customers"),
+  conversations: t("Conversations"),
+  escalations: t("Escalations"),
+  agents: t("Agents"),
+  connections: t("Connections"),
+  plugins: t("Skills"),
+  costs: t("LLM Costs"),
+  plan: t("Usage & plan||plan-y-consumo"),
+  settings: t("Settings"),
+  tenants: t("Businesses"),
+  collaborators: t("Team"),
+  qa: t("Tests"),
+  pack_commerce: t("Commerce"),
+  "pack_subscriptions:suscripciones": t("Subscriptions"),
+}));
 
-const PACK: Record<string, string> = {
-  pack_calendar: "Calendario",
-  pack_cobranza: "Cobranza",
-  pack_commerce: "Comercio",
-  pack_subscriptions: "Suscripciones",
-};
+const PACK: Record<string, string> = localized(() => ({
+  pack_calendar: t("Calendar"),
+  pack_cobranza: t("Collections"),
+  pack_commerce: t("Commerce"),
+  pack_subscriptions: t("Subscriptions"),
+}));
 
-const SUBSECCION: Record<string, string> = {
-  auditoria: "Auditoría",
-  conexion: "Conexión",
-  configuracion: "Configuración",
-  tipos: "Tipos de cita",
-};
+const SUBSECCION: Record<string, string> = localized(() => ({
+  auditoria: t("Audit log"),
+  conexion: t("Connection"),
+  configuracion: t("Settings"),
+  tipos: t("Appointment types"),
+}));
 
 /** Secciones que un dueño no puede otorgar: plataforma y gestión de cuentas. */
 const NO_OTORGABLES_POR_EL_DUENO = new Set(["tenants", "qa", "collaborators"]);
@@ -70,7 +71,7 @@ export function rolLabel(rol: string | null | undefined): string {
 }
 
 export function seccionLabel(clave: string | null | undefined): string {
-  if (!clave) return "Sin sección";
+  if (!clave) return t("No section");
   if (SECCION[clave]) return SECCION[clave];
   const match = /^(pack_[a-z]+):(.+)$/.exec(clave);
   if (!match) return capitalizar(clave);
@@ -80,9 +81,9 @@ export function seccionLabel(clave: string | null | undefined): string {
 }
 
 export function accesoLabel(access: string): string {
-  if (access === "write") return "escritura";
-  if (access === "none") return "sin acceso";
-  return "lectura";
+  if (access === "write") return t("write");
+  if (access === "none") return t("no access");
+  return t("read");
 }
 
 export function vinculoLegible(link: { name: string; role: string }): string {
@@ -118,9 +119,9 @@ export function seccionesOtorgables(
 /** Aviso tras el alta según lo que hizo la API (`resultado` de `POST /admin/collaborators`). */
 export function mensajeDeAlta(resultado: string | undefined): string {
   if (resultado === "invitado") {
-    return "Ese correo ya tiene cuenta: se le envió una invitación al negocio.";
+    return t("That email already has an account: an invitation to the business was sent to it.");
   }
-  return "Cuenta creada. Ya puede entrar con la contraseña que definiste.";
+  return t("Account created. They can now sign in with the password you set.");
 }
 
 export interface ResumenEquipo {
@@ -144,9 +145,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Error en español para el correo, o `null` si es válido. */
 export function validarEmail(email: string): string | null {
-  if (!email.trim()) return "Escribe el correo del colaborador.";
+  if (!email.trim()) return t("Enter the collaborator's email.");
   if (!EMAIL_RE.test(email.trim())) {
-    return "Escribe un correo válido, por ejemplo ana@correo.com.";
+    return t("Enter a valid email, for example ana@correo.com.");
   }
   return null;
 }
@@ -154,17 +155,17 @@ export function validarEmail(email: string): string | null {
 /** Error en español para el usuario, o `null` si es válido. */
 export function validarUsername(username: string): string | null {
   const limpio = username.trim();
-  if (!limpio) return "Escribe un nombre de usuario.";
-  if (limpio.length < 3) return "Mínimo 3 caracteres: letras, números, puntos, guiones.";
+  if (!limpio) return t("Enter a username.");
+  if (limpio.length < 3) return t("At least 3 characters: letters, numbers, periods, hyphens.");
   if (!/^[a-z0-9._-]+$/i.test(limpio)) {
-    return "Solo letras, números, puntos, guiones y guiones bajos.";
+    return t("Only letters, numbers, periods, hyphens, and underscores.");
   }
   return null;
 }
 
 /** Error en español para la contraseña, o `null` si es válida. */
 export function validarPassword(password: string): string | null {
-  if (password.length < 8) return "Mínimo 8 caracteres.";
+  if (password.length < 8) return t("At least 8 characters.");
   return null;
 }
 

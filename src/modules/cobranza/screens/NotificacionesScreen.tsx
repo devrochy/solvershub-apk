@@ -12,6 +12,7 @@ import { VentanaCerrarConSwipe } from "../navigation/VentanaCerrarConSwipe";
 import type { RootStackParamList } from "../navigation/types";
 import { useNotificaciones } from "../session/notificaciones-context";
 import type { NotificacionTipo } from "@shared/types/gestor";
+import { t } from "@/core/i18n";
 
 const ICONO: Record<NotificacionTipo, keyof typeof MaterialIcons.glyphMap> = {
   pago: "payments",
@@ -41,11 +42,11 @@ export function NotificacionesScreen() {
     >
       <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
       <HeaderApp
-        titulo="Notificaciones"
-        subtitulo={`${items.length} evento${items.length === 1 ? "" : "s"}`}
+        titulo={t("Notifications")}
+        subtitulo={items.length === 1 ? t("{length} event", { length: items.length }) : t("{length} events", { length: items.length })}
       />
 
-      <Breadcrumb seccion="Notificaciones" />
+      <Breadcrumb seccion={t("Notifications")} />
 
       <FlatList
         testID="lista-notificaciones"
@@ -56,12 +57,12 @@ export function NotificacionesScreen() {
         onRefresh={() => void cargar()}
         ListEmptyComponent={
           cargando ? (
-            <Text style={styles.vacio}>Cargando…</Text>
+            <Text style={styles.vacio}>{t("Loading…")}</Text>
           ) : (
             <EmptyState
               icon="notifications-none"
-              title="Sin notificaciones."
-              action={{ label: "Actualizar", onPress: () => void cargar() }}
+              title={t("No notifications.")}
+              action={{ label: t("Refresh"), onPress: () => void cargar() }}
             />
           )
         }
@@ -75,7 +76,7 @@ export function NotificacionesScreen() {
               <IconButton
                 testID={`notif-cerrar-${item.id}`}
                 icon="close"
-                label="Descartar notificación"
+                label={t("Dismiss notification")}
                 size="sm"
                 onPress={() => void descartar(item.id)}
               />
@@ -93,7 +94,7 @@ export function NotificacionesScreen() {
           fullWidth
           onPress={() => void marcarVistas()}
         >
-          Marcar como vistas
+          {t("Mark as seen")}
         </Button>
       </View>
       </SafeAreaView>

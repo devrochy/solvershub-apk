@@ -10,6 +10,7 @@ import {
 import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button, Icono, useKit, type KitTema } from "@shared/ui";
 import type { EvidenciaSeleccionada } from "../features/gastos/use-evidencias";
+import { t } from "@/core/i18n";
 
 export interface EvidenciaPickerProps {
   evidencias: EvidenciaSeleccionada[];
@@ -45,7 +46,7 @@ export function EvidenciaPicker({
           disabled={cargando || lleno}
           onPress={onAgregarLibreria}
         >
-          Librería
+          {t("Library")}
         </Button>
         <Button
           testID="evidencia-camara"
@@ -55,7 +56,7 @@ export function EvidenciaPicker({
           disabled={cargando || lleno}
           onPress={onAgregarCamara}
         >
-          Cámara
+          {t("Camera")}
         </Button>
         {cargando ? <ActivityIndicator color={kit.c.link} /> : null}
       </View>
@@ -80,7 +81,7 @@ export function EvidenciaPicker({
               style={styles.quitar}
               hitSlop={14}
               accessibilityRole="button"
-              accessibilityLabel="Quitar evidencia"
+              accessibilityLabel={t("Remove evidence")}
               onPress={() => onQuitar(evidencia.uri)}
             >
               <Text style={styles.quitarTexto}>×</Text>
@@ -90,7 +91,7 @@ export function EvidenciaPicker({
       </View>
 
       <Text style={styles.contador}>
-        {evidencias.length}/{max} evidencias
+        {t("{length}/{max} evidence files", { length: evidencias.length, max })}
       </Text>
     </View>
   );

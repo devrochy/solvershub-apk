@@ -1,6 +1,7 @@
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { shSpace, shType } from "@core/theme/tokens";
 import { Button, Icono, useKit } from "@shared/ui";
+import { t } from "@/core/i18n";
 
 export interface CargaErrorProps {
   cargando: boolean;
@@ -24,7 +25,7 @@ export function CargaError({ cargando, error, onReintentar }: CargaErrorProps) {
             <Text style={[shType.body, styles.error, { color: c.statusDangerFg }]}>{error}</Text>
           </View>
           <Button testID="reintentar" variant="secondary" iconLeft="refresh" onPress={onReintentar}>
-            Reintentar
+            {t("Retry")}
           </Button>
         </View>
       )}

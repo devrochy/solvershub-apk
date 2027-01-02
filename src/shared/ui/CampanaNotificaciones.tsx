@@ -3,6 +3,7 @@ import { useCentroNotificaciones } from "@core/notificaciones/centro-context";
 import { shRadius } from "@core/theme/tokens";
 import { IconButton } from "./IconButton";
 import { useKit } from "./tema";
+import { t } from "@/core/i18n";
 
 /** Texto del globo: tope `99+`. */
 export function textoContador(n: number): string {
@@ -30,10 +31,10 @@ export function CampanaNotificaciones({
   const { c } = useKit();
   const etiqueta =
     noLeidas > 0
-      ? `Notificaciones, ${textoContador(noLeidas)} sin leer`
+      ? t("Notifications, {textoContador} unread", { textoContador: textoContador(noLeidas) })
       : avisoPlan
-        ? "Notificaciones, tienes un aviso de plan"
-        : "Notificaciones";
+        ? t("Notifications, you have a plan notice")
+        : t("Notifications");
   return (
     <View>
       <IconButton testID={testID} icon="notifications-none" label={etiqueta} onPress={onPress} />

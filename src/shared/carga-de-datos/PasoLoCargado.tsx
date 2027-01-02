@@ -4,17 +4,18 @@ import type { ClienteAdmin } from "@core/api/admin";
 import { shSpace, shType } from "@core/theme/tokens";
 import { useKit } from "@shared/ui";
 import { cargarRegistros, sugerenciasDePrueba, type RegistroDePrueba } from "./carga";
+import { quoted, localized, t } from "@/core/i18n";
 
-const TIPO: Record<string, string> = {
-  producto: "Producto",
-  categoria: "Categoría",
-  tipo: "Tipo de cita",
-  cita: "Cita",
-  cartera: "Cartera",
-  cliente: "Cliente",
-  prestamo: "Préstamo",
+const TIPO: Record<string, string> = localized(() => ({
+  producto: t("Product"),
+  categoria: t("Category"),
+  tipo: t("Appointment type"),
+  cita: t("Appointment"),
+  cartera: t("Portfolio"),
+  cliente: t("Customer"),
+  prestamo: t("Loan"),
   plan: "Plan",
-};
+}));
 
 /**
  * «Lo que quedó cargado» (SPEC-45): la lista de lo generado o importado y frases para probar el agente. En test
@@ -60,10 +61,10 @@ export function PasoLoCargado({
       {resumen ? <Text style={[shType.body, { color: c.text }]}>{resumen}</Text> : null}
       {registros.length === 0 ? (
         <Text style={[shType.body, { color: c.textMuted }]}>
-          No cargaste datos todavía. Puedes publicar igual y cargarlos después desde el panel web.
+          {t("You haven't loaded any data yet. You can publish anyway and load it later from the web panel.")}
         </Text>
       ) : (
-        <View style={[styles.lista, { borderColor: c.border }]} accessibilityLabel="Lo que quedó cargado">
+        <View style={[styles.lista, { borderColor: c.border }]} accessibilityLabel={t("What was loaded")}>
           {registros.map((r, i) => (
             <View key={`${r.tipo}-${r.nombre}-${i}`} style={styles.item}>
               <Text style={[shType.caption, { color: c.textMuted }]}>{TIPO[r.tipo] ?? r.tipo}</Text>
@@ -75,10 +76,10 @@ export function PasoLoCargado({
       )}
       {frases.length > 0 ? (
         <View style={styles.bloque}>
-          <Text style={[shType.block, { color: c.text }]}>Para probarlo, pregúntale por ejemplo:</Text>
+          <Text style={[shType.block, { color: c.text }]}>{t("To test it, ask it for example:")}</Text>
           {frases.map((f) => (
             <Text key={f} style={[shType.body, { color: c.textMuted }]}>
-              «{f}»
+              {quoted(f)}
             </Text>
           ))}
         </View>

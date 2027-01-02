@@ -1,3 +1,5 @@
+import { localizedList, t } from "@/core/i18n";
+
 /**
  * Franjas del horario de atención de Ajustes (`business_ranges` de la identidad).
  *
@@ -5,12 +7,12 @@
  * el criterio de `datetime.weekday()` de Python. No es el de `Date.getDay()` (0=domingo): con ese,
  * un horario cargado como «lunes» lo aplicaba el bot el martes.
  */
-export const DIAS_FRANJA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
+export const DIAS_FRANJA = localizedList(() => [t("Mon"), t("Tue"), t("Wed||mie"), t("Thu"), t("Fri"), t("Sat||sab"), t("Sun")] as const);
 
 export type Franja = { day: number; from: string; to: string };
 
 /** Nombres largos para los mensajes de error («el cierre del miércoles…»). */
-const DIAS_LARGOS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"] as const;
+const DIAS_LARGOS = localizedList(() => [t("Monday||lunes"), t("Tuesday||martes"), t("Wednesday||miercoles"), t("Thursday||jueves"), t("Friday||viernes"), t("Saturday||sabado"), t("Sunday||domingo")] as const);
 
 function aMinutos(hhmm: string): number | null {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
@@ -47,7 +49,7 @@ export function erroresDeFranjas(rangos: unknown): ErrorFranja[] {
       if (desde === null || hasta === null || hasta <= desde) {
         errores.push({
           day,
-          message: `El cierre del ${DIAS_LARGOS[day]} debe ser después de la apertura.`,
+          message: t("{DIAS_LARGOS} closing time must be after opening time.", { DIAS_LARGOS: DIAS_LARGOS[day] }),
         });
         break;
       }
@@ -59,7 +61,7 @@ export function erroresDeFranjas(rangos: unknown): ErrorFranja[] {
       if (anterior !== null && siguiente !== null && siguiente < anterior) {
         errores.push({
           day,
-          message: `Las franjas del ${DIAS_LARGOS[day]} se cruzan. Ajusta la hora de cierre o la de apertura.`,
+          message: t("{DIAS_LARGOS} time slots overlap. Adjust the closing or opening time.", { DIAS_LARGOS: DIAS_LARGOS[day] }),
         });
         break;
       }

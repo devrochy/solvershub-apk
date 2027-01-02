@@ -134,7 +134,7 @@ describe("ConsentimientoDelCliente", () => {
     it("el colaborador ve una baja hecha desde la ficha pero no puede reactivarla", async () => {
       mockGet.mockResolvedValue(bajaFicha);
       const { findByText, queryByTestId } = await render(<ConsentimientoDelCliente leadId="c-1" esPropietario={false} />);
-      expect(await findByText(AVISO_SOLO_PROPIETARIO)).toBeTruthy();
+      expect(await findByText(AVISO_SOLO_PROPIETARIO())).toBeTruthy();
       expect(queryByTestId("consentimiento-marcar")).toBeNull();
     });
 
@@ -142,7 +142,7 @@ describe("ConsentimientoDelCliente", () => {
       mockGet.mockResolvedValue(bajaFicha);
       const { findByTestId, queryByText } = await render(<ConsentimientoDelCliente leadId="c-1" esPropietario />);
       expect(await findByTestId("consentimiento-marcar")).toBeTruthy();
-      expect(queryByText(AVISO_BAJA_DEL_CLIENTE)).toBeNull();
+      expect(queryByText(AVISO_BAJA_DEL_CLIENTE())).toBeNull();
     });
   });
 
@@ -153,7 +153,7 @@ describe("ConsentimientoDelCliente", () => {
     ] as const)("%s: ni el propietario ve la acción y se explica por qué", async (_n, datos) => {
       mockGet.mockResolvedValue(datos);
       const { findByText, queryByTestId } = await render(<ConsentimientoDelCliente leadId="c-1" esPropietario />);
-      expect(await findByText(AVISO_BAJA_DEL_CLIENTE)).toBeTruthy();
+      expect(await findByText(AVISO_BAJA_DEL_CLIENTE())).toBeTruthy();
       expect(queryByTestId("consentimiento-marcar")).toBeNull();
       expect(queryByTestId("consentimiento-revocar")).toBeNull();
       expect(queryByTestId("consentimiento-solo-propietario")).toBeNull();
@@ -162,15 +162,15 @@ describe("ConsentimientoDelCliente", () => {
     it("el colaborador ve la explicación de la baja del cliente, no la del propietario", async () => {
       mockGet.mockResolvedValue(bajaPalabra);
       const { findByText, queryByText } = await render(<ConsentimientoDelCliente leadId="c-1" esPropietario={false} />);
-      expect(await findByText(AVISO_BAJA_DEL_CLIENTE)).toBeTruthy();
-      expect(queryByText(AVISO_SOLO_PROPIETARIO)).toBeNull();
+      expect(await findByText(AVISO_BAJA_DEL_CLIENTE())).toBeTruthy();
+      expect(queryByText(AVISO_SOLO_PROPIETARIO())).toBeNull();
     });
 
     it("si el cliente aceptó de nuevo después de una baja, vuelve el estado normal", async () => {
       mockGet.mockResolvedValue({ estado: "otorgado", historial: [fila("otorgado", "ficha"), fila("revocado", "palabra_de_baja")] });
       const { findByTestId, queryByText } = await render(<ConsentimientoDelCliente leadId="c-1" esPropietario />);
       expect(await findByTestId("consentimiento-revocar")).toBeTruthy();
-      expect(queryByText(AVISO_BAJA_DEL_CLIENTE)).toBeNull();
+      expect(queryByText(AVISO_BAJA_DEL_CLIENTE())).toBeNull();
     });
   });
 
@@ -190,7 +190,7 @@ describe("ConsentimientoDelCliente", () => {
         new AdminApiError(409, "baja_del_cliente", "texto del servidor"),
         bajaPalabra,
       );
-      expect((await findByTestId("consentimiento-error")).props.children).toBe(AVISO_BAJA_DEL_CLIENTE);
+      expect((await findByTestId("consentimiento-error")).props.children).toBe(AVISO_BAJA_DEL_CLIENTE());
       expect(await findByTestId("consentimiento-baja-del-cliente")).toBeTruthy();
       expect(await findByText("Se dio de baja")).toBeTruthy();
       expect(queryByTestId("consentimiento-marcar")).toBeNull();
@@ -198,7 +198,7 @@ describe("ConsentimientoDelCliente", () => {
 
     it("403 se traduce al mensaje del propietario", async () => {
       const { findByTestId } = await guardarComoPropietario(new AdminApiError(403, "forbidden", "Forbidden"));
-      expect((await findByTestId("consentimiento-error")).props.children).toBe(AVISO_SOLO_PROPIETARIO);
+      expect((await findByTestId("consentimiento-error")).props.children).toBe(AVISO_SOLO_PROPIETARIO());
     });
   });
 
@@ -213,8 +213,8 @@ describe("ConsentimientoDelCliente", () => {
     });
 
     it("mensajeDeErrorAlGuardarConsentimiento", () => {
-      expect(mensajeDeErrorAlGuardarConsentimiento(new AdminApiError(403, "x", "x"))).toBe(AVISO_SOLO_PROPIETARIO);
-      expect(mensajeDeErrorAlGuardarConsentimiento(new AdminApiError(409, "baja_del_cliente", "x"))).toBe(AVISO_BAJA_DEL_CLIENTE);
+      expect(mensajeDeErrorAlGuardarConsentimiento(new AdminApiError(403, "x", "x"))).toBe(AVISO_SOLO_PROPIETARIO());
+      expect(mensajeDeErrorAlGuardarConsentimiento(new AdminApiError(409, "baja_del_cliente", "x"))).toBe(AVISO_BAJA_DEL_CLIENTE());
       expect(mensajeDeErrorAlGuardarConsentimiento(new AdminApiError(409, "otro", "x"))).toBe("No se pudo guardar el consentimiento.");
       expect(mensajeDeErrorAlGuardarConsentimiento(new Error("red"))).toBe("No se pudo guardar el consentimiento.");
     });

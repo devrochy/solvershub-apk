@@ -1,5 +1,6 @@
 import type { IconName } from "@shared/ui";
 import type { FiltroLeads, LeadFaceta, LeadFilter, LeadRow } from "./api";
+import { localizedList, t as i18nT } from "@/core/i18n";
 
 type Tono = "neutral" | "accent" | "success" | "warning" | "danger";
 
@@ -16,13 +17,13 @@ export interface OpcionDeEtapa {
 }
 
 /** Las cinco etapas del lead de venta, en el orden del embudo. El color nunca va solo: lleva icono y texto. */
-const ETAPAS: OpcionDeEtapa[] = [
-  { value: "nuevo", label: "Nuevo", tone: "accent", icon: "fiber-new" },
-  { value: "calificado", label: "Calificado", tone: "accent", icon: "verified" },
-  { value: "contactado", label: "Contactado", tone: "warning", icon: "chat" },
-  { value: "convertido", label: "Convertido", tone: "success", icon: "check-circle" },
-  { value: "perdido", label: "Perdido", tone: "danger", icon: "cancel" },
-];
+const ETAPAS: OpcionDeEtapa[] = localizedList(() => [
+  { value: "nuevo", label: i18nT("New"), tone: "accent", icon: "fiber-new" },
+  { value: "calificado", label: i18nT("Qualified"), tone: "accent", icon: "verified" },
+  { value: "contactado", label: i18nT("Contacted"), tone: "warning", icon: "chat" },
+  { value: "convertido", label: i18nT("Converted"), tone: "success", icon: "check-circle" },
+  { value: "perdido", label: i18nT("Lost"), tone: "danger", icon: "cancel" },
+]);
 
 /**
  * Etapas que ofrece el negocio: los nombres los declara el pack en el filtro `estado_lead`; si el
@@ -78,7 +79,7 @@ export function motivosDePerdida(filtros?: LeadFilter[]): { value: string; label
 }
 
 export const MENSAJE_VALOR_INVALIDO =
-  "Escribe el valor como número de cero en adelante, sin puntos de miles ni símbolos (por ejemplo 250000 o 250000.50).";
+  () => i18nT("Enter the value as a number from zero up, without thousands separators or symbols (for example 250000 or 250000.50).");
 
 /** Vacío (quita el valor) o un monto simple con hasta dos decimales; el servidor vuelve a validar. */
 export function valorEstimadoValido(texto: string): boolean {

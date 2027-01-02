@@ -1,5 +1,6 @@
 import { RadioGroup, Sheet } from "@shared/ui";
 import type { OpcionDeEtapa } from "../etapas";
+import { t } from "@/core/i18n";
 
 export interface EtapaSheetProps {
   visible: boolean;
@@ -20,12 +21,12 @@ export function EtapaSheet({ visible, nombre, actual, opciones, onElegir, onClos
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Cambiar etapa"
-      description={`¿En qué etapa está ${nombre}?`}
+      title={t("Change stage")}
+      description={t("What stage is {nombre} in?", { nombre })}
       testID="etapa-sheet"
     >
       <RadioGroup
-        label={`Etapa de ${nombre}`}
+        label={t("{nombre}'s stage", { nombre })}
         testID="etapa"
         value={actual}
         options={opciones.map((o) => ({ value: o.value, label: o.label, icono: o.icon }))}

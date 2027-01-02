@@ -2,6 +2,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Icono, type IconName } from "./icono";
 import { useKit, type TonoEstado } from "./tema";
+import { t as i18nT } from "@/core/i18n";
 
 export type SyncState = "online" | "offline" | "syncing" | "error";
 
@@ -22,21 +23,21 @@ const APARIENCIA: Record<SyncState, { icono: IconName; tono: TonoEstado }> = {
 };
 
 function cambios(n: number): string {
-  return n === 1 ? "1 cambio" : `${n} cambios`;
+  return n === 1 ? i18nT("1 change") : i18nT("{n} changes", { n });
 }
 
 /** Texto del chip: "Sin conexión · 3 cambios por enviar". */
 export function textoSyncStatus(state: SyncState, pending = 0): string {
-  const cola = pending > 0 ? ` · ${cambios(pending)} por enviar` : "";
+  const cola = pending > 0 ? ` · ${i18nT("{cambios} to send", { cambios: cambios(pending) })}` : "";
   switch (state) {
     case "online":
-      return pending > 0 ? `En línea${cola}` : "Sincronizado";
+      return pending > 0 ? i18nT("Online{cola}", { cola }) : i18nT("Synced");
     case "offline":
-      return `Sin conexión${cola}`;
+      return i18nT("Offline{cola}", { cola });
     case "syncing":
-      return pending > 0 ? `Enviando ${cambios(pending)}…` : "Sincronizando…";
+      return pending > 0 ? i18nT("Sending {cambios}…", { cambios: cambios(pending) }) : i18nT("Syncing…");
     case "error":
-      return `No se pudo sincronizar${cola}`;
+      return i18nT("Couldn't sync{cola}", { cola });
   }
 }
 
@@ -61,7 +62,7 @@ export function SyncStatus({ state, pending = 0, onRetry, testID }: SyncStatusPr
       </Text>
       {reintentable ? (
         <Text maxFontSizeMultiplier={1.6} style={[shType.label, styles.reintentar, { color: t.fg }]}>
-          Reintentar
+          {i18nT("Retry")}
         </Text>
       ) : null}
     </>
@@ -74,7 +75,7 @@ export function SyncStatus({ state, pending = 0, onRetry, testID }: SyncStatusPr
       <Pressable
         testID={testID}
         accessibilityRole="button"
-        accessibilityLabel={`${texto}. Reintentar`}
+        accessibilityLabel={i18nT("{texto}. Retry", { texto })}
         accessibilityLiveRegion="polite"
         onPress={onRetry}
         android_ripple={{ color: ripple.superficie }}

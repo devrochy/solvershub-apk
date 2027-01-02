@@ -4,6 +4,7 @@ import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button, CanalIcono, IconButton, Icono, RadioGroup, Sheet, TextField, useKit } from "@shared/ui";
 import type { ConversationConnection } from "../api";
 import { canalLabel } from "../presentacion";
+import { localizedList, t } from "@/core/i18n";
 
 export interface FiltrosDeConversaciones {
   q: string;
@@ -11,12 +12,12 @@ export interface FiltrosDeConversaciones {
   connectionId?: string;
 }
 
-const ESTADOS: { clave: string | undefined; label: string }[] = [
-  { clave: undefined, label: "Todas" },
-  { clave: "open", label: "Abiertas" },
-  { clave: "escalated", label: "Escaladas" },
-  { clave: "closed", label: "Cerradas" },
-];
+const ESTADOS: { clave: string | undefined; label: string }[] = localizedList(() => [
+  { clave: undefined, label: t("All||todas") },
+  { clave: "open", label: t("Open||abiertas") },
+  { clave: "escalated", label: t("Escalated||escaladas") },
+  { clave: "closed", label: t("Closed||cerradas") },
+]);
 
 function tipoDeConexion(conexion: ConversationConnection): string {
   return conexion.type_id ?? conexion.channel;
@@ -42,7 +43,7 @@ export function FiltrosConversaciones({
     <View style={styles.contenedor}>
       <View
         accessibilityRole="tablist"
-        accessibilityLabel="Filtrar por estado"
+        accessibilityLabel={t("Filter by status")}
         style={[styles.tabs, { backgroundColor: c.surface, borderColor: c.borderSoft }]}
       >
         {ESTADOS.map((estado) => {
@@ -83,8 +84,8 @@ export function FiltrosConversaciones({
           testID="operacion-busqueda"
           value={filtros.q}
           onChangeText={(texto) => onChange({ q: texto })}
-          placeholder="Buscar por nombre o teléfono"
-          accessibilityLabel="Buscar conversaciones"
+          placeholder={t("Search by name or phone")}
+          accessibilityLabel={t("Search conversations")}
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
@@ -94,7 +95,7 @@ export function FiltrosConversaciones({
           <View style={styles.limpiarBusqueda}>
             <IconButton
               icon="close"
-              label="Limpiar búsqueda"
+              label={t("Clear search")}
               size="sm"
               onPress={() => onChange({ q: "" })}
               testID="operacion-busqueda-limpiar"
@@ -108,7 +109,7 @@ export function FiltrosConversaciones({
           testID="filtro-conexion"
           accessibilityRole="button"
           accessibilityLabel={
-            conexion ? `Conexión: ${conexion.label || canalLabel(tipo)}` : "Filtrar por conexión"
+            conexion ? t("Connection: {label}", { label: conexion.label || canalLabel(tipo) }) : t("Filter by connection")
           }
           onPress={() => setEligiendoConexion(true)}
           style={[
@@ -129,7 +130,7 @@ export function FiltrosConversaciones({
             numberOfLines={1}
             maxFontSizeMultiplier={1.6}
           >
-            {conexion ? conexion.label || canalLabel(tipo) : "Todas las conexiones"}
+            {conexion ? conexion.label || canalLabel(tipo) : t("All connections")}
           </Text>
           <Icono name="expand-more" size={20} color={c.textSoft} />
         </Pressable>
@@ -144,7 +145,7 @@ export function FiltrosConversaciones({
             onPress={() => onChange({ q: "", status: undefined, connectionId: undefined })}
             testID="operacion-filtros-limpiar"
           >
-            Limpiar filtros
+            {t("Clear filters")}
           </Button>
         </View>
       ) : null}
@@ -152,15 +153,15 @@ export function FiltrosConversaciones({
       <Sheet
         visible={eligiendoConexion}
         onClose={() => setEligiendoConexion(false)}
-        title="Filtrar por conexión"
-        description="Muestra solo los chats que llegan por una conexión."
+        title={t("Filter by connection")}
+        description={t("Shows only the chats that come in through one connection.")}
         testID="sheet-conexiones"
       >
         <RadioGroup
-          label="Conexión"
+          label={t("Connection")}
           value={filtros.connectionId ?? ""}
           options={[
-            { value: "", label: "Todas las conexiones", icono: "layers", iconColor: c.textSoft },
+            { value: "", label: t("All connections"), icono: "layers", iconColor: c.textSoft },
             ...conexiones.map((x) => {
               const tipoConexion = tipoDeConexion(x);
               return {
@@ -178,7 +179,7 @@ export function FiltrosConversaciones({
           testID="conexion"
         />
         <Button variant="secondary" fullWidth onPress={() => setEligiendoConexion(false)}>
-          Cerrar
+          {t("Close")}
         </Button>
       </Sheet>
     </View>

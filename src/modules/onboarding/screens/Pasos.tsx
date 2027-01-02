@@ -13,6 +13,7 @@ import {
   type EstadoDelAsistente,
   type TipoDeNegocio,
 } from "../logica";
+import { t as i18nT } from "@/core/i18n";
 
 export const ICONOS_DE_TIPO: Record<TipoDeNegocio, IconName> = {
   ventas: "storefront",
@@ -71,8 +72,8 @@ export function PasoNegocio({
   const nombre = estado.nombreDelAgente.trim();
   return (
     <View style={styles.paso}>
-      <View style={styles.grupo} accessibilityRole="radiogroup" accessibilityLabel="¿A qué se dedica tu negocio?">
-        <Text style={[shType.label, { color: c.text }]}>¿A qué se dedica tu negocio?</Text>
+      <View style={styles.grupo} accessibilityRole="radiogroup" accessibilityLabel={i18nT("What does your business do?")}>
+        <Text style={[shType.label, { color: c.text }]}>{i18nT("What does your business do?")}</Text>
         <View style={styles.grilla}>
           {TIPOS_DE_NEGOCIO.map((t) => {
             const otroTipo = tipoFijo !== null && t.id !== tipoFijo;
@@ -84,9 +85,9 @@ export function PasoNegocio({
                 ayuda={t.ayuda}
                 icono={ICONOS_DE_TIPO[t.id]}
                 elegido={estado.tipo === t.id}
-                etiqueta={t.id === TIPO_RECOMENDADO ? "Recomendado" : undefined}
+                etiqueta={t.id === TIPO_RECOMENDADO ? i18nT("Recommended") : undefined}
                 deshabilitado={otroTipo}
-                nota={otroTipo ? "Tu agente ya está creado con otro tipo." : undefined}
+                nota={otroTipo ? i18nT("Your agent was already created with another type.") : undefined}
                 baldosa
                 onPress={() => elegirTipo(t.id)}
               />
@@ -95,14 +96,14 @@ export function PasoNegocio({
         </View>
         <Text style={[shType.caption, { color: c.textMuted }]} testID="onb-tipo-ayuda">
           {tipoFijo
-            ? `Tu agente ya está creado como «${TIPOS_DE_NEGOCIO.find((t) => t.id === tipoFijo)?.titulo}».`
+            ? i18nT("Your agent has already been created as “{titulo}”.", { titulo: TIPOS_DE_NEGOCIO.find((t) => t.id === tipoFijo)?.titulo })
             : estado.tipo === TIPO_RECOMENDADO
-              ? "Recomendado para negocios que venden productos."
-              : `Lo recomendado es «${recomendado?.titulo}», para negocios que venden productos.`}
+              ? i18nT("Recommended for businesses that sell products.")
+              : i18nT("We recommend “{titulo}”, for businesses that sell products.", { titulo: recomendado?.titulo })}
         </Text>
       </View>
 
-      <Field label="Nombre de tu negocio" required>
+      <Field label={i18nT("Your business name")} required>
         <TextField
           testID="onb-negocio"
           value={estado.negocio}
@@ -113,17 +114,17 @@ export function PasoNegocio({
 
       <View style={styles.grupo}>
         <View style={styles.etiqueta}>
-          <Text style={[shType.label, { color: c.text }]}>Nombre de tu agente</Text>
-          {nombre === NOMBRE_SUGERIDO_DE_LA_BIENVENIDA ? <Marca texto="Sugerido" /> : null}
+          <Text style={[shType.label, { color: c.text }]}>{i18nT("Your agent's name")}</Text>
+          {nombre === NOMBRE_SUGERIDO_DE_LA_BIENVENIDA ? <Marca texto={i18nT("Suggested")} /> : null}
         </View>
         <TextField
           testID="onb-nombre"
-          accessibilityLabel="Nombre de tu agente"
+          accessibilityLabel={i18nT("Your agent's name")}
           value={estado.nombreDelAgente}
           maxLength={NOMBRE_AGENTE_MAX}
           onChangeText={(nombreDelAgente) => cambiar({ nombreDelAgente })}
         />
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Ideas de nombre">
+        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={i18nT("Name ideas")}>
           {ideasDeLaBienvenida(estado.tipo).map((n) => (
             <Chip
               key={n}
@@ -140,22 +141,22 @@ export function PasoNegocio({
 
       <View style={styles.grupo}>
         <View style={styles.etiqueta}>
-          <Text style={[shType.label, { color: c.text }]}>Tu negocio en una frase</Text>
-          {fraseRecomendada ? <Marca texto="Recomendado" /> : null}
+          <Text style={[shType.label, { color: c.text }]}>{i18nT("Your business in one sentence")}</Text>
+          {fraseRecomendada ? <Marca texto={i18nT("Recommended")} /> : null}
         </View>
         <TextField
           testID="onb-descripcion"
-          accessibilityLabel="Tu negocio en una frase"
+          accessibilityLabel={i18nT("Your business in one sentence")}
           value={estado.descripcion}
           maxLength={DESCRIPCION_MAX}
           multiline
-          placeholder="Ej.: Pan artesanal y tortas por encargo"
+          placeholder={i18nT("E.g. Artisan bread and custom cakes")}
           onChangeText={(descripcion) => cambiar({ descripcion })}
         />
         <Text style={[shType.caption, { color: c.textMuted }]}>
           {fraseRecomendada
-            ? `Sugerida para tu tipo de negocio; ajústala a tu zona y horario. ${nombre || "Tu agente"} la usa para presentarse.`
-            : `${estado.descripcion.length}/${DESCRIPCION_MAX}. ${nombre || "Tu agente"} la usa para presentarse.`}
+            ? i18nT("Suggested for your type of business; adjust it to your area and hours. {nombre} uses it to introduce itself.", { nombre: nombre || i18nT("Your agent") })
+            : i18nT("{usados}/{maximo}. {nombre} uses it to introduce itself.", { usados: estado.descripcion.length, maximo: DESCRIPCION_MAX, nombre: nombre || i18nT("Your agent") })}
         </Text>
       </View>
       <Mensaje texto={error} />

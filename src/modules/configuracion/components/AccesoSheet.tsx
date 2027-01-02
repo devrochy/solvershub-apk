@@ -22,6 +22,7 @@ import {
   type AccesoConexion,
   type Rechazo,
 } from "../acceso";
+import { t } from "@/core/i18n";
 
 export interface ConexionDeAcceso {
   id: string;
@@ -41,7 +42,7 @@ const RECHAZOS_A_MOSTRAR = 20;
 
 function textoDeError(e: unknown): string {
   if (e instanceof AdminApiError) return mensajeErrorAcceso(e.code, e.message);
-  return "No se pudo guardar. Intenta de nuevo.";
+  return t("Couldn't save. Try again.");
 }
 
 /**
@@ -54,8 +55,8 @@ export function AccesoSheet({ visible, onClose, conexion, puedeAdministrar }: Pr
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={`Acceso · ${conexion?.label ?? ""}`}
-      description="Quién puede escribirle a esta conexión."
+      title={t("Access · {label}", { label: conexion?.label ?? "" })}
+      description={t("Who can message this connection.")}
       testID="acceso-sheet"
     >
       {/* Se monta al abrir: cada apertura empieza de cero y vuelve a pedir el acceso a la API. */}
@@ -97,7 +98,7 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
         setAcceso(datos);
         setRechazos(lista);
       })
-      .catch(() => vivo && setError("No se pudo cargar el acceso de la conexión."))
+      .catch(() => vivo && setError(t("Couldn't load the connection's access.")))
       .finally(() => vivo && setCargando(false));
     return () => {
       vivo = false;
@@ -111,7 +112,7 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
       setAcceso(datos);
       setRechazos(lista);
     } catch {
-      setError("No se pudo cargar el acceso de la conexión.");
+      setError(t("Couldn't load the connection's access."));
     }
   }
 
@@ -133,7 +134,7 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
 
   function confirmar(titulo: string, mensaje: string, accion: string, alConfirmar: () => void) {
     Alert.alert(titulo, mensaje, [
-      { text: "Cancelar", style: "cancel" },
+      { text: t("Cancel"), style: "cancel" },
       { text: accion, onPress: alConfirmar },
     ]);
   }
@@ -144,11 +145,11 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
     if (!acceso) return;
     const siguiente = restringida ? "publico" : "restringido";
     confirmar(
-      restringida ? "Volver pública la conexión" : "Restringir la conexión",
+      restringida ? t("Make the connection public") : t("Restrict the connection"),
       restringida
-        ? "Cualquier persona podrá escribirle y será atendida como cliente. Los contactos autorizados se conservan por si la restringes de nuevo."
-        : "Solo las personas que autorices podrán escribirle. Quien no esté en la lista no recibirá respuesta.",
-      restringida ? "Volver pública" : "Restringir",
+        ? t("Anyone will be able to message it and will be served as a customer. Authorized contacts are kept in case you restrict it again.")
+        : t("Only the people you authorize will be able to message it. Anyone not on the list will get no reply."),
+      restringida ? t("Make public") : t("Restrict"),
       () => void correr(() => cambiarAcceso(api, id, siguiente)),
     );
   }
@@ -163,9 +164,9 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
 
   function quitar(contactoId: string, canal: string, externalId: string) {
     confirmar(
-      "Quitar contacto",
-      `${identificadorLegible(canal, externalId)} dejará de poder escribir en su próximo mensaje.`,
-      "Quitar",
+      t("Remove contact"),
+      t("{identificadorLegible} won't be able to write from their next message.", { identificadorLegible: identificadorLegible(canal, externalId) }),
+      t("Remove"),
       () => void correr(() => quitarContacto(api, id, contactoId)),
     );
   }
@@ -196,13 +197,13 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
             {acceso ? (
               <View style={[styles.caja, caja]}>
                 <View style={styles.fila}>
-                  <Text style={[shType.block, { color: c.text }]}>Quién puede escribir</Text>
-                  <Badge label={restringida ? "Restringido" : "Público"} tone={restringida ? "accent" : "neutral"} />
+                  <Text style={[shType.block, { color: c.text }]}>{t("Who can write")}</Text>
+                  <Badge label={restringida ? t("Restricted") : t("Public")} tone={restringida ? "accent" : "neutral"} />
                 </View>
                 <Text testID="acceso-modo" style={[shType.dense, { color: c.textMuted }]}>
                   {restringida
-                    ? "Restringido: solo las personas de la lista pueden escribir. A los demás no se les responde y no se crea cliente."
-                    : "Público: cualquiera puede escribirle y se atiende como cliente. Restríngela para un asistente personal o para uso interno."}
+                    ? t("Restricted: only people on the list can write. Others get no reply and no customer is created.")
+                    : t("Public: anyone can message it and is served as a customer. Restrict it for a personal assistant or internal use.")}
                 </Text>
                 {puedeAdministrar ? (
                   <Button
@@ -211,17 +212,17 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
                     loading={ocupado}
                     onPress={cambiarModo}
                   >
-                    {restringida ? "Volver pública" : "Restringir acceso"}
+                    {restringida ? t("Make public") : t("Restrict access")}
                   </Button>
                 ) : null}
               </View>
             ) : cargando ? (
-              <Text style={[shType.dense, { color: c.textMuted }]}>Cargando…</Text>
+              <Text style={[shType.dense, { color: c.textMuted }]}>{t("Loading…")}</Text>
             ) : null}
 
             {acceso && restringida ? (
               <View style={[styles.caja, caja]}>
-                <Text style={[shType.block, { color: c.text }]}>Contactos autorizados</Text>
+                <Text style={[shType.block, { color: c.text }]}>{t("Authorized contacts")}</Text>
 
                 {nadiePuedeEscribir(acceso.acceso, acceso.contactos) ? (
                   <Text
@@ -229,11 +230,7 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
                     accessibilityRole="alert"
                     style={[shType.dense, { color: c.statusWarningFg }]}
                   >
-                    {`Nadie puede escribirle a esta conexión todavía. ${
-                      modo === "numero"
-                        ? "Agrega el primer número abajo."
-                        : "Genera un código abajo y pídele a la persona que lo envíe."
-                    }`}
+                    {modo === "numero" ? t("No one can message this connection yet. Add the first number below.") : t("No one can message this connection yet. Generate a code below and ask the person to send it.")}
                   </Text>
                 ) : null}
 
@@ -254,10 +251,10 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
                           variant="ghost"
                           size="sm"
                           disabled={ocupado}
-                          accessibilityHint={`Quitar a ${identificadorLegible(contacto.canal, contacto.external_id)}`}
+                          accessibilityHint={t("Remove {identificadorLegible}", { identificadorLegible: identificadorLegible(contacto.canal, contacto.external_id) })}
                           onPress={() => quitar(contacto.id, contacto.canal, contacto.external_id)}
                         >
-                          Quitar
+                          {t("Remove")}
                         </Button>
                       ) : null}
                     </View>
@@ -266,7 +263,7 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
 
                 {puedeAdministrar && modo === "numero" ? (
                   <View style={styles.formulario}>
-                    <Field label="Número con indicativo">
+                    <Field label={t("Number with country code")}>
                       <TextField
                         testID="acceso-numero"
                         value={numero}
@@ -276,13 +273,13 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
                         placeholder="+57 300 123 4567"
                       />
                     </Field>
-                    <Field label="Etiqueta (opcional)">
+                    <Field label={t("Label (optional)")}>
                       <TextField
                         testID="acceso-etiqueta"
                         value={etiqueta}
                         onChangeText={setEtiqueta}
                         maxLength={80}
-                        placeholder="Yo, mi socio…"
+                        placeholder={t("Me, my partner…")}
                       />
                     </Field>
                     <Button
@@ -292,7 +289,7 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
                       disabled={!numero.trim()}
                       onPress={() => void agregar()}
                     >
-                      Agregar
+                      {t("Add")}
                     </Button>
                   </View>
                 ) : null}
@@ -305,7 +302,7 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
                       loading={ocupado}
                       onPress={() => void nuevoCodigo()}
                     >
-                      Generar código de vínculo
+                      {t("Generate link code")}
                     </Button>
                     {codigo ? (
                       <View style={[styles.caja, { borderColor: c.border, backgroundColor: c.surface }]}>
@@ -323,7 +320,7 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
                           {instruccionDeCodigo(typeId)}
                         </Text>
                         <Text style={[shType.caption, { color: c.textMuted }]}>
-                          Se usa una sola vez. Si generas otro, este deja de servir.
+                          {t("It's used only once. If you generate another, this one stops working.")}
                         </Text>
                       </View>
                     ) : null}
@@ -334,13 +331,12 @@ function CuerpoDeAcceso({ conexion, puedeAdministrar }: { conexion: ConexionDeAc
 
             {acceso && restringida ? (
               <View style={[styles.caja, caja]}>
-                <Text style={[shType.block, { color: c.text }]}>Intentos rechazados recientes</Text>
+                <Text style={[shType.block, { color: c.text }]}>{t("Recent rejected attempts")}</Text>
                 <Text style={[shType.dense, { color: c.textMuted }]}>
-                  Quien no está en la lista no recibe respuesta. Si una persona dice que no le contestan, busca aquí su
-                  número: quizá lo escribiste distinto. No se guarda lo que escribió.
+                  {t("Anyone not on the list gets no reply. If a person says they aren't getting answers, look for their number here: you may have typed it differently. What they wrote isn't saved.")}
                 </Text>
                 {rechazos.length === 0 ? (
-                  <Text style={[shType.dense, { color: c.textMuted }]}>Sin intentos en los últimos 30 días.</Text>
+                  <Text style={[shType.dense, { color: c.textMuted }]}>{t("No attempts in the last 30 days.")}</Text>
                 ) : (
                   <View style={styles.lista}>
                     {rechazos.map((r) => (

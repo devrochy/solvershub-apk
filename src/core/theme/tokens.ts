@@ -3,13 +3,14 @@
 // Regenerar: (cd brand/tokens && npm run build) && npm run tokens:sync
 // SolversHub — tema React Native (GENERADO por build.mjs — NO EDITAR).
 import type { TextStyle } from "react-native";
+import { localized, t } from "@/core/i18n";
 
-export const shBrand = {
+export const shBrand = localized(() => ({
   "product": "SolversHub",
   "company": "Roshi",
-  "tagline": "Centro de soluciones impulsado con IA",
+  "tagline": t("AI-powered solutions center"),
   "version": "1.4"
-} as const;
+} as const));
 
 export const shColor = {
   "navy": {

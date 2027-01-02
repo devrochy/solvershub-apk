@@ -120,7 +120,7 @@ describe("CuentaPanel", () => {
   });
 
   describe("Documentación", () => {
-    const URL_WIKI = "https://panel.ejemplo.test/ayuda";
+    const URL_WIKI = "https://panel.ejemplo.test/help";
 
     afterEach(() => jest.restoreAllMocks());
 

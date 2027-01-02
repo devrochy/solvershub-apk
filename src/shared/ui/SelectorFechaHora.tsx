@@ -6,9 +6,10 @@ import { Button } from "./Button";
 import { Field } from "./Field";
 import { Icono } from "./icono";
 import { useKit } from "./tema";
+import { localeTag, t } from "@/core/i18n";
 
 function formatear(valor: Date): string {
-  return new Intl.DateTimeFormat("es-CO", {
+  return new Intl.DateTimeFormat(localeTag(), {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -103,7 +104,7 @@ export function SelectorFechaHora({
             }}
           />
           <Button variant="secondary" size="sm" onPress={() => setAbierto(false)}>
-            Listo
+            {t("Done")}
           </Button>
         </View>
       ) : null}

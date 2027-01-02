@@ -6,6 +6,7 @@ import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import type { EstadoDelEquipo } from "@core/api/acceso";
 import type { CodigoDeEquipo } from "@shared/acceso-evento";
 import { Button, Icono, useKit } from "@shared/ui";
+import { localized, t } from "@/core/i18n";
 
 /** Cada cuánto se vuelve a preguntar si el dueño aprobó el equipo (solo en primer plano). */
 export const INTERVALO_DE_SONDEO_MS = 10_000;
@@ -19,26 +20,26 @@ export function vistaDeEquipo(codigo: CodigoDeEquipo): VistaDeEquipo {
   return "pendiente";
 }
 
-const TEXTOS: Record<VistaDeEquipo, { titulo: string; cuerpo: string }> = {
+const TEXTOS: Record<VistaDeEquipo, { titulo: string; cuerpo: string }> = localized(() => ({
   pendiente: {
-    titulo: "Este equipo espera aprobación",
+    titulo: t("This device is awaiting approval"),
     cuerpo:
-      "El dueño del negocio debe aprobar este teléfono antes de que puedas entrar. En cuanto lo haga, la app te deja pasar sola; no tienes que volver a escribir tu clave.",
+      t("The business owner must approve this phone before you can get in. Once they do, the app lets you in on its own; you don't need to enter your password again."),
   },
   bloqueado: {
-    titulo: "Este equipo fue bloqueado",
+    titulo: t("This device was blocked"),
     cuerpo:
-      "El negocio bloqueó este teléfono, por eso no puedes entrar desde aquí. Si crees que es un error, habla con el dueño del negocio. Puedes cerrar sesión e ingresar con otra cuenta.",
+      t("The business blocked this phone, so you can't get in from here. If you think it's a mistake, talk to the business owner. You can sign out and sign in with another account."),
   },
   sin_id: {
-    titulo: "No pudimos identificar este equipo",
+    titulo: t("We couldn't identify this device"),
     cuerpo:
-      "El negocio exige reconocer el teléfono y este no entrega su identificador. Habla con el dueño del negocio para que te indique cómo continuar.",
+      t("The business requires recognizing the phone, and this one doesn't provide its identifier. Ask the business owner how to continue."),
   },
-};
+}));
 
 const NOTA_DE_REINICIO =
-  "Si restableciste el teléfono o reinstalaste la app, el equipo aparece como nuevo y hay que aprobarlo otra vez.";
+  () => t("If you reset the phone or reinstalled the app, the device shows up as new and needs to be approved again.");
 
 export interface EquipoEnEsperaProps {
   codigo: CodigoDeEquipo;
@@ -112,16 +113,16 @@ export function EquipoEnEsperaScreen({ codigo, consultar, alAprobado, cerrarSesi
             <>
               <Text testID="equipo-sondeo" accessibilityLiveRegion="polite" style={[shType.caption, { color: c.textSoft }]}>
                 {sinConexion
-                  ? "Sin conexión con el servidor; seguimos intentando."
-                  : "Revisamos cada pocos segundos si ya fue aprobado."}
+                  ? t("Can't reach the server; we're still trying.")
+                  : t("We check every few seconds whether it's been approved.")}
               </Text>
               <Text style={[shType.caption, styles.nota, { color: c.textSoft, borderColor: c.border }]}>
-                {NOTA_DE_REINICIO}
+                {NOTA_DE_REINICIO()}
               </Text>
             </>
           ) : null}
           <Button testID="equipo-salir" variant="secondary" fullWidth onPress={cerrarSesion}>
-            Cerrar sesión
+            {t("Sign out")}
           </Button>
         </View>
       </ScrollView>
