@@ -23,14 +23,16 @@ import { useAdminSession } from "@core/session/admin-session-context";
 import { CLAVE_PUSH_HABILITADO, guardarAjuste, leerAjuste } from "@data/ajustes";
 import { AccesoSheet } from "../components/AccesoSheet";
 import { AjustesTab } from "../components/AjustesTab";
+import { CoordinadorReceptor, type HabilidadDelCoordinador } from "../components/CoordinadorReceptor";
 import { GoogleCalendarCard } from "../components/GoogleCalendarCard";
 import { MetaChecklist } from "../components/MetaChecklist";
 import {
   borrarPlantilla,
+  cargarAtencion,
   cargarConexiones,
   cargarHabilidades,
-  conexionesConCoordinador,
   cargarPlantillas,
+  habilidadDelCoordinador,
   reintentarHabilidad,
   sincronizarPlantillas,
   type PlantillaMeta,
@@ -70,7 +72,8 @@ export function ConfiguracionScreen({
   );
   const [habilidades, setHabilidades] = useState<PluginSummary[]>([]);
   const [conexiones, setConexiones] = useState<ConnectionItem[]>([]);
-  const [conCoordinador, setConCoordinador] = useState<Set<string>>(new Set());
+  const [coordinadorDe, setCoordinadorDe] = useState<Map<string, string>>(new Map());
+  const [habilidadesFijas, setHabilidadesFijas] = useState<Record<string, HabilidadDelCoordinador | null>>({});
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [conexionPlantillas, setConexionPlantillas] = useState<ConnectionItem | null>(null);
@@ -84,15 +87,17 @@ export function ConfiguracionScreen({
 
   const cargar = useCallback(async () => {
     try {
-      const [h, cx, coordinador] = await Promise.all([
+      const [h, cx, atencion] = await Promise.all([
         cargarHabilidades(api),
         cargarConexiones(api),
-        conexionesConCoordinador(api),
+        cargarAtencion(api),
       ]);
       setError(null);
       setHabilidades(h);
-      setConexiones(cx.items);
-      setConCoordinador(coordinador);
+      // Por si el servidor llega a incluir el chat web en la lista: no repetirlo.
+      const listadas = new Set(cx.items.map((c) => c.id));
+      setConexiones([...cx.items, ...atencion.chatWeb.filter((c) => !listadas.has(c.id))]);
+      setCoordinadorDe(atencion.coordinadorDe);
     } catch {
       setError(t("We couldn't load the settings. Check your connection."));
     }
@@ -102,6 +107,19 @@ export function ConfiguracionScreen({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial: los setState ocurren después del await (no síncronos)
     void cargar().finally(() => setCargando(false));
   }, [cargar]);
+
+  // Aparte de `cargar` para no demorar la lista; el Coordinador es uno por negocio.
+  useEffect(() => {
+    let vigente = true;
+    for (const agenteId of new Set(coordinadorDe.values())) {
+      void habilidadDelCoordinador(api, agenteId).then((habilidad) => {
+        if (vigente) setHabilidadesFijas((previas) => ({ ...previas, [agenteId]: habilidad }));
+      });
+    }
+    return () => {
+      vigente = false;
+    };
+  }, [api, coordinadorDe]);
 
   useEffect(() => {
     if (pestana === "notificaciones") {
@@ -293,6 +311,8 @@ export function ConfiguracionScreen({
                 return (
                   <Pressable
                     testID={`conexion-${item.id}`}
+                    // Las plantillas son de WhatsApp: el chat web no tiene.
+                    disabled={item.type_id === "webchat"}
                     onPress={() => abrirPlantillas(item)}
                     style={[styles.fila, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}
                   >
@@ -304,21 +324,12 @@ export function ConfiguracionScreen({
                         {item.channel}
                         {detalle ? ` · ${detalle}` : ""}
                       </Text>
-                      {conCoordinador.has(item.id) ? (
-                        <>
-                          <Text testID={`conexion-${item.id}-coordinador`} style={{ color: colores.textoSuave, fontSize: 12 }}>
-                            {t("Replying with the Coordinator (reception and lead capture)")}
-                          </Text>
-                          {puedeEditarConexiones ? (
-                            <Text
-                              testID={`conexion-${item.id}-crear-agente`}
-                              onPress={() => emitirNavegacion({ tab: "agentes" })}
-                              style={{ color: colores.acento, fontWeight: "600", fontSize: 12 }}
-                            >
-                              {t("Create specialist agent")}
-                            </Text>
-                          ) : null}
-                        </>
+                      {coordinadorDe.has(item.id) ? (
+                        <CoordinadorReceptor
+                          conexionId={item.id}
+                          habilidad={habilidadesFijas[coordinadorDe.get(item.id) ?? ""] ?? null}
+                          puedeCrear={puedeEditarConexiones}
+                        />
                       ) : null}
                       {tieneAcceso(tipoDeAcceso(item)) ? (
                         <Text
