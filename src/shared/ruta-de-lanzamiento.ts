@@ -1,3 +1,5 @@
+import { localized, localizedList, t } from "@/core/i18n";
+
 /**
  * Lógica pura de la «Ruta de lanzamiento» en la APK (HU-APP-23, SPEC-49): las 5 estaciones de la bienvenida y
  * de Nuevo agente, la comparación con lo recomendado («N cambios» y «Usar lo recomendado») y el nombre sugerido
@@ -20,18 +22,18 @@ export type EstacionDeLaRuta = "negocio" | "tipo" | "habilidades" | "datos-clien
 
 export type Estacion = { id: EstacionDeLaRuta; titulo: string };
 
-const COMUNES: readonly Estacion[] = [
-  { id: "habilidades", titulo: "Habilidades" },
-  { id: "datos-cliente", titulo: "Datos del cliente" },
-  { id: "datos-probar", titulo: "Datos para probar" },
-  { id: "revisar", titulo: "Revisar y publicar" },
-];
+const COMUNES: readonly Estacion[] = localizedList(() => [
+  { id: "habilidades", titulo: t("Skills") },
+  { id: "datos-cliente", titulo: t("Customer details") },
+  { id: "datos-probar", titulo: t("Test data") },
+  { id: "revisar", titulo: t("Review and publish") },
+]);
 
 /** Bienvenida: 1 Tu negocio · 2 Habilidades · 3 Datos del cliente · 4 Datos para probar · 5 Revisar y publicar. */
-export const ESTACIONES_DE_LA_BIENVENIDA: readonly Estacion[] = [{ id: "negocio", titulo: "Tu negocio" }, ...COMUNES];
+export const ESTACIONES_DE_LA_BIENVENIDA: readonly Estacion[] = localizedList(() => [{ id: "negocio", titulo: t("Your business") }, ...COMUNES]);
 
 /** Nuevo agente: 1 Tipo · 2 Habilidades · 3 Datos del cliente · 4 Datos para probar · 5 Revisar y publicar. */
-export const ESTACIONES_DE_NUEVO_AGENTE: readonly Estacion[] = [{ id: "tipo", titulo: "Tipo" }, ...COMUNES];
+export const ESTACIONES_DE_NUEVO_AGENTE: readonly Estacion[] = localizedList(() => [{ id: "tipo", titulo: t("Type") }, ...COMUNES]);
 
 export const TOTAL_ESTACIONES = 5;
 
@@ -47,13 +49,13 @@ export function tituloDeEstacion(estacion: EstacionDeLaRuta): string {
 
 /** «Paso 2 de 5 · Habilidades», el texto de la mini ruta. */
 export function textoDeLaRuta(estacion: EstacionDeLaRuta): string {
-  return `Paso ${numeroDeEstacion(estacion)} de ${TOTAL_ESTACIONES} · ${tituloDeEstacion(estacion)}`;
+  return t("Step {numeroDeEstacion} of {TOTAL_ESTACIONES} · {tituloDeEstacion}", { numeroDeEstacion: numeroDeEstacion(estacion), TOTAL_ESTACIONES, tituloDeEstacion: tituloDeEstacion(estacion) });
 }
 
 /** «Guardar y seguir: Datos del cliente», el botón que deja la estación y pasa a la siguiente. */
 export function textoDeGuardarYSeguir(estacion: EstacionDeLaRuta): string {
   const siguiente = COMUNES[numeroDeEstacion(estacion) - 1];
-  return siguiente ? `Guardar y seguir: ${siguiente.titulo}` : "Guardar y seguir";
+  return siguiente ? t("Save and continue: {titulo}", { titulo: siguiente.titulo }) : t("Save and continue");
 }
 
 // ---------------------------------------------------------------------------------- recomendado
@@ -84,7 +86,7 @@ function iguales(a: ValoresDeEstacion[string], b: ValoresDeEstacion[string]): bo
 
 /** «1 cambio», «2 cambios». */
 export function textoDeCambios(cuantos: number): string {
-  return cuantos === 1 ? "1 cambio" : `${cuantos} cambios`;
+  return cuantos === 1 ? t("1 change") : t("{cuantos} changes", { cuantos });
 }
 
 // --------------------------------------------------------------------------------- nombre
@@ -103,7 +105,7 @@ const NOMBRES_DE_NUEVO_AGENTE: Record<TipoDeNegocio, readonly string[]> = {
 };
 
 /** Nombres que no suenan a persona: no se ofrecen como idea. */
-const FUNCIONES = new Set(["Agenda", "Cobros", "Planes"]);
+const FUNCIONES = localized(() => new Set([t("Scheduling"), t("Collections||cobros"), t("Plans")]));
 
 export function nombreSugeridoDelTipo(tipo: TipoDeNegocio): string {
   return NOMBRES_DE_NUEVO_AGENTE[tipo][0];
@@ -121,13 +123,13 @@ export function ideasDeNombre(
   return [...new Set(todas)].slice(0, cuantas);
 }
 
-export const TEXTO_SIN_NOMBRE = "Ponle un nombre para seguir";
+export const TEXTO_SIN_NOMBRE = () => t("Give it a name to continue");
 
 /** El error del nombre del agente, o `null` si sirve. Sin nombre no se puede avanzar. */
 export function errorDelNombre(nombre: string, max = NOMBRE_AGENTE_MAX): string | null {
   const limpio = nombre.trim();
-  if (!limpio) return TEXTO_SIN_NOMBRE;
-  if (limpio.length > max) return `Usa máximo ${max} caracteres.`;
+  if (!limpio) return TEXTO_SIN_NOMBRE();
+  if (limpio.length > max) return t("Use at most {max} characters.", { max });
   return null;
 }
 

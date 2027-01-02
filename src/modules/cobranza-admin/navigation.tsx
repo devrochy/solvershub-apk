@@ -6,6 +6,7 @@ import { CampanaDelPanel, useKit } from "@shared/ui";
 import { CobranzaAdminScreen } from "./screens/CobranzaAdminScreen";
 import { ClienteDetalleScreen } from "./screens/ClienteDetalleScreen";
 import { CarteraDetalleScreen } from "./screens/CarteraDetalleScreen";
+import { t } from "@/core/i18n";
 
 export type CobranzaAdminStackParamList = {
   CobranzaAdmin: { pestanaInicial?: SolicitudPestana; entrada?: EntradaPestanas } | undefined;
@@ -36,7 +37,7 @@ export function CobranzaAdminNavigator({ encabezadoRaiz }: { encabezadoRaiz?: Re
         contentStyle: { backgroundColor: c.bg },
       }}
     >
-      <Stack.Screen name="CobranzaAdmin" options={{ title: "Cobranza", headerShown: !encabezadoRaiz }}>
+      <Stack.Screen name="CobranzaAdmin" options={{ title: t("Collections"), headerShown: !encabezadoRaiz }}>
         {({ route }) => (
           <View style={styles.raiz}>
             {encabezadoRaiz}

@@ -5,6 +5,7 @@ import { useAdminApi } from "@core/session/use-admin-api";
 import { shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button, Chip, TextField, useKit } from "@shared/ui";
 import { cargarPrueba, cerrarPrueba, enviarPrueba, reiniciarPrueba, type DestinoDePrueba, type TurnoDePrueba } from "./api";
+import { t as i18nT } from "@/core/i18n";
 
 export interface PasoProbarProps {
   /** Conexión de pruebas (bienvenida) o borrador del agente (Nuevo agente). */
@@ -62,7 +63,7 @@ export function PasoProbar({ destino, nombre, sugerencias, alRecibir, prefijo = 
       if (!respuesta?.escalated) alRecibir?.(t);
     } catch (e) {
       setTexto(limpio);
-      setAviso(e instanceof AdminApiError ? e.message : "No pudimos enviar tu mensaje. Inténtalo de nuevo.");
+      setAviso(e instanceof AdminApiError ? e.message : i18nT("We couldn't send your message. Try again."));
     } finally {
       setPendiente(null);
       setEnviando(false);
@@ -72,7 +73,7 @@ export function PasoProbar({ destino, nombre, sugerencias, alRecibir, prefijo = 
   return (
     <View style={styles.bloque}>
       <Text style={[shType.body, { color: c.textMuted }]}>
-        Escríbele a {nombre} como lo haría un cliente. Es un chat de prueba: nadie más lo ve.
+        {i18nT("Message {nombre} the way a customer would. It's a test chat: no one else sees it.", { nombre })}
       </Text>
       <View style={styles.chips}>
         {sugerencias.map((s) => (
@@ -95,7 +96,7 @@ export function PasoProbar({ destino, nombre, sugerencias, alRecibir, prefijo = 
           ),
         )}
         {pendiente ? <BurbujaMia texto={pendiente} /> : null}
-        {enviando ? <ActivityIndicator accessibilityLabel={`${nombre} está escribiendo`} /> : null}
+        {enviando ? <ActivityIndicator accessibilityLabel={i18nT("{nombre} is typing", { nombre })} /> : null}
       </View>
       {aviso ? (
         <Text style={[shType.body, { color: tonos.danger.fg }]} accessibilityRole="alert">
@@ -104,8 +105,8 @@ export function PasoProbar({ destino, nombre, sugerencias, alRecibir, prefijo = 
       ) : null}
       <TextField
         testID={`${prefijo}-prueba-texto`}
-        accessibilityLabel="Mensaje de prueba"
-        placeholder="Escribe un mensaje"
+        accessibilityLabel={i18nT("Test message")}
+        placeholder={i18nT("Type a message")}
         value={texto}
         onChangeText={setTexto}
         returnKeyType="send"
@@ -113,7 +114,7 @@ export function PasoProbar({ destino, nombre, sugerencias, alRecibir, prefijo = 
       />
       <View style={styles.acciones}>
         <Button testID={`${prefijo}-prueba-enviar`} onPress={() => void enviar(texto)} loading={enviando} disabled={!texto.trim()}>
-          Enviar
+          {i18nT("Send")}
         </Button>
         <Button
           variant="ghost"
@@ -126,7 +127,7 @@ export function PasoProbar({ destino, nombre, sugerencias, alRecibir, prefijo = 
           }}
           disabled={enviando || turnos.length === 0}
         >
-          Empezar de nuevo
+          {i18nT("Start over")}
         </Button>
       </View>
     </View>
@@ -136,7 +137,7 @@ export function PasoProbar({ destino, nombre, sugerencias, alRecibir, prefijo = 
 function BurbujaMia({ texto }: { texto: string }) {
   const { c } = useKit();
   return (
-    <View style={[styles.burbuja, styles.mia, { borderColor: c.link }]} accessible accessibilityLabel={`Tú: ${texto}`}>
+    <View style={[styles.burbuja, styles.mia, { borderColor: c.link }]} accessible accessibilityLabel={i18nT("You: {texto}", { texto })}>
       <Text style={[shType.body, { color: c.text }]}>{texto}</Text>
     </View>
   );

@@ -9,7 +9,19 @@ import { formatearCop, formatearFechaHora } from "@shared/domain/formato-cliente
 import { emitirNavegacion } from "@shared/navegacion-evento";
 import { Badge, Button } from "@shared/ui";
 import { Sheet } from "@shared/ui/Sheet";
-import { cargarPedido, confirmarPedido, rechazarPedido, resolverPago, type OrderDetailOut, type OrderOut } from "../api";
+import {
+  cancelarPedido,
+  cargarPedido,
+  confirmarPedido,
+  devolverProductos,
+  rechazarPedido,
+  registrarCobro,
+  resolverPago,
+  type OrderDetailOut,
+  type OrderOut,
+} from "../api";
+import { useClaveDeIntento } from "../clave-de-intento";
+import { motivoDelCierre, sePuedeCobrar, sePuedeDevolver } from "../cobro-y-devolucion";
 import { esperaConfirmacion, explicacionDeConfirmar } from "../confirmar-pedido";
 import { cambiarEstadoPedidoConOffline } from "../offline";
 import {
@@ -24,9 +36,11 @@ import {
   siguientePaso,
   type CambioDeEstado,
 } from "../pedido";
+import { CancelarPedido, DevolverProductos, HistoriaDeDevoluciones, RegistrarPago } from "./CobroYDevolucion";
 import { ConMotivo } from "./ConMotivo";
 import { ContactoDelComprador } from "./ContactoDelComprador";
 import { ComprobanteDelPedido, PagoPorResolver, type ResolverPago } from "./PagoDelPedido";
+import { t } from "@/core/i18n";
 
 function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
   const { colores } = useTheme();
@@ -42,8 +56,8 @@ function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
 
 /**
  * Un pedido abierto, venga del asistente, del mostrador o de la tienda: qué pidió, a dónde va, cómo paga y un solo
- * botón con el paso siguiente. Confirmar y resolver pagos exigen conexión: en cola podrían llegar cuando el pedido ya
- * venció. Los demás cambios de estado sí se encolan (ADR-0097).
+ * botón con el paso siguiente. Confirmar, cancelar, devolver, cobrar y resolver pagos exigen conexión: en cola podrían
+ * llegar cuando el pedido ya cambió. Los demás cambios de estado sí se encolan (ADR-0097).
  */
 export function PedidoDetalleSheet({
   pedidoId,
@@ -69,6 +83,9 @@ export function PedidoDetalleSheet({
   const [noExiste, setNoExiste] = useState(false);
   const [version, setVersion] = useState(0);
   const [rechazando, setRechazando] = useState(false);
+  /** Mientras se llena, ocupa la hoja en lugar del pedido. */
+  const [formulario, setFormulario] = useState<"cobrar" | "cancelar" | "devolver" | null>(null);
+  const clave = useClaveDeIntento();
   const [masAcciones, setMasAcciones] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -118,11 +135,11 @@ export function PedidoDetalleSheet({
     detalle === "error" ? (
       <View testID="pedido-sin-cargar" style={{ gap: 8 }}>
         <Text style={suave}>
-          {noExiste ? "No encontramos este pedido." : pedido ? "No pudimos actualizar este pedido: puede haber cambiado." : "No pudimos cargar el pedido. Revisa tu conexión."}
+          {noExiste ? t("We couldn't find this order.") : pedido ? t("We couldn't update this order: it may have changed.") : t("We couldn't load the order. Check your connection.")}
         </Text>
         {noExiste ? null : (
           <Button testID="pedido-reintentar" variant="secondary" disabled={enviando} onPress={reintentar}>
-            Reintentar
+            {t("Retry")}
           </Button>
         )}
       </View>
@@ -130,8 +147,8 @@ export function PedidoDetalleSheet({
 
   if (!pedido) {
     return (
-      <Sheet visible testID="pedido-detalle" onClose={alCerrar} title="Pedido">
-        {sinCargar ?? <ActivityIndicator accessibilityLabel="Cargando el pedido" />}
+      <Sheet visible testID="pedido-detalle" onClose={alCerrar} title={t("Order")}>
+        {sinCargar ?? <ActivityIndicator accessibilityLabel={t("Loading the order")} />}
       </Sheet>
     );
   }
@@ -143,12 +160,13 @@ export function PedidoDetalleSheet({
     setEnviando(true);
     try {
       if ((await accion()) === "encolado") {
-        Alert.alert("Sin conexión", "El cambio quedó encolado y se sincronizará al reconectar.");
+        Alert.alert(t("No connection"), t("The change was queued and will sync when you reconnect."));
         alCerrar();
         return;
       }
       alCambiar();
       setRechazando(false);
+      setFormulario(null);
       setMasAcciones(false);
       // Sin el pedido al día se ofrecería otra vez lo que ya se hizo.
       if (!(await leer())) alCerrar();
@@ -157,11 +175,15 @@ export function PedidoDetalleSheet({
       const mensaje = deLaApi ? e.message : sinConexion;
       setError(mensaje);
       // Cerró la hoja a mitad del envío: sin esto creería que el cambio quedó.
-      if (!enPantalla.current) Alert.alert(`Pedido ${pedido?.public_order_number}`, mensaje);
+      if (!enPantalla.current) Alert.alert(t("Order {public_order_number}", { public_order_number: pedido?.public_order_number }), mensaje);
       if (deLaApi && e.status === 409) {
         // Alguien llegó antes o venció: se muestra cómo quedó.
         setRechazando(false);
+        setFormulario(null);
         alCambiar();
+        await leer();
+      } else if (deLaApi && e.status === 400 && formulario) {
+        // Datos que ya no valen (otra persona devolvió antes): el formulario sigue abierto, con lo que queda al día.
         await leer();
       }
     } finally {
@@ -174,31 +196,33 @@ export function PedidoDetalleSheet({
   const reabrir = Boolean(pedido.can_reopen_and_confirm);
   const porConfirmar = puedeEscribir && esperaConfirmacion(pedido);
   const paso = puedeEscribir ? siguientePaso(pedido) : null;
-  const cambios = puedeActuar ? otrosCambios(pedido) : [];
-  const necesitaRed = "Necesitas conexión para confirmar o rechazar un pedido. Inténtalo de nuevo.";
+  // Cancelar avisa de la factura y del dinero por devolver: sin el detalle al día no se ofrece.
+  const cambios = puedeActuar ? otrosCambios(pedido).filter((c) => cargado || c.estado !== "cancelado") : [];
+  const necesitaRed = t("You need a connection to confirm or reject an order. Try again.");
 
-  const cambiar = (c: CambioDeEstado) => {
-    const hacer = () =>
-      void ejecutar(async () => {
-        const red = await NetInfo.fetch();
-        return cambiarEstadoPedidoConOffline(baseActual(), api, id, c.estado, red.isConnected !== false, numero);
-      }, "No pudimos cambiar el pedido. Revisa tu conexión e inténtalo de nuevo.");
-    if (c.estado !== "cancelado") return hacer();
-    Alert.alert(
-      `¿Cancelar el pedido ${numero}?`,
-      "Deja de contar como venta. Si el cliente ya pagó, la devolución se hace por fuera de la app.",
-      [
-        { text: "No, dejarlo", style: "cancel" },
-        { text: "Cancelar el pedido", style: "destructive", onPress: hacer },
-      ],
-      { cancelable: true },
-    );
+  const abrir = (f: typeof formulario) => {
+    setError(null);
+    setFormulario(f);
   };
+  /** Con la misma clave mientras no cambie lo que se envía; confirmado, el siguiente intento es otra operación. */
+  const registrar = <C,>(hacer: (api: ClienteAdmin, id: string, cuerpo: C, clave: string) => Promise<void>, cuerpo: C) =>
+    void ejecutar(async () => {
+      await hacer(api, id, cuerpo, clave.para(JSON.stringify([formulario, cuerpo])));
+      clave.soltar();
+    }, t("No connection to the server. Try again."));
+
+  const cambiar = (c: CambioDeEstado) =>
+    c.estado === "cancelado"
+      ? abrir("cancelar")
+      : void ejecutar(async () => {
+          const red = await NetInfo.fetch();
+          return cambiarEstadoPedidoConOffline(baseActual(), api, id, c.estado, red.isConnected !== false, numero);
+        }, t("We couldn't change the order. Check your connection and try again."));
 
   const resolver: ResolverPago = (accion, nota = "", comprobante) =>
     void ejecutar(
       () => resolverPago(api, id, { accion, nota, proof_id: comprobante ?? null }),
-      "Necesitas conexión para resolver el pago. Inténtalo de nuevo.",
+      t("You need a connection to resolve the payment. Try again."),
     );
 
   const verCliente = () => {
@@ -213,31 +237,48 @@ export function PedidoDetalleSheet({
   const direccion = [pedido.delivery_address, cargado?.delivery_city].filter(Boolean).join(", ");
   const conBotones = !noExiste && !rechazando && (porConfirmar || paso !== null);
 
+  const avisoDeError = error ? (
+    <Text testID="pedido-error" accessibilityRole="alert" style={{ color: colores.peligro }}>
+      {error}
+    </Text>
+  ) : null;
+
+  if (formulario) {
+    const comun = { enviando, alVolver: () => abrir(null) };
+    return (
+      <Sheet visible testID="pedido-detalle" onClose={alCerrar} title={t("Order {numero}||pedido", { numero })} seccion={formulario} footer={avisoDeError ?? undefined}>
+        {formulario === "cobrar" ? (
+          <RegistrarPago {...comun} pedido={pedido} alEnviar={(c) => registrar(registrarCobro, c)} />
+        ) : formulario === "cancelar" ? (
+          <CancelarPedido {...comun} pedido={pedido} conFactura={Boolean(cargado?.has_invoice)} alEnviar={(c) => registrar(cancelarPedido, c)} />
+        ) : cargado ? (
+          <DevolverProductos {...comun} pedido={cargado} alEnviar={(c) => registrar(devolverProductos, c)} />
+        ) : null}
+      </Sheet>
+    );
+  }
+
   return (
     <Sheet
       visible
       testID="pedido-detalle"
       onClose={alCerrar}
-      title={`Pedido ${numero}`}
+      title={t("Order {numero}||pedido", { numero })}
       description={formatearFechaHora(pedido.created_at)}
       footer={
         error || conBotones ? (
           <View style={styles.pie}>
-            {error ? (
-              <Text testID="pedido-error" accessibilityRole="alert" style={{ color: colores.peligro }}>
-                {error}
-              </Text>
-            ) : null}
+            {avisoDeError}
             {conBotones ? (
               <View style={styles.botones}>
                 {porConfirmar && pedido.awaiting_confirmation ? (
                   <Button testID="pedido-rechazar" variant="secondary" disabled={enviando || cargando} onPress={() => setRechazando(true)}>
-                    Rechazar
+                    {t("Decline")}
                   </Button>
                 ) : null}
                 {porConfirmar ? (
                   <Button testID="pedido-enviar" loading={enviando} disabled={cargando} onPress={() => void ejecutar(() => confirmarPedido(api, id, reabrir), necesitaRed)}>
-                    {reabrir ? "Reabrir y confirmar" : "Confirmar pedido"}
+                    {reabrir ? t("Reopen and confirm") : t("Confirm order")}
                   </Button>
                 ) : paso ? (
                   <Button testID="pedido-siguiente" loading={enviando} disabled={cargando} onPress={() => cambiar(paso)}>
@@ -259,13 +300,13 @@ export function PedidoDetalleSheet({
         {sinCargar}
 
         {rechazando ? (
-          <Bloque titulo="Rechazar el pedido">
+          <Bloque titulo={t("Reject the order")}>
             <ConMotivo
               testID="pedido-rechazo"
-              etiqueta="Motivo del rechazo"
-              efecto="El pedido queda cancelado y sus productos vuelven al inventario."
-              ejemplo="Por ejemplo: no hacemos entregas en esa zona."
-              boton="Rechazar pedido"
+              etiqueta={t("Rejection reason")}
+              efecto={t("The order is canceled and its products go back to inventory.")}
+              ejemplo={t("For example: we don't deliver to that area.")}
+              boton={t("Reject order")}
               enviando={enviando}
               alEnviar={(motivo) => void ejecutar(() => rechazarPedido(api, id, motivo), necesitaRed)}
               alVolver={() => setRechazando(false)}
@@ -274,32 +315,36 @@ export function PedidoDetalleSheet({
         ) : porConfirmar ? (
           <Text style={texto}>{explicacionDeConfirmar(pedido)}</Text>
         ) : null}
-        {pedido.confirmed_at && !cerrado ? <Text style={suave}>{`Confirmado: ${formatearFechaHora(pedido.confirmed_at)}`}</Text> : null}
-        {cerrado && pedido.status_reason ? <Text style={texto}>{`Motivo del cierre: ${pedido.status_reason}`}</Text> : null}
+        {pedido.confirmed_at && !cerrado ? <Text style={suave}>{t("Confirmed: {formatearFechaHora}", { formatearFechaHora: formatearFechaHora(pedido.confirmed_at) })}</Text> : null}
+        {cerrado && motivoDelCierre(pedido) ? <Text style={texto}>{t("Reason for closing: {status_reason}", { status_reason: motivoDelCierre(pedido) })}</Text> : null}
+        {cerrado && pedido.cancelled_at ? <Text style={suave}>{t("Canceled: {cuando}", { cuando: formatearFechaHora(pedido.cancelled_at) })}</Text> : null}
 
-        <Bloque titulo={pedido.origin === "tienda" ? "Comprador" : "Cliente"}>
+        <Bloque titulo={pedido.origin === "tienda" ? t("Buyer") : t("Customer")}>
           <Text style={texto}>{nombre}</Text>
           {pedido.origin === "tienda" ? <ContactoDelComprador detalle={detalle} /> : null}
           {puedeVerClientes && cargado?.customer_visible ? (
             <Button testID="pedido-ver-cliente" variant="link" onPress={verCliente}>
-              Ver la ficha del cliente
+              {t("View the customer's record")}
             </Button>
           ) : null}
         </Bloque>
 
-        <Bloque titulo="Productos">
-          {pedido.line_items.length === 0 ? <Text style={suave}>El pedido no tiene productos.</Text> : null}
+        <Bloque titulo={t("Products")}>
+          {pedido.line_items.length === 0 ? <Text style={suave}>{t("The order has no products.")}</Text> : null}
           {pedido.line_items.map((l, i) => (
             <View key={`${l.name}-${i}`} style={styles.linea}>
-              <Text style={[texto, styles.crece]}>
-                {`${l.quantity} × ${l.name}${l.quantity > 1 ? ` (${formatearCop(l.unit_price)} c/u)` : ""}`}
-              </Text>
+              <View style={styles.crece}>
+                <Text style={texto}>
+                  {`${l.quantity} × ${l.name}${l.quantity > 1 ? ` (${t("{precio} each", { precio: formatearCop(l.unit_price) })})` : ""}`}
+                </Text>
+                {l.returned_quantity ? <Text style={suave}>{t("Returned: {n}", { n: l.returned_quantity })}</Text> : null}
+              </View>
               <Text style={texto}>{formatearCop(l.quantity * l.unit_price)}</Text>
             </View>
           ))}
           {Math.abs(otros) >= 1 ? (
             <View style={styles.linea}>
-              <Text style={[suave, styles.crece]}>{otros > 0 ? "Envío y otros cargos" : "Descuentos"}</Text>
+              <Text style={[suave, styles.crece]}>{otros > 0 ? t("Delivery and other charges") : t("Discounts")}</Text>
               <Text style={texto}>{formatearCop(otros)}</Text>
             </View>
           ) : null}
@@ -309,22 +354,45 @@ export function PedidoDetalleSheet({
           </View>
         </Bloque>
 
-        <Bloque titulo="Entrega">
+        {cargado && ((cargado.returns ?? []).length > 0 || (puedeActuar && sePuedeDevolver(cargado))) ? (
+          <Bloque titulo={t("Returns")}>
+            <HistoriaDeDevoluciones pedido={cargado} />
+            {puedeActuar && sePuedeDevolver(cargado) ? (
+              <Button testID="pedido-devolver" variant="secondary" disabled={enviando} onPress={() => abrir("devolver")}>
+                {t("Return products")}
+              </Button>
+            ) : null}
+          </Bloque>
+        ) : null}
+
+        <Bloque titulo={t("Delivery||entrega")}>
           <Text style={texto}>{`${formaDeEntrega(pedido.delivery_method)}${direccion ? `: ${direccion}` : ""}`}</Text>
           {pedido.delivery_full_name && pedido.delivery_full_name !== nombre ? (
-            <Text style={suave}>{`Recibe ${pedido.delivery_full_name}`}</Text>
+            <Text style={suave}>{t("{delivery_full_name} receives it", { delivery_full_name: pedido.delivery_full_name })}</Text>
           ) : null}
         </Bloque>
 
-        <Bloque titulo="Pago">
-          <Text style={texto}>{metodoDePago(pedido.payment_method)}</Text>
+        <Bloque titulo={t("Payment")}>
+          <Text style={texto}>{metodoDePago(pedido.paid_method ?? pedido.payment_method)}</Text>
+          {pedido.cash_received ? (
+            <Text style={suave}>
+              {t("Received {recibido} · Change {cambio}", { recibido: formatearCop(pedido.cash_received), cambio: formatearCop(pedido.cash_change ?? 0) })}
+            </Text>
+          ) : null}
+          {pedido.paid_reference ? <Text style={suave}>{t("Reference: {referencia}", { referencia: pedido.paid_reference })}</Text> : null}
+          {pedido.paid_method && pedido.paid_at ? <Text style={suave}>{t("Recorded: {cuando}", { cuando: formatearFechaHora(pedido.paid_at) })}</Text> : null}
+          {puedeActuar && cargado && sePuedeCobrar(cargado) ? (
+            <Button testID="pedido-cobrar" variant="secondary" disabled={enviando} onPress={() => abrir("cobrar")}>
+              {t("Record payment")}
+            </Button>
+          ) : null}
           {puedeActuar ? <PagoPorResolver key={version} pedido={pedido} enviando={enviando} resolver={resolver} /> : null}
         </Bloque>
 
         {pedido.payment_method === "transferencia" ? (
-          <Bloque titulo="Comprobante">
+          <Bloque titulo={t("Receipt")}>
             {cargando ? (
-              <ActivityIndicator accessibilityLabel="Cargando el comprobante" />
+              <ActivityIndicator accessibilityLabel={t("Loading receipt")} />
             ) : (
               <ComprobanteDelPedido key={version} pedido={pedido} api={api} puedeEscribir={puedeActuar} enviando={enviando} resolver={resolver} />
             )}
@@ -339,7 +407,7 @@ export function PedidoDetalleSheet({
               iconRight={masAcciones ? "expand-less" : "expand-more"}
               onPress={() => setMasAcciones(!masAcciones)}
             >
-              Más acciones
+              {t("More actions")}
             </Button>
             {masAcciones
               ? cambios.map((c) => (

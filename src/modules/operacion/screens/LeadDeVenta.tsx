@@ -13,10 +13,11 @@ import {
   MENSAJE_VALOR_INVALIDO,
   valorEstimadoValido,
 } from "../etapas";
+import { localized, t as texto } from "@/core/i18n";
 
 /** Título de la sección de cada pack; uno sin título propio usa el genérico. */
 // El lead es del core desde ADR-0193 (`leads`); `pack_commerce` queda para un backend sin desplegar.
-const TITULO_DEL_PACK: Record<string, string> = { leads: "Lead de venta", pack_commerce: "Lead de venta" };
+const TITULO_DEL_PACK: Record<string, string> = localized(() => ({ leads: texto("Sales lead"), pack_commerce: texto("Sales lead") }));
 
 /**
  * Campos que un pack deja cambiar desde la ficha (ADR-0149), p. ej. el estado y el interés del lead
@@ -56,10 +57,10 @@ export function LeadDeVenta({
     const problemas: Record<string, string> = {};
     const pasaAPerdido = esPerdido && inicial[CLAVE_DE_ETAPA] !== ETAPA_PERDIDA;
     if (pasaAPerdido && campos.some((c) => c.key === CLAVE_DE_MOTIVO) && !(valores[CLAVE_DE_MOTIVO] ?? "").trim()) {
-      problemas[CLAVE_DE_MOTIVO] = "Elige el motivo de la pérdida para marcar el lead como perdido.";
+      problemas[CLAVE_DE_MOTIVO] = texto("Choose the reason for the loss to mark the lead as lost.");
     }
     if (CLAVE_DE_VALOR in cambios && !valorEstimadoValido(valores[CLAVE_DE_VALOR] ?? "")) {
-      problemas[CLAVE_DE_VALOR] = MENSAJE_VALOR_INVALIDO;
+      problemas[CLAVE_DE_VALOR] = MENSAJE_VALOR_INVALIDO();
     }
     return problemas;
   };
@@ -78,7 +79,7 @@ export function LeadDeVenta({
       setError(
         err instanceof AdminApiError && err.status >= 400 && err.status < 500
           ? err.message
-          : "No se pudieron guardar los cambios.",
+          : texto("Couldn't save the changes."),
       );
     } finally {
       setGuardando(false);
@@ -90,7 +91,7 @@ export function LeadDeVenta({
       testID={`pack-${pluginId}`}
       style={[styles.tarjeta, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}
     >
-      <Text style={[styles.seccion, { color: colores.texto }]}>{TITULO_DEL_PACK[pluginId] ?? "Seguimiento"}</Text>
+      <Text style={[styles.seccion, { color: colores.texto }]}>{TITULO_DEL_PACK[pluginId] ?? texto("Follow-up")}</Text>
       {visibles.map((c) => (
         <View key={c.key} style={styles.campoGrupo}>
           <Text style={{ color: colores.textoSuave, fontSize: 12 }}>{c.label}</Text>
@@ -133,7 +134,7 @@ export function LeadDeVenta({
           )}
           {c.tipo === "numero" ? (
             <Text style={{ color: colores.textoSuave, fontSize: 12, marginTop: 4 }}>
-              Solo números, sin puntos de miles ni símbolos (por ejemplo 250000).
+              {texto("Numbers only, no thousands separators or symbols (for example 250000).")}
             </Text>
           ) : null}
           {erroresDeCampo[c.key] ? (
@@ -159,7 +160,7 @@ export function LeadDeVenta({
             { borderColor: colores.primario, backgroundColor: colores.primario, opacity: hayCambios ? 1 : 0.5 },
           ]}
         >
-          <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>{guardando ? "Guardando…" : "Guardar"}</Text>
+          <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>{guardando ? texto("Saving…") : texto("Save")}</Text>
         </Pressable>
       </View>
     </View>

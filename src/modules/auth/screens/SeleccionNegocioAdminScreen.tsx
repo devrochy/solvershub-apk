@@ -13,6 +13,7 @@ import { useAdminSession } from "@core/session/admin-session-context";
 import { apiGestorToken, apiTenantsAdmin } from "@core/api/auth-admin";
 import { decidirModo } from "@core/session/modo-panel";
 import type { TenantAdmin } from "@core/session/types";
+import { t } from "@/core/i18n";
 
 export interface SeleccionNegocioAdminProps {
   /** Sesión de campo lista (exchange OK) para el negocio elegido. */
@@ -47,12 +48,14 @@ export function SeleccionNegocioAdminScreen({
     apiTenantsAdmin(sesion.token)
       .then((lista) => {
         if (activo) {
-          setNegocios(lista.filter((n) => n.active));
+          // `active` marca el negocio seleccionado ahora, no si está habilitado: el backend ya
+          // excluye los suspendidos (ADR-0136), así que se muestran todos.
+          setNegocios(lista);
         }
       })
       .catch(() => {
         if (activo) {
-          setError("No pudimos cargar tus negocios. Intenta de nuevo.");
+          setError(t("We couldn't load your businesses. Try again."));
         }
       });
     return () => {
@@ -84,7 +87,7 @@ export function SeleccionNegocioAdminScreen({
           onEntrarPanel();
           return;
         }
-        setError("No pudimos entrar a ese negocio. Intenta de nuevo.");
+        setError(t("We couldn't open that business. Try again."));
       } finally {
         setCargandoId(null);
       }
@@ -98,7 +101,7 @@ export function SeleccionNegocioAdminScreen({
       edges={["top", "left", "right", "bottom"]}
       style={[styles.contenedor, { backgroundColor: colores.fondo }]}
     >
-      <Text style={[styles.titulo, { color: colores.texto }]}>Elige tu negocio</Text>
+      <Text style={[styles.titulo, { color: colores.texto }]}>{t("Choose your business")}</Text>
 
       {negocios === null && !error ? (
         <ActivityIndicator size="large" />
@@ -139,7 +142,7 @@ export function SeleccionNegocioAdminScreen({
           onCancelar();
         }}
       >
-        <Text style={[styles.cancelar, { color: colores.acento }]}>Cerrar sesión</Text>
+        <Text style={[styles.cancelar, { color: colores.acento }]}>{t("Sign out")}</Text>
       </Pressable>
     </SafeAreaView>
   );

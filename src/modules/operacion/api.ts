@@ -6,6 +6,7 @@ import type { components } from "@core/api/schema";
 import { apiV1 } from "@core/config";
 import type { AdminSesion } from "@core/session/types";
 import { fetchApi } from "@core/api/http";
+import { localized, t } from "@/core/i18n";
 
 export type ConversationSummary = components["schemas"]["ConversationSummary"];
 export type ConversationDetail = components["schemas"]["ConversationDetail"];
@@ -247,7 +248,7 @@ export async function exportarLeadsCsv(
   filtro: FiltroLeads = {},
 ): Promise<TextoDescargado> {
   if (!api.getTexto) {
-    throw new Error("La descarga de CSV no está disponible en esta versión.");
+    throw new Error(t("CSV download isn't available in this version."));
   }
   return api.getTexto("/admin/leads/export.csv", {
     q: filtro.q,
@@ -488,35 +489,35 @@ export async function historiaDelCliente(api: ClienteAdmin, id: string, cursor?:
   return api.get<PaginaHistoria>(`/admin/leads/${id}/timeline`, { limit: 20, cursor: cursor ?? undefined });
 }
 
-export const TIPO_DE_EVENTO: Record<string, string> = {
-  conversacion: "Conversación",
-  escalacion: "Escalación",
-  dato: "Dato",
-  nota: "Nota",
-  cotizacion: "Cotización",
-  pedido: "Pedido",
-  cita: "Cita",
-  seguimiento: "Seguimiento",
-};
+export const TIPO_DE_EVENTO: Record<string, string> = localized(() => ({
+  conversacion: t("Conversation"),
+  escalacion: t("Escalation"),
+  dato: t("Data field"),
+  nota: t("Note"),
+  cotizacion: t("Quote"),
+  pedido: t("Order"),
+  cita: t("Appointment"),
+  seguimiento: t("Follow-up"),
+}));
 
-const ORIGEN: Record<string, string> = { tool: "Asistente", agent: "Asistente", human: "Persona", import: "Importado" };
+const ORIGEN: Record<string, string> = localized(() => ({ tool: t("Assistant"), agent: t("Assistant"), human: t("Person"), import: t("Imported") }));
 
 export function origenDelDato(source: string): string {
   return ORIGEN[source] ?? source;
 }
 
-const ETIQUETA: Record<string, string> = {
-  name: "Nombre",
-  email: "Correo",
-  correo: "Correo",
-  telefono: "Teléfono",
-  direccion: "Dirección",
-  ciudad: "Ciudad",
-  barrio: "Barrio",
-  documento: "Documento",
-  cedula: "Cédula",
-  empresa: "Empresa",
-};
+const ETIQUETA: Record<string, string> = localized(() => ({
+  name: t("Name"),
+  email: t("Email"),
+  correo: t("Email"),
+  telefono: t("Phone"),
+  direccion: t("Address"),
+  ciudad: t("City"),
+  barrio: t("Neighborhood"),
+  documento: t("Document"),
+  cedula: t("ID number"),
+  empresa: t("Company"),
+}));
 
 /** Etiqueta legible de la clave de un dato (`direccion_entrega` → «Direccion entrega»). */
 export function etiquetaDelDato(clave: string): string {
@@ -527,13 +528,13 @@ export function etiquetaDelDato(clave: string): string {
 
 export function textoDelDato(valor: unknown): string {
   if (valor === null || valor === undefined || valor === "") return "—";
-  if (typeof valor === "boolean") return valor ? "Sí" : "No";
+  if (typeof valor === "boolean") return valor ? t("Yes") : "No";
   if (typeof valor === "object") return JSON.stringify(valor);
   return String(valor);
 }
 
 /** Claves que ya se muestran en la pestaña General; no se repiten en «otros datos». */
-const CLAVES_DEL_PERFIL = new Set([
+const CLAVES_DEL_PERFIL = localized(() => new Set([
   "name", "nombre", "full_name", "apellido", "alias", "avatar_url", "foto",
   "phone", "telefono", "contact_phone", "pais_telefono",
   "email", "correo", "tipo_documento", "id_document", "documento", "cedula",
@@ -542,7 +543,7 @@ const CLAVES_DEL_PERFIL = new Set([
   "latitud", "lat", "latitude", "longitud", "lng", "lon", "longitude",
   "clasificacion", "clasificación", "direccion_completa", "direccion_normalizada",
   "geocodificado_en", "geocodificacion_precision", "geocodificacion_proveedor", "mapa_url",
-]);
+]));
 
 export function esClaveDelPerfil(clave: string): boolean {
   return CLAVES_DEL_PERFIL.has(clave);

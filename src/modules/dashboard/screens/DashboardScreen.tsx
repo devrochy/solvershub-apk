@@ -28,6 +28,8 @@ import {
   WidgetEstado,
   type EscalacionResumen,
 } from "./WidgetsResumen";
+import { t } from "@/core/i18n";
+import { deLaApi } from "@/core/i18n/de-la-api";
 
 type PaginaEscalaciones = { items: EscalacionResumen[] };
 type EstadoBot = components["schemas"]["BotPausedState"];
@@ -43,13 +45,13 @@ const PRINCIPAL_POR_GRUPO: Partial<Record<GrupoKpi, string>> = {
 function seccionDe(grupo: GrupoKpi, dias: number): { titulo: string; apoyo: string } {
   switch (grupo) {
     case "general":
-      return { titulo: "Agente general", apoyo: `Todo el negocio, últimos ${dias} días.` };
+      return { titulo: t("General agent"), apoyo: t("The whole business, last {dias} days.", { dias }) };
     case "cobranza":
-      return { titulo: "Cobranza", apoyo: `Lo cobrado y lo que está en riesgo · últimos ${dias} días` };
+      return { titulo: t("Collections"), apoyo: t("What's been collected and what's at risk · last {dias} days", { dias }) };
     case "operacion":
-      return { titulo: "Operación del día", apoyo: "Pedidos y citas." };
+      return { titulo: t("Today's operations"), apoyo: t("Orders and appointments.") };
     case "atender":
-      return { titulo: "Por atender", apoyo: "Conversaciones que esperan a una persona." };
+      return { titulo: t("Needs attention"), apoyo: t("Conversations waiting for a person.") };
   }
 }
 
@@ -130,7 +132,7 @@ export function DashboardScreen() {
     return (
       <View style={[styles.centro, { backgroundColor: c.bg }]}>
         <Text testID="dashboard-error" style={[shType.dense, styles.centrado, { color: c.textMuted }]}>
-          No pudimos cargar tu resumen. Revisa tu conexión e intenta de nuevo.
+          {t("We couldn't load your overview. Check your connection and try again.")}
         </Text>
         <Button
           testID="dashboard-reintentar"
@@ -140,7 +142,7 @@ export function DashboardScreen() {
             escalaciones.reintentar();
           }}
         >
-          Reintentar
+          {t("Retry")}
         </Button>
       </View>
     );
@@ -189,9 +191,9 @@ export function DashboardScreen() {
         <EmptyState
           testID="conversaciones-vacia"
           icon="chat-bubble-outline"
-          title="Aún no hay conversaciones"
-          description="Conecta WhatsApp para empezar a ver conversaciones."
-          action={{ label: "Ir a Conexiones", onPress: () => emitirNavegacion({ tab: "configuracion", pestana: "conexiones" }) }}
+          title={t("No conversations yet")}
+          description={t("Connect WhatsApp to start seeing conversations.")}
+          action={{ label: t("Go to Connections"), onPress: () => emitirNavegacion({ tab: "configuracion", pestana: "conexiones" }) }}
         />
       );
     }
@@ -223,7 +225,7 @@ export function DashboardScreen() {
     const sinCifras = agentes.estado === "error" && !defs.some((d) => d.fuente === "dashboard") && celdas.length === 0;
     if (sinCifras) {
       return (
-        <WidgetConError key={clave} clave="kpis" titulo="Tus cifras" alReintentar={agentes.reintentar} />
+        <WidgetConError key={clave} clave="kpis" titulo={t("Your numbers")} alReintentar={agentes.reintentar} />
       );
     }
     // Cobranza sin módulo en el Resumen por agente: sus cifras planas de siempre.
@@ -232,7 +234,7 @@ export function DashboardScreen() {
         <View style={styles.grilla}>
           {cobranza.datos.kpis.map((k) => (
             <View key={k.label} style={styles.celda}>
-              <KpiTile label={k.label} value={k.value} />
+              <KpiTile label={deLaApi(k.label)} value={k.value} />
             </View>
           ))}
         </View>
@@ -250,7 +252,7 @@ export function DashboardScreen() {
           </View>
         ) : null}
         {planas ? (
-          <CajaWidget clave="cobranza-resumen" titulo="Cobranza">
+          <CajaWidget clave="cobranza-resumen" titulo={t("Collections")}>
             {planas}
           </CajaWidget>
         ) : null}
@@ -336,9 +338,9 @@ export function DashboardScreen() {
     >
       <View style={styles.encabezado}>
         <Text accessibilityRole="header" style={[shType.h1, { color: c.textStrong }]}>
-          Resumen
+          {t("Overview")}
         </Text>
-        <Text style={[shType.dense, { color: c.textMuted }]}>{sesion?.tenantName ?? "Tu negocio"}</Text>
+        <Text style={[shType.dense, { color: c.textMuted }]}>{sesion?.tenantName ?? t("Your business")}</Text>
         <Badge testID="resumen-perfil" label={ETIQUETA_PERFIL[perfil]} />
       </View>
 

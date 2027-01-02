@@ -1,4 +1,5 @@
 import { useCallback, useRef } from "react";
+import { t } from "@/core/i18n";
 
 /** Listas de frases (frases prohibidas, palabras de escalamiento y de baja): reglas de alta y duplicados. */
 
@@ -51,11 +52,11 @@ export function completarLista(frases: string[], pendiente: string, minLargo: nu
   if (texto.length < minLargo) {
     return {
       frases: null,
-      error: `Tienes texto sin agregar («${texto}»): mínimo ${minLargo} caracteres. Complétalo y pulsa Agregar, o bórralo para guardar.`,
+      error: t("You have text not added yet (“{texto}”): minimum {minLargo} characters. Complete it and press Add, or delete it to save.", { texto, minLargo }),
     };
   }
   if (frases.length >= max) {
-    return { frases: null, error: `Tienes texto sin agregar («${texto}») y la lista ya llegó al máximo de ${max}. Bórralo para guardar.` };
+    return { frases: null, error: t("You have text not added yet (“{texto}”) and the list already reached the maximum of {max}. Delete it to save.", { texto, max }) };
   }
   return { frases: [...frases, texto.slice(0, MAX_LARGO_FRASE)] };
 }

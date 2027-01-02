@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { useTheme } from "@core/theme/theme-context";
 import { useKit } from "@shared/ui";
 import { autenticarBiometria, biometriaHabilitada } from "../biometria";
+import { t } from "@/core/i18n";
 
 export interface BloqueoBiometricoProps {
   onDesbloqueado(): void;
@@ -45,14 +46,14 @@ export function BloqueoBiometrico({ onDesbloqueado }: BloqueoBiometricoProps) {
     setCargando(true);
     setError(null);
     try {
-      const ok = await autenticarBiometria("Desbloquea SolversHub");
+      const ok = await autenticarBiometria(t("Unlock SolversHub"));
       if (ok) {
         onDesbloqueado();
       } else {
-        setError("No pudimos verificar tu identidad.");
+        setError(t("We couldn't verify your identity."));
       }
     } catch {
-      setError("Biometría no disponible en este momento.");
+      setError(t("Biometrics aren't available right now."));
     } finally {
       setCargando(false);
     }
@@ -62,7 +63,7 @@ export function BloqueoBiometrico({ onDesbloqueado }: BloqueoBiometricoProps) {
     <View style={[styles.contenedor, { backgroundColor: colores.fondo }]}>
       <Text style={[styles.titulo, { color: colores.texto }]}>SolversHub</Text>
       <Text style={[styles.explicacion, { color: colores.textoSuave }]}>
-        Verifica tu identidad para continuar.
+        {t("Verify your identity to continue.")}
       </Text>
       <Pressable
         testID="bloqueo-desbloquear"
@@ -72,7 +73,7 @@ export function BloqueoBiometrico({ onDesbloqueado }: BloqueoBiometricoProps) {
         {cargando ? (
           <ActivityIndicator color={relleno.sobrePrimario} />
         ) : (
-          <Text style={[styles.botonTexto, { color: relleno.sobrePrimario }]}>Desbloquear</Text>
+          <Text style={[styles.botonTexto, { color: relleno.sobrePrimario }]}>{t("Unlock")}</Text>
         )}
       </Pressable>
       {error ? (

@@ -22,23 +22,24 @@ import {
   type GestorOut,
 } from "../api";
 import { PasswordField } from "@shared/ui";
+import { localized, t } from "@/core/i18n";
 
-const ETIQUETAS_PERMISO: Record<string, string> = {
-  registrar_prestamo: "Registrar préstamo",
-  registrar_pago: "Registrar pago",
-  registrar_abono: "Registrar abono",
-  registrar_gasto: "Registrar gasto",
-  registrar_no_pago: "Registrar no pago",
-  anotar_notas_cartera: "Notas de cartera",
-  actualizar_cliente: "Actualizar cliente",
-  eliminar_prestamo: "Eliminar préstamo",
-  eliminar_pago: "Eliminar pago",
-  eliminar_abono: "Eliminar abono",
-  eliminar_gasto: "Eliminar gasto",
-  registrar_inyeccion: "Registrar inyección",
-  ver_cartera: "Ver cartera",
-  generar_reporte: "Generar reporte",
-};
+const ETIQUETAS_PERMISO: Record<string, string> = localized(() => ({
+  registrar_prestamo: t("Record loan"),
+  registrar_pago: t("Record payment"),
+  registrar_abono: t("Record partial payment"),
+  registrar_gasto: t("Record expense"),
+  registrar_no_pago: t("Record non-payment"),
+  anotar_notas_cartera: t("Portfolio notes"),
+  actualizar_cliente: t("Update customer"),
+  eliminar_prestamo: t("Delete loan"),
+  eliminar_pago: t("Delete payment"),
+  eliminar_abono: t("Delete partial payment"),
+  eliminar_gasto: t("Delete expense"),
+  registrar_inyeccion: t("Record cash injection"),
+  ver_cartera: t("View portfolio"),
+  generar_reporte: t("Generate report"),
+}));
 
 export function GestoresTab({ api }: { api: ClienteAdmin }) {
   const { colores } = useTheme();
@@ -60,7 +61,7 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
       setError(null);
       setGestores(await cargarGestores(api));
     } catch {
-      setError("No pudimos cargar los gestores.");
+      setError(t("We couldn't load the collectors."));
     }
   }, [api]);
 
@@ -84,7 +85,7 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
           setCatalogoPermisos(p.catalogo);
           setPermisosActivos(p.activos);
         })
-        .catch(() => setError("No pudimos cargar los permisos del gestor."));
+        .catch(() => setError(t("We couldn't load the collector's permissions.")));
     }
   };
 
@@ -96,7 +97,7 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
 
   const guardar = async () => {
     if (!campoNombre.trim()) {
-      setError("El nombre es obligatorio.");
+      setError(t("The name is required."));
       return;
     }
     setEnviando(true);
@@ -109,7 +110,7 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
           password: campoPassword || undefined,
         });
         if (res.resultado === "invitado") {
-          Alert.alert("Invitación enviada", "Ya existía un colaborador con ese correo: se invitó al equipo.");
+          Alert.alert(t("Invitation sent"), t("A collaborator with that email already existed: they were invited to the team."));
         }
       } else if (editando) {
         await editarGestor(api, editando.id, {
@@ -124,22 +125,22 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
       await cargar();
     } catch (err) {
       // El alta puede chocar con el tope del plan (409 `plan_limit_*`): va su mensaje.
-      setError(err instanceof AdminApiError ? err.message : "No se pudo guardar. Revisa los datos.");
+      setError(err instanceof AdminApiError ? err.message : t("Couldn't save. Check the details."));
     } finally {
       setEnviando(false);
     }
   };
 
   const eliminar = (gestor: GestorOut) => {
-    Alert.alert("Eliminar gestor", `${gestor.nombre} dejará de operar en campo.`, [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(t("Delete collector"), t("{nombre} will stop working in the field.", { nombre: gestor.nombre }), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Eliminar",
+        text: t("Delete"),
         style: "destructive",
         onPress: () => {
           void eliminarGestor(api, gestor.id)
             .then(cargar)
-            .catch(() => setError("No se pudo eliminar el gestor."));
+            .catch(() => setError(t("Couldn't delete the collector.")));
         },
       },
     ]);
@@ -158,7 +159,7 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
         onPress={() => abrirEditor(null)}
         style={[styles.botonNuevo, { backgroundColor: colores.primario }]}
       >
-        <Text style={{ color: "#ffffff", fontWeight: "700" }}>+ Nuevo gestor</Text>
+        <Text style={{ color: "#ffffff", fontWeight: "700" }}>{`+ ${t("New collector")}`}</Text>
       </Pressable>
 
       {cargando ? (
@@ -168,7 +169,7 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
           testID="gestores-lista"
           data={gestores}
           keyExtractor={(g) => g.id}
-          ListEmptyComponent={<Text style={styles.vacio}>Sin gestores.</Text>}
+          ListEmptyComponent={<Text style={styles.vacio}>{t("No collectors.")}</Text>}
           renderItem={({ item }) => (
             <Pressable
               testID={`gestor-${item.id}`}
@@ -178,7 +179,7 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colores.texto, fontWeight: "600" }}>{item.nombre}</Text>
                 <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                  {item.telefono || "sin teléfono"} · {item.correo || "sin correo"}
+                  {item.telefono || t("no phone")} · {item.correo || t("no email")}
                 </Text>
               </View>
               <Text style={{ color: item.estatus === "activo" ? colores.acento : colores.peligro, fontSize: 11 }}>
@@ -193,26 +194,26 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
         <View style={styles.modalFondo}>
           <View style={[styles.modalCaja, { backgroundColor: colores.tarjeta }]}>
             <Text style={[styles.modalTitulo, { color: colores.texto }]}>
-              {creando ? "Nuevo gestor" : "Editar gestor"}
+              {creando ? t("New collector") : t("Edit collector")}
             </Text>
             <TextInput testID="gestor-nombre" value={campoNombre} onChangeText={setCampoNombre}
-              placeholder="Nombre" placeholderTextColor={colores.textoSuave}
+              placeholder={t("Name")} placeholderTextColor={colores.textoSuave}
               style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]} />
             <TextInput testID="gestor-telefono" value={campoTelefono} onChangeText={setCampoTelefono}
-              placeholder="Teléfono" placeholderTextColor={colores.textoSuave} keyboardType="phone-pad"
+              placeholder={t("Phone")} placeholderTextColor={colores.textoSuave} keyboardType="phone-pad"
               style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]} />
             <TextInput testID="gestor-correo" value={campoCorreo} onChangeText={setCampoCorreo}
-              placeholder="Correo" placeholderTextColor={colores.textoSuave} autoCapitalize="none"
+              placeholder={t("Email")} placeholderTextColor={colores.textoSuave} autoCapitalize="none"
               style={[styles.campo, { borderColor: colores.borde, color: colores.texto }]} />
             {creando ? (
               <PasswordField testID="gestor-password" value={campoPassword} onChangeText={setCampoPassword}
-                placeholder="Contraseña (si va a entrar a la app)"
+                placeholder={t("Password (if they'll use the app)")}
                 style={[styles.campo, { borderColor: colores.borde, color: colores.texto, backgroundColor: "transparent" }]} />
             ) : null}
 
             {!creando && catalogoPermisos.length > 0 ? (
               <>
-                <Text style={[styles.seccion, { color: colores.texto }]}>Permisos de campo</Text>
+                <Text style={[styles.seccion, { color: colores.texto }]}>{t("Field permissions")}</Text>
                 <View style={styles.chips}>
                   {catalogoPermisos.map((p) => (
                     <Pressable
@@ -244,7 +245,7 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
             <View style={styles.modalBotones}>
               {!creando && editando ? (
                 <Pressable testID="gestor-eliminar" onPress={() => eliminar(editando)} style={{ padding: 10 }}>
-                  <Text style={{ color: colores.peligro }}>Eliminar</Text>
+                  <Text style={{ color: colores.peligro }}>{t("Delete")}</Text>
                 </Pressable>
               ) : null}
               <Pressable
@@ -254,11 +255,11 @@ export function GestoresTab({ api }: { api: ClienteAdmin }) {
                 }}
                 style={{ padding: 10 }}
               >
-                <Text style={{ color: colores.textoSuave }}>Cancelar</Text>
+                <Text style={{ color: colores.textoSuave }}>{t("Cancel")}</Text>
               </Pressable>
               <Pressable testID="gestor-guardar" disabled={enviando} onPress={() => void guardar()}
                 style={[styles.modalBoton, { backgroundColor: colores.primario }]}>
-                <Text style={{ color: "#ffffff", fontWeight: "700" }}>Guardar</Text>
+                <Text style={{ color: "#ffffff", fontWeight: "700" }}>{t("Save")}</Text>
               </Pressable>
             </View>
           </View>

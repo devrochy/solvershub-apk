@@ -7,6 +7,7 @@ import { actualizarTipo, crearTipo, type CollaboratorItem, type TypeOut } from "
 import { CODIGO_MAX, normalizarCodigo, type ColorTipo } from "../../domain/agenda";
 import { SelectorColor } from "../SelectorColor";
 import { useAdminApi } from "@core/session/use-admin-api";
+import { t } from "@/core/i18n";
 
 /** Alta o edición de un tipo de cita (HU-UX-08: color y código). */
 export function FormularioTipo({
@@ -39,11 +40,11 @@ export function FormularioTipo({
 
   async function guardar() {
     if (!nombre.trim()) {
-      setError("El nombre es obligatorio.");
+      setError(t("The name is required."));
       return;
     }
     if (enlace.trim() && !/^https?:\/\//i.test(enlace.trim())) {
-      setError("El enlace de la reunión tiene que empezar con https://.");
+      setError(t("The meeting link has to start with https://."));
       return;
     }
     setCargando(true);
@@ -63,7 +64,7 @@ export function FormularioTipo({
       onGuardado();
       onCerrar();
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : "No se pudo guardar el tipo.");
+      setError(fallo instanceof Error ? fallo.message : t("Couldn't save the type."));
     } finally {
       setCargando(false);
     }
@@ -73,16 +74,16 @@ export function FormularioTipo({
     <Sheet
       visible={visible}
       onClose={onCerrar}
-      title={esNuevo ? "Nuevo tipo de cita" : `Editar ${datos?.name ?? "tipo"}`}
-      description="El color y el código distinguen sus citas en el calendario."
+      title={esNuevo ? t("New appointment type") : t("Edit {name}", { name: datos?.name ?? "tipo" })}
+      description={t("The color and code tell its appointments apart on the calendar.")}
       testID="hoja-tipo"
       footer={
         <View style={styles.pie}>
           <Button variant="ghost" onPress={onCerrar}>
-            Cancelar
+            {t("Cancel")}
           </Button>
           <Button loading={cargando} onPress={() => void guardar()} testID="hoja-tipo-guardar">
-            {esNuevo ? "Crear tipo" : "Guardar"}
+            {esNuevo ? t("Create type") : t("Save")}
           </Button>
         </View>
       }
@@ -93,10 +94,10 @@ export function FormularioTipo({
         </Text>
       ) : null}
 
-      <Field label="Nombre" required>
+      <Field label={t("Name")} required>
         <TextField value={nombre} onChangeText={setNombre} maxLength={80} testID="hoja-tipo-nombre" />
       </Field>
-      <Field label="Duración (min)">
+      <Field label={t("Duration (min)")}>
         <TextField
           value={duracion}
           onChangeText={setDuracion}
@@ -104,14 +105,14 @@ export function FormularioTipo({
           testID="hoja-tipo-duracion"
         />
       </Field>
-      <Field label="Descripción">
+      <Field label={t("Description")}>
         <TextField value={descripcion} onChangeText={setDescripcion} testID="hoja-tipo-descripcion" />
       </Field>
 
       <Field label="Color">
         <SelectorColor valor={color} onChange={setColor} testID="hoja-tipo-color" />
       </Field>
-      <Field label="Código" hint={`Corto, se ve en cada cita (máx. ${CODIGO_MAX}).`}>
+      <Field label={t("Code")} hint={t("Short, shown on each appointment (max. {CODIGO_MAX}).", { CODIGO_MAX })}>
         <TextField
           value={codigo}
           onChangeText={(valor) => setCodigo(normalizarCodigo(valor))}
@@ -121,11 +122,11 @@ export function FormularioTipo({
         />
       </Field>
 
-      <Field label="Responsable" hint="Recibe el aviso de cada cita de este tipo.">
+      <Field label={t("Person in charge")} hint={t("Gets the notice for each appointment of this type.")}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.opciones}>
           <Opcion
             activo={!responsable}
-            etiqueta="Dueños"
+            etiqueta={t("Owners")}
             onPress={() => setResponsable("")}
           />
           {activos.map((colaborador) => (
@@ -139,7 +140,7 @@ export function FormularioTipo({
         </ScrollView>
       </Field>
 
-      <Field label="Enlace de la reunión" hint="Meet, Zoom… (vacío = el general).">
+      <Field label={t("Meeting link")} hint={t("Meet, Zoom… (empty = the general one).")}>
         <TextField
           value={enlace}
           onChangeText={setEnlace}

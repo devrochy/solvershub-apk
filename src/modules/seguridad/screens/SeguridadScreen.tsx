@@ -27,6 +27,7 @@ import {
   type EventoAcceso,
   type PoliticaAcceso,
 } from "../reglas";
+import { t } from "@/core/i18n";
 
 type Pestana = "dispositivos" | "alertas";
 const PESTANAS: readonly Pestana[] = ["dispositivos", "alertas"];
@@ -59,7 +60,7 @@ export function SeguridadScreen({ pestanaInicial }: { pestanaInicial?: Solicitud
               style={[styles.pestana, pestana === p && { borderBottomColor: colores.acento, borderBottomWidth: 2 }]}
             >
               <Text style={{ color: pestana === p ? colores.texto : colores.textoSuave, fontWeight: "600" }}>
-                {p === "dispositivos" ? "Dispositivos" : "Alertas de acceso"}
+                {p === "dispositivos" ? t("Devices") : t("Access alerts")}
               </Text>
             </Pressable>
           ))}
@@ -97,7 +98,7 @@ function Chips<T extends string>({
             style={[styles.chip, { borderColor: activo ? colores.acento : colores.borde }]}
           >
             <Text style={{ color: activo ? colores.texto : colores.textoSuave, fontSize: 13 }}>
-              {v === undefined ? "Todos" : etiqueta(v)}
+              {v === undefined ? t("All") : etiqueta(v)}
             </Text>
           </Pressable>
         );
@@ -125,7 +126,7 @@ function Dispositivos() {
       setSiguiente(pagina.next_cursor);
       setError(null);
     } catch {
-      setError("No pudimos cargar los dispositivos. Intenta de nuevo.");
+      setError(t("We couldn't load the devices. Try again."));
     }
   }, [api, estado]);
 
@@ -145,14 +146,14 @@ function Dispositivos() {
       setFilas((previas) => [...(previas ?? []), ...pagina.items]);
       setSiguiente(pagina.next_cursor);
     } catch {
-      setError("No pudimos cargar más dispositivos.");
+      setError(t("We couldn't load more devices."));
     }
   };
 
   const ejecutar = (d: DispositivoAcceso, accion: AccionDispositivo) => {
-    const nombre = `${nombreDelEquipo(d)} de ${d.cuenta?.email ?? "la cuenta"}`;
+    const nombre = t("{email}'s {nombreDelEquipo}", { nombreDelEquipo: nombreDelEquipo(d), email: d.cuenta?.email ?? t("the account") });
     Alert.alert(`${ETIQUETA_ACCION[accion]}: ${nombre}`, TEXTO_DE_CONFIRMACION[accion], [
-      { text: "Cancelar", style: "cancel" },
+      { text: t("Cancel"), style: "cancel" },
       {
         text: ETIQUETA_ACCION[accion],
         style: accion === "bloquear" || accion === "dar-de-baja" ? "destructive" : "default",
@@ -184,13 +185,12 @@ function Dispositivos() {
         <View style={{ gap: 12 }}>
           {politica ? (
             <View style={[styles.tarjeta, { borderColor: colores.borde, backgroundColor: colores.tarjeta }]}>
-              <Text style={[styles.titulo, { color: colores.texto }]}>Política de dispositivos</Text>
+              <Text style={[styles.titulo, { color: colores.texto }]}>{t("Device policy")}</Text>
               <Text testID="seguridad-politica" style={{ color: colores.textoSuave }}>
-                Dueño: {ETIQUETA_POLITICA[politica.owner]} · Colaborador: {ETIQUETA_POLITICA[politica.colaborador]} ·
-                Gestor: {ETIQUETA_POLITICA[politica.gestor]}
+                {t("Owner: {ETIQUETA_POLITICA} · Collaborator: {ETIQUETA_POLITICA2} · Collector: {ETIQUETA_POLITICA3}", { ETIQUETA_POLITICA: ETIQUETA_POLITICA[politica.owner], ETIQUETA_POLITICA2: ETIQUETA_POLITICA[politica.colaborador], ETIQUETA_POLITICA3: ETIQUETA_POLITICA[politica.gestor] })}
               </Text>
               <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-                La política se cambia desde el panel web.
+                {t("The policy is changed from the web panel.")}
               </Text>
             </View>
           ) : null}
@@ -207,7 +207,7 @@ function Dispositivos() {
           <ActivityIndicator style={styles.centro} />
         ) : (
           <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 24 }}>
-            {estado ? "Sin equipos en este estado." : "Todavía no hay equipos. Aparecerán cuando alguien entre desde un teléfono."}
+            {estado ? t("No devices with this status.") : t("No devices yet. They'll appear when someone signs in from a phone.")}
           </Text>
         )
       }
@@ -224,9 +224,7 @@ function Dispositivos() {
               {d.device_id_corto ? ` · …${d.device_id_corto}` : ""}
             </Text>
             <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-              {ETIQUETA_ESTADO[d.estado]}
-              {d.bloqueo_equipo ? " (bloqueado para todas las cuentas)" : ""}
-              {d.ultimo_uso_at ? ` · último uso ${formatearFechaHora(d.ultimo_uso_at)}` : " · sin usar"}
+              {d.bloqueo_equipo ? d.ultimo_uso_at ? t("{ETIQUETA_ESTADO} (blocked for all accounts) · last used {formatearFechaHora}", { ETIQUETA_ESTADO: ETIQUETA_ESTADO[d.estado], formatearFechaHora: formatearFechaHora(d.ultimo_uso_at) }) : t("{ETIQUETA_ESTADO} (blocked for all accounts) · never used", { ETIQUETA_ESTADO: ETIQUETA_ESTADO[d.estado] }) : d.ultimo_uso_at ? t("{ETIQUETA_ESTADO} · last used {formatearFechaHora}", { ETIQUETA_ESTADO: ETIQUETA_ESTADO[d.estado], formatearFechaHora: formatearFechaHora(d.ultimo_uso_at) }) : t("{ETIQUETA_ESTADO} · never used", { ETIQUETA_ESTADO: ETIQUETA_ESTADO[d.estado] })}
             </Text>
             {acciones.length > 0 ? (
               <View style={styles.acciones}>
@@ -267,7 +265,7 @@ function Alertas() {
       setSiguiente(pagina.next_cursor);
       setError(null);
     } catch {
-      setError("No pudimos cargar las alertas. Intenta de nuevo.");
+      setError(t("We couldn't load the alerts. Try again."));
     }
   }, [api, severidad]);
 
@@ -283,7 +281,7 @@ function Alertas() {
       setFilas((previas) => [...(previas ?? []), ...pagina.items]);
       setSiguiente(pagina.next_cursor);
     } catch {
-      setError("No pudimos cargar más alertas.");
+      setError(t("We couldn't load more alerts."));
     }
   };
 
@@ -315,7 +313,7 @@ function Alertas() {
           <ActivityIndicator style={styles.centro} />
         ) : (
           <Text style={{ color: colores.textoSuave, textAlign: "center", marginTop: 24 }}>
-            Sin alertas. Cuando una cuenta entre desde un equipo nuevo o falle un acceso, aparecerá aquí.
+            {t("No alerts. When an account signs in from a new device or a sign-in fails, it'll appear here.")}
           </Text>
         )
       }
@@ -329,7 +327,7 @@ function Alertas() {
             {ETIQUETA_SEVERIDAD[e.severidad]} · {formatearFechaHora(e.occurred_at)}
           </Text>
           <Text style={{ color: colores.textoSuave, fontSize: 12 }}>
-            {e.cuenta?.email ?? "Sin cuenta"}
+            {e.cuenta?.email ?? t("No account")}
             {e.device_id_corto ? ` · …${e.device_id_corto}` : ""}
           </Text>
         </View>

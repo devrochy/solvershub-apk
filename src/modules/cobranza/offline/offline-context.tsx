@@ -26,6 +26,7 @@ import {
   leerErroresSync,
   leerUltimaSincronizacion,
 } from "./sync-meta";
+import { t } from "@/core/i18n";
 
 export interface OfflineValue {
   isOnline: boolean;
@@ -117,7 +118,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       await actualizarContador();
       if (!evento) {
         setErrorSync(
-          "La cola offline está llena. Conéctate y sincroniza antes de registrar más.",
+          t("The offline queue is full. Connect and sync before recording more."),
         );
         return false;
       }
@@ -144,7 +145,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       await actualizarContador();
       if (!evento) {
         setErrorSync(
-          "La cola offline está llena. Conéctate y sincroniza antes de registrar más.",
+          t("The offline queue is full. Connect and sync before recording more."),
         );
         return false;
       }
@@ -159,7 +160,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       if (eventos.length > 0) {
         const tokens = await sessionGateway.getTokens();
         if (!tokens) {
-          throw new Error("Sesión expirada");
+          throw new Error(t("Session expired"));
         }
         const acks = await sincronizarCola(eventos, tokens.accessToken);
         const porId = new Map(eventos.map((e) => [e.eventoIdCliente, e]));
@@ -170,7 +171,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
             errores.push({
               eventoIdCliente: ack.eventoIdCliente,
               tipoEvento: evento?.tipoEvento ?? "?",
-              error: ack.error ?? "El servidor rechazó el evento.",
+              error: ack.error ?? t("The server rejected the event."),
               payload: evento?.payload ?? {},
               creadoEn: new Date().toISOString(),
             });
@@ -200,9 +201,9 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       // 401 del backend o error de red: la cola se queda pendiente y se expone
       // el error para que la UI avise.
       setErrorSync(
-        "No se pudo sincronizar. Verifica la conexión e inicia sesión de nuevo.",
+        t("Couldn't sync. Check your connection and sign in again."),
       );
-      throw new Error("Fallo de sincronización");
+      throw new Error(t("Sync failed"));
     }
     await actualizarContador();
   }, [actualizarContador]);
@@ -227,7 +228,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
         creadoEn: error.creadoEn,
       });
       if (!insertado) {
-        setErrorSync("No se pudo reintentar: la cola offline está llena.");
+        setErrorSync(t("Couldn't retry: the offline queue is full."));
         return;
       }
       const restantes = eventosError.filter((e) => e.eventoIdCliente !== eventoIdCliente);
@@ -292,7 +293,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
 export function useOffline(): OfflineValue {
   const ctx = useContext(OfflineContext);
   if (!ctx) {
-    throw new Error("useOffline debe usarse dentro de OfflineProvider");
+    throw new Error(t("useOffline must be used inside OfflineProvider"));
   }
   return ctx;
 }

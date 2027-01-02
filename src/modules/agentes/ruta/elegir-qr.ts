@@ -2,6 +2,7 @@ import { File } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 import type { ArchivoQr } from "../api";
 import { errorDelArchivoQr } from "./habilidades";
+import { t } from "@/core/i18n";
 
 export type QrElegido = { archivo: ArchivoQr } | { error: string } | null;
 
@@ -13,7 +14,7 @@ const EXTENSION: Record<string, string> = { "image/png": "png", "image/jpeg": "j
  */
 export async function elegirQr(): Promise<QrElegido> {
   const permiso = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permiso.granted) return { error: "Se necesita permiso para acceder a tus fotos." };
+  if (!permiso.granted) return { error: t("Permission is needed to access your photos.") };
   const resultado = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: false, quality: 1 });
   const asset = resultado.canceled ? undefined : resultado.assets[0];
   if (!asset) return null;

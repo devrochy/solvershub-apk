@@ -1,5 +1,6 @@
 import type { DestinoNavegacion } from "@shared/navegacion-evento";
 import type { RequisitoDeAgente } from "./api";
+import { t } from "@/core/i18n";
 
 export interface CopiaDeRequisito {
   titulo: string;
@@ -17,31 +18,31 @@ export interface CopiaDeRequisito {
 export function copiaDelRequisito(r: RequisitoDeAgente): CopiaDeRequisito {
   if (r.kind === "sin_contenido" && r.content === "catalogo") {
     return {
-      titulo: "Carga tu catálogo",
-      descripcion: "Agrega los productos que tu asistente puede ofrecer y cotizar.",
-      accion: "Cargar productos",
+      titulo: t("Upload your catalog"),
+      descripcion: t("Add the products your assistant can offer and quote."),
+      accion: t("Upload products"),
       destino: { tab: "comercio", pestana: "productos" },
     };
   }
   if (r.kind === "sin_contenido" && r.content === "servicios") {
     return {
-      titulo: "Define tus tipos de cita",
-      descripcion: "Crea los servicios que tu asistente puede agendar.",
-      accion: "Crear tipos de cita",
+      titulo: t("Define your appointment types"),
+      descripcion: t("Create the services your assistant can book."),
+      accion: t("Create appointment types"),
       destino: { tab: "calendario", pestana: "tipos" },
     };
   }
   if (r.kind === "sin_contenido" && r.content === "cartera") {
     return {
-      titulo: "Carga tu cartera",
-      descripcion: "Registra los clientes y préstamos que tu asistente va a atender.",
-      accion: "Abrir Cobranza",
+      titulo: t("Upload your portfolio"),
+      descripcion: t("Add the customers and loans your assistant will handle."),
+      accion: t("Open Collections"),
       destino: { tab: "cobranza" },
     };
   }
   return {
-    titulo: `Configura ${r.title}`,
-    descripcion: r.explanation || "Completa sus datos para que tu agente la pueda usar. Se hace desde el panel web.",
+    titulo: t("Set up {title}", { title: r.title }),
+    descripcion: r.explanation || t("Complete its details so your agent can use it. Done from the web panel."),
     accion: null,
     destino: null,
   };

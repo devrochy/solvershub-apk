@@ -6,6 +6,7 @@ import type { AgenteResumen, KpiResumen, ModuloResumen, ResumenPorAgente } from 
 import { SeccionResumen } from "../components/SeccionResumen";
 import { propsDeKpi } from "../kpi";
 import { agentesConTarjeta, cifrasDelTitulo, llevaInsignia, modulosSinAgente } from "../resumenAgente";
+import { localeTag, localized, t } from "@/core/i18n";
 
 /**
  * Sección «Agentes» del Resumen (ADR-0171, SPEC-29): una tarjeta plegable por agente con lo que
@@ -14,14 +15,14 @@ import { agentesConTarjeta, cifrasDelTitulo, llevaInsignia, modulosSinAgente } f
  * Cada cifra con pantalla en la app (o en el panel) lleva a ella.
  */
 
-const TIPO_DE_AGENTE: Record<string, string> = {
-  specialist: "Especialista",
+const TIPO_DE_AGENTE: Record<string, string> = localized(() => ({
+  specialist: t("Specialist"),
   backoffice: "Back-office",
-  core: "Coordinador",
-};
+  core: t("Coordinator"),
+}));
 
 function fechaCorta(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString(localeTag(), { day: "numeric", month: "short" });
 }
 
 export function Grilla({
@@ -61,7 +62,7 @@ export function Modulo({
   return (
     <View style={styles.bloque}>
       <Text accessibilityRole="header" style={[shType.label, { color: c.textStrong }]}>
-        Módulo · {modulo.nombre}
+        {t("Module · {nombre}", { nombre: modulo.nombre })}
       </Text>
       {modulo.error ? (
         <Text accessibilityRole="alert" style={[shType.dense, { color: tonos.danger.fg }]}>
@@ -89,7 +90,7 @@ export function ModulosSinAgente({
   if (modulos.length === 0) return null;
   return (
     <View testID="resumen-sin-agente" style={styles.bloque}>
-      <Text style={[shType.dense, { color: c.textMuted }]}>Módulos que ningún agente gestiona todavía.</Text>
+      <Text style={[shType.dense, { color: c.textMuted }]}>{t("Modules no agent manages yet.")}</Text>
       {modulos.map((m) => (
         <Modulo key={m.id} modulo={m} prefijo="resumen-general" dias={dias} tenantId={tenantId} />
       ))}
@@ -101,8 +102,8 @@ function TituloPlegado({ agente }: { agente: AgenteResumen }) {
   const { c } = useKit();
   const cifras = cifrasDelTitulo(agente);
   const ultima = agente.ultima_actividad
-    ? `Última actividad ${fechaCorta(agente.ultima_actividad)}`
-    : "Sin actividad en el período";
+    ? t("Last activity {fechaCorta}", { fechaCorta: fechaCorta(agente.ultima_actividad) })
+    : t("No activity in the period");
   return (
     <View style={styles.titulo}>
       {cifras.length > 0 ? (
@@ -133,7 +134,7 @@ function TarjetaDeAgente({
   const cifras = cifrasDelTitulo(agente);
   const hablado = [
     ...cifras.map((x) => `${x.label} ${x.valor}`),
-    agente.ultima_actividad ? `Última actividad ${fechaCorta(agente.ultima_actividad)}` : "Sin actividad en el período",
+    agente.ultima_actividad ? t("Last activity {fechaCorta}", { fechaCorta: fechaCorta(agente.ultima_actividad) }) : t("No activity in the period"),
   ].join(". ");
   return (
     <View testID={prefijo} style={[styles.tarjeta, { borderColor: c.borderSoft, backgroundColor: c.surface }]}>
@@ -146,12 +147,9 @@ function TarjetaDeAgente({
         resumenHablado={hablado}
       >
         <View style={styles.contenido}>
-          {llevaInsignia(agente) ? <Badge label={TIPO_DE_AGENTE[agente.kind] ?? "Agente"} /> : null}
+          {llevaInsignia(agente) ? <Badge label={TIPO_DE_AGENTE[agente.kind] ?? t("Agent")} /> : null}
           <Text style={[shType.caption, { color: c.textMuted }]}>
-            Últimos {dias} días ·{" "}
-            {agente.ultima_actividad
-              ? `última actividad ${fechaCorta(agente.ultima_actividad)}`
-              : "sin actividad en el período"}
+            {agente.ultima_actividad ? t("Last {dias} days · last activity {fechaCorta}", { dias, fechaCorta: fechaCorta(agente.ultima_actividad) }) : t("Last {dias} days · no activity in the period", { dias })}
           </Text>
           {agente.kpis.length > 0 ? (
             <Grilla kpis={agente.kpis} prefijo={prefijo} dias={dias} tenantId={tenantId} />
@@ -194,8 +192,8 @@ export function ResumenAgentes({
   return (
     <SeccionResumen
       testID="resumen-agentes"
-      titulo="Agentes"
-      apoyo="Cada agente con lo que gestiona. Toca uno para ver el detalle de cada cifra."
+      titulo={t("Agents")}
+      apoyo={t("Each agent with what it manages. Tap one to see the details of each figure.")}
     >
       <View style={styles.lista}>
         {agentes.map((a) => (

@@ -28,26 +28,27 @@ import {
   guardarMemory,
   type SettingsResponse,
 } from "../api";
+import { localized, localizedList, t } from "@/core/i18n";
 
 type SubPestana = "identidad" | "cerebro" | "memoria" | "chat-web" | "avanzado";
 
-const SUB_PESTANAS: { clave: SubPestana; label: string }[] = [
-  { clave: "identidad", label: "Identidad" },
-  { clave: "cerebro", label: "Cerebro" },
-  { clave: "memoria", label: "Memoria" },
-  { clave: "chat-web", label: "Chat web" },
-  { clave: "avanzado", label: "Avanzado" },
-];
+const SUB_PESTANAS: { clave: SubPestana; label: string }[] = localizedList(() => [
+  { clave: "identidad", label: t("Identity") },
+  { clave: "cerebro", label: t("Brain") },
+  { clave: "memoria", label: t("Memory") },
+  { clave: "chat-web", label: t("Web chat") },
+  { clave: "avanzado", label: t("Advanced") },
+]);
 
 /** Rangos de los números de Cerebro y Memoria (los mismos que el panel y la API). */
-const NUMEROS: Record<string, { etiqueta: string } & RangoNumero> = {
-  model_temperature: { etiqueta: "Temperatura", min: 0, max: 2, decimal: true },
-  policy_max_tool_calls: { etiqueta: "Máx. llamadas a herramientas por turno", min: 1, max: 50 },
-  policy_budget: { etiqueta: "Presupuesto por conversación", min: 0, decimal: true },
-  short_term_turns: { etiqueta: "Turnos de contexto", min: 1, max: 200 },
-  rag_top_k: { etiqueta: "Recall RAG (top K)", min: 0, max: 20 },
-  rag_min_score: { etiqueta: "Similitud mínima", min: 0, max: 1, decimal: true },
-};
+const NUMEROS: Record<string, { etiqueta: string } & RangoNumero> = localized(() => ({
+  model_temperature: { etiqueta: t("Temperature"), min: 0, max: 2, decimal: true },
+  policy_max_tool_calls: { etiqueta: t("Max. tool calls per turn"), min: 1, max: 50 },
+  policy_budget: { etiqueta: t("Budget per conversation"), min: 0, decimal: true },
+  short_term_turns: { etiqueta: t("Context turns"), min: 1, max: 200 },
+  rag_top_k: { etiqueta: t("RAG recall (top K)"), min: 0, max: 20 },
+  rag_min_score: { etiqueta: t("Minimum similarity"), min: 0, max: 1, decimal: true },
+}));
 
 /** Errores por campo de los números de un bloque (`{clave: mensaje}`), vacío si todo está bien. */
 const erroresDeNumeros = (campos: Record<string, string>, claves: string[]): Record<string, string> => {
@@ -120,7 +121,7 @@ export function AjustesTab() {
           rag_min_score: String(settings.memory.rag_min_score),
         });
       })
-      .catch(() => setError("No pudimos cargar la configuración."))
+      .catch(() => setError(t("We couldn't load the settings.")))
       .finally(() => setCargando(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- carga inicial de la pestaña
   }, []);
@@ -132,7 +133,7 @@ export function AjustesTab() {
     let completa = identidad;
     if (sub === "identidad") {
       if (!catalogo) {
-        setError("No pudimos cargar las opciones de la identidad.");
+        setError(t("We couldn't load the identity options."));
         return;
       }
       // El texto escrito en una lista y no agregado se suma antes de validar y de guardar.
@@ -145,7 +146,7 @@ export function AjustesTab() {
       const locales = { ...erroresDeRango(catalogo, completa), ...pendiente.errores };
       setErroresId(locales);
       if (Object.keys(locales).length > 0) {
-        setError("Revisa los campos marcados antes de guardar.");
+        setError(t("Check the highlighted fields before saving."));
         return;
       }
       setIdentidad(completa);
@@ -158,7 +159,7 @@ export function AjustesTab() {
           : erroresDeNumeros({ ...memoria }, CLAVES_MEMORIA);
       setErroresNum(locales);
       if (Object.keys(locales).length > 0) {
-        setError("Revisa los campos marcados antes de guardar.");
+        setError(t("Check the highlighted fields before saving."));
         return;
       }
     }
@@ -171,7 +172,7 @@ export function AjustesTab() {
         const erroresHorario = erroresDeFranjas(completa.business_ranges);
         if (erroresHorario.length > 0) {
           setErroresId({ business_ranges: erroresHorario[0].message });
-          setError("Revisa los campos marcados antes de guardar.");
+          setError(t("Check the highlighted fields before saving."));
           return;
         }
         // Solo viaja lo que el catálogo pinta; `tono` está retirado (ADR-0166). `bot_paused` solo si
@@ -186,7 +187,7 @@ export function AjustesTab() {
         cuerpo.business_tz = cuerpo.timezone;
         await guardarIdentity(api, cuerpo);
         setIdentidadApi({ ...identidadApi, bot_paused: identidad.bot_paused === true });
-        setMensaje("Identidad guardada.");
+        setMensaje(t("Identity saved."));
       } else if (sub === "cerebro") {
         await guardarBrain(api, {
           model_primary: cerebro.model_primary,
@@ -196,22 +197,22 @@ export function AjustesTab() {
           policy_max_tool_calls: leerNumero(cerebro.policy_max_tool_calls) ?? 0,
           policy_budget: leerNumero(cerebro.policy_budget) ?? 0,
         });
-        setMensaje("Cerebro guardado.");
+        setMensaje(t("Brain saved."));
       } else if (sub === "memoria") {
         await guardarMemory(api, {
           short_term_turns: leerNumero(memoria.short_term_turns) ?? 0,
           rag_top_k: leerNumero(memoria.rag_top_k) ?? 0,
           rag_min_score: leerNumero(memoria.rag_min_score) ?? 0,
         });
-        setMensaje("Memoria guardada.");
+        setMensaje(t("Memory saved."));
       }
     } catch (e) {
       // 422: cada campo marcado muestra su mensaje en español y lo editado se conserva.
       if (e instanceof AdminApiError && e.fields) {
         setErroresId(e.fields);
-        setError("Revisa los campos marcados antes de guardar.");
+        setError(t("Check the highlighted fields before saving."));
       } else {
-        setError("No se pudo guardar.");
+        setError(t("Couldn't save."));
       }
     } finally {
       setGuardando(false);
@@ -228,7 +229,7 @@ export function AjustesTab() {
         <ActivityIndicator testID="ajustes-cargando" style={{ marginTop: 30 }} />
       ) : !identidad || !cerebro || !memoria ? (
         <Text testID="ajustes-sin-datos" style={{ color: colores.peligro, marginTop: 12 }}>
-          {error ?? "Sin datos de configuración."}
+          {error ?? t("No settings data.")}
         </Text>
       ) : (
         <>
@@ -283,21 +284,21 @@ export function AjustesTab() {
             <View testID="ajustes-cerebro">
               {verModelos ? (
                 <>
-                  <Campo id="ajustes-model-primary" label="Modelo primario">
+                  <Campo id="ajustes-model-primary" label={t("Primary model")}>
                     <InputCampo
                       id="ajustes-model-primary"
                       valor={cerebro.model_primary}
                       onChange={(v) => setCerebro({ ...cerebro, model_primary: v })}
                     />
                   </Campo>
-                  <Campo id="ajustes-model-router" label="Modelo de razonamiento">
+                  <Campo id="ajustes-model-router" label={t("Reasoning model")}>
                     <InputCampo
                       id="ajustes-model-router"
                       valor={cerebro.model_router}
                       onChange={(v) => setCerebro({ ...cerebro, model_router: v })}
                     />
                   </Campo>
-                  <Campo id="ajustes-model-fallback" label="Modelo de respaldo">
+                  <Campo id="ajustes-model-fallback" label={t("Fallback model")}>
                     <InputCampo
                       id="ajustes-model-fallback"
                       valor={cerebro.model_fallback}
@@ -306,7 +307,7 @@ export function AjustesTab() {
                   </Campo>
                 </>
               ) : null}
-              <Campo id="ajustes-temperature" label="Temperatura (0-2)" error={erroresNum.model_temperature}>
+              <Campo id="ajustes-temperature" label={t("Temperature (0-2)")} error={erroresNum.model_temperature}>
                 <InputCampo
                   id="ajustes-temperature"
                   valor={cerebro.model_temperature}
@@ -318,7 +319,7 @@ export function AjustesTab() {
                   decimal
                 />
               </Campo>
-              <Campo id="ajustes-max-tools" label="Máx. llamadas a herramientas por turno" error={erroresNum.policy_max_tool_calls}>
+              <Campo id="ajustes-max-tools" label={t("Max. tool calls per turn")} error={erroresNum.policy_max_tool_calls}>
                 <InputCampo
                   id="ajustes-max-tools"
                   valor={cerebro.policy_max_tool_calls}
@@ -329,7 +330,7 @@ export function AjustesTab() {
                   numeric
                 />
               </Campo>
-              <Campo id="ajustes-budget" label="Presupuesto por conversación" error={erroresNum.policy_budget}>
+              <Campo id="ajustes-budget" label={t("Budget per conversation")} error={erroresNum.policy_budget}>
                 <InputCampo
                   id="ajustes-budget"
                   valor={cerebro.policy_budget}
@@ -344,7 +345,7 @@ export function AjustesTab() {
             </View>
           ) : sub === "memoria" ? (
             <View testID="ajustes-memoria">
-              <Campo id="ajustes-short-term" label="Turnos de contexto (memoria corta)" error={erroresNum.short_term_turns}>
+              <Campo id="ajustes-short-term" label={t("Context turns (short-term memory)")} error={erroresNum.short_term_turns}>
                 <InputCampo
                   id="ajustes-short-term"
                   valor={memoria.short_term_turns}
@@ -355,7 +356,7 @@ export function AjustesTab() {
                   numeric
                 />
               </Campo>
-              <Campo id="ajustes-rag-topk" label="Recall RAG (top K)" ayuda="0 = desactivado (1–20)." error={erroresNum.rag_top_k}>
+              <Campo id="ajustes-rag-topk" label={t("RAG recall (top K)")} ayuda={t("0 = disabled (1–20).")} error={erroresNum.rag_top_k}>
                 <InputCampo
                   id="ajustes-rag-topk"
                   valor={memoria.rag_top_k}
@@ -366,7 +367,7 @@ export function AjustesTab() {
                   numeric
                 />
               </Campo>
-              <Campo id="ajustes-rag-score" label="Similitud mínima (0–1)" error={erroresNum.rag_min_score}>
+              <Campo id="ajustes-rag-score" label={t("Minimum similarity (0–1)")} error={erroresNum.rag_min_score}>
                 <InputCampo
                   id="ajustes-rag-score"
                   valor={memoria.rag_min_score}
@@ -405,7 +406,7 @@ export function AjustesTab() {
                 style={[styles.guardar, { backgroundColor: colores.primario }]}
               >
                 <Text style={{ color: colores.sobrePrimario, fontWeight: "700" }}>
-                  {guardando ? "Guardando…" : "Guardar"}
+                  {guardando ? t("Saving…") : t("Save")}
                 </Text>
               </Pressable>
             </View>

@@ -24,6 +24,7 @@ import {
 } from "../domain/agenda";
 import { describirAviso } from "../domain/notificacion";
 import { fechaDePared, isoDePared, partesEnZona } from "../domain/zona";
+import { t as texto, tr } from "@/core/i18n";
 
 type QueCrear = "cita" | "bloqueo";
 
@@ -35,7 +36,7 @@ function confirmar(titulo: string, mensaje: string, etiqueta: string): Promise<b
       titulo,
       mensaje,
       [
-        { text: "Cancelar", style: "cancel", onPress: () => resolver(false) },
+        { text: texto("Cancel"), style: "cancel", onPress: () => resolver(false) },
         { text: etiqueta, style: "destructive", onPress: () => resolver(true) },
       ],
       { cancelable: true, onDismiss: () => resolver(false) },
@@ -168,15 +169,15 @@ export function HojaEvento({
 
   async function guardarCita() {
     if (!titulo.trim()) {
-      setError("El título es obligatorio.");
+      setError(texto("The title is required."));
       return;
     }
     if (multiActivo && agendas.length >= 2 && !agendaId) {
-      setError("Elige la agenda.");
+      setError(texto("Choose the calendar."));
       return;
     }
     if (fin <= inicio) {
-      setError("La hora de fin debe ser posterior al inicio.");
+      setError(texto("The end time must be after the start."));
       return;
     }
     setCargando(true);
@@ -192,16 +193,16 @@ export function HojaEvento({
     try {
       if (esEdicion && apptId) {
         const cita = await actualizarCita(api, apptId, { ...body, notify });
-        onGuardado(describirAviso("Cita guardada.", cita.notification));
+        onGuardado(describirAviso(texto("Appointment saved."), cita.notification));
       } else {
         const cita = await crearCita(api, {
           ...body,
           ...(multiActivo && agendaId ? { calendar_id: agendaId } : {}),
         });
-        onGuardado(describirAviso("Cita creada.", cita.notification));
+        onGuardado(describirAviso(texto("Appointment created."), cita.notification));
       }
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : "No se pudo guardar la cita.");
+      setError(fallo instanceof Error ? fallo.message : texto("Couldn't save the appointment."));
     } finally {
       setCargando(false);
     }
@@ -209,11 +210,11 @@ export function HojaEvento({
 
   async function guardarBloqueo() {
     if (multiActivo && agendas.length >= 2 && !agendaId) {
-      setError("Elige la agenda.");
+      setError(texto("Choose the calendar."));
       return;
     }
     if (fin <= inicio) {
-      setError("La hora de fin debe ser posterior al inicio.");
+      setError(texto("The end time must be after the start."));
       return;
     }
     setCargando(true);
@@ -226,16 +227,16 @@ export function HojaEvento({
     try {
       if (esEdicion && blockId) {
         await actualizarBloqueo(api, blockId, body);
-        onGuardado("Bloqueo guardado.");
+        onGuardado(texto("Block saved."));
       } else {
         await crearBloqueo(api, {
           ...body,
           ...(multiActivo && agendaId ? { calendar_id: agendaId } : {}),
         });
-        onGuardado("Bloqueo creado.");
+        onGuardado(texto("Block created."));
       }
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : "No se pudo guardar el bloqueo.");
+      setError(fallo instanceof Error ? fallo.message : texto("Couldn't save the block."));
     } finally {
       setCargando(false);
     }
@@ -244,19 +245,19 @@ export function HojaEvento({
   async function cancelar() {
     if (!apptId) return;
     const aceptado = await confirmar(
-      "Cancelar cita",
+      texto("Cancel appointment"),
       notify
-        ? "Se cancelará la cita y avisaremos al cliente por correo y WhatsApp. No se puede deshacer."
-        : "Se cancelará la cita sin avisar al cliente. No se puede deshacer.",
-      "Cancelar cita",
+        ? texto("The appointment will be canceled and we'll notify the customer by email and WhatsApp. This can't be undone.")
+        : texto("The appointment will be canceled without notifying the customer. This can't be undone."),
+      texto("Cancel appointment"),
     );
     if (!aceptado) return;
     setCargando(true);
     try {
       const resultado = await cancelarCita(api, apptId, notify);
-      onGuardado(describirAviso("Cita cancelada.", resultado.notification));
+      onGuardado(describirAviso(texto("Appointment canceled."), resultado.notification));
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : "No se pudo cancelar la cita.");
+      setError(fallo instanceof Error ? fallo.message : texto("Couldn't cancel the appointment."));
     } finally {
       setCargando(false);
     }
@@ -265,17 +266,17 @@ export function HojaEvento({
   async function eliminar() {
     if (!blockId) return;
     const aceptado = await confirmar(
-      "Eliminar bloqueo",
-      "Se eliminará el bloqueo de la agenda. No se puede deshacer.",
-      "Eliminar",
+      texto("Delete block"),
+      texto("The block will be removed from the calendar. This can't be undone."),
+      texto("Delete"),
     );
     if (!aceptado) return;
     setCargando(true);
     try {
       await eliminarBloqueo(api, blockId);
-      onGuardado("Bloqueo eliminado.");
+      onGuardado(texto("Block deleted."));
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : "No se pudo eliminar el bloqueo.");
+      setError(fallo instanceof Error ? fallo.message : texto("Couldn't delete the block."));
     } finally {
       setCargando(false);
     }
@@ -286,9 +287,9 @@ export function HojaEvento({
     setCargando(true);
     try {
       await marcarAsistencia(api, apptId, asistio);
-      onGuardado(asistio ? "Marcada como asistida." : "Marcada como no asistida.");
+      onGuardado(asistio ? texto("Marked as attended.") : texto("Marked as not attended."));
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : "No se pudo marcar la asistencia.");
+      setError(fallo instanceof Error ? fallo.message : texto("Couldn't mark attendance."));
     } finally {
       setCargando(false);
     }
@@ -307,17 +308,17 @@ export function HojaEvento({
       onClose={onCerrar}
       title={
         !esEdicion
-          ? "Nuevo en la agenda"
+          ? texto("New on the calendar")
           : esBloqueo
-            ? "Bloqueo"
-            : evento?.title || "Cita"
+            ? texto("Block")
+            : evento?.title || texto("Appointment")
       }
       description={
         !esEdicion
-          ? "Elige si este hueco es una cita o un bloqueo."
+          ? texto("Choose whether this slot is an appointment or a block.")
           : esBloqueo
-            ? "Franja en que el asistente no agenda (fuera de oficina)."
-            : "Cambiar el horario envía el aviso de reagenda si lo confirmas."
+            ? texto("Time slot when the assistant doesn't book (out of office).")
+            : texto("Changing the time sends the rescheduling notice if you confirm it.")
       }
       testID="hoja-evento"
       footer={
@@ -328,7 +329,7 @@ export function HojaEvento({
               onPress={() => void (esBloqueo ? eliminar() : cancelar())}
               disabled={cargando}
             >
-              {esBloqueo ? "Eliminar" : "Cancelar cita"}
+              {esBloqueo ? texto("Delete") : texto("Cancel appointment")}
             </Button>
           ) : (
             <View />
@@ -338,7 +339,7 @@ export function HojaEvento({
             onPress={() => void (esBloqueo ? guardarBloqueo() : guardarCita())}
             testID="hoja-evento-guardar"
           >
-            {!esEdicion ? (esBloqueo ? "Crear bloqueo" : "Crear cita") : "Guardar"}
+            {!esEdicion ? (esBloqueo ? texto("Create block") : texto("Create appointment")) : texto("Save")}
           </Button>
         </View>
       }
@@ -372,10 +373,10 @@ export function HojaEvento({
                 ]}
               >
                 <Text style={[shType.label, { color: activo ? c.link : c.text }]}>
-                  {opcion === "cita" ? "Cita" : "Bloqueo"}
+                  {opcion === "cita" ? texto("Appointment") : texto("Block")}
                 </Text>
                 <Text style={[shType.caption, { color: c.textMuted }]}>
-                  {opcion === "cita" ? "Con un cliente y su tipo." : "El asistente no agenda aquí."}
+                  {opcion === "cita" ? texto("With a customer and its type.") : texto("The assistant doesn't book here.")}
                 </Text>
               </Pressable>
             );
@@ -383,10 +384,10 @@ export function HojaEvento({
         </View>
       ) : null}
 
-      <Text style={[shType.caption, { color: c.textMuted }]}>Horarios en {zona}.</Text>
+      <Text style={[shType.caption, { color: c.textMuted }]}>{texto("Times in {zona}.", { zona })}</Text>
 
       {hayVarias && !esEdicion ? (
-        <Field label="Agenda" required>
+        <Field label={texto("Scheduling")} required>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.opciones}>
             {agendas.map((agenda) => (
               <Pressable
@@ -410,25 +411,25 @@ export function HojaEvento({
         </Field>
       ) : esEdicion && agendaDelEvento ? (
         <Text style={[shType.dense, { color: c.textMuted }]}>
-          Agenda: <Text style={{ color: c.text }}>{agendaDelEvento.name}</Text>
+          {tr("Calendar: <0>{name}</0>", { name: agendaDelEvento.name }, [(dentro) => <Text style={{ color: c.text }}>{dentro}</Text>])}
         </Text>
       ) : null}
 
       {esBloqueo ? (
         <>
-          <Field label="Motivo">
-            <TextField value={motivo} onChangeText={setMotivo} placeholder="Almuerzo, vacaciones…" testID="hoja-motivo" />
+          <Field label={texto("Reason")}>
+            <TextField value={motivo} onChangeText={setMotivo} placeholder={texto("Lunch, vacation…")} testID="hoja-motivo" />
           </Field>
-          <SelectorFechaHora label="Inicio" valor={inicio} onChange={cambiarInicio} required testID="hoja-inicio" />
-          <SelectorFechaHora label="Fin" valor={fin} onChange={setFin} required testID="hoja-fin" />
+          <SelectorFechaHora label={texto("Home")} valor={inicio} onChange={cambiarInicio} required testID="hoja-inicio" />
+          <SelectorFechaHora label={texto("End")} valor={fin} onChange={setFin} required testID="hoja-fin" />
         </>
       ) : (
         <>
-          <Field label="Título" required>
+          <Field label={texto("Title")} required>
             <TextField value={titulo} onChangeText={setTitulo} testID="hoja-titulo" />
           </Field>
 
-          <Field label="Tipo de cita">
+          <Field label={texto("Appointment type")}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.opciones}>
               <Pressable
                 accessibilityRole="radio"
@@ -439,7 +440,7 @@ export function HojaEvento({
                   { borderColor: !tipoId ? c.link : c.border, backgroundColor: c.surface },
                 ]}
               >
-                <Text style={[shType.label, { color: c.text }]}>Sin tipo</Text>
+                <Text style={[shType.label, { color: c.text }]}>{texto("No type")}</Text>
               </Pressable>
               {tipos.map((tipo) => (
                 <Pressable
@@ -464,7 +465,7 @@ export function HojaEvento({
             </ScrollView>
           </Field>
 
-          <Field label="Cliente (email)" hint="Opcional. Con email le llega la confirmación.">
+          <Field label={texto("Customer (email)")} hint={texto("Optional. With an email, they get the confirmation.")}>
             <TextField
               value={email}
               onChangeText={setEmail}
@@ -474,15 +475,15 @@ export function HojaEvento({
             />
           </Field>
 
-          <SelectorFechaHora label="Inicio" valor={inicio} onChange={cambiarInicio} required testID="hoja-inicio" />
-          <SelectorFechaHora label="Fin" valor={fin} onChange={setFin} required testID="hoja-fin" />
+          <SelectorFechaHora label={texto("Home")} valor={inicio} onChange={cambiarInicio} required testID="hoja-inicio" />
+          <SelectorFechaHora label={texto("End")} valor={fin} onChange={setFin} required testID="hoja-fin" />
           <View style={styles.duraciones}>
             {DURACIONES.map((minutos) => (
               <Pressable
                 key={minutos}
                 testID={`hoja-duracion-${minutos}`}
                 accessibilityRole="button"
-                accessibilityLabel={`${minutos} minutos`}
+                accessibilityLabel={texto("{minutos} minutes", { minutos })}
                 onPress={() => setFin(addMinutos(inicio, minutos))}
                 style={[styles.duracion, { borderColor: c.border }]}
               >
@@ -491,15 +492,15 @@ export function HojaEvento({
             ))}
           </View>
 
-          <Field label="Notas">
+          <Field label={texto("Notes")}>
             <TextField value={notas} onChangeText={setNotas} multiline numberOfLines={3} testID="hoja-notas" />
           </Field>
 
           <View style={[styles.aviso, { borderColor: c.border }]}>
             <View style={styles.avisoTexto}>
-              <Text style={[shType.label, { color: c.text }]}>Avisar al cliente</Text>
+              <Text style={[shType.label, { color: c.text }]}>{texto("Notify the customer")}</Text>
               <Text style={[shType.caption, { color: c.textMuted }]}>
-                Correo y WhatsApp; a los colaboradores, por correo.
+                {texto("Email and WhatsApp; collaborators by email.")}
               </Text>
             </View>
             <Switch
@@ -514,20 +515,20 @@ export function HojaEvento({
       )}
 
       {puedeAsistencia ? (
-        <Seccion titulo="¿El cliente asistió?">
+        <Seccion titulo={texto("Did the customer attend?")}>
           <View style={styles.fila}>
             <Button variant="secondary" size="sm" onPress={() => void asistencia(true)} disabled={cargando}>
-              Asistió
+              {texto("Attended")}
             </Button>
             <Button variant="secondary" size="sm" onPress={() => void asistencia(false)} disabled={cargando}>
-              No asistió
+              {texto("No-show")}
             </Button>
           </View>
         </Seccion>
       ) : null}
 
       {actividades.length > 0 ? (
-        <Seccion titulo="Historial">
+        <Seccion titulo={texto("History||historial")}>
           {actividades.map((actividad, indice) => (
             <View key={`${actividad.created_at}-${indice}`} style={styles.fila}>
               <Badge
@@ -536,7 +537,7 @@ export function HojaEvento({
                 icon="event-note"
               />
               <Text style={[shType.caption, { color: c.textMuted }]}>
-                {actividad.actor === "panel" ? "panel" : "asistente"}
+                {actividad.actor === "panel" ? texto("panel") : texto("assistant")}
               </Text>
             </View>
           ))}
@@ -546,7 +547,7 @@ export function HojaEvento({
       {esEdicion && evento?.source === "google" ? (
         <View style={styles.fila}>
           <Icono name="cloud-done" size={16} color={c.textMuted} />
-          <Text style={[shType.caption, { color: c.textMuted }]}>También está en Google Calendar.</Text>
+          <Text style={[shType.caption, { color: c.textMuted }]}>{texto("It's also in Google Calendar.")}</Text>
         </View>
       ) : null}
     </Sheet>

@@ -4,14 +4,15 @@ import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Button, Icono, Sheet, TextField, useKit } from "@shared/ui";
 import { CANAL_LABEL } from "@shared/domain/formato-clientes";
 import type { ConversationConnection, FiltroLeads, LeadFilter } from "../api";
+import { localizedList, t } from "@/core/i18n";
 
 const CANALES = ["whatsapp", "instagram", "messenger", "webchat", "email"];
 
 /** Órdenes por valor estimado (HU-CRM-23); solo se ofrecen si el backend declara el filtro `valor`. */
-export const ORDENES_DE_VALOR = [
-  { value: "valor_desc", label: "Valor estimado (mayor primero)" },
-  { value: "valor", label: "Valor estimado (menor primero)" },
-] as const;
+export const ORDENES_DE_VALOR = localizedList(() => [
+  { value: "valor_desc", label: t("Estimated value (highest first)") },
+  { value: "valor", label: t("Estimated value (lowest first)") },
+] as const);
 
 export interface FiltrosDeClientesProps {
   valor: FiltroLeads;
@@ -38,8 +39,8 @@ export function FiltrosDeClientes({
         <Icono name="search" size={20} color={c.textMuted} />
         <TextField
           testID="clientes-busqueda"
-          accessibilityLabel="Buscar clientes"
-          placeholder="Nombre, identificador o teléfono"
+          accessibilityLabel={t("Search customers")}
+          placeholder={t("Name, identifier, or phone")}
           value={valor.q ?? ""}
           onChangeText={(q) => onChange({ ...valor, q })}
           autoCapitalize="none"
@@ -56,11 +57,11 @@ export function FiltrosDeClientes({
           iconLeft="filter-list"
           onPress={() => setAbierto(true)}
         >
-          {cantidad > 0 ? `Filtros (${cantidad})` : "Filtros"}
+          {cantidad > 0 ? t("Filters ({cantidad})", { cantidad }) : t("Filters")}
         </Button>
         {cantidad > 0 ? (
           <Button testID="clientes-limpiar" variant="link" size="sm" onPress={() => onChange({ q: valor.q })}>
-            Limpiar
+            {t("Clear")}
           </Button>
         ) : null}
       </View>
@@ -72,7 +73,7 @@ export function FiltrosDeClientes({
               key={filtro.clave}
               testID={`filtro-activo-${filtro.clave}`}
               accessibilityRole="button"
-              accessibilityLabel={`Quitar filtro ${filtro.etiqueta}`}
+              accessibilityLabel={t("Remove filter {etiqueta}", { etiqueta: filtro.etiqueta })}
               onPress={() => onChange(quitarFiltro(valor, filtro.clave))}
               style={[styles.chipActivo, { backgroundColor: c.surfaceRaised, borderColor: c.border }]}
             >
@@ -86,8 +87,8 @@ export function FiltrosDeClientes({
       <Sheet
         visible={abierto}
         onClose={() => setAbierto(false)}
-        title="Filtrar clientes"
-        description="Solo se muestran los clientes que cumplen todos los filtros."
+        title={t("Filter customers")}
+        description={t("Only customers that match all filters are shown.")}
         testID="clientes-filtros-hoja"
         footer={
           <>
@@ -100,10 +101,10 @@ export function FiltrosDeClientes({
               }}
               style={styles.flex}
             >
-              Limpiar
+              {t("Clear")}
             </Button>
             <Button testID="filtros-aplicar" onPress={() => setAbierto(false)} style={styles.flex}>
-              Aplicar
+              {t("Apply")}
             </Button>
           </>
         }
@@ -129,10 +130,10 @@ function FiltrosHoja({
 
   return (
     <View style={styles.hoja}>
-      <Seccion titulo="Canal">
+      <Seccion titulo={t("Channel")}>
         <View style={styles.chipsWrap}>
           <Chip
-            label="Todos"
+            label={t("All")}
             selected={!valor.channel}
             onPress={() => onChange({ ...valor, channel: undefined })}
             testID="filtro-canal-todos"
@@ -150,10 +151,10 @@ function FiltrosHoja({
       </Seccion>
 
       {conexiones.length > 1 ? (
-        <Seccion titulo="Conexión">
+        <Seccion titulo={t("Connection")}>
           <View style={styles.chipsWrap}>
             <Chip
-              label="Todas"
+              label={t("All||todas")}
               selected={!valor.connection_id}
               onPress={() => onChange({ ...valor, connection_id: undefined })}
               testID="filtro-conexion-todas"
@@ -175,7 +176,7 @@ function FiltrosHoja({
         <Seccion key={filtro.key} titulo={filtro.label}>
           <View style={styles.chipsWrap}>
             <Chip
-              label="Todos"
+              label={t("All")}
               selected={!valorDePack(valor, filtro.key)}
               onPress={() => onChange({ ...valor, filtros: sinFiltroDePack(valor, filtro.key) })}
               testID={`filtro-${filtro.key}-todos`}
@@ -202,10 +203,10 @@ function FiltrosHoja({
       ))}
 
       {filtrosDePack.some((f) => f.key === "valor") ? (
-        <Seccion titulo="Ordenar por">
+        <Seccion titulo={t("Sort by")}>
           <View style={styles.chipsWrap}>
             <Chip
-              label="Predeterminado"
+              label={t("Default")}
               selected={!ordenDeValor(valor)}
               onPress={() => onChange({ ...valor, orden: undefined })}
               testID="orden-predeterminado"
@@ -225,7 +226,7 @@ function FiltrosHoja({
 
       {filtrosDePack.length === 0 && conexiones.length <= 1 ? (
         <Text style={[shType.dense, { color: c.textMuted }]}>
-          Este negocio todavía no tiene filtros adicionales.
+          {t("This business doesn't have additional filters yet.")}
         </Text>
       ) : null}
     </View>
@@ -286,7 +287,7 @@ function filtrosActivos(
   if (valor.channel) activos.push({ clave: "channel", etiqueta: CANAL_LABEL[valor.channel] ?? valor.channel });
   if (valor.connection_id) {
     const conexion = conexiones.find((item) => item.id === valor.connection_id);
-    activos.push({ clave: "connection_id", etiqueta: conexion?.label ?? "Conexión" });
+    activos.push({ clave: "connection_id", etiqueta: conexion?.label ?? t("Connection") });
   }
   for (const filtro of valor.filtros ?? []) {
     const [clave, valorFiltro] = filtro.split(":", 2);

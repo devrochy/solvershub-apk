@@ -26,12 +26,13 @@ import {
 import { resumenEquipo, rolLabel } from "./dominio";
 import { HojaInvitarColaborador } from "./HojaInvitarColaborador";
 import { TarjetaColaborador } from "./TarjetaColaborador";
+import { localeTag, t as i18nT } from "@/core/i18n";
 
 function fechaCorta(valor: string | null): string {
   if (!valor) return "";
   const fecha = new Date(valor);
   if (Number.isNaN(fecha.getTime())) return "";
-  return fecha.toLocaleDateString("es", { day: "2-digit", month: "short" });
+  return fecha.toLocaleDateString(localeTag(), { day: "2-digit", month: "short" });
 }
 
 function Pildora({
@@ -97,7 +98,7 @@ export function EquipoTab() {
         setFilas(cuentas.value);
         setError(null);
       } else {
-        setError("No pudimos cargar el equipo. Revisa tu conexión e inténtalo de nuevo.");
+        setError(i18nT("We couldn't load the team. Check your connection and try again."));
       }
       setInvitaciones(salientes.status === "fulfilled" ? salientes.value : []);
     },
@@ -138,20 +139,20 @@ export function EquipoTab() {
 
   const confirmarRevocar = (inv: OutgoingItem) => {
     Alert.alert(
-      "Revocar invitación",
-      `El enlace de ${inv.email} deja de valer y no podrá aceptar la invitación.`,
+      i18nT("Revoke invitation"),
+      i18nT("{email}'s link stops working and they won't be able to accept the invitation.", { email: inv.email }),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: i18nT("Cancel"), style: "cancel" },
         {
-          text: "Revocar",
+          text: i18nT("Revoke"),
           style: "destructive",
           onPress: () => {
             void revocarInvitacion(api, inv.id)
               .then(() => {
                 setInvitaciones((previas) => previas.filter((i) => i.id !== inv.id));
-                setMensaje("Invitación revocada.");
+                setMensaje(i18nT("Invitation revoked."));
               })
-              .catch(() => setError("No pudimos revocar la invitación."));
+              .catch(() => setError(i18nT("We couldn't revoke the invitation.")));
           },
         },
       ],
@@ -164,7 +165,7 @@ export function EquipoTab() {
     return (
       <View testID="equipo-tab" accessibilityState={{ busy: true }} style={styles.contenedor}>
         <View style={styles.resumen}>
-          <Pildora icono="group" texto="Cargando equipo…" tono="neutral" />
+          <Pildora icono="group" texto={i18nT("Loading team…")} tono="neutral" />
         </View>
         {[0, 1, 2].map((i) => (
           <View
@@ -188,9 +189,9 @@ export function EquipoTab() {
         <EmptyState
           testID="equipo-error"
           icon="cloud-off"
-          title="No pudimos cargar el equipo"
+          title={i18nT("We couldn't load the team")}
           description={error}
-          action={{ label: "Reintentar", onPress: () => void cargar(todas) }}
+          action={{ label: i18nT("Retry"), onPress: () => void cargar(todas) }}
         />
       </View>
     );
@@ -199,7 +200,7 @@ export function EquipoTab() {
   const cabecera = (
     <View style={styles.cabecera}>
       <Text style={[shType.dense, { color: c.textMuted }]}>
-        Tu equipo: cuentas con acceso al panel, sus permisos por sección y sus negocios vinculados.
+        {i18nT("Your team: accounts with panel access, their permissions by section, and their linked businesses.")}
       </Text>
       {!puedeGestionar ? (
         <View
@@ -210,7 +211,7 @@ export function EquipoTab() {
         >
           <Icono name="lock-outline" size={18} color={c.textMuted} />
           <Text style={[shType.caption, styles.avisoTexto, { color: c.textMuted }]}>
-            Solo lectura: no tienes permiso para gestionar el equipo.
+            {i18nT("Read only: you don't have permission to manage the team.")}
           </Text>
         </View>
       ) : null}
@@ -219,30 +220,28 @@ export function EquipoTab() {
           testID="equipo-total"
           icono="group"
           tono="neutral"
-          texto={`${resumen.total} ${resumen.total === 1 ? "cuenta" : "cuentas"}`}
+          texto={resumen.total === 1 ? i18nT("{total} account", { total: resumen.total }) : i18nT("{total} accounts", { total: resumen.total })}
         />
         <Pildora
           testID="equipo-activas"
           icono="check-circle"
           tono="success"
-          texto={`${resumen.activas} ${resumen.activas === 1 ? "activa" : "activas"}`}
+          texto={resumen.activas === 1 ? i18nT("{activas} active", { activas: resumen.activas }) : i18nT("{activas} active||activas", { activas: resumen.activas })}
         />
         {resumen.pendientes > 0 ? (
           <Pildora
             testID="equipo-pendientes"
             icono="mail"
             tono="warning"
-            texto={`${resumen.pendientes} ${
-              resumen.pendientes === 1 ? "invitación pendiente" : "invitaciones pendientes"
-            }`}
+            texto={resumen.pendientes === 1 ? i18nT("{pendientes} pending invitation", { pendientes: resumen.pendientes }) : i18nT("{pendientes} pending invitations", { pendientes: resumen.pendientes })}
           />
         ) : null}
       </View>
       {esMaster ? (
         <Checkbox
           testID="equipo-todas"
-          label={cargandoTodas ? "Cargando cuentas…" : "Todas las cuentas"}
-          description="Ver las cuentas de toda la plataforma, no solo las de este negocio."
+          label={cargandoTodas ? i18nT("Loading accounts…") : i18nT("All accounts")}
+          description={i18nT("See accounts across the whole platform, not just this business.")}
           checked={todas}
           disabled={cargandoTodas}
           onCheckedChange={(valor) => void alternarTodas(valor)}
@@ -273,7 +272,7 @@ export function EquipoTab() {
             {error}
           </Text>
           <Button variant="ghost" size="sm" onPress={() => void cargar(todas)}>
-            Reintentar
+            {i18nT("Retry")}
           </Button>
         </View>
       ) : null}
@@ -284,7 +283,7 @@ export function EquipoTab() {
     <View style={styles.pieLista}>
       {invitaciones.length > 0 ? (
         <View style={styles.invitaciones}>
-          <Text style={[shType.block, { color: c.text }]}>Invitaciones pendientes</Text>
+          <Text style={[shType.block, { color: c.text }]}>{i18nT("Pending invitations")}</Text>
           {invitaciones.map((inv) => (
             <View
               key={inv.id}
@@ -305,7 +304,7 @@ export function EquipoTab() {
                 size="sm"
                 onPress={() => confirmarRevocar(inv)}
               >
-                Revocar
+                {i18nT("Revoke")}
               </Button>
             </View>
           ))}
@@ -334,14 +333,14 @@ export function EquipoTab() {
           <EmptyState
             testID="equipo-vacio"
             icon="group"
-            title="Sin equipo todavía"
-            description="Invita a tu equipo para que gestionen el panel contigo."
+            title={i18nT("No team yet")}
+            description={i18nT("Invite your team to manage the panel with you.")}
             action={
               puedeGestionar
-                ? { label: "Nuevo colaborador", onPress: () => setInvitar(true) }
+                ? { label: i18nT("New collaborator"), onPress: () => setInvitar(true) }
                 : undefined
             }
-            secondaryAction={{ label: "Actualizar", onPress: () => void cargar(todas) }}
+            secondaryAction={{ label: i18nT("Refresh"), onPress: () => void cargar(todas) }}
           />
         }
         refreshing={refrescando}
@@ -367,7 +366,7 @@ export function EquipoTab() {
             iconLeft="person-add"
             onPress={() => setInvitar(true)}
           >
-            Nuevo colaborador
+            {i18nT("New collaborator")}
           </Button>
         </View>
       ) : null}

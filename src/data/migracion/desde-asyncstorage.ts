@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { secureGet, secureSet } from "@core/secure-kv";
 import { encolarEvento, totalEventos } from "../repos/cola";
 import type { SqlExecutor } from "../db/executor";
+import { t } from "@/core/i18n";
 
 const FLAG_MIGRADA = "solvershub_sqlite_migrada";
 
@@ -56,7 +57,7 @@ export async function migrarColaDesdeAsyncStorage(db: SqlExecutor): Promise<{
 
   const total = await totalEventos(db, "cobranza");
   if (total !== eventos.length) {
-    return { migrados: 0, error: `verificación falló: origen ${eventos.length}, destino ${total}` };
+    return { migrados: 0, error: t("verification failed: source {length}, destination {total}", { length: eventos.length, total }) };
   }
 
   await AsyncStorage.removeItem("cobranza_cola_offline");

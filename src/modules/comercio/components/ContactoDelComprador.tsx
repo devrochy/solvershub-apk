@@ -2,16 +2,17 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "r
 import { useTheme } from "@core/theme/theme-context";
 import { enlaceTelefono, enlaceWhatsApp } from "@shared/domain/formato-clientes";
 import type { OrderDetailOut } from "../api";
+import { t } from "@/core/i18n";
 
 /** Quién compró en la tienda (HU-TDA-07). Llega con el detalle: la lista no lleva datos personales. */
 export function ContactoDelComprador({ detalle }: { detalle: OrderDetailOut | "cargando" | "error" }) {
   const { colores } = useTheme();
   const suave = { color: colores.textoSuave };
-  if (detalle === "cargando") return <ActivityIndicator accessibilityLabel="Cargando el contacto" />;
-  if (detalle === "error") return <Text style={suave}>No pudimos cargar el contacto. Revisa tu conexión y vuelve a abrir el pedido.</Text>;
-  if (!detalle.buyer_phone && !detalle.buyer_email) return <Text style={suave}>Este pedido ya no guarda los datos del comprador.</Text>;
+  if (detalle === "cargando") return <ActivityIndicator accessibilityLabel={t("Loading the contact")} />;
+  if (detalle === "error") return <Text style={suave}>{t("We couldn't load the contact. Check your connection and open the order again.")}</Text>;
+  if (!detalle.buyer_phone && !detalle.buyer_email) return <Text style={suave}>{t("This order no longer keeps the buyer's details.")}</Text>;
   const enlaces = [
-    { texto: "Llamar", url: enlaceTelefono(detalle.buyer_phone) },
+    { texto: t("Call"), url: enlaceTelefono(detalle.buyer_phone) },
     { texto: "WhatsApp", url: enlaceWhatsApp(detalle.buyer_phone, detalle.delivery_full_name) },
   ];
   return (
@@ -27,7 +28,7 @@ export function ContactoDelComprador({ detalle }: { detalle: OrderDetailOut | "c
           ) : null,
         )}
       </View>
-      <Text style={[suave, { fontSize: 12 }]}>Estos datos los escribió quien compró. Compruébalos antes de despachar.</Text>
+      <Text style={[suave, { fontSize: 12 }]}>{t("Whoever bought entered these details. Check them before shipping.")}</Text>
     </View>
   );
 }

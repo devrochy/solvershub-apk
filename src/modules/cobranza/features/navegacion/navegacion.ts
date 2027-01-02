@@ -1,5 +1,6 @@
 import { Linking } from "react-native";
 import type { TrayectoPublic } from "@shared/types/gestor";
+import { t as texto } from "@/core/i18n";
 
 export interface Coordenada {
   latitud: number;
@@ -72,8 +73,8 @@ export function ordenarPorRuta<T extends { clienteId: string }>(
 /** «Parada 3 · Trayecto 1 de 2» (sin «de n» si hay un solo trayecto). */
 export function etiquetaDePosicion(pos: PosicionEnRuta): string {
   return pos.totalTrayectos > 1
-    ? `Parada ${pos.parada} · Trayecto ${pos.trayecto} de ${pos.totalTrayectos}`
-    : `Parada ${pos.parada}`;
+    ? texto("Stop {parada} · Leg {trayecto} of {totalTrayectos}", { parada: pos.parada, trayecto: pos.trayecto, totalTrayectos: pos.totalTrayectos })
+    : texto("Stop {parada}", { parada: pos.parada });
 }
 
 /** Enlace universal de Google Maps a una dirección (sin origen: desde la ubicación actual). */

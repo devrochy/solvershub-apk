@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/core/i18n/api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -51,6 +52,7 @@ import { shDensity, shRadius, shSpace, shType } from "@core/theme/tokens";
 import { Badge, Button, Icono, useKit, type KitTema } from "@shared/ui";
 
 import type { ClienteTrayectoDiarioPublic, LiquidacionPublic, TrayectoPublic } from "@shared/types/gestor";
+import { t as texto } from "@/core/i18n";
 
 /** TTL de la precarga offline de clientes (evita re-precargar cada 30s). */
 const PRECARGA_TTL_MS = 5 * 60 * 1000;
@@ -169,10 +171,10 @@ export function TrayectoDiarioScreen() {
           setTrayectos(cache.trayectos ?? null);
           setOfflineCache(true);
         } else {
-          setError("No se pudo cargar la lista del día.");
+          setError(texto("Couldn't load today's list."));
         }
       } else {
-        setError("No se pudo cargar la lista del día.");
+        setError(texto("Couldn't load today's list."));
       }
     }
   }, [api, logout, carteraId, precargarClientes]);
@@ -232,7 +234,7 @@ export function TrayectoDiarioScreen() {
       setGastoValor(borrador.valor);
       setGastoAbierto(true);
       setGastoMensaje({
-        texto: "Recuperamos el gasto que estabas capturando.",
+        texto: texto("We recovered the expense you were entering."),
         esError: false,
       });
       await limpiarBorrador(`gasto:${carteraId}`);
@@ -243,7 +245,7 @@ export function TrayectoDiarioScreen() {
   async function registrarGasto() {
     const valor = Number(gastoValor);
     if (!gastoDescripcion.trim() || !Number.isFinite(valor) || valor <= 0) {
-      setGastoMensaje({ texto: "Ingresa descripción y un valor válido.", esError: true });
+      setGastoMensaje({ texto: texto("Enter a description and a valid amount."), esError: true });
       return;
     }
     setGastoEnviando(true);
@@ -256,7 +258,7 @@ export function TrayectoDiarioScreen() {
       setGastoValor("");
       evidencias.forEach((e) => quitar(e.uri));
       setGastoAbierto(false);
-      setGastoMensaje({ texto: "Gasto registrado.", esError: false });
+      setGastoMensaje({ texto: texto("Expense recorded."), esError: false });
     } catch (err) {
       if (apiErrorStatus(err) === 401) {
         await guardarBorrador(`gasto:${carteraId}`, {
@@ -276,18 +278,18 @@ export function TrayectoDiarioScreen() {
         setGastoMensaje(
           guardado === false
             ? {
-                texto: "La cola offline está llena. Sincroniza antes de registrar más.",
+                texto: texto("The offline queue is full. Sync before recording more."),
                 esError: true,
               }
-            : { texto: "Guardado sin conexión (se sincronizará).", esError: false },
+            : { texto: texto("Saved offline (it'll sync)."), esError: false },
         );
       } else if (apiErrorStatus(err) === 413) {
         setGastoMensaje({
-          texto: "Las evidencias son demasiado grandes. Intenta con menos fotos.",
+          texto: texto("The evidence files are too large. Try fewer photos."),
           esError: true,
         });
       } else {
-        setGastoMensaje({ texto: "No se pudo registrar el gasto.", esError: true });
+        setGastoMensaje({ texto: texto("Couldn't record the expense."), esError: true });
       }
     } finally {
       setGastoEnviando(false);
@@ -312,7 +314,7 @@ export function TrayectoDiarioScreen() {
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else {
-        setError("No se pudo generar el trayecto.");
+        setError(texto("Couldn't generate the route."));
       }
     } finally {
       setGenerandoTrayecto(false);
@@ -322,13 +324,13 @@ export function TrayectoDiarioScreen() {
   async function irAlClienteCercano() {
     setMensajeCercano(null);
     if (!clientes || clientes.length === 0) {
-      setMensajeCercano("No hay clientes para hoy.");
+      setMensajeCercano(texto("There are no customers for today."));
       return;
     }
     try {
       const permiso = await Location.requestForegroundPermissionsAsync();
       if (!permiso.granted) {
-        setMensajeCercano("Se necesita permiso de ubicación.");
+        setMensajeCercano(texto("Location permission is needed."));
         return;
       }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -337,21 +339,21 @@ export function TrayectoDiarioScreen() {
         longitud: pos.coords.longitude,
       });
       if (!cercano) {
-        setMensajeCercano("No hay clientes con ubicación.");
+        setMensajeCercano(texto("No customers have a location."));
         return;
       }
       abrirPantallaActiva({
         tipo: "cliente",
         carteraId,
         clienteId: cercano.clienteId,
-        nombre: cercano.nombre ?? "Cliente",
+        nombre: cercano.nombre ?? texto("Customer"),
         ...(typeof cercano.latitud === "number" && typeof cercano.longitud === "number"
           ? { latitud: cercano.latitud, longitud: cercano.longitud }
           : {}),
         prestamoAutoSeleccionado: true,
       });
     } catch {
-      setMensajeCercano("No se pudo obtener tu ubicación.");
+      setMensajeCercano(texto("Couldn't get your location."));
     }
   }
 
@@ -377,17 +379,17 @@ export function TrayectoDiarioScreen() {
     setTrayectoriaMensaje(null);
     try {
       await api.registrarTrayectoriaReal(carteraId, { puntos });
-      setTrayectoriaMensaje(puntos.length < 2 ? "Jornada cerrada." : "Trayectoria enviada.");
+      setTrayectoriaMensaje(puntos.length < 2 ? texto("Workday closed.") : texto("Route tracking sent."));
     } catch (err) {
       if (esErrorDeRed(err)) {
         const guardado = await offline.encolar("trayectoria", { carteraId, puntos });
         setTrayectoriaMensaje(
           guardado === false
-            ? "La cola offline está llena. Sincroniza antes de continuar."
-            : "Guardado sin conexión (se sincronizará).",
+            ? texto("The offline queue is full. Sync before continuing.")
+            : texto("Saved offline (it'll sync)."),
         );
       } else {
-        setTrayectoriaMensaje("No se pudo enviar la trayectoria.");
+        setTrayectoriaMensaje(texto("Couldn't send the route tracking."));
       }
     } finally {
       setTrayectoriaEnviando(false);
@@ -397,7 +399,7 @@ export function TrayectoDiarioScreen() {
   if (!carteraActiva) {
     return (
       <View style={styles.contenedor}>
-        <Text style={styles.vacio}>Selecciona una cartera para ver el día.</Text>
+        <Text style={styles.vacio}>{texto("Select a portfolio to see the day.")}</Text>
       </View>
     );
   }
@@ -433,7 +435,7 @@ export function TrayectoDiarioScreen() {
       const deHoy = lista.find((l) => l.fecha === hoy) ?? null;
       setLiquidacion(deHoy);
       if (!deHoy) {
-        setLiquidacionMensaje("Aún no hay liquidación de hoy. Genera la liquidación del día.");
+        setLiquidacionMensaje(texto("No settlement for today yet. Generate today's settlement."));
         setLiquidacionMensajeOk(true);
       } else {
         setLiquidacionMensajeOk(false);
@@ -442,7 +444,7 @@ export function TrayectoDiarioScreen() {
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else {
-        setLiquidacionMensaje("No se pudieron cargar las liquidaciones.");
+        setLiquidacionMensaje(texto("Couldn't load the settlements."));
       }
     } finally {
       setLiquidacionCargando(false);
@@ -462,7 +464,7 @@ export function TrayectoDiarioScreen() {
     setLiquidacionMensajeOk(false);
     try {
       setLiquidacion(await api.generarLiquidacion(carteraId, {}));
-      setLiquidacionMensaje("Liquidación del día generada.");
+      setLiquidacionMensaje(texto("Today's settlement generated."));
       setLiquidacionMensajeOk(true);
     } catch (err) {
       setLiquidacionMensajeOk(false);
@@ -473,14 +475,14 @@ export function TrayectoDiarioScreen() {
           const cuerpo = JSON.parse(err.message) as { message?: string };
           setLiquidacionMensaje(
             typeof cuerpo.message === "string"
-              ? cuerpo.message
-              : "No se pudo generar la liquidación.",
+              ? textoDeLaApi(cuerpo.message)
+              : texto("Couldn't generate the settlement."),
           );
         } catch {
-          setLiquidacionMensaje("No se pudo generar la liquidación.");
+          setLiquidacionMensaje(texto("Couldn't generate the settlement."));
         }
       } else {
-        setLiquidacionMensaje("No se pudo generar la liquidación.");
+        setLiquidacionMensaje(texto("Couldn't generate the settlement."));
       }
     } finally {
       setGenerandoLiquidacion(false);
@@ -499,15 +501,15 @@ export function TrayectoDiarioScreen() {
       await archivo.write(bytes);
       await shareAsync(archivo.uri, {
         mimeType: "application/pdf",
-        dialogTitle: "Resumen de liquidación",
+        dialogTitle: texto("Settlement summary"),
       });
     } catch (err) {
       if (apiErrorStatus(err) === 401) {
         await logout();
       } else if (esErrorDeRed(err)) {
-        setPdfMensaje("Se requiere conexión para descargar el PDF.");
+        setPdfMensaje(texto("A connection is required to download the PDF."));
       } else {
-        setPdfMensaje("No se pudo descargar el PDF.");
+        setPdfMensaje(texto("Couldn't download the PDF."));
       }
     } finally {
       setDescargandoPdf(false);
@@ -517,17 +519,17 @@ export function TrayectoDiarioScreen() {
   return (
     <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
       <HeaderApp
-        titulo="Cobros del día"
+        titulo={texto("Today's collections")}
         subtitulo={
           clientes
-            ? `${clientes.length} cliente${clientes.length === 1 ? "" : "s"}`
+            ? (clientes.length === 1 ? texto("{length} customer", { length: clientes.length }) : texto("{length} customers", { length: clientes.length }))
             : undefined
         }
         acciones={
           <Pressable
             testID="nuevo-gasto"
             accessibilityRole="button"
-            accessibilityLabel="Agregar gasto"
+            accessibilityLabel={texto("Add expense")}
             hitSlop={8}
             style={estilosHeader.accionPill}
             onPress={() => {
@@ -535,11 +537,11 @@ export function TrayectoDiarioScreen() {
               setGastoMensaje(null);
             }}
           >
-            <Text style={estilosHeader.accionPillTexto}>+ Gastos</Text>
+            <Text style={estilosHeader.accionPillTexto}>{`+ ${texto("Expenses")}`}</Text>
           </Pressable>
         }
       />
-      <Breadcrumb seccion="Diario" />
+      <Breadcrumb seccion={texto("Daily")} />
       <FlatList
         data={ordenarPorRuta(clientes, trayectos)}
         keyExtractor={(cliente) => String(cliente.clienteId)}
@@ -550,7 +552,7 @@ export function TrayectoDiarioScreen() {
         ListHeaderComponent={
           <View style={styles.acciones}>
             {offlineCache ? (
-              <Badge testID="aviso-offline" tone="warning" icon="cloud-off" size="md" label="Datos sin conexión" />
+              <Badge testID="aviso-offline" tone="warning" icon="cloud-off" size="md" label={texto("Offline data")} />
             ) : null}
             {error ? (
               <View testID="aviso-refresco" style={styles.avisoFila} accessibilityLiveRegion="polite">
@@ -562,7 +564,7 @@ export function TrayectoDiarioScreen() {
               <View style={styles.trayectoriaActiva} accessibilityLiveRegion="polite">
                 <View style={styles.puntoRojo} />
                 <Text style={styles.trayectoriaTexto}>
-                  Grabando · {trayectoria.puntos.length} puntos
+                  {texto("Recording · {length} points", { length: trayectoria.puntos.length })}
                 </Text>
                 <Button
                   testID="detener-trayectoria"
@@ -571,7 +573,7 @@ export function TrayectoDiarioScreen() {
                   loading={trayectoriaEnviando}
                   onPress={detenerYEnviarTrayectoria}
                 >
-                  Detener y enviar
+                  {texto("Stop and send")}
                 </Button>
               </View>
             ) : (
@@ -583,7 +585,7 @@ export function TrayectoDiarioScreen() {
                 fullWidth
                 onPress={() => void iniciarTrayectoria()}
               >
-                Iniciar GPS
+                {texto("Start GPS")}
               </Button>
             )}
             {trayectoria.error || trayectoriaMensaje ? (
@@ -596,7 +598,7 @@ export function TrayectoDiarioScreen() {
                 <View style={styles.avisoFila}>
                   <Icono name="info-outline" size={18} color={c.statusWarningFg} />
                   <Text style={styles.gatingTexto}>
-                    Genera el trayecto óptimo para habilitar los cobros del día.
+                    {texto("Generate the optimal route to enable today's collections.")}
                   </Text>
                 </View>
                 <Button
@@ -608,7 +610,7 @@ export function TrayectoDiarioScreen() {
                   loading={generandoTrayecto}
                   onPress={generarTrayecto}
                 >
-                  Generar trayecto
+                  {texto("Generate route")}
                 </Button>
               </View>
             ) : !trayectoria.activa ? (
@@ -616,7 +618,7 @@ export function TrayectoDiarioScreen() {
                 <View style={styles.avisoFila}>
                   <Icono name="info-outline" size={18} color={c.statusWarningFg} />
                   <Text style={styles.gatingTexto}>
-                    Activa el GPS para habilitar la lista de cobros.
+                    {texto("Turn on GPS to enable the collections list.")}
                   </Text>
                 </View>
               </View>
@@ -634,7 +636,7 @@ export function TrayectoDiarioScreen() {
                   }
                 }}
               >
-                Ver trayectos
+                {texto("View legs")}
               </Button>
             ) : null}
             <Button
@@ -645,7 +647,7 @@ export function TrayectoDiarioScreen() {
               fullWidth
               onPress={() => void irAlClienteCercano()}
             >
-              Cliente cercano
+              {texto("Nearby customer")}
             </Button>
             {mensajeCercano ? (
               <Text testID="cliente-cercano-mensaje" style={styles.mensajeTrayectoria}>
@@ -662,7 +664,7 @@ export function TrayectoDiarioScreen() {
                 disabled={!puedeLiquidarHoy}
                 onPress={() => void abrirLiquidacion()}
               >
-                Liquidación del día
+                {texto("Today's settlement")}
               </Button>
             ) : null}
           </View>
@@ -670,7 +672,7 @@ export function TrayectoDiarioScreen() {
         ListEmptyComponent={
           <View style={styles.vacioCaja}>
             <Icono name="event-available" size={28} color={c.textMuted} />
-            <Text style={styles.vacio}>Sin clientes para hoy.</Text>
+            <Text style={styles.vacio}>{texto("No customers for today.")}</Text>
           </View>
         }
         renderItem={({ item }) => {
@@ -681,7 +683,7 @@ export function TrayectoDiarioScreen() {
               testID={`cliente-${item.clienteId}`}
               accessibilityRole="button"
               accessibilityLabel={item.nombre}
-              accessibilityHint="Abre la ficha del cliente"
+              accessibilityHint={texto("Opens the customer's record")}
               accessibilityState={{ disabled: !listaHabilitada }}
               android_ripple={{ color: kit.ripple.superficie }}
               style={[
@@ -714,7 +716,7 @@ export function TrayectoDiarioScreen() {
                     testID={`mora-${item.clienteId}`}
                     tone="danger"
                     icon="warning"
-                    label={`${item.diasMora} ${item.diasMora === 1 ? "día" : "días"} de mora`}
+                    label={item.diasMora === 1 ? texto("{diasMora} day past due", { diasMora: item.diasMora }) : texto("{diasMora} days past due", { diasMora: item.diasMora })}
                   />
                 ) : null}
                 {item.compromisoValor != null ? (
@@ -722,13 +724,13 @@ export function TrayectoDiarioScreen() {
                     testID={`compromiso-${item.clienteId}`}
                     tone="warning"
                     icon="event"
-                    label={`Compromiso de pago hoy: $${item.compromisoValor}`}
+                    label={texto("Promise to pay today: ${compromisoValor}", { compromisoValor: item.compromisoValor })}
                   />
                 ) : null}
                 {posicion ? (
                   <Badge testID={`parada-${item.clienteId}`} tone="info" icon="route" label={etiquetaDePosicion(posicion)} />
                 ) : item.enTrayecto ? (
-                  <Badge tone="info" icon="route" label="En trayecto" />
+                  <Badge tone="info" icon="route" label={texto("On route")} />
                 ) : null}
                 {coords ? (
                   <Button
@@ -739,7 +741,7 @@ export function TrayectoDiarioScreen() {
                     style={styles.llegar}
                     onPress={() => abrirNavegacion(coords.latitud, coords.longitud, "maps")}
                   >
-                    Cómo llegar
+                    {texto("Directions")}
                   </Button>
                 ) : null}
               </View>
@@ -771,7 +773,7 @@ export function TrayectoDiarioScreen() {
 
       <ModalConFooter
         visible={gastoAbierto}
-        titulo="Nuevo gasto"
+        titulo={texto("New expense")}
         onCerrar={() => setGastoAbierto(false)}
         onCancelar={() => setGastoAbierto(false)}
         onConfirmar={registrarGasto}
@@ -781,15 +783,15 @@ export function TrayectoDiarioScreen() {
       >
         <CampoModal
           testID="gasto-descripcion"
-          label="Descripción"
-          placeholder="Descripción"
+          label={texto("Description")}
+          placeholder={texto("Description")}
           value={gastoDescripcion}
           onChangeText={setGastoDescripcion}
         />
         <CampoModal
           testID="gasto-valor"
-          label="Valor"
-          placeholder="Valor"
+          label={texto("Value")}
+          placeholder={texto("Value")}
           keyboardType="decimal-pad"
           value={gastoValor}
           onChangeText={setGastoValor}
@@ -824,11 +826,11 @@ export function TrayectoDiarioScreen() {
       >
         <SafeAreaView style={styles.liquidacionContenedor} edges={["top", "left", "right", "bottom"]}>
           <View style={styles.liquidacionHeader}>
-            <Text accessibilityRole="header" style={styles.liquidacionTitulo}>Liquidación del día</Text>
+            <Text accessibilityRole="header" style={styles.liquidacionTitulo}>{texto("Today's settlement")}</Text>
             <Pressable
               testID="cerrar-liquidacion"
               accessibilityRole="button"
-              accessibilityLabel="Cerrar liquidación"
+              accessibilityLabel={texto("Close settlement")}
               android_ripple={{ color: kit.ripple.relleno, borderless: true, radius: shDensity.controlLg / 2 }}
               style={styles.liquidacionCerrar}
               onPress={cerrarLiquidacion}
@@ -845,7 +847,7 @@ export function TrayectoDiarioScreen() {
                 <View style={styles.avisoFila}>
                   <Icono name="info-outline" size={18} color={c.statusWarningFg} />
                   <Text style={styles.liquidacionAviso}>
-                    Registra la visita de todos los clientes del día para habilitar la liquidación.
+                    {texto("Record a visit for each of today's customers to enable the settlement.")}
                   </Text>
                 </View>
               ) : null}
@@ -854,68 +856,66 @@ export function TrayectoDiarioScreen() {
                 <>
                   <View style={styles.liquidacionResumen}>
                     <Text style={styles.liquidacionLinea}>
-                      Fecha: {liquidacion.fecha} · Periodo: {liquidacion.periodo}
+                      {texto("Date: {fecha} · Period: {periodo}", { fecha: liquidacion.fecha, periodo: liquidacion.periodo })}
                     </Text>
                     {carteraActiva.config.mostrarCaja ?? true ? (
                       <>
                         <Text style={styles.liquidacionLinea}>
-                          Caja anterior: {liquidacion.cajaAnterior}
+                          {texto("Previous cash: {cajaAnterior}", { cajaAnterior: liquidacion.cajaAnterior })}
                         </Text>
                         <Text style={styles.liquidacionLinea}>
-                          Caja actual: {liquidacion.cajaActual}
+                          {texto("Current cash: {cajaActual}", { cajaActual: liquidacion.cajaActual })}
                         </Text>
                       </>
                     ) : null}
                     {carteraActiva.config.mostrarCobroEstimado ?? true ? (
                       <Text style={styles.liquidacionLinea}>
-                        Estimado a cobrar: {liquidacion.estimadoACobrar}
+                        {texto("Expected to collect: {estimadoACobrar}", { estimadoACobrar: liquidacion.estimadoACobrar })}
                       </Text>
                     ) : null}
                     {carteraActiva.config.mostrarCobradoLiquidada ?? true ? (
                       <Text style={styles.liquidacionLinea}>
-                        Total cobrado día: {liquidacion.totalCobradoDia}
+                        {texto("Total collected today: {totalCobradoDia}", { totalCobradoDia: liquidacion.totalCobradoDia })}
                       </Text>
                     ) : null}
                     <Text style={styles.liquidacionLinea}>
-                      Total inyección: {liquidacion.totalInyeccion}
+                      {texto("Total injected: {totalInyeccion}", { totalInyeccion: liquidacion.totalInyeccion })}
                     </Text>
                     <Text style={styles.liquidacionLinea}>
-                      Total prestado: {liquidacion.totalPrestado}
+                      {texto("Total lent: {totalPrestado}", { totalPrestado: liquidacion.totalPrestado })}
                     </Text>
                     <Text style={styles.liquidacionLinea}>
-                      Total gastos: {liquidacion.totalGastos}
+                      {texto("Total expenses: {totalGastos}", { totalGastos: liquidacion.totalGastos })}
                     </Text>
                     {carteraActiva.config.mostrarPrestamos ?? true ? (
                       <Text style={styles.liquidacionLinea}>
-                        Suma cartera: {liquidacion.sumaCartera}
+                        {texto("Portfolio total: {sumaCartera}", { sumaCartera: liquidacion.sumaCartera })}
                       </Text>
                     ) : null}
                     <Text style={styles.liquidacionLinea}>
-                      Comisión: {liquidacion.comisionPorcentaje}% = {liquidacion.comisionValor}
+                      {texto("Commission: {comisionPorcentaje}% = {comisionValor}", { comisionPorcentaje: liquidacion.comisionPorcentaje, comisionValor: liquidacion.comisionValor })}
                     </Text>
                     <Text testID="liquidacion-conteos" style={styles.liquidacionLinea}>
-                      Pagaron: {liquidacion.pagaron} · Faltan: {liquidacion.faltan} de{" "}
-                      {liquidacion.totalDia}
+                      {texto("Paid: {pagaron} · Remaining: {faltan} of {totalDia}", { pagaron: liquidacion.pagaron, faltan: liquidacion.faltan, totalDia: liquidacion.totalDia })}
                     </Text>
                     <Text style={styles.liquidacionLinea}>
-                      Clientes sin cuentas: {liquidacion.sinCuentas}
+                      {texto("Customers without accounts: {sinCuentas}", { sinCuentas: liquidacion.sinCuentas })}
                     </Text>
                     {liquidacion.horaPrimera ? (
                       <Text style={styles.liquidacionLinea}>
-                        Primera cuota: {liquidacion.horaPrimera} · Última:{" "}
-                        {liquidacion.horaUltima ?? "—"}
+                        {texto("First installment: {horaPrimera} · Last: {horaUltima}", { horaPrimera: liquidacion.horaPrimera, horaUltima: liquidacion.horaUltima ?? "—" })}
                       </Text>
                     ) : null}
                     {liquidacion.comentario ? (
                       <Text style={styles.liquidacionLinea}>
-                        Comentario: {liquidacion.comentario}
+                        {texto("Comment: {comentario}", { comentario: liquidacion.comentario })}
                       </Text>
                     ) : null}
                   </View>
 
-                  <Text style={styles.liquidacionSubtitulo}>Pagos del día</Text>
+                  <Text style={styles.liquidacionSubtitulo}>{texto("Today's payments")}</Text>
                   {liquidacion.pagos.length === 0 ? (
-                    <Text style={styles.liquidacionVacio}>Sin pagos registrados.</Text>
+                    <Text style={styles.liquidacionVacio}>{texto("No payments recorded.")}</Text>
                   ) : (
                     liquidacion.pagos.map((p) => (
                       <View key={p.id} style={styles.liquidacionItem}>
@@ -926,9 +926,9 @@ export function TrayectoDiarioScreen() {
                     ))
                   )}
 
-                  <Text style={styles.liquidacionSubtitulo}>Abonos del día</Text>
+                  <Text style={styles.liquidacionSubtitulo}>{texto("Today's partial payments")}</Text>
                   {liquidacion.abonos.length === 0 ? (
-                    <Text style={styles.liquidacionVacio}>Sin abonos registrados.</Text>
+                    <Text style={styles.liquidacionVacio}>{texto("No payments recorded.||abonos")}</Text>
                   ) : (
                     liquidacion.abonos.map((a) => (
                       <View key={a.id} style={styles.liquidacionItem}>
@@ -949,17 +949,17 @@ export function TrayectoDiarioScreen() {
                     disabled={!offline.isOnline}
                     onPress={() => void descargarPdf()}
                   >
-                    Descargar PDF
+                    {texto("Download PDF")}
                   </Button>
                   {!offline.isOnline ? (
                     <Text testID="pdf-requiere-conexion" style={styles.liquidacionAviso}>
-                      Requiere conexión para descargar el PDF.
+                      {texto("A connection is required to download the PDF.||requiere-conexion-para")}
                     </Text>
                   ) : null}
                 </>
               ) : (
                 <Text style={styles.liquidacionVacio}>
-                  Aún no hay liquidación para hoy.
+                  {texto("No settlement for today yet.")}
                 </Text>
               )}
 
@@ -990,7 +990,7 @@ export function TrayectoDiarioScreen() {
                   disabled={!puedeLiquidarHoy}
                   onPress={() => void generarLiquidacion()}
                 >
-                  Generar liquidación
+                  {texto("Generate settlement")}
                 </Button>
               ) : null}
             </ScrollView>

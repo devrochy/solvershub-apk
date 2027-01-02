@@ -5,6 +5,7 @@ import { Button, Icono, useKit } from "@shared/ui";
 import type { MessageItem } from "../api";
 import { formatearDia } from "../presentacion";
 import { BurbujaMensaje } from "./BurbujaMensaje";
+import { t } from "@/core/i18n";
 
 type Fila =
   | { tipo: "dia"; clave: string; texto: string }
@@ -97,7 +98,7 @@ export function HiloMensajes({ mensajes }: { mensajes: MessageItem[] }) {
               onPress={cargarAnteriores}
               testID="hilo-mensajes-anteriores"
             >
-              Ver mensajes anteriores
+              {t("View earlier messages")}
             </Button>
           </View>
         ) : undefined
@@ -106,7 +107,7 @@ export function HiloMensajes({ mensajes }: { mensajes: MessageItem[] }) {
         <View style={styles.vacio}>
           <Icono name="forum" size={28} color={c.textSoft} />
           <Text style={[shType.dense, { color: c.textSoft }]}>
-            Aún no hay mensajes en esta conversación.
+            {t("No messages in this conversation yet.")}
           </Text>
         </View>
       }

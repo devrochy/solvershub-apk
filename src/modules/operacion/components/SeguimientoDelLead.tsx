@@ -22,13 +22,14 @@ import {
   sugerenciaDeSeguimiento,
   textoDeHoraDelNegocio,
 } from "../seguimiento";
+import { t } from "@/core/i18n";
 
 type Modo = "ver" | "editar" | "hecho";
 
 /** Mensaje de una falla: el motivo del servidor si lo rechazó; si no, que no hay conexión (los datos siguen aquí). */
 function mensajeDeFalla(err: unknown): string {
   if (err instanceof AdminApiError && err.status >= 400 && err.status < 500) return err.message;
-  return "No se pudo guardar. Revisa tu conexión: lo que escribiste sigue aquí.";
+  return t("Couldn't save. Check your connection: what you wrote is still here.");
 }
 
 /**
@@ -126,7 +127,7 @@ export function SeguimientoDelLead({
     <Card testID="seguimiento-lead">
       <View style={styles.titulo}>
         <Text style={[shType.block, { color: c.text }]} accessibilityRole="header">
-          Próxima acción
+          {t("Next action")}
         </Text>
         {estado ? (
           <BadgeDeClasificacion tone={estado.tono} icon={estado.icono} label={estado.texto} testID="seguimiento-estado" />
@@ -138,26 +139,26 @@ export function SeguimientoDelLead({
           {programada ? (
             <View style={styles.bloque}>
               <Text testID="seguimiento-nota" style={[shType.body, { color: c.text }]}>
-                {notaActual || "Sin nota"}
+                {notaActual || t("No note")}
               </Text>
               <Text testID="seguimiento-fecha" style={[shType.dense, { color: c.textMuted }]}>
-                {textoDeHoraDelNegocio(fecha.value ?? "")} · hora del negocio
+                {t("{textoDeHoraDelNegocio} · business time", { textoDeHoraDelNegocio: textoDeHoraDelNegocio(fecha.value ?? "") })}
               </Text>
             </View>
           ) : (
             <Text testID="seguimiento-vacio" style={[shType.dense, { color: c.textMuted }]}>
-              Sin seguimiento programado.
+              {t("No follow-up scheduled.")}
             </Text>
           )}
           {puedeEditar ? (
             <View style={styles.acciones}>
               {programada ? (
                 <Button testID="seguimiento-hecho" variant="primary" size="sm" iconLeft="check-circle" onPress={abrirHecho}>
-                  Marcar como hecho
+                  {t("Mark as done")}
                 </Button>
               ) : null}
               <Button testID="seguimiento-editar" variant="secondary" size="sm" iconLeft="event" onPress={abrirEdicion}>
-                {programada ? "Cambiar" : "Programar"}
+                {programada ? t("Change") : t("Schedule")}
               </Button>
               {programada ? (
                 <Button
@@ -167,14 +168,14 @@ export function SeguimientoDelLead({
                   loading={ocupado}
                   onPress={() => void guardar(cuerpoDeSeguimiento("", null))}
                 >
-                  Quitar
+                  {t("Remove")}
                 </Button>
               ) : null}
             </View>
           ) : null}
           {!tieneLead && puedeEditar && !programada ? (
             <Text style={[shType.caption, { color: c.textMuted }]}>
-              Al programarlo se crea el lead de venta de este cliente.
+              {t("Scheduling it creates this customer's sales lead.")}
             </Text>
           ) : null}
         </>
@@ -182,16 +183,16 @@ export function SeguimientoDelLead({
 
       {modo === "editar" ? (
         <View style={styles.bloque}>
-          <Field label="¿Qué hay que hacer?" hint={`Hasta ${NOTA_MAX} caracteres`}>
+          <Field label={t("What needs to be done?")} hint={t("Up to {NOTA_MAX} characters", { NOTA_MAX })}>
             <TextField
               testID="seguimiento-input-nota"
               value={textoNota}
               onChangeText={setTextoNota}
               maxLength={nota.max_length || NOTA_MAX}
-              placeholder="Ej.: llamar para confirmar la cotización"
+              placeholder={t("E.g. call to confirm the quote")}
             />
           </Field>
-          <SelectorFechaHora label="Cuándo (hora del negocio)" valor={valorFecha} onChange={setValorFecha} required testID="seguimiento-input-fecha" />
+          <SelectorFechaHora label={t("When (business time)")} valor={valorFecha} onChange={setValorFecha} required testID="seguimiento-input-fecha" />
           <View style={styles.acciones}>
             <Button
               testID="seguimiento-guardar"
@@ -199,10 +200,10 @@ export function SeguimientoDelLead({
               loading={ocupado}
               onPress={() => void guardar(cuerpoDeSeguimiento(textoNota, valorFecha))}
             >
-              Guardar
+              {t("Save")}
             </Button>
             <Button testID="seguimiento-cancelar" variant="secondary" size="sm" onPress={cancelar}>
-              Cancelar
+              {t("Cancel")}
             </Button>
           </View>
         </View>
@@ -211,11 +212,11 @@ export function SeguimientoDelLead({
       {modo === "hecho" ? (
         <View style={styles.bloque}>
           <Text style={[shType.dense, { color: c.textMuted }]}>
-            Queda en la historia del cliente. ¿Quieres programar el siguiente seguimiento?
+            {t("It stays in the customer's history. Do you want to schedule the next follow-up?")}
           </Text>
           {siguienteFecha ? (
             <>
-              <Field label="¿Qué sigue?">
+              <Field label={t("What's next?")}>
                 <TextField
                   testID="seguimiento-siguiente-nota"
                   value={siguienteNota}
@@ -223,22 +224,22 @@ export function SeguimientoDelLead({
                   maxLength={nota.max_length || NOTA_MAX}
                 />
               </Field>
-              <SelectorFechaHora label="Cuándo (hora del negocio)" valor={siguienteFecha} onChange={setSiguienteFecha} testID="seguimiento-siguiente-fecha" />
+              <SelectorFechaHora label={t("When (business time)")} valor={siguienteFecha} onChange={setSiguienteFecha} testID="seguimiento-siguiente-fecha" />
               <Button testID="seguimiento-sin-siguiente" variant="link" size="sm" onPress={() => setSiguienteFecha(null)}>
-                Sin siguiente
+                {t("No next one")}
               </Button>
             </>
           ) : (
             <Button testID="seguimiento-con-siguiente" variant="secondary" size="sm" iconLeft="event" onPress={() => setSiguienteFecha(sugerenciaDeSeguimiento())}>
-              Programar el siguiente
+              {t("Schedule the next one")}
             </Button>
           )}
           <View style={styles.acciones}>
             <Button testID="seguimiento-confirmar-hecho" size="sm" loading={ocupado} onPress={() => void terminar()}>
-              {siguienteFecha ? "Hecho y programar" : "Hecho"}
+              {siguienteFecha ? t("Done and schedule") : t("Done||hecho")}
             </Button>
             <Button testID="seguimiento-cancelar" variant="secondary" size="sm" onPress={cancelar}>
-              Cancelar
+              {t("Cancel")}
             </Button>
           </View>
         </View>

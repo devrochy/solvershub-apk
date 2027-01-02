@@ -1,4 +1,5 @@
 jest.mock("expo-secure-store");
+jest.mock("expo-crypto", () => ({ randomUUID: () => "clave-test" }));
 jest.mock("@shared/navegacion-evento", () => ({ emitirNavegacion: jest.fn() }));
 
 import { Alert, Linking } from "react-native";
@@ -8,7 +9,7 @@ import { emitirNavegacion } from "@shared/navegacion-evento";
 import type { OrderOut } from "./api";
 import { PedidoDetalleSheet } from "./components/PedidoDetalleSheet";
 import { explicacionDeConfirmar } from "./confirmar-pedido";
-import { decisionesDePago, otrosCambios, siguientePaso } from "./pedido";
+import { decisionesDePago, motivosEnPalabras, otrosCambios, siguientePaso } from "./pedido";
 
 const pedido = (campos: Partial<OrderOut> = {}): OrderOut => ({
   id: "o-1",
@@ -36,6 +37,7 @@ const alCerrar = jest.fn();
 const alCambiar = jest.fn();
 const CONTACTO = { buyer_phone: "+573000000000", buyer_email: "ana@example.com", delivery_city: "Manizales", customer_visible: false };
 const RUTA = "/pack/commerce/orders/o-1";
+const CLAVE = { "Idempotency-Key": "clave-test" };
 
 /** Lo que responde el servidor: el pedido y, si es por transferencia, sus comprobantes. */
 let servidor: OrderOut;
@@ -173,20 +175,22 @@ describe("detalle de un pedido", () => {
     await waitFor(() => expect(otro.getByText("No encontramos este pedido.")).toBeTruthy());
   });
 
-  it("cancelar se puede dejar sin hacer y no obliga a elegir un estado", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  it("cancelar pide el motivo y se puede dejar sin hacer (HU-MOS-03)", async () => {
     const p = await montar(delAgente());
-    await fireEvent.press(p.getByTestId("pedido-mas-acciones"));
+    await fireEvent.press(await p.findByTestId("pedido-mas-acciones"));
     await fireEvent.press(p.getByTestId("pedido-a-cancelado"));
+    await fireEvent.press(p.getByTestId("cancelacion-enviar"));
     expect(post).not.toHaveBeenCalled();
-    const [, , botones, opciones] = alerta.mock.calls[0];
-    // Android solo muestra tres botones: con más, se perdería la salida.
-    expect(botones!.length).toBeLessThanOrEqual(3);
-    expect(botones![0]).toMatchObject({ text: "No, dejarlo", style: "cancel" });
-    expect(opciones).toEqual({ cancelable: true });
-    botones![1].onPress!();
-    await waitFor(() => expect(post).toHaveBeenCalledWith(`${RUTA}/status`, { status: "cancelado" }));
-    alerta.mockRestore();
+    await fireEvent.press(p.getByTestId("cancelacion-volver"));
+    expect(p.getByTestId("pedido-siguiente")).toBeTruthy();
+    await fireEvent.press(p.getByTestId("pedido-a-cancelado"));
+    await fireEvent.press(p.getByTestId("cancelacion-motivo-otro"));
+    // «Otro» sin decir cuál no basta.
+    await fireEvent.press(p.getByTestId("cancelacion-enviar"));
+    expect(post).not.toHaveBeenCalled();
+    await fireEvent.changeText(p.getByTestId("cancelacion-nota"), " Cerramos ");
+    await fireEvent.press(p.getByTestId("cancelacion-enviar"));
+    await waitFor(() => expect(post).toHaveBeenCalledWith(`${RUTA}/cancel`, { motivo: "otro", nota: "Cerramos" }, CLAVE));
   });
 
   it("mientras carga no deja actuar sobre lo que decía la lista", async () => {
@@ -253,7 +257,9 @@ describe("detalle de un pedido", () => {
     expect(cambios({ status: "entregado" })).toEqual([null, []]);
     expect(cambios({ status: "cancelado", payment_status: "devuelto" })).toEqual([null, []]);
     expect(cambios({ origin: "agente" })).toEqual(["despachado", ["entregado", "cancelado", "expirado"]]);
-    expect(cambios({ origin: "agente", status: "cancelado", payment_status: "devuelto" })).toEqual([null, ["expirado"]]);
+    expect(cambios({ origin: "agente", status: "cancelado", payment_status: "devuelto" })).toEqual([null, []]);
+    // Lo entregado no se cancela ni se vence: se devuelve (HU-MOS-03).
+    expect(cambios({ origin: "agente", status: "entregado" })).toEqual([null, ["abierto", "despachado"]]);
   });
 });
 
@@ -315,14 +321,11 @@ describe("pagos del pedido", () => {
     await waitFor(() => expect(post).toHaveBeenCalledWith(`${RUTA}/payment-status`, { accion: "marcar_pagado", nota: "Está en el banco", proof_id: null }));
   });
 
-  it("sin comprobante, marcarlo pagado pide confirmación", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  it("sin comprobante y pendiente, se cobra solo con «Registrar pago»", async () => {
     const p = await montar(transferencia());
-    await fireEvent.press(await p.findByTestId("comprobante-marcar-pagado"));
-    expect(post).not.toHaveBeenCalled();
-    alerta.mock.calls[0][2]![1].onPress!();
-    await waitFor(() => expect(post).toHaveBeenCalledWith(`${RUTA}/payment-status`, { accion: "marcar_pagado", nota: "", proof_id: null }));
-    alerta.mockRestore();
+    await waitFor(() => expect(p.getByText(/Todavía no hay comprobante|Aún no/)).toBeTruthy());
+    expect(p.queryByTestId("comprobante-marcar-pagado")).toBeNull();
+    expect(p.getByTestId("pedido-cobrar")).toBeTruthy();
   });
 
   it("un pago en revisión se resuelve con su motivo (HU-TDA-06)", async () => {
@@ -339,4 +342,11 @@ describe("pagos del pedido", () => {
     expect(decisionesDePago(transferencia({ payment_status: "pagado", status: "cancelado" }))).toEqual(["registrar_devolucion"]);
     expect(decisionesDePago(transferencia({ payment_status: "pagado" }))).toEqual([]);
   });
+});
+
+it("cada motivo de un comprobante en revisión tiene su texto", () => {
+  const motivos = ["sin_cuota", "vision_no_disponible", "vision_no_respondio", "muchas_fotos", "pago_en_partes", "otro_comprobante_en_duda"];
+  expect(motivosEnPalabras({ motivos })).toHaveLength(6);
+  expect(motivosEnPalabras({ motivos })).not.toContain("Otro motivo");
+  expect(motivosEnPalabras({ motivos: ["x", "y"] })).toEqual(["Otro motivo"]);
 });

@@ -1,4 +1,5 @@
 import type { AccionDeAgente, HabilidadDeAgente } from "./api";
+import { localized, localizedList, t } from "@/core/i18n";
 
 /**
  * Textos de la ficha del agente (ADR-0190, HU-AOS-66): sus habilidades y sus acciones agrupadas por lo que
@@ -8,18 +9,18 @@ import type { AccionDeAgente, HabilidadDeAgente } from "./api";
 
 export const CONOCIMIENTO = "pack_knowledge";
 
-const HABILIDADES: Record<string, { nombre: string; descripcion: string }> = {
+const HABILIDADES: Record<string, { nombre: string; descripcion: string }> = localized(() => ({
   [CONOCIMIENTO]: {
-    nombre: "Conocimiento",
-    descripcion: "El agente responde con los documentos que le cargues.",
+    nombre: t("Knowledge"),
+    descripcion: t("The agent replies using the documents you upload."),
   },
-};
+}));
 
 export function textoDeHabilidad(packId: string): {
   nombre: string;
   descripcion: string;
 } {
-  return HABILIDADES[packId] ?? { nombre: "Habilidad", descripcion: "" };
+  return HABILIDADES[packId] ?? { nombre: t("Skill"), descripcion: "" };
 }
 
 export type EstadoDeHabilidad = "sin_agregar" | "lista" | "falta_configurar";
@@ -37,82 +38,82 @@ export function cobra(acciones: AccionDeAgente[]): boolean {
 }
 
 /** Grupos en el orden en que se muestran; «Otras acciones» siempre al final. */
-const GRUPOS: { id: string; titulo: string }[] = [
-  { id: "pedidos", titulo: "Pedidos" },
-  { id: "cotizaciones", titulo: "Cotizaciones" },
-  { id: "catalogo", titulo: "Catálogo" },
-  { id: "citas", titulo: "Citas" },
-  { id: "disponibilidad", titulo: "Disponibilidad" },
-  { id: "cartera", titulo: "Cartera" },
-  { id: "promesas", titulo: "Promesas de pago" },
-  { id: "suscripciones", titulo: "Suscripciones" },
-  { id: "pagos", titulo: "Pagos" },
+const GRUPOS: { id: string; titulo: string }[] = localizedList(() => [
+  { id: "pedidos", titulo: t("Orders") },
+  { id: "cotizaciones", titulo: t("Quotes") },
+  { id: "catalogo", titulo: t("Catalog") },
+  { id: "citas", titulo: t("Appointments") },
+  { id: "disponibilidad", titulo: t("Availability") },
+  { id: "cartera", titulo: t("Portfolio") },
+  { id: "promesas", titulo: t("Promises to pay") },
+  { id: "suscripciones", titulo: t("Subscriptions") },
+  { id: "pagos", titulo: t("Payments") },
   { id: "leads", titulo: "Leads" },
-  { id: "clientes", titulo: "Clientes" },
-  { id: "conversacion", titulo: "Conversación" },
-  { id: "conocimiento", titulo: "Conocimiento" },
-];
-const OTRAS = { id: "otras", titulo: "Otras acciones" };
+  { id: "clientes", titulo: t("Customers") },
+  { id: "conversacion", titulo: t("Conversation") },
+  { id: "conocimiento", titulo: t("Knowledge") },
+]);
+const OTRAS = localized(() => ({ id: "otras", titulo: t("Other actions") }));
 
 /** Nombre de la acción para el dueño (los del panel); si no está, su nombre técnico en palabras. */
-const NOMBRES: Record<string, string> = {
-  generar_cotizacion: "Preparar una cotización",
-  aplicar_promocion: "Aplicar una promoción",
-  confirmar_cotizacion: "Confirmar la cotización",
-  crear_pedido: "Crear el pedido",
-  agregar_item_pedido: "Agregar productos al pedido",
-  consultar_estado_pedido: "Consultar el estado de un pedido",
-  consultar_inventario: "Consultar el inventario",
-  recomendar_producto: "Recomendar productos",
-  crear_lead: "Registrar un interesado",
-  calificar_lead: "Calificar a un interesado",
-  actualizar_lead: "Actualizar los datos de un interesado",
-  confirmar_pago_pedido: "Confirmar el pago de un pedido",
-  verificar_pago_pedido: "Verificar el pago de un pedido",
-  sub_link_pago: "Enviar el enlace de pago de una suscripción",
-  cob_link_suscripcion: "Enviar el enlace de pago de una suscripción en cobro",
-  create_calendar_event: "Agendar una cita",
-  update_calendar_event: "Mover una cita",
-  cancel_calendar_event: "Cancelar una cita",
-  check_availability: "Consultar la disponibilidad",
-  find_next_available: "Buscar el próximo espacio libre",
-  list_client_appointments: "Ver las citas del cliente",
-  list_calendars: "Ver las agendas",
-  list_appointment_types: "Ver los tipos de cita",
-  cob_consultar_saldo: "Consultar el saldo",
-  cob_estado_cuenta: "Enviar el estado de cuenta",
-  cob_evaluar_negociacion: "Evaluar una negociación",
-  cob_opciones_promesa: "Ofrecer opciones de promesa de pago",
-  cob_registrar_promesa_pago: "Registrar una promesa de pago",
-  cob_registrar_promesa_saldo: "Registrar una promesa sobre el saldo",
-  cob_registrar_abono: "Registrar un abono",
-  cob_consultar_suscripcion: "Consultar una suscripción en cobro",
-  cob_crear_suscripcion: "Crear una suscripción en cobro",
-  cob_pausar_suscripcion: "Pausar una suscripción en cobro",
-  cob_cancelar_suscripcion: "Cancelar una suscripción en cobro",
-  cob_renovar_suscripcion: "Renovar una suscripción en cobro",
-  sub_listar_planes: "Mostrar los planes",
-  sub_cotizar_inscripcion: "Cotizar la inscripción a un plan",
-  sub_inscribir: "Inscribir en un plan",
-  sub_confirmar_inscripcion: "Confirmar la inscripción",
-  sub_consultar: "Consultar la suscripción",
-  sub_cotizar_cambio_plan: "Cotizar un cambio de plan",
-  sub_cambiar_plan: "Cambiar de plan",
-  sub_aplicar_cambio_plan: "Aplicar el cambio de plan",
-  sub_pausar: "Pausar la suscripción",
-  sub_cancelar: "Cancelar la suscripción",
-  get_customer_profile: "Ver el perfil del cliente",
-  update_customer_profile: "Actualizar el perfil del cliente",
-  consultar_datos_cliente: "Consultar los datos del cliente",
-  consultar_historial_cliente: "Consultar el historial del cliente",
-  remember_fact: "Recordar un dato del cliente",
-  search_memories: "Buscar en lo que recuerda",
-  escalate_to_human: "Pasar la conversación a una persona",
-  set_conversation_note: "Dejar una nota en la conversación",
-  send_email: "Enviar un correo",
-  enviar_plantilla_opciones: "Enviar opciones con botones",
-  buscar_conocimiento: "Buscar en tus documentos",
-};
+const NOMBRES: Record<string, string> = localized(() => ({
+  generar_cotizacion: t("Prepare a quote"),
+  aplicar_promocion: t("Apply a promotion"),
+  confirmar_cotizacion: t("Confirm the quote"),
+  crear_pedido: t("Create the order"),
+  agregar_item_pedido: t("Add products to the order"),
+  consultar_estado_pedido: t("Check an order's status"),
+  consultar_inventario: t("Check inventory"),
+  recomendar_producto: t("Recommend products"),
+  crear_lead: t("Record a lead"),
+  calificar_lead: t("Qualify a lead"),
+  actualizar_lead: t("Update a lead's details"),
+  confirmar_pago_pedido: t("Confirm an order's payment"),
+  verificar_pago_pedido: t("Verify an order's payment"),
+  sub_link_pago: t("Send a subscription's payment link"),
+  cob_link_suscripcion: t("Send the payment link for a subscription being collected"),
+  create_calendar_event: t("Book an appointment"),
+  update_calendar_event: t("Move an appointment"),
+  cancel_calendar_event: t("Cancel an appointment"),
+  check_availability: t("Check availability"),
+  find_next_available: t("Find the next open slot"),
+  list_client_appointments: t("View the customer's appointments"),
+  list_calendars: t("View calendars"),
+  list_appointment_types: t("View appointment types"),
+  cob_consultar_saldo: t("Check the balance"),
+  cob_estado_cuenta: t("Send the account statement"),
+  cob_evaluar_negociacion: t("Evaluate a negotiation"),
+  cob_opciones_promesa: t("Offer promise-to-pay options"),
+  cob_registrar_promesa_pago: t("Record a promise to pay"),
+  cob_registrar_promesa_saldo: t("Record a promise on the balance"),
+  cob_registrar_abono: t("Record a payment"),
+  cob_consultar_suscripcion: t("Look up a subscription being collected"),
+  cob_crear_suscripcion: t("Create a subscription to collect"),
+  cob_pausar_suscripcion: t("Pause a subscription being collected"),
+  cob_cancelar_suscripcion: t("Cancel a subscription being collected"),
+  cob_renovar_suscripcion: t("Renew a subscription being collected"),
+  sub_listar_planes: t("Show the plans"),
+  sub_cotizar_inscripcion: t("Quote a plan enrollment"),
+  sub_inscribir: t("Enroll in a plan"),
+  sub_confirmar_inscripcion: t("Confirm the enrollment"),
+  sub_consultar: t("Look up the subscription"),
+  sub_cotizar_cambio_plan: t("Quote a plan change"),
+  sub_cambiar_plan: t("Change plans"),
+  sub_aplicar_cambio_plan: t("Apply the plan change"),
+  sub_pausar: t("Pause the subscription"),
+  sub_cancelar: t("Cancel the subscription"),
+  get_customer_profile: t("View the customer's profile"),
+  update_customer_profile: t("Update the customer's profile"),
+  consultar_datos_cliente: t("Look up the customer's details"),
+  consultar_historial_cliente: t("Look up the customer's history"),
+  remember_fact: t("Remember a detail about the customer"),
+  search_memories: t("Search what it remembers"),
+  escalate_to_human: t("Hand off the conversation to a person"),
+  set_conversation_note: t("Leave a note on the conversation"),
+  send_email: t("Send an email"),
+  enviar_plantilla_opciones: t("Send options with buttons"),
+  buscar_conocimiento: t("Search your documents"),
+}));
 
 export function nombreDeAccion(tool: string): string {
   const conocido = NOMBRES[tool];

@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { shDensity } from "@core/theme/tokens";
 import { IconButton } from "./IconButton";
 import { TextField, type TextFieldProps } from "./TextField";
+import { t } from "@/core/i18n";
 
 export interface PasswordFieldProps extends Omit<TextFieldProps, "secureTextEntry"> {
   /** Qué se oculta, para el nombre accesible del ojo ("Mostrar PIN"). Por defecto, contraseña. */
@@ -16,7 +17,7 @@ export interface PasswordFieldProps extends Omit<TextFieldProps, "secureTextEntr
  * anuncia el lector de pantalla como «Mostrar contraseña»/«Ocultar contraseña».
  * Cada campo arranca oculto: no se recuerda la elección entre pantallas.
  */
-export function PasswordField({ etiqueta = "contraseña", style, testID, ...props }: PasswordFieldProps) {
+export function PasswordField({ etiqueta = t("password"), style, testID, ...props }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   return (
     <View>
@@ -32,7 +33,7 @@ export function PasswordField({ etiqueta = "contraseña", style, testID, ...prop
         <IconButton
           testID={testID ? `${testID}-ojo` : undefined}
           icon={visible ? "visibility-off" : "visibility"}
-          label={visible ? `Ocultar ${etiqueta}` : `Mostrar ${etiqueta}`}
+          label={visible ? t("Hide {etiqueta}", { etiqueta }) : t("Show {etiqueta}", { etiqueta })}
           selected={visible}
           onPress={() => setVisible((v) => !v)}
         />

@@ -1,6 +1,7 @@
 import type { MaterialIcons } from "@expo/vector-icons";
 import { puedeVerSeccion, type PermisosSeccion } from "@core/permisos";
 import type { EntradaPestanas } from "@shared/pestana-inicial";
+import { localized, localizedList, t } from "@/core/i18n";
 
 type Icono = keyof typeof MaterialIcons.glyphMap;
 
@@ -57,21 +58,21 @@ export const ORDEN_MODULOS: readonly ModuloPanel[] = [
 export const MODULOS_PANEL: Record<
   ModuloPanel,
   { label: string; raizStack?: string }
-> = {
-  inicio: { label: "Resumen" },
-  conversaciones: { label: "Conversaciones", raizStack: "Operacion" },
-  cobranza: { label: "Cobranza", raizStack: "CobranzaAdmin" },
-  comercio: { label: "Ventas" },
-  calendario: { label: "Agenda" },
-  suscripciones: { label: "Suscripciones" },
-  agentes: { label: "Agentes" },
-  negocio: { label: "Consumo y plan" },
-  seguridad: { label: "Seguridad" },
-  configuracion: { label: "Configuración" },
-  herramientas: { label: "Mensajes fallidos" },
-  busqueda: { label: "Buscar" },
-  catalogo: { label: "Catálogo de UI" },
-};
+> = localized(() => ({
+  inicio: { label: t("Overview") },
+  conversaciones: { label: t("Conversations"), raizStack: "Operacion" },
+  cobranza: { label: t("Collections"), raizStack: "CobranzaAdmin" },
+  comercio: { label: t("Sales") },
+  calendario: { label: t("Scheduling") },
+  suscripciones: { label: t("Subscriptions") },
+  agentes: { label: t("Agents") },
+  negocio: { label: t("Usage & plan") },
+  seguridad: { label: t("Security") },
+  configuracion: { label: t("Settings") },
+  herramientas: { label: t("Failed messages") },
+  busqueda: { label: t("Search") },
+  catalogo: { label: t("UI catalog") },
+}));
 
 /** Pestaña de una entrada: destino real en la app y su clave RBAC. */
 export interface PestanaMenuPanel {
@@ -125,107 +126,107 @@ export interface GrupoMenuPanel {
  * su clave RBAC. Las claves de pestaña no cambian: los push siguen cayendo en
  * el área que contiene su pestaña.
  */
-const COBRANZA: PestanaMenuPanel[] = [
+const COBRANZA: PestanaMenuPanel[] = localizedList(() => [
   {
-    label: "Resumen",
+    label: t("Overview"),
     modulo: "cobranza",
     pestana: "resumen",
     seccion: "pack_cobranza:resumen",
-    sub: "Resumen",
+    sub: t("Overview"),
   },
   {
-    label: "Carteras",
+    label: t("Portfolios"),
     modulo: "cobranza",
     pestana: "carteras",
     seccion: "pack_cobranza:carteras",
-    sub: "Carteras",
+    sub: t("Portfolios"),
   },
   {
-    label: "Clientes",
+    label: t("Customers"),
     modulo: "cobranza",
     pestana: "clientes",
     seccion: "pack_cobranza:clientes",
-    sub: "Carteras",
+    sub: t("Portfolios"),
     oculta: true,
   },
   {
-    label: "Pagos",
+    label: t("Payments"),
     modulo: "cobranza",
     pestana: "pagos",
     seccion: "pack_cobranza:cobros",
-    sub: "Actividad",
+    sub: t("Activity"),
   },
   {
-    label: "Promesas",
+    label: t("Promises"),
     modulo: "cobranza",
     pestana: "promesas",
     seccion: "pack_cobranza:promesas",
-    sub: "Actividad",
+    sub: t("Activity"),
   },
   {
-    label: "Reportes",
+    label: t("Reports"),
     modulo: "cobranza",
     pestana: "reportes",
     seccion: "pack_cobranza:reportes",
-    sub: "Actividad",
+    sub: t("Activity"),
   },
   {
-    label: "Gestores",
+    label: t("Collectors"),
     modulo: "cobranza",
     pestana: "gestores",
     seccion: "pack_cobranza:gestores",
-    sub: "Equipo",
+    sub: t("Team"),
   },
   {
-    label: "Auditoría",
+    label: t("Audit log"),
     modulo: "cobranza",
     pestana: "auditoria",
     seccion: "pack_cobranza:auditoria",
-    sub: "Equipo",
+    sub: t("Team"),
   },
   {
-    label: "Monitoreo IA",
+    label: t("AI monitoring"),
     modulo: "cobranza",
     pestana: "monitoreo",
     seccion: "pack_cobranza:monitoreo",
-    sub: "Asistente",
+    sub: t("Assistant"),
   },
   {
-    label: "Reglas de negociación",
+    label: t("Negotiation rules"),
     modulo: "cobranza",
     pestana: "reglas",
     seccion: "pack_cobranza:reglas",
-    sub: "Asistente",
+    sub: t("Assistant"),
   },
-];
+]);
 
-export const MENU_PANEL: GrupoMenuPanel[] = [
+export const MENU_PANEL: GrupoMenuPanel[] = localizedList(() => [
   {
     id: "operacion",
-    label: "Operación",
+    label: t("Operations"),
     icono: "dashboard",
     entradas: [
       {
         id: "resumen",
-        label: "Resumen",
+        label: t("Overview"),
         icono: "dashboard",
         pestanas: [
-          { label: "Resumen", modulo: "inicio", seccion: "dashboard" },
+          { label: t("Overview"), modulo: "inicio", seccion: "dashboard" },
         ],
       },
       {
         id: "conversaciones",
-        label: "Conversaciones",
+        label: t("Conversations"),
         icono: "chat",
         pestanas: [
           {
-            label: "Conversaciones",
+            label: t("Conversations"),
             modulo: "conversaciones",
             pestana: "conversaciones",
             seccion: "conversations",
           },
           {
-            label: "Escalaciones",
+            label: t("Escalations"),
             modulo: "conversaciones",
             pestana: "escalaciones",
             seccion: "escalations",
@@ -234,11 +235,11 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
       },
       {
         id: "clientes",
-        label: "Clientes",
+        label: t("Customers"),
         icono: "people",
         pestanas: [
           {
-            label: "Clientes",
+            label: t("Customers"),
             modulo: "conversaciones",
             pestana: "leads",
             seccion: "leads",
@@ -249,18 +250,18 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
   },
   {
     id: "asistente",
-    label: "Tu asistente",
+    label: t("Your assistant"),
     icono: "smart-toy",
     entradas: [
       {
         // Lista mínima y asistente de creación (HU-AOS-56); lo avanzado sigue en el panel web.
         id: "agentes",
-        label: "Agentes",
+        label: t("Agents"),
         icono: "smart-toy",
         pestanas: [
-          { label: "Agentes", modulo: "agentes", seccion: "settings" },
+          { label: t("Agents"), modulo: "agentes", seccion: "settings" },
           {
-            label: "Probar asistente",
+            label: t("Test assistant"),
             modulo: "conversaciones",
             pestana: "playground",
             seccion: "connections",
@@ -270,29 +271,29 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
       {
         // Plantillas, Producción y Requisitos de Meta viven dentro de la pestaña Conexiones de la app.
         id: "conexiones",
-        label: "Conexiones",
+        label: t("Connections"),
         icono: "cable",
         pestanas: [
           {
-            label: "Conexiones",
+            label: t("Connections"),
             modulo: "configuracion",
             pestana: "conexiones",
             seccion: "connections",
           },
           {
-            label: "Plantillas",
+            label: t("Templates"),
             modulo: "configuracion",
             pestana: "conexiones",
             seccion: "connections",
           },
           {
-            label: "Producción",
+            label: t("Production"),
             modulo: "configuracion",
             pestana: "conexiones",
             seccion: "connections",
           },
           {
-            label: "Requisitos de Meta",
+            label: t("Meta requirements"),
             modulo: "configuracion",
             pestana: "conexiones",
             seccion: "connections",
@@ -303,19 +304,19 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
   },
   {
     id: "negocio",
-    label: "Negocio",
+    label: t("Business"),
     icono: "business-center",
     entradas: [
       {
         id: "agenda",
-        label: "Agenda",
+        label: t("Scheduling"),
         icono: "event",
         pack: "pack_calendar",
         // HU-CAL-08: una sola vista con el calendario y un cajón de ajustes. Google
         // Calendar se administra en Conexiones.
         pestanas: [
           {
-            label: "Agenda",
+            label: t("Scheduling"),
             modulo: "calendario",
             pestana: "agenda",
             seccion: "pack_calendar:citas",
@@ -324,36 +325,36 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
       },
       {
         id: "ventas",
-        label: "Ventas",
+        label: t("Sales"),
         icono: "storefront",
         pack: "pack_commerce",
         pestanas: [
           {
-            label: "Resumen",
+            label: t("Overview"),
             modulo: "comercio",
             pestana: "resumen",
             seccion: "pack_commerce",
           },
           {
-            label: "Productos",
+            label: t("Products"),
             modulo: "comercio",
             pestana: "productos",
             seccion: "pack_commerce",
           },
           {
-            label: "Categorías",
+            label: t("Categories"),
             modulo: "comercio",
             pestana: "categorias",
             seccion: "pack_commerce",
           },
           {
-            label: "Promociones",
+            label: t("Promotions"),
             modulo: "comercio",
             pestana: "promociones",
             seccion: "pack_commerce",
           },
           {
-            label: "Pedidos",
+            label: t("Orders"),
             modulo: "comercio",
             pestana: "pedidos",
             seccion: "pack_commerce",
@@ -362,31 +363,31 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
       },
       {
         id: "cobranza",
-        label: "Cobranza",
+        label: t("Collections"),
         icono: "payments",
         pack: "pack_cobranza",
         pestanas: COBRANZA,
       },
       {
         id: "suscripciones",
-        label: "Suscripciones",
+        label: t("Subscriptions"),
         icono: "autorenew",
         pack: "pack_subscriptions",
         pestanas: [
           {
-            label: "Resumen",
+            label: t("Overview"),
             modulo: "suscripciones",
             pestana: "resumen",
             seccion: "pack_subscriptions:suscripciones",
           },
           {
-            label: "Suscripciones",
+            label: t("Subscriptions"),
             modulo: "suscripciones",
             pestana: "suscripciones",
             seccion: "pack_subscriptions:suscripciones",
           },
           {
-            label: "Pagos",
+            label: t("Payments"),
             modulo: "suscripciones",
             pestana: "pagos",
             seccion: "pack_subscriptions:suscripciones",
@@ -397,12 +398,12 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
   },
   {
     id: "cuenta",
-    label: "Cuenta",
+    label: t("Account"),
     icono: "account-circle",
     entradas: [
       {
         id: "consumo",
-        label: "Consumo y plan",
+        label: t("Usage & plan"),
         icono: "credit-card",
         pestanas: [
           {
@@ -413,7 +414,7 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
           },
           // USD por modelo: solo el master (ADR-0210 §5, el negocio no ve qué modelo corre).
           {
-            label: "Costos",
+            label: t("Costs"),
             modulo: "negocio",
             pestana: "costos",
             seccion: "costs",
@@ -423,11 +424,11 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
       },
       {
         id: "equipo",
-        label: "Equipo",
+        label: t("Team"),
         icono: "group",
         pestanas: [
           {
-            label: "Colaboradores",
+            label: t("Collaborators"),
             modulo: "configuracion",
             pestana: "colaboradores",
             seccion: "collaborators",
@@ -437,17 +438,17 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
       {
         // Dispositivos y alertas de acceso son del negocio, no de Cobranza (ADR-0174, HU-ACC-05).
         id: "seguridad",
-        label: "Seguridad",
+        label: t("Security"),
         icono: "lock",
         pestanas: [
           {
-            label: "Dispositivos",
+            label: t("Devices"),
             modulo: "seguridad",
             pestana: "dispositivos",
             seccion: "devices",
           },
           {
-            label: "Alertas de acceso",
+            label: t("Access alerts"),
             modulo: "seguridad",
             pestana: "alertas",
             seccion: "access_alerts",
@@ -456,7 +457,7 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
       },
       {
         id: "configuracion",
-        label: "Configuración",
+        label: t("Settings"),
         icono: "settings",
         pestanas: [
           {
@@ -466,20 +467,20 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
             seccion: "settings",
           },
           {
-            label: "Habilidades",
+            label: t("Skills"),
             modulo: "configuracion",
             pestana: "habilidades",
             seccion: "plugins",
           },
           {
-            label: "Mensajes fallidos",
+            label: t("Failed messages"),
             modulo: "herramientas",
             pestana: "fallos",
             seccion: "settings",
           },
           // Solo de la app (el push es del dispositivo): no existe en el panel web.
           {
-            label: "Notificaciones push",
+            label: t("Push notifications"),
             modulo: "configuracion",
             pestana: "notificaciones",
             seccion: "settings",
@@ -490,18 +491,18 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
   },
   {
     id: "plataforma",
-    label: "Plataforma",
+    label: t("Platform"),
     icono: "admin-panel-settings",
     soloMaster: true,
     entradas: [
       {
         id: "negocios",
-        label: "Negocios",
+        label: t("Businesses"),
         icono: "business",
         soloMaster: true,
         pestanas: [
           {
-            label: "Negocios",
+            label: t("Businesses"),
             modulo: "herramientas",
             pestana: "negocios",
             seccion: "tenants",
@@ -513,22 +514,22 @@ export const MENU_PANEL: GrupoMenuPanel[] = [
   },
   {
     id: "desarrollo",
-    label: "Desarrollo",
+    label: t("Development"),
     icono: "code",
     soloDev: true,
     entradas: [
       {
         id: "catalogo",
-        label: "Catálogo de UI",
+        label: t("UI catalog"),
         icono: "palette",
         soloDev: true,
         pestanas: [
-          { label: "Catálogo de UI", modulo: "catalogo", seccion: null },
+          { label: t("UI catalog"), modulo: "catalogo", seccion: null },
         ],
       },
     ],
   },
-];
+]);
 
 /** El catálogo del kit solo se registra en builds de desarrollo (`__DEV__`). */
 export function catalogoDisponible(): boolean {

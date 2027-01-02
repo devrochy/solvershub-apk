@@ -4,6 +4,7 @@ import { useKit } from "@shared/ui";
 import type { ConversationDetail } from "../api";
 import { BadgeEstado } from "./BadgeEstado";
 import { etiquetaDelMotivo, tonoDelMotivo } from "../presentacion";
+import { t } from "@/core/i18n";
 
 /** Ticket de la escalación activa: motivo, quién atiende y el resumen. Las acciones viven en la cabecera. */
 export function TicketEscalacion({ detalle }: { detalle: ConversationDetail }) {
@@ -12,12 +13,12 @@ export function TicketEscalacion({ detalle }: { detalle: ConversationDetail }) {
   if (!esc) return null;
 
   const atendida = esc.status === "asignada";
-  const quien = esc.assigned_admin_email ?? "una persona del equipo";
+  const quien = esc.assigned_admin_email ?? t("a team member");
   const tono = tonos[tonoDelMotivo(esc.reason_code)];
 
   return (
     <View
-      accessibilityLabel={`Escalación: ${etiquetaDelMotivo(esc)}`}
+      accessibilityLabel={t("Escalation: {etiquetaDelMotivo}", { etiquetaDelMotivo: etiquetaDelMotivo(esc) })}
       style={[
         styles.tarjeta,
         { backgroundColor: tono.bg, borderColor: tono.border },
@@ -31,7 +32,7 @@ export function TicketEscalacion({ detalle }: { detalle: ConversationDetail }) {
           testID="detalle-motivo"
         />
         <Text style={[shType.dense, styles.quien, { color: tono.fg }]}>
-          {atendida ? `La atiende ${quien}` : "Esperando a una persona del equipo"}
+          {atendida ? t("Handled by {quien}", { quien }) : t("Waiting for a team member")}
         </Text>
       </View>
 

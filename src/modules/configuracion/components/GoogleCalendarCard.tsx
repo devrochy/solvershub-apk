@@ -5,6 +5,7 @@ import { emitirNavegacion } from "@shared/navegacion-evento";
 import { urlPanelAgenda, urlPanelConexion } from "@shared/panel-urls";
 
 import type { ConnectionItem } from "../api";
+import { t } from "@/core/i18n";
 
 /**
  * Google Calendar en el canal de Conexiones (HU-CAL-08): una cuenta = una agenda.
@@ -27,19 +28,19 @@ export function GoogleCalendarCard({
         <View style={styles.tituloZona}>
           <Text style={[shType.label, { color: c.text }]}>Google Calendar</Text>
           <Text style={[shType.caption, { color: c.textMuted }]}>
-            Cada cuenta de Google es una agenda del módulo de Agenda.
+            {t("Each Google account is a calendar in the Schedule module.")}
           </Text>
         </View>
         {puedeEditar ? (
           <Button size="sm" variant="secondary" onPress={() => void Linking.openURL(urlPanelAgenda(tenantId, "agendas"))} testID="google-conectar">
-            {conexiones.length ? "Conectar otra cuenta" : "Conectar con Google"}
+            {conexiones.length ? t("Connect another account") : t("Connect with Google")}
           </Button>
         ) : null}
       </View>
 
       {conexiones.length === 0 ? (
         <Text style={[shType.dense, { color: c.textMuted }]}>
-          Sin cuentas conectadas. Conecta una para que el asistente agende en tu calendario.
+          {t("No connected accounts. Connect one so the assistant can book in your calendar.")}
         </Text>
       ) : (
         <View style={styles.lista}>
@@ -54,11 +55,11 @@ export function GoogleCalendarCard({
                 </Text>
                 <View style={styles.badges}>
                   {conexion.active ? (
-                    <Badge label="Conectada" tone="success" icon="check-circle" />
+                    <Badge label={t("Connected")} tone="success" icon="check-circle" />
                   ) : (
-                    <Badge label="Pausada" />
+                    <Badge label={t("Paused||pausada")} />
                   )}
-                  {conexion.is_primary ? <Badge label="Principal" tone="accent" /> : null}
+                  {conexion.is_primary ? <Badge label={t("Main")} tone="accent" /> : null}
                 </View>
               </View>
               <View style={styles.acciones}>
@@ -70,7 +71,7 @@ export function GoogleCalendarCard({
                   }
                   testID={`google-agenda-${conexion.id}`}
                 >
-                  Editar agenda
+                  {t("Edit calendar")}
                 </Button>
                 <Button
                   size="sm"
@@ -78,7 +79,7 @@ export function GoogleCalendarCard({
                   onPress={() => void Linking.openURL(urlPanelConexion(conexion.id))}
                   testID={`google-gestionar-${conexion.id}`}
                 >
-                  Gestionar ↗
+                  {t("Manage ↗")}
                 </Button>
               </View>
             </View>

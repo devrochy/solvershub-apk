@@ -5,8 +5,9 @@
  */
 
 import { apiRoot } from "@core/config";
+import { localeTag, localized, t } from "@/core/i18n";
 
-const NUMERO = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
+const NUMERO = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 0 }));
 
 /** Monto en pesos sin decimales: `$ 1.234`. */
 export function formatearCop(valor: number | string | null | undefined): string {
@@ -25,14 +26,14 @@ export function formatearFecha(valor: string | Date | null | undefined): string 
   if (!valor) return "—";
   const fecha = valor instanceof Date ? valor : new Date(valor);
   if (Number.isNaN(fecha.getTime())) return "—";
-  return new Intl.DateTimeFormat("es-CO", { dateStyle: "short" }).format(fecha);
+  return new Intl.DateTimeFormat(localeTag(), { dateStyle: "short" }).format(fecha);
 }
 
 export function formatearFechaHora(valor: string | Date | null | undefined): string {
   if (!valor) return "—";
   const fecha = valor instanceof Date ? valor : new Date(valor);
   if (Number.isNaN(fecha.getTime())) return "—";
-  return new Intl.DateTimeFormat("es-CO", { dateStyle: "short", timeStyle: "short" }).format(fecha);
+  return new Intl.DateTimeFormat(localeTag(), { dateStyle: "short", timeStyle: "short" }).format(fecha);
 }
 
 /** URL usable en <Image>: respeta http(s) o completa el host del backend. */
@@ -70,7 +71,7 @@ export function ubicacionVisible(perfil: Ubicacion | null | undefined): string {
   return municipio || perfil.address || perfil.pais || "—";
 }
 
-export const CANAL_LABEL: Record<string, string> = {
+export const CANAL_LABEL: Record<string, string> = localized(() => ({
   whatsapp: "WhatsApp",
   whatsapp_cloud: "WhatsApp Cloud",
   whatsapp_waweb: "WhatsApp Web (QR)",
@@ -78,40 +79,40 @@ export const CANAL_LABEL: Record<string, string> = {
   messenger: "Messenger",
   facebook: "Facebook",
   telegram: "Telegram",
-  email: "Correo",
+  email: t("Email"),
   sms: "SMS",
-  webchat: "Chat web",
+  webchat: t("Web chat"),
   web: "Web",
-};
+}));
 
 export function etiquetaCanal(canal: string | null | undefined): string {
-  return (canal && CANAL_LABEL[canal]) || canal || "Canal";
+  return (canal && CANAL_LABEL[canal]) || canal || t("Channel");
 }
 
-export const CLASIFICACION_LABEL: Record<string, string> = {
-  nuevo: "Nuevo",
-  prospecto: "Prospecto",
-  cliente: "Cliente",
+export const CLASIFICACION_LABEL: Record<string, string> = localized(() => ({
+  nuevo: t("New"),
+  prospecto: t("Prospect"),
+  cliente: t("Customer"),
   vip: "VIP",
-  inactivo: "Inactivo",
-  bloqueado: "Bloqueado",
-};
+  inactivo: t("Inactive||inactivo"),
+  bloqueado: t("Blocked"),
+}));
 
 export function etiquetaClasificacion(
   valor: string | null | undefined,
   label?: string | null,
 ): string {
-  return label || (valor ? CLASIFICACION_LABEL[valor] ?? valor : "Sin clasificar");
+  return label || (valor ? CLASIFICACION_LABEL[valor] ?? valor : t("Unclassified"));
 }
 
-export const RIESGO_LABEL: Record<string, string> = {
-  blanco: "Sin riesgo",
-  azul: "En seguimiento",
-  rojo: "Riesgo alto",
-};
+export const RIESGO_LABEL: Record<string, string> = localized(() => ({
+  blanco: t("No risk"),
+  azul: t("Following up"),
+  rojo: t("High risk"),
+}));
 
 export function etiquetaRiesgo(valor: string | null | undefined): string {
-  return (valor && RIESGO_LABEL[valor]) || valor || "Sin riesgo";
+  return (valor && RIESGO_LABEL[valor]) || valor || t("No risk");
 }
 
 export function tonoDeRiesgo(valor: string | null | undefined): "neutral" | "info" | "danger" {
@@ -120,25 +121,25 @@ export function tonoDeRiesgo(valor: string | null | undefined): "neutral" | "inf
   return "neutral";
 }
 
-export const ESTADO_CUOTA: Record<string, string> = {
-  pendiente: "Pendiente",
-  pagada: "Pagada",
-  atrasada: "Atrasada",
-  parcial: "Parcial",
-};
+export const ESTADO_CUOTA: Record<string, string> = localized(() => ({
+  pendiente: t("Pending"),
+  pagada: t("Paid"),
+  atrasada: t("Late"),
+  parcial: t("Partial"),
+}));
 
 export function etiquetaEstadoCuota(valor: string | null | undefined): string {
   return (valor && ESTADO_CUOTA[valor]) || valor || "—";
 }
 
-export const TIPO_DOCUMENTO_LABEL: Record<string, string> = {
-  cc: "Cédula de ciudadanía",
-  ce: "Cédula de extranjería",
+export const TIPO_DOCUMENTO_LABEL: Record<string, string> = localized(() => ({
+  cc: t("Citizenship ID"),
+  ce: t("Foreigner ID"),
   nit: "NIT",
-  pasaporte: "Pasaporte",
-  otro: "Otro",
-  ci: "Cédula de identidad",
-};
+  pasaporte: t("Passport"),
+  otro: t("Other"),
+  ci: t("ID card"),
+}));
 
 export function etiquetaTipoDocumento(valor: string | null | undefined): string {
   return (valor && TIPO_DOCUMENTO_LABEL[valor.trim().toLowerCase()]) || valor || "—";
@@ -151,7 +152,7 @@ export function enlaceWhatsApp(
 ): string | null {
   const digitos = String(telefono ?? "").replace(/\D+/g, "");
   if (digitos.length < 7) return null;
-  const saludo = nombre?.trim() ? `Hola ${nombre.trim()}` : "Hola";
+  const saludo = nombre?.trim() ? t("Hi {nombre}", { nombre: nombre.trim() }) : t("Hi");
   return `https://wa.me/${digitos}?text=${encodeURIComponent(saludo)}`;
 }
 

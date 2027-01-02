@@ -31,10 +31,11 @@ import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { ApiAuthError } from "@core/api/auth-admin";
 import { SeleccionNegocioAdminScreen } from "./SeleccionNegocioAdminScreen";
 
+// Como responde `/admin/tenants`: `active` solo es true en el negocio seleccionado ahora.
 const TENANTS = [
   { id: "t-1", name: "Negocio Uno", role: "owner", active: true },
-  { id: "t-2", name: "Negocio Dos", role: "colaborador", active: true },
-  { id: "t-3", name: "Inactivo", role: "owner", active: false },
+  { id: "t-2", name: "Negocio Dos", role: "colaborador", active: false },
+  { id: "t-3", name: "Negocio Tres", role: "owner", active: false },
 ];
 
 describe("SeleccionNegocioAdminScreen (HU-APP-03)", () => {
@@ -45,8 +46,8 @@ describe("SeleccionNegocioAdminScreen (HU-APP-03)", () => {
     mockTenants.mockResolvedValue(TENANTS);
   });
 
-  it("lista solo los negocios activos", async () => {
-    const { getByTestId, queryByTestId } = await render(
+  it("lista todos los negocios de la cuenta, no solo el seleccionado", async () => {
+    const { getByTestId } = await render(
       <SeleccionNegocioAdminScreen
         onAutenticado={jest.fn()}
         onEntrarPanel={jest.fn()}
@@ -55,7 +56,7 @@ describe("SeleccionNegocioAdminScreen (HU-APP-03)", () => {
     );
     await waitFor(() => expect(getByTestId("negocio-t-1")).toBeTruthy());
     expect(getByTestId("negocio-t-2")).toBeTruthy();
-    expect(queryByTestId("negocio-t-3")).toBeNull();
+    expect(getByTestId("negocio-t-3")).toBeTruthy();
   });
 
   it("respeta el área segura (barra de estado y navegación del sistema)", async () => {

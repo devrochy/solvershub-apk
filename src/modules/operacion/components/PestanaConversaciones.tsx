@@ -10,6 +10,7 @@ import { useVistos } from "../use-vistos";
 import { actividadDelChat } from "../vistos";
 import { FiltrosConversaciones, type FiltrosDeConversaciones } from "./FiltrosConversaciones";
 import { TarjetaConversacion } from "./TarjetaConversacion";
+import { t } from "@/core/i18n";
 
 function EsqueletoTarjeta() {
   const { c } = useKit();
@@ -117,11 +118,11 @@ export function PestanaConversaciones({
 
       <View style={styles.resumen}>
         <Text style={[shType.caption, { color: c.textSoft }]} maxFontSizeMultiplier={1.6}>
-          {total === 1 ? "1 conversación" : `${total} conversaciones`}
+          {total === 1 ? t("1 conversation") : t("{total} conversations", { total })}
         </Text>
         {hayFiltros ? (
           <Text style={[shType.caption, { color: c.textSoft }]} maxFontSizeMultiplier={1.6}>
-            con filtros
+            {t("filtered")}
           </Text>
         ) : null}
       </View>
@@ -132,7 +133,7 @@ export function PestanaConversaciones({
             {error}
           </Text>
           <Button variant="link" size="sm" onPress={() => void recargar()}>
-            Reintentar
+            {t("Retry")}
           </Button>
         </View>
       ) : null}
@@ -155,24 +156,24 @@ export function PestanaConversaciones({
           error ? (
             <EmptyState
               icon="wifi-off"
-              title="No pudimos cargar las conversaciones"
+              title={t("We couldn't load the conversations")}
               description={error}
-              action={{ label: "Reintentar", onPress: () => void recargar() }}
+              action={{ label: t("Retry"), onPress: () => void recargar() }}
               testID="conversaciones-error"
             />
           ) : (
             <EmptyState
               icon="forum"
-              title={hayFiltros ? "Sin resultados" : "Sin conversaciones por ahora"}
+              title={hayFiltros ? t("No results") : t("No conversations for now")}
               description={
                 hayFiltros
-                  ? "Prueba con otro estado, conexión o búsqueda."
-                  : "Aparecerán aquí en cuanto un cliente escriba."
+                  ? t("Try another status, connection, or search.")
+                  : t("They'll appear here as soon as a customer writes.")
               }
               action={
                 hayFiltros
-                  ? { label: "Limpiar filtros", onPress: limpiar }
-                  : { label: "Actualizar", onPress: () => void recargar() }
+                  ? { label: t("Clear filters"), onPress: limpiar }
+                  : { label: t("Refresh"), onPress: () => void recargar() }
               }
               testID="conversaciones-vacio"
             />
@@ -183,7 +184,7 @@ export function PestanaConversaciones({
             <ActivityIndicator style={styles.pie} color={c.link} testID="conversaciones-cargando-mas" />
           ) : hayMas ? (
             <Button variant="link" size="sm" onPress={() => void cargarMas()} testID="conversaciones-mas">
-              Cargar más
+              {t("Load more")}
             </Button>
           ) : undefined
         }

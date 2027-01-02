@@ -1,5 +1,6 @@
 import type { components } from "@core/api/schema";
 import type { AdminSesion } from "@core/session/types";
+import { localized, t } from "@/core/i18n";
 
 /**
  * Reglas de la sección Seguridad de la app (HU-ACC-05, ADR-0174). Espejo de las del panel:
@@ -12,44 +13,44 @@ export type EstadoDispositivo = DispositivoAcceso["estado"];
 
 export const ESTADOS: EstadoDispositivo[] = ["pendiente", "activo", "bloqueado"];
 
-export const ETIQUETA_ESTADO: Record<EstadoDispositivo, string> = {
-  pendiente: "Pendiente",
-  activo: "Activo",
-  bloqueado: "Bloqueado",
-};
+export const ETIQUETA_ESTADO: Record<EstadoDispositivo, string> = localized(() => ({
+  pendiente: t("Pending"),
+  activo: t("Active||activo"),
+  bloqueado: t("Blocked"),
+}));
 
-export const TIPO_EVENTO: Record<EventoAcceso["tipo"], string> = {
-  login_fallido: "Intento de acceso fallido",
-  login_bloqueado: "Acceso bloqueado por intentos",
-  dispositivo_nuevo: "Equipo nuevo",
-  dispositivo_pendiente: "Equipo pendiente de aprobación",
-  dispositivo_aprobado: "Equipo aprobado",
-  dispositivo_bloqueado_usado: "Equipo bloqueado intentó entrar",
-  acceso_denegado_politica: "Acceso denegado por la política",
-  dispositivo_sin_id: "Equipo sin identificador",
-  dispositivo_compartido: "Equipo usado por varias cuentas",
-  politica_cambiada: "Política cambiada",
-  acceso_master: "Acceso del administrador de plataforma",
-  legado_pack: "Intento del registro anterior",
-};
+export const TIPO_EVENTO: Record<EventoAcceso["tipo"], string> = localized(() => ({
+  login_fallido: t("Failed sign-in attempt"),
+  login_bloqueado: t("Access blocked after attempts"),
+  dispositivo_nuevo: t("New device"),
+  dispositivo_pendiente: t("Device pending approval"),
+  dispositivo_aprobado: t("Device approved"),
+  dispositivo_bloqueado_usado: t("Blocked device tried to get in"),
+  acceso_denegado_politica: t("Access denied by policy"),
+  dispositivo_sin_id: t("Device without identifier"),
+  dispositivo_compartido: t("Device used by several accounts"),
+  politica_cambiada: t("Policy changed"),
+  acceso_master: t("Platform admin access"),
+  legado_pack: t("Attempt from the previous sign-in method"),
+}));
 
-export const ETIQUETA_SEVERIDAD: Record<EventoAcceso["severidad"], string> = {
-  info: "Informativo",
-  aviso: "Aviso",
-  critico: "Crítico",
-};
+export const ETIQUETA_SEVERIDAD: Record<EventoAcceso["severidad"], string> = localized(() => ({
+  info: t("Informational"),
+  aviso: t("Warning"),
+  critico: t("Critical"),
+}));
 
-export const ETIQUETA_POLITICA: Record<PoliticaAcceso["owner"], string> = {
-  abierto: "Abierto",
-  restringido: "Restringido",
-};
+export const ETIQUETA_POLITICA: Record<PoliticaAcceso["owner"], string> = localized(() => ({
+  abierto: t("Open||abierto"),
+  restringido: t("Restricted"),
+}));
 
-const ROL: Record<string, string> = {
-  owner: "Dueño",
-  colaborador: "Colaborador",
-  gestor: "Gestor",
-  master: "Administrador de plataforma",
-};
+const ROL: Record<string, string> = localized(() => ({
+  owner: t("Owner||dueno"),
+  colaborador: t("Collaborator"),
+  gestor: t("Collector"),
+  master: t("Platform admin"),
+}));
 
 export function rolDelDispositivo(d: Pick<DispositivoAcceso, "rol_al_registrar" | "cuenta">): string {
   return ROL[d.rol_al_registrar ?? d.cuenta?.rol ?? ""] ?? "—";
@@ -57,7 +58,7 @@ export function rolDelDispositivo(d: Pick<DispositivoAcceso, "rol_al_registrar" 
 
 export function nombreDelEquipo(d: Pick<DispositivoAcceso, "device_label" | "plataforma" | "legacy">): string {
   if (d.device_label?.trim()) return d.device_label.trim();
-  if (d.legacy) return "Equipo del registro anterior";
+  if (d.legacy) return t("Device from the previous sign-in method");
   return d.plataforma === "ios" ? "iPhone" : "Android";
 }
 
@@ -99,25 +100,25 @@ export function accionesDeDispositivo(d: DispositivoAcceso, ctx: ContextoDeAccio
   }
 }
 
-export const ETIQUETA_ACCION: Record<AccionDispositivo, string> = {
-  aprobar: "Aprobar",
-  reactivar: "Reactivar",
-  bloquear: "Bloquear",
-  "dar-de-baja": "Dar de baja",
-};
+export const ETIQUETA_ACCION: Record<AccionDispositivo, string> = localized(() => ({
+  aprobar: t("Approve"),
+  reactivar: t("Resume"),
+  bloquear: t("Block||bloquear"),
+  "dar-de-baja": t("Deactivate"),
+}));
 
-export const TEXTO_DE_CONFIRMACION: Record<AccionDispositivo, string> = {
-  aprobar: "El equipo podrá entrar a la app de inmediato.",
-  reactivar: "El equipo vuelve a poder entrar a la app.",
-  bloquear: "La cuenta no podrá entrar con este equipo hasta que lo reactives.",
+export const TEXTO_DE_CONFIRMACION: Record<AccionDispositivo, string> = localized(() => ({
+  aprobar: t("The device will be able to use the app right away."),
+  reactivar: t("The device can use the app again."),
+  bloquear: t("The account won't be able to sign in from this device until you reactivate it."),
   "dar-de-baja":
-    "El equipo sale de la lista. Si la política del rol es «Restringido», tendrá que registrarse otra vez y quedar pendiente.",
-};
+    t("The device is removed from the list. If the role's policy is “Restricted”, it will have to register again and stay pending."),
+}));
 
 /** Una acción rechazada, con una frase que dice cómo seguir. */
 export function mensajeDeAccionRechazada(status: number, code: string): string {
   if (status === 409 && code === "estado_desactualizado") {
-    return "Este equipo cambió mientras lo mirabas. Se actualizó la lista; revisa su estado y vuelve a intentarlo.";
+    return t("This device changed while you were looking at it. The list was refreshed; check its status and try again.");
   }
-  return "No se pudo completar la acción. Inténtalo de nuevo.";
+  return t("Couldn't complete the action. Try again.");
 }

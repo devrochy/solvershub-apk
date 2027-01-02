@@ -32,6 +32,7 @@ import {
   type RegistroDePrueba,
   type VistaPrevia,
 } from "./carga";
+import { t } from "@/core/i18n";
 
 /** Lo que el paso le entrega a «Lo cargado»: la lista local, por si la API de registros no existe (producción). */
 export interface Cargado {
@@ -98,10 +99,10 @@ export function PasoDatos({
 
   const opciones = [
     ...(prueba
-      ? [{ value: "generar", label: "Generar datos de prueba", description: "La IA crea datos de ejemplo según la descripción de tu negocio. Solo en el entorno de pruebas." }]
+      ? [{ value: "generar", label: t("Generate test data"), description: t("AI creates sample data based on your business description. Only in the test environment.") }]
       : []),
     ...(conFotos
-      ? [{ value: "fotos", label: "Cargar desde fotos", description: "Una foto por producto: la IA propone nombre, categoría y precio si se ve. Cuesta créditos y te decimos cuántos antes." }]
+      ? [{ value: "fotos", label: t("Upload from photos"), description: t("One photo per product: AI suggests name, category and price if visible. It costs credits and we tell you how many beforehand.") }]
       : []),
   ];
 
@@ -109,9 +110,9 @@ export function PasoDatos({
     return (
       <EmptyState
         icon="inventory-2"
-        title="Por ahora no hay datos que cargar para este tipo"
-        description="Puedes probarlo igual en la estación siguiente y cargarle datos después, cuando esté disponible."
-        action={{ label: "Seguir sin datos", onPress: onSeguirSinDatos }}
+        title={t("There's no data to load for this type for now")}
+        description={t("You can still test it at the next stop and load data into it later, when it's available.")}
+        action={{ label: t("Continue without data"), onPress: onSeguirSinDatos }}
         testID="datos-vacio"
       />
     );
@@ -122,14 +123,14 @@ export function PasoDatos({
     setTrabajando(true);
     try {
       const lote = await generarDatosDePrueba(api, agenteId);
-      onCargado({ registros: [], resumen: `Listo: ${conteoLegible(lote.conteos)}.` });
+      onCargado({ registros: [], resumen: t("Done: {conteo}.", { conteo: conteoLegible(lote.conteos) }) });
     } catch (e) {
       setError(
         e instanceof AdminApiError && e.code === "descripcion_requerida"
-          ? "Falta la descripción de tu negocio: escríbela en Configuración › Identidad y vuelve a intentarlo."
+          ? t("Your business description is missing: write it in Settings › Identity and try again.")
           : e instanceof AdminApiError
             ? e.message
-            : "Se cortó la conexión. Vuelve a intentarlo.",
+            : t("The connection dropped. Try again."),
       );
     } finally {
       setTrabajando(false);
@@ -143,7 +144,7 @@ export function PasoDatos({
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permiso.granted) {
-      setError(origen === "camara" ? "Se necesita permiso para usar la cámara." : "Se necesita permiso para acceder a tus fotos.");
+      setError(origen === "camara" ? t("Permission is needed to use the camera.") : t("Permission is needed to access your photos."));
       return;
     }
     const resultado =
@@ -157,13 +158,13 @@ export function PasoDatos({
           });
     if (resultado.canceled) return;
     const todas = [...fotos, ...resultado.assets].slice(0, MAX_FOTOS);
-    if (fotos.length + resultado.assets.length > MAX_FOTOS) setError(`Se toman las primeras ${MAX_FOTOS} fotos de esta tanda.`);
+    if (fotos.length + resultado.assets.length > MAX_FOTOS) setError(t("The first {MAX_FOTOS} photos of this batch are taken.", { MAX_FOTOS }));
     setFotos(todas);
     setCotizacion(null);
     try {
       setCotizacion(await cotizarFotos(api, agenteId, todas.length));
     } catch (e) {
-      setError(e instanceof AdminApiError ? e.message : "No pudimos calcular cuántos créditos cuesta.");
+      setError(e instanceof AdminApiError ? e.message : t("We couldn't calculate how many credits it costs."));
     }
   }
 
@@ -175,7 +176,7 @@ export function PasoDatos({
     let actuales = filas;
     let hechas = 0;
     for (const [i, foto] of fotos.entries()) {
-      setAvance(`Reconociendo ${i + 1} de ${fotos.length}…`);
+      setAvance(t("Recognizing {i} of {length}…", { i: i + 1, length: fotos.length }));
       try {
         const archivo = await prepararFotoDeProducto(foto, i);
         const fila = await subirFoto(sesion, agenteId, archivo);
@@ -184,10 +185,10 @@ export function PasoDatos({
         setFilas(actuales);
       } catch (e) {
         if (e instanceof ErrorDeFoto && e.code === "plan_limit_creditos") {
-          setError(`No te alcanza el crédito del mes: se reconocieron ${hechas} de ${fotos.length} fotos. Puedes confirmar las que ya están.`);
+          setError(t("You don't have enough credit left this month: {hechas} of {length} photos were recognized. You can confirm the ones already done.", { hechas, length: fotos.length }));
           break;
         }
-        setError(e instanceof Error ? `Foto ${i + 1}: ${e.message}` : `No pudimos reconocer la foto ${i + 1}.`);
+        setError(e instanceof Error ? t("Photo {i}: {message}", { i: i + 1, message: e.message }) : t("We couldn't recognize photo {i}.", { i: i + 1 }));
       }
     }
     setFotos([]);
@@ -207,7 +208,7 @@ export function PasoDatos({
     try {
       setVista(await validarPrecarga(api, agenteId, filas));
     } catch (e) {
-      setError(e instanceof AdminApiError ? e.message : "Se cortó la conexión. Vuelve a intentarlo.");
+      setError(e instanceof AdminApiError ? e.message : t("The connection dropped. Try again."));
     } finally {
       setTrabajando(false);
     }
@@ -218,11 +219,11 @@ export function PasoDatos({
     setTrabajando(true);
     try {
       const hecha = await confirmarPrecarga(api, agenteId, filas, soloValidas);
-      const partes = [`Listo: ${hecha.creadas} ${hecha.creadas === 1 ? "producto importado" : "productos importados"}`];
-      if (hecha.existentes > 0) partes.push(`${hecha.existentes} ya ${hecha.existentes === 1 ? "existía" : "existían"}`);
+      const partes = [(hecha.creadas === 1 ? t("Done: {creadas} product imported", { creadas: hecha.creadas }) : t("Done: {creadas} products imported", { creadas: hecha.creadas }))];
+      if (hecha.existentes > 0) partes.push(hecha.existentes === 1 ? t("{existentes} already existed", { existentes: hecha.existentes }) : t("{existentes} already existed||existian", { existentes: hecha.existentes }));
       onCargado({ registros: registrosDesdeFilas(filas), resumen: `${partes.join("; ")}.` });
     } catch (e) {
-      setError(e instanceof AdminApiError ? e.message : "Se cortó la conexión. Vuelve a intentarlo.");
+      setError(e instanceof AdminApiError ? e.message : t("The connection dropped. Try again."));
     } finally {
       setTrabajando(false);
     }
@@ -236,12 +237,12 @@ export function PasoDatos({
   return (
     <View style={styles.bloque} testID="paso-datos">
       <Text style={[shType.body, { color: c.textMuted }]}>
-        Tu agente quedó creado como borrador. Cárgale datos para probarlo, o sigue sin cargar nada y lo haces después.
+        {t("Your agent was created as a draft. Load data into it to test it, or continue without loading anything and do it later.")}
       </Text>
 
       {opciones.length > 0 ? (
         <RadioGroup
-          label="Cómo cargar los datos"
+          label={t("How to load the data")}
           testID="datos-modo"
           value={modo ?? undefined}
           disabled={trabajando}
@@ -252,21 +253,21 @@ export function PasoDatos({
           options={opciones}
         />
       ) : (
-        <Text style={[shType.body, { color: c.textMuted }]}>Este agente no tiene datos para cargar desde la app.</Text>
+        <Text style={[shType.body, { color: c.textMuted }]}>{t("This agent has no data to load from the app.")}</Text>
       )}
       {plantilla ? (
         <Text style={[shType.caption, { color: c.textMuted }]}>
-          ¿Tienes tu lista en Excel o CSV? Impórtala desde el panel web: reconocemos tus columnas.
+          {t("Do you have your list in Excel or CSV? Import it from the web panel: we recognize your columns.")}
         </Text>
       ) : null}
 
       {modo === "generar" && prueba && (
         <View style={styles.bloque}>
           {prueba.lote ? (
-            <Text style={[shType.caption, { color: c.textMuted }]}>Ya tenía datos de prueba: se reemplazan por los nuevos.</Text>
+            <Text style={[shType.caption, { color: c.textMuted }]}>{t("It already had test data: it's replaced with the new data.")}</Text>
           ) : null}
           <Button onPress={generar} loading={trabajando} disabled={trabajando} testID="datos-generar">
-            Generar datos de prueba
+            {t("Generate test data")}
           </Button>
         </View>
       )}
@@ -275,23 +276,23 @@ export function PasoDatos({
         <View style={styles.bloque}>
           <View style={styles.fila}>
             <Button variant="secondary" onPress={() => agregar("camara")} disabled={trabajando} testID="fotos-camara">
-              Tomar foto
+              {t("Take photo")}
             </Button>
             <Button variant="secondary" onPress={() => agregar("galeria")} disabled={trabajando} testID="fotos-galeria">
-              Elegir de la galería
+              {t("Choose from gallery")}
             </Button>
           </View>
           {fotos.length > 0 && (
             <View style={[styles.caja, { borderColor: c.border }]} testID="fotos-cotizacion">
               <Text style={[shType.body, { color: c.text }]}>
-                {fotos.length} {fotos.length === 1 ? "foto elegida" : "fotos elegidas"}
+                {fotos.length === 1 ? t("{length} photo selected", { length: fotos.length }) : t("{length} photos selected", { length: fotos.length })}
               </Text>
               {cotizacion ? (
                 <>
                   <Text style={[shType.body, { color: c.textMuted }]}>{textoDeCotizacion(cotizacion)}</Text>
                   {!cotizacion.alcanza ? (
                     <Text style={[shType.body, { color: tonos.warning.fg }]}>
-                      No te alcanza el crédito del mes para todas. Quita fotos o revisa tu plan y consumo.
+                      {t("This month's credit isn't enough for all of them. Remove photos or check your plan and usage.")}
                     </Text>
                   ) : null}
                 </>
@@ -305,8 +306,8 @@ export function PasoDatos({
                 testID="fotos-reconocer"
               >
                 {cotizacion
-                  ? `Reconocer ${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"} por ${cotizacion.creditos} ${cotizacion.creditos === 1 ? "crédito" : "créditos"}`
-                  : "Reconocer fotos"}
+                  ? (fotos.length === 1 ? cotizacion.creditos === 1 ? t("Recognize {length} photo for {creditos} credit", { length: fotos.length, creditos: cotizacion.creditos }) : t("Recognize {length} photo for {creditos} credits", { length: fotos.length, creditos: cotizacion.creditos }) : cotizacion.creditos === 1 ? t("Recognize {length} photos for {creditos} credit", { length: fotos.length, creditos: cotizacion.creditos }) : t("Recognize {length} photos for {creditos} credits", { length: fotos.length, creditos: cotizacion.creditos }))
+                  : t("Recognize photos")}
               </Button>
               <Button
                 variant="ghost"
@@ -316,7 +317,7 @@ export function PasoDatos({
                 }}
                 disabled={trabajando}
               >
-                Quitar las fotos
+                {t("Remove the photos")}
               </Button>
             </View>
           )}
@@ -341,13 +342,13 @@ export function PasoDatos({
                     <Image
                       source={{ uri: f.imagenUrl }}
                       style={styles.miniatura}
-                      accessibilityLabel={`Foto de ${f.valores.nombre || "producto"}`}
+                      accessibilityLabel={t("Photo of {nombre}", { nombre: f.valores.nombre || t("product") })}
                     />
                   ) : null}
-                  <Text style={[shType.caption, { color: c.textMuted, flex: 1 }]}>Producto {f.fila - 1}</Text>
+                  <Text style={[shType.caption, { color: c.textMuted, flex: 1 }]}>{t("Product {fila}", { fila: f.fila - 1 })}</Text>
                   <IconButton
                     icon="delete-outline"
-                    label={`Quitar el producto ${f.fila - 1}`}
+                    label={t("Remove product {fila}", { fila: f.fila - 1 })}
                     onPress={() => cambiar(quitarFila(filas, f.fila))}
                     disabled={trabajando}
                   />
@@ -366,7 +367,7 @@ export function PasoDatos({
                         disabled={trabajando}
                         onChangeText={(v) => cambiar(editarCelda(filas, f.fila, col, v))}
                       />
-                      {f.inferidas.includes(col) ? <Badge label="IA" tone="accent" /> : null}
+                      {f.inferidas.includes(col) ? <Badge label={t("AI")} tone="accent" /> : null}
                     </Field>
                   );
                 })}
@@ -382,20 +383,20 @@ export function PasoDatos({
           })}
           {vista ? (
             <Text style={[shType.body, { color: c.textMuted }]} testID="precarga-resumen">
-              {`${vista.total_filas} ${vista.total_filas === 1 ? "producto" : "productos"}: ${vista.nuevas} nuevos, ${vista.existentes} ya existían y ${vista.con_errores} con errores.`}
+              {vista.total_filas === 1 ? t("{total_filas} product: {nuevas} new, {existentes} already existed, and {con_errores} with errors.", { total_filas: vista.total_filas, nuevas: vista.nuevas, existentes: vista.existentes, con_errores: vista.con_errores }) : t("{total_filas} products: {nuevas} new, {existentes} already existed, and {con_errores} with errors.", { total_filas: vista.total_filas, nuevas: vista.nuevas, existentes: vista.existentes, con_errores: vista.con_errores })}
             </Text>
           ) : null}
           {!vista ? (
             <Button onPress={revisar} loading={trabajando} disabled={trabajando} testID="precarga-revisar">
-              {`Revisar ${filas.length} ${filas.length === 1 ? "producto" : "productos"}`}
+              {filas.length === 1 ? t("Review {length} product", { length: filas.length }) : t("Review {length} products", { length: filas.length })}
             </Button>
           ) : hayErrores ? (
             <Button onPress={() => confirmar(true)} loading={trabajando} disabled={trabajando || nuevas === 0} testID="precarga-confirmar">
-              {`Importar solo los ${nuevas} válidos`}
+              {t("Import only the {nuevas} valid ones", { nuevas })}
             </Button>
           ) : (
             <Button onPress={() => confirmar(false)} loading={trabajando} disabled={trabajando || nuevas === 0} testID="precarga-confirmar">
-              {nuevas === 0 ? "No hay productos nuevos" : `Confirmar e importar ${nuevas}`}
+              {nuevas === 0 ? t("There are no new products") : t("Confirm and import {nuevas}", { nuevas })}
             </Button>
           )}
         </View>

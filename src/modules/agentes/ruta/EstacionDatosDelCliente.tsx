@@ -25,6 +25,7 @@ import {
   type EstadoDatos,
   type MetodoEntrega,
 } from "../datos-cliente";
+import { t } from "@/core/i18n";
 
 /** Lo guardado en el servidor: con qué se compara para saber si hay que escribir. */
 type Guardado = {
@@ -33,7 +34,7 @@ type Guardado = {
   metodos: MetodoEntrega[];
 };
 
-const TEXTO_SIN_CONEXION = "Se cortó la conexión. Lo que elegiste sigue aquí: vuelve a intentarlo.";
+const TEXTO_SIN_CONEXION = () => t("Connection lost. Your choices are still here: try again.");
 
 /**
  * Errores 422 que dicen que lo cargado quedó viejo (el agente cambió de operaciones o un dato pasó a ser exigido
@@ -41,7 +42,7 @@ const TEXTO_SIN_CONEXION = "Se cortó la conexión. Lo que elegiste sigue aquí:
  */
 const CODIGOS_DESACTUALIZADOS = new Set(["dato_no_ajustable", "dato_desconocido", "accion_desconocida"]);
 const TEXTO_DESACTUALIZADO =
-  "Algunos de esos datos cambiaron mientras elegías. Ya cargamos lo vigente: revísalo y vuelve a guardar.";
+  () => t("Some of those details changed while you were choosing. We loaded the current ones: review and save again.");
 
 /**
  * Estación 3, «Datos del cliente» (HU-APP-24, tableros `rb3`/`rn3`), en las dos rutas: carga
@@ -84,7 +85,7 @@ export function EstacionDatosDelCliente({ agenteId, registrarGuardar, onResumen,
           metodos: delServidor,
         });
       } catch {
-        if (vivo) setErrorDeCarga("No pudimos cargar los datos del cliente. Revisa tu conexión e inténtalo de nuevo.");
+        if (vivo) setErrorDeCarga(t("Couldn't load the customer details. Check your connection and try again."));
       }
     })();
     return () => {
@@ -108,7 +109,7 @@ export function EstacionDatosDelCliente({ agenteId, registrarGuardar, onResumen,
     // con «Reintentar», y la ruta no avanza.
     if (!p || !g) return false;
     if (tieneVentas(p) && m.length === 0) {
-      setErrorDeMetodos(TEXTO_SIN_METODOS);
+      setErrorDeMetodos(TEXTO_SIN_METODOS());
       return false;
     }
     setError(null);
@@ -129,14 +130,14 @@ export function EstacionDatosDelCliente({ agenteId, registrarGuardar, onResumen,
       return true;
     } catch (err) {
       if (err instanceof AdminApiError && err.status === 422 && CODIGOS_DESACTUALIZADOS.has(err.code)) {
-        setError(TEXTO_DESACTUALIZADO);
+        setError(TEXTO_DESACTUALIZADO());
         setPolitica(null);
         setGuardado(null);
         setIntento((n) => n + 1);
         return false;
       }
-      if (err instanceof AdminApiError && err.code === "metodos_entrega_vacios") setErrorDeMetodos(TEXTO_SIN_METODOS);
-      setError(err instanceof AdminApiError ? mensajeDeErrorAlGuardar(err.status, err.message) : TEXTO_SIN_CONEXION);
+      if (err instanceof AdminApiError && err.code === "metodos_entrega_vacios") setErrorDeMetodos(TEXTO_SIN_METODOS());
+      setError(err instanceof AdminApiError ? mensajeDeErrorAlGuardar(err.status, err.message) : TEXTO_SIN_CONEXION());
       return false;
     } finally {
       setGuardando(false);
@@ -163,7 +164,7 @@ export function EstacionDatosDelCliente({ agenteId, registrarGuardar, onResumen,
           }}
           testID="datos-cliente-recargar"
         >
-          Reintentar
+          {t("Retry")}
         </Button>
       </View>
     );
@@ -232,7 +233,7 @@ export function EstacionDatosDelCliente({ agenteId, registrarGuardar, onResumen,
             disabled={guardando}
             testID="datos-cliente-reintentar"
           >
-            Reintentar
+            {t("Retry")}
           </Button>
         </View>
       ) : null}

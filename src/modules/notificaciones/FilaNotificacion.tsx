@@ -10,6 +10,7 @@ import {
   tiempoRelativo,
   type NotificacionItem,
 } from "./tipos";
+import { t } from "@/core/i18n";
 
 /**
  * Una notificación: icono de CATEGORÍA sobre el color de la SEVERIDAD; lo urgente lleva
@@ -57,8 +58,8 @@ export function FilaNotificacion({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${item.read ? "" : "No leída. "}${item.title}. ${cat.label}. ${tiempoRelativo(item.created_at, ahora)}${urgente ? `. ${sev.label}` : ""}`}
-        accessibilityHint="Abre el detalle"
+        accessibilityLabel={item.read ? `${item.title}. ${cat.label}. ${tiempoRelativo(item.created_at, ahora)}${urgente ? `. ${sev.label}` : ""}` : t("Unread. {title}. {label}. {tiempoRelativo}{value}", { title: item.title, label: cat.label, tiempoRelativo: tiempoRelativo(item.created_at, ahora), value: urgente ? `. ${sev.label}` : "" })}
+        accessibilityHint={t("Opens the details")}
         onPress={() => onAbrir(item)}
         android_ripple={{ color: ripple.superficie }}
         style={styles.area}
@@ -92,7 +93,7 @@ export function FilaNotificacion({
       <IconButton
         icon="archive"
         size="sm"
-        label={`Archivar: ${item.title}`}
+        label={t("Archive: {title}", { title: item.title })}
         onPress={() => onArchivar(item)}
         testID={`archivar-${item.id}`}
       />

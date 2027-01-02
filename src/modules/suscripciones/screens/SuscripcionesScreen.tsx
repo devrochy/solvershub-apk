@@ -15,15 +15,16 @@ import {
   type Metricas,
   type SuscripcionItem,
 } from "../api";
+import { localizedList, t } from "@/core/i18n";
 
 type Pestana = "resumen" | "suscripciones" | "pagos";
 
-const PESTANAS: { id: Pestana; label: string }[] = [
-  { id: "resumen", label: "Resumen" },
-  { id: "suscripciones", label: "Suscripciones" },
-  { id: "pagos", label: "Pagos" },
-];
-const CLAVES: readonly Pestana[] = PESTANAS.map((p) => p.id);
+const PESTANAS: { id: Pestana; label: string }[] = localizedList(() => [
+  { id: "resumen", label: t("Overview") },
+  { id: "suscripciones", label: t("Subscriptions") },
+  { id: "pagos", label: t("Payments") },
+]);
+const CLAVES: readonly Pestana[] = localizedList(() => PESTANAS.map((p) => p.id));
 
 /** Suscripciones en la app (SPEC-35): resumen, clientes suscritos y cargos. */
 export function SuscripcionesScreen({
@@ -50,7 +51,7 @@ export function SuscripcionesScreen({
       setCargos(p.items);
       setError(null);
     } catch {
-      setError("No pudimos cargar las suscripciones. Revisa tu conexión.");
+      setError(t("We couldn't load the subscriptions. Check your connection."));
     }
   }, [api]);
 
@@ -98,10 +99,10 @@ export function SuscripcionesScreen({
             testID="datos-prueba-suscripciones"
           />
           <View style={styles.grid}>
-            <Kpi titulo="Ingreso mensual" valor={metricas ? dinero(metricas.mrr, metricas.moneda) : "—"} />
-            <Kpi titulo="Activas" valor={metricas ? String(metricas.activas) : "—"} />
-            <Kpi titulo="En mora" valor={metricas ? dinero(metricas.mora.monto, metricas.moneda) : "—"} />
-            <Kpi titulo="Altas del mes" valor={metricas ? String(metricas.altas_mes) : "—"} />
+            <Kpi titulo={t("Monthly revenue")} valor={metricas ? dinero(metricas.mrr, metricas.moneda) : "—"} />
+            <Kpi titulo={t("Active||activas")} valor={metricas ? String(metricas.activas) : "—"} />
+            <Kpi titulo={t("Past due")} valor={metricas ? dinero(metricas.mora.monto, metricas.moneda) : "—"} />
+            <Kpi titulo={t("New this month")} valor={metricas ? String(metricas.altas_mes) : "—"} />
           </View>
         </ScrollView>
       ) : pestana === "suscripciones" ? (
@@ -109,23 +110,22 @@ export function SuscripcionesScreen({
           testID="suscripciones-lista"
           data={suscripciones}
           keyExtractor={(s) => s.id}
-          ListEmptyComponent={<Text style={[styles.vacio, { color: c.textMuted }]}>Sin suscripciones.</Text>}
+          ListEmptyComponent={<Text style={[styles.vacio, { color: c.textMuted }]}>{t("No subscriptions.")}</Text>}
           renderItem={({ item }) => (
             <View style={[styles.fila, { borderColor: c.border, backgroundColor: c.surface }]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: c.text, fontWeight: "600" }}>
-                  {item.cliente.nombre ?? "Cliente"}
+                  {item.cliente.nombre ?? t("Customer")}
                 </Text>
                 <Text style={{ color: c.textMuted, fontSize: 12 }}>
-                  {item.plan} · {item.estado} · cobra {dinero(item.valor_periodo, item.moneda)}/{item.periodicidad}
+                  {t("{plan} · {estado} · bills {dinero}/{periodicidad}", { plan: item.plan, estado: item.estado, dinero: dinero(item.valor_periodo, item.moneda), periodicidad: item.periodicidad })}
                 </Text>
                 <Text style={{ color: c.textSoft, fontSize: 12 }}>
-                  Próximo cargo: {fechaCorta(item.proximo_cargo)}
-                  {item.deuda > 0 ? ` · debe ${dinero(item.deuda, item.moneda)}` : ""}
+                  {item.deuda > 0 ? t("Next charge: {fechaCorta} · owes {dinero}", { fechaCorta: fechaCorta(item.proximo_cargo), dinero: dinero(item.deuda, item.moneda) }) : t("Next charge: {fechaCorta}", { fechaCorta: fechaCorta(item.proximo_cargo) })}
                 </Text>
               </View>
               {item.en_mora > 0 ? (
-                <Text style={{ color: c.statusDangerFg, fontSize: 11 }}>{item.dias_mora ?? 0} días</Text>
+                <Text style={{ color: c.statusDangerFg, fontSize: 11 }}>{t("{dias_mora} days", { dias_mora: item.dias_mora ?? 0 })}</Text>
               ) : null}
             </View>
           )}
@@ -135,22 +135,22 @@ export function SuscripcionesScreen({
           testID="suscripciones-pagos-lista"
           data={cargos}
           keyExtractor={(p) => p.id}
-          ListEmptyComponent={<Text style={[styles.vacio, { color: c.textMuted }]}>Sin pagos.</Text>}
+          ListEmptyComponent={<Text style={[styles.vacio, { color: c.textMuted }]}>{t("No payments.")}</Text>}
           renderItem={({ item }) => (
             <View style={[styles.fila, { borderColor: c.border, backgroundColor: c.surface }]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: c.text, fontWeight: "600" }}>
-                  {item.cliente?.nombre ?? item.plan ?? "Cargo"}
+                  {item.cliente?.nombre ?? item.plan ?? t("Charge")}
                 </Text>
                 <Text style={{ color: c.textMuted, fontSize: 12 }}>
                   {item.periodo} · {dinero(item.monto, item.moneda ?? "COP")} · {item.estado}
                 </Text>
                 <Text style={{ color: c.textSoft, fontSize: 12 }}>
-                  Vence: {fechaCorta(item.fecha_vencimiento)}
+                  {t("Due: {fechaCorta}", { fechaCorta: fechaCorta(item.fecha_vencimiento) })}
                 </Text>
               </View>
               {item.dias_mora != null && item.dias_mora > 0 ? (
-                <Text style={{ color: c.statusDangerFg, fontSize: 11 }}>{item.dias_mora} días</Text>
+                <Text style={{ color: c.statusDangerFg, fontSize: 11 }}>{t("{dias_mora} days", { dias_mora: item.dias_mora })}</Text>
               ) : null}
             </View>
           )}

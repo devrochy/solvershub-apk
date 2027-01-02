@@ -226,7 +226,7 @@ const CON_RECARGAS = {
       total: 20000,
       month: 12000,
       accumulated: 3000,
-      accumulated_expires_at: "2026-12-19T12:00:00Z",
+      accumulated_expires_at: `${new Date().getFullYear()}-12-19T12:00:00Z`,
       top_ups: 5000,
       used_month: 12000,
       used_accumulated: 1000,

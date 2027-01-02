@@ -1,14 +1,16 @@
-const ETIQUETAS: Record<string, string> = {
-  activo: "Activo",
-  bloqueado: "Bloqueado",
-  vigente: "Vigente",
-  liquidado: "Liquidado",
-  pagada: "Pagada",
-  pendiente: "Pendiente",
-  atrasada: "Atrasada",
-  pendiente_revalidacion: "Pendiente de revalidación",
-  revocado: "Revocado",
-};
+import { localized, t } from "@/core/i18n";
+
+const ETIQUETAS: Record<string, string> = localized(() => ({
+  activo: t("Active||activo"),
+  bloqueado: t("Blocked"),
+  vigente: t("Current"),
+  liquidado: t("Settled"),
+  pagada: t("Paid"),
+  pendiente: t("Pending"),
+  atrasada: t("Late"),
+  pendiente_revalidacion: t("Pending revalidation"),
+  revocado: t("Revoked"),
+}));
 
 /**
  * Etiqueta legible para un estatus crudo del backend (p. ej. `vigente` →

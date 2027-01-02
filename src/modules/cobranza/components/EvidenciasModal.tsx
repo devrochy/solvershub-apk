@@ -8,6 +8,7 @@ import type {
   EvidenciaClienteSeleccionada,
   FuenteEvidencia,
 } from "../features/cliente/use-evidencias-cliente";
+import { t } from "@/core/i18n";
 
 type IconoVacio = React.ComponentProps<typeof MaterialIcons>["name"];
 
@@ -99,7 +100,7 @@ export function EvidenciasModal({
         onPress={() => onElegir("libreria")}
       >
         <MaterialIcons name="photo-library" size={16} color={colores.acento} />
-        <Text style={styles.botonTexto}>Cargar desde librería</Text>
+        <Text style={styles.botonTexto}>{t("Upload from library")}</Text>
       </Pressable>
       <Pressable
         testID={`${prefijoTestID}-camara`}
@@ -108,7 +109,7 @@ export function EvidenciasModal({
         onPress={() => onElegir("camara")}
       >
         <MaterialIcons name="photo-camera" size={16} color={colores.acento} />
-        <Text style={styles.botonTexto}>Tomar foto con cámara</Text>
+        <Text style={styles.botonTexto}>{t("Take a photo with the camera")}</Text>
       </Pressable>
 
       {deshabilitado ? <ActivityIndicator /> : null}

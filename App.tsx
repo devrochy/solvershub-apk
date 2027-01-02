@@ -1,6 +1,6 @@
 import { Inter_400Regular, Inter_500Medium } from "@expo-google-fonts/inter";
 import { Montserrat_600SemiBold, Montserrat_700Bold } from "@expo-google-fonts/montserrat";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Constants from "expo-constants";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -53,6 +53,7 @@ import {
 } from "./src/modules/notificaciones";
 import { emitirNavegacion } from "@shared/navegacion-evento";
 import { ThemeProvider } from "@core/theme/theme-context";
+import { useLocale } from "@core/i18n";
 import { inicializarBase } from "./src/data/bootstrap";
 import { SincronizadorProvider } from "./src/data/SincronizadorProvider";
 import { kitDeTema, ToastProvider } from "@shared/ui";
@@ -62,6 +63,7 @@ import {
   usePresentacion,
   type Presentacion,
 } from "./src/modules/presentacion";
+import { t } from "@/core/i18n";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const KIT_OSCURO = kitDeTema("oscuro");
@@ -83,7 +85,7 @@ function PushRoot({ children }: { children: React.ReactNode }) {
     if (typeof datos?.category !== "string") return;
     setAviso({
       id: String(datos.notificationId ?? `${Date.now()}`),
-      titulo: contenido?.title ?? "Nueva notificación",
+      titulo: contenido?.title ?? t("New notification"),
       cuerpo: contenido?.body,
       categoria: datos.category,
       severidad: typeof datos.severity === "string" ? datos.severity : "info",
@@ -126,14 +128,34 @@ function PushRoot({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Vuelve a montar lo que cuelga de la sesión solo al cerrarla, para que el siguiente usuario no
+ * vea datos del anterior. Iniciar sesión o elegir negocio no lo monta de nuevo: el login sigue
+ * hacia el selector de negocio.
+ */
+function LimpiarAlCerrarSesion({ children }: { children: React.ReactNode }) {
+  const haySesion = Boolean(useAdminSession().sesion);
+  const [habia, setHabia] = useState(haySesion);
+  const [cierres, setCierres] = useState(0);
+  if (habia !== haySesion) {
+    setHabia(haySesion);
+    if (habia) setCierres(cierres + 1);
+  }
+  return <Fragment key={cierres}>{children}</Fragment>;
+}
+
 function AuthNavigator() {
   const { login: loginLegado, aplicarSesionExterna } = useSession();
+  const { sesion } = useAdminSession();
+  // Solo cuenta al montar: si el desbloqueo biométrico tapó el login, con la sesión ya iniciada
+  // se sigue en el selector en vez de pedir la clave otra vez.
+  const [inicial] = useState(sesion ? ("SeleccionNegocioAdmin" as const) : ("LoginUnificado" as const));
 
   const aplicarCampo = (result: unknown) =>
     aplicarSesionExterna?.(result as never) ?? Promise.resolve();
 
   return (
-    <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+    <AuthStack.Navigator initialRouteName={inicial} screenOptions={{ headerShown: false }}>
       <AuthStack.Screen name="LoginUnificado">
         {({ navigation }) => (
           <LoginUnificadoScreen
@@ -397,6 +419,7 @@ export default function App() {
     Montserrat_600SemiBold,
     Montserrat_700Bold,
   });
+  const idioma = useLocale();
   const presentacion = usePresentacion();
   const listo = (fontsLoaded || Boolean(fontError)) && presentacion.listo;
 
@@ -409,22 +432,24 @@ export default function App() {
   }
 
   return (
-    <GestureHandlerRootView style={styles.raiz}>
+    <GestureHandlerRootView key={idioma} style={styles.raiz}>
       <SafeAreaProvider>
         <ThemeProvider>
           <ToastProvider>
             <AdminSessionProvider>
               <SincronizadorProvider>
                 <PushRoot>
-                  <SessionProvider>
-                    <OfflineProvider>
-                      <CarteraActivaProvider>
-                        <NotificacionesProvider>
-                          <RootContent presentacion={presentacion} />
-                        </NotificacionesProvider>
-                      </CarteraActivaProvider>
-                    </OfflineProvider>
-                  </SessionProvider>
+                  <LimpiarAlCerrarSesion>
+                    <SessionProvider>
+                      <OfflineProvider>
+                        <CarteraActivaProvider>
+                          <NotificacionesProvider>
+                            <RootContent presentacion={presentacion} />
+                          </NotificacionesProvider>
+                        </CarteraActivaProvider>
+                      </OfflineProvider>
+                    </SessionProvider>
+                  </LimpiarAlCerrarSesion>
                 </PushRoot>
               </SincronizadorProvider>
             </AdminSessionProvider>
