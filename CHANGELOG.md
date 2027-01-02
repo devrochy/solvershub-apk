@@ -96,6 +96,8 @@
 
 ### Corregido
 
+- El chat web sale en Conexiones (HU-AOS-95): antes un negocio que solo tenía chat web se veía sin conexiones. Donde atiende el Coordinador se ven también sus habilidades fijas, en solo lectura. Llega por OTA.
+- Iniciar sesión con varios negocios abre «Elige tu negocio». Antes la app se volvía a montar al iniciar sesión y entraba directo al panel del primero. Ahora solo se vuelve a montar al cerrar sesión. Con desbloqueo biométrico, tras desbloquear se sigue en el selector. Llega por OTA.
 - «Elige tu negocio» al iniciar sesión muestra todos los negocios de la cuenta. Antes solo salía el que el servidor marca como seleccionado, y quien tenía varios (también el master) no podía entrar a los demás. Llega por OTA.
 - Ficha del cliente en la app de campo: un cliente con tipo de documento `cc` o `ce` (los que guarda el panel) mostraba «Documento: undefined» y el gestor no podía corregir su número. Llega por OTA.
 - Pantallas del panel sin encabezado propio (Inicio, Comercio, Calendario, Negocio,

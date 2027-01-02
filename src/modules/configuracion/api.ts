@@ -42,20 +42,54 @@ export async function cargarConexiones(api: ClienteAdmin): Promise<ConnectionsRe
   return api.get<ConnectionsResponse>("/admin/connections");
 }
 
-/**
- * Conexiones conversacionales que hoy atiende solo el Coordinador (HU-AOS-95, D-78): sin especialistas
- * habilitados y con Coordinador. Si la consola no carga devuelve vacío: es un aviso, no debe romper la lista.
- */
-export async function conexionesConCoordinador(api: ClienteAdmin): Promise<Set<string>> {
+export interface AtencionDeConexiones {
+  /** Conexión → agente Coordinador, solo donde atiende él: sin especialistas habilitados (HU-AOS-95, D-78). */
+  coordinadorDe: Map<string, string>;
+  /** El chat web no viene en `/admin/connections` (lista las manuales): sale de la consola, como en el panel. */
+  chatWeb: ConnectionItem[];
+}
+
+/** Lo que solo sabe la consola. Si no carga devuelve vacío: no debe romper la lista de conexiones. */
+export async function cargarAtencion(api: ClienteAdmin): Promise<AtencionDeConexiones> {
   try {
-    const consola = await api.get<components["schemas"]["ConnectionsConsole"]>("/admin/connections/console?page=1&page_size=50");
-    return new Set(
-      consola.items
-        .filter((c) => c.conversational && c.coordinator?.enabled && !c.agents.some((a) => a.enabled))
-        .map((c) => c.id),
-    );
+    const consola = await api.get<components["schemas"]["ConnectionsConsole"]>("/admin/connections/console?page=1&page_size=100");
+    const coordinadorDe = new Map<string, string>();
+    for (const c of consola.items) {
+      if (c.conversational && c.coordinator?.enabled && !c.agents.some((a) => a.enabled)) {
+        coordinadorDe.set(c.id, c.coordinator.agent_id);
+      }
+    }
+    const chatWeb = consola.items
+      .filter((c) => c.type_id === "webchat")
+      .map((c) => ({
+        id: c.id,
+        kind: "channel_connection",
+        type_id: c.type_id,
+        origin: "",
+        channel: c.channel,
+        label: c.label,
+        external_id: c.external_id,
+        active: c.active,
+        is_primary: c.is_primary,
+        created_at: c.created_at,
+        coexistence: false,
+      }));
+    return { coordinadorDe, chatWeb };
   } catch {
-    return new Set();
+    return { coordinadorDe: new Map(), chatWeb: [] };
+  }
+}
+
+/** Habilidad fija del Coordinador para mostrarla en solo lectura; `null` si no carga. */
+export async function habilidadDelCoordinador(
+  api: ClienteAdmin,
+  agenteId: string,
+): Promise<components["schemas"]["Skill"] | null> {
+  try {
+    const posibles = await api.get<components["schemas"]["AgentPosibles"]>(`/admin/agents/${agenteId}/posibles`);
+    return posibles.specialty;
+  } catch {
+    return null;
   }
 }
 

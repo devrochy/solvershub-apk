@@ -1,6 +1,6 @@
 import { Inter_400Regular, Inter_500Medium } from "@expo-google-fonts/inter";
 import { Montserrat_600SemiBold, Montserrat_700Bold } from "@expo-google-fonts/montserrat";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Constants from "expo-constants";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -128,18 +128,37 @@ function PushRoot({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Vuelve a montar lo que cuelga de la sesión solo al cerrarla, para que el siguiente usuario no
+ * vea datos del anterior. Iniciar sesión o elegir negocio no lo monta de nuevo: el login sigue
+ * hacia el selector de negocio.
+ */
+function LimpiarAlCerrarSesion({ children }: { children: React.ReactNode }) {
+  const haySesion = Boolean(useAdminSession().sesion);
+  const [habia, setHabia] = useState(haySesion);
+  const [cierres, setCierres] = useState(0);
+  if (habia !== haySesion) {
+    setHabia(haySesion);
+    if (habia) setCierres(cierres + 1);
+  }
+  return <Fragment key={cierres}>{children}</Fragment>;
+}
+
 /** `eligiendoNegocio`: arranca en «Elige tu negocio» (sesión abierta con la elección pendiente). */
 function AuthNavigator({ eligiendoNegocio = false }: { eligiendoNegocio?: boolean }) {
   const { login: loginLegado, aplicarSesionExterna } = useSession();
+  const { sesion } = useAdminSession();
+  // Solo cuenta al montar: si el desbloqueo biométrico tapó el login, con la sesión ya iniciada
+  // se sigue en el selector en vez de pedir la clave otra vez.
+  const [inicial] = useState(
+    eligiendoNegocio || sesion ? ("SeleccionNegocioAdmin" as const) : ("LoginUnificado" as const),
+  );
 
   const aplicarCampo = (result: unknown) =>
     aplicarSesionExterna?.(result as never) ?? Promise.resolve();
 
   return (
-    <AuthStack.Navigator
-      initialRouteName={eligiendoNegocio ? "SeleccionNegocioAdmin" : "LoginUnificado"}
-      screenOptions={{ headerShown: false }}
-    >
+    <AuthStack.Navigator initialRouteName={inicial} screenOptions={{ headerShown: false }}>
       <AuthStack.Screen name="LoginUnificado">
         {({ navigation }) => (
           <LoginUnificadoScreen
@@ -435,15 +454,17 @@ export default function App() {
             <AdminSessionProvider>
               <SincronizadorProvider>
                 <PushRoot>
-                  <SessionProvider>
-                    <OfflineProvider>
-                      <CarteraActivaProvider>
-                        <NotificacionesProvider>
-                          <RootContent presentacion={presentacion} />
-                        </NotificacionesProvider>
-                      </CarteraActivaProvider>
-                    </OfflineProvider>
-                  </SessionProvider>
+                  <LimpiarAlCerrarSesion>
+                    <SessionProvider>
+                      <OfflineProvider>
+                        <CarteraActivaProvider>
+                          <NotificacionesProvider>
+                            <RootContent presentacion={presentacion} />
+                          </NotificacionesProvider>
+                        </CarteraActivaProvider>
+                      </OfflineProvider>
+                    </SessionProvider>
+                  </LimpiarAlCerrarSesion>
                 </PushRoot>
               </SincronizadorProvider>
             </AdminSessionProvider>
