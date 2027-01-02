@@ -200,6 +200,13 @@ function arbolDetalle(
 }
 
 describe("CarteraDetalleScreen", () => {
+  it("sin permiso para ver la cartera deja la cabecera con el menú", async () => {
+    const api = { ...apiBase(), listarClientesDeCartera: jest.fn().mockRejectedValue(new Error("403")) };
+    const { findByTestId, getByTestId } = await renderDetalle(api as never);
+    await findByTestId("reintentar");
+    expect(getByTestId("btn-menu")).toBeTruthy();
+  });
+
   it("muestra el nombre, los KPIs y el estado de la cartera", async () => {
     const { getByTestId, getByText } = await renderDetalle();
 

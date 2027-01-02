@@ -9,6 +9,7 @@ jest.mock("@core/session/admin-session-context", () => ({
 
 import { Alert } from "react-native";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { AdminApiError } from "@core/api/admin";
 import { useAdminApi } from "@core/session/use-admin-api";
 import { ClienteDetalleScreen } from "./ClienteDetalleScreen";
 
@@ -155,6 +156,19 @@ describe("ClienteDetalleScreen (cobranza)", () => {
     await fireEvent.press(await findByTestId("detalle-eliminar"));
     await waitFor(() => expect(mockDel).toHaveBeenCalledWith("/pack/cobranza/clients/c-1"));
     expect(mockGoBack).toHaveBeenCalled();
+    alertSpy.mockRestore();
+  });
+
+  it("si el cliente debe, dice por qué no se eliminó y se queda en la ficha", async () => {
+    const motivo = "No se puede eliminar: este cliente tiene 1 préstamo sin pagar.";
+    mockDel.mockRejectedValue(new AdminApiError(409, "cliente_con_deuda", motivo));
+    const alertSpy = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, botones) => {
+      botones?.find((b) => b.text === "Eliminar")?.onPress?.();
+    });
+    const { findByTestId, findByText } = await pantalla();
+    await fireEvent.press(await findByTestId("detalle-eliminar"));
+    expect(await findByText(motivo)).toBeTruthy();
+    expect(mockGoBack).not.toHaveBeenCalled();
     alertSpy.mockRestore();
   });
 });

@@ -2,6 +2,7 @@ import type { CollaboratorItem } from "../api";
 import {
   accesoLabel,
   esLimiteDePlan,
+  fijarAcceso,
   mensajeDeAlta,
   puedeActuarSobre,
   resumenEquipo,
@@ -37,6 +38,19 @@ function cuenta(cambios: Partial<CollaboratorItem> = {}): CollaboratorItem {
 }
 
 describe("dominio de Equipo", () => {
+  it("el dueño no manda «referidos»: la API rechazaría todo el guardado", () => {
+    expect(seccionesOtorgables({ leads: "write", referidos: "write", collaborators: "write" }, false)).toEqual(["leads"]);
+  });
+
+  it("cambiar un pack arrastra sus subsecciones y respeta las cerradas (A-23)", () => {
+    const p = (access: "none" | "read" | "write") => ({ access, heredado: false });
+    const antes = { pack_x: p("write"), "pack_x:a": p("write"), "pack_x:b": p("none"), leads: p("write") };
+    expect(fijarAcceso(antes, "pack_x", "none")).toEqual({ pack_x: p("none"), "pack_x:a": p("none"), "pack_x:b": p("none"), leads: p("write") });
+    const lectura = fijarAcceso(antes, "pack_x", "read");
+    expect(lectura["pack_x:a"].access).toBe("read");
+    expect(lectura["pack_x:b"].access).toBe("none");
+  });
+
   it("etiqueta roles y secciones en español", () => {
     expect(rolLabel("owner")).toBe("Dueño");
     expect(rolLabel("colaborador")).toBe("Colaborador");

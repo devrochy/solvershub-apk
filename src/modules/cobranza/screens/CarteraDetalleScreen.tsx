@@ -270,7 +270,13 @@ export function CarteraDetalleScreen({
   }
 
   if (!clientes || !trayectoDiario || !notas || estatus === null) {
-    return <CargaError cargando={!error} error={error} onReintentar={cargar} />;
+    // Con la cabecera: sin ella un gestor sin «Ver cartera» no podría abrir el menú ni salir.
+    return (
+      <SafeAreaView style={styles.contenedor} edges={["left", "right", "bottom"]}>
+        <HeaderApp titulo={t("Home")} subtitulo={nombreCartera} />
+        <CargaError cargando={!error} error={error} onReintentar={cargar} />
+      </SafeAreaView>
+    );
   }
 
   const enMora = contarEnMora(trayectoDiario.clientes);
